@@ -1,6 +1,8 @@
 // test/data/http/provider_selection_test.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/account/account_providers.dart';
+import 'package:photobooking/data/account/http_account_repository.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/auth/id_token_source.dart';
 import 'package:photobooking/data/backend_config.dart';
@@ -11,7 +13,11 @@ import 'package:photobooking/data/media/http_media_uploader.dart';
 import 'package:photobooking/data/media/http_media_url_resolver.dart';
 import 'package:photobooking/data/media/media_providers.dart';
 import 'package:photobooking/data/photographer/http_photographer_contact_repository.dart';
+import 'package:photobooking/data/photographer/http_provider_repository.dart';
 import 'package:photobooking/data/photographer/photographer_contact_providers.dart';
+import 'package:photobooking/data/photographer/provider_providers.dart';
+import 'package:photobooking/data/safety/http_safety_repository.dart';
+import 'package:photobooking/data/safety/safety_providers.dart';
 import 'package:photobooking/data/user/http_user_contact_repository.dart';
 import 'package:photobooking/data/user/http_user_repository.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
@@ -85,13 +91,21 @@ void main() {
     },
   );
 
-  test('SelfhostedRepo.accounts is parsed in SELFHOSTED_REPOS', () {
-    final config = BackendConfig.parse(
-      backend: 'selfhosted',
-      baseUrl: 'http://localhost:8787',
-      repos: 'accounts',
-    );
-    expect(config.uses(SelfhostedRepo.accounts), isTrue);
-    expect(config.uses(SelfhostedRepo.users), isFalse);
-  });
+  test(
+    'SelfhostedRepo.accounts selects HttpAccountRepository, HttpProviderRepository and HttpSafetyRepository',
+    () {
+      final config = BackendConfig.parse(
+        backend: 'selfhosted',
+        baseUrl: 'http://localhost:8787',
+        repos: 'accounts',
+      );
+      expect(config.uses(SelfhostedRepo.accounts), isTrue);
+      expect(config.uses(SelfhostedRepo.users), isFalse);
+
+      final c = _container(config);
+      expect(c.read(accountRepositoryProvider), isA<HttpAccountRepository>());
+      expect(c.read(providerRepositoryProvider), isA<HttpProviderRepository>());
+      expect(c.read(safetyRepositoryProvider), isA<HttpSafetyRepository>());
+    },
+  );
 }

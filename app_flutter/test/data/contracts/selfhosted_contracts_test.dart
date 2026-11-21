@@ -5,18 +5,27 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/account/account_repository.dart';
+import 'package:photobooking/data/account/http_account_repository.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/auth/id_token_source.dart';
 import 'package:photobooking/data/contact/http_contact_link_repository.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/photographer/http_photographer_contact_repository.dart';
+import 'package:photobooking/data/photographer/http_provider_repository.dart';
+import 'package:photobooking/data/photographer/provider_repository.dart';
+import 'package:photobooking/data/safety/http_safety_repository.dart';
+import 'package:photobooking/data/safety/safety.dart';
 import 'package:photobooking/data/user/http_user_contact_repository.dart';
 import 'package:photobooking/data/user/http_user_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 
+import 'account_repository_contract.dart';
 import 'contact_link_contract.dart';
 import 'emulator_token.dart';
 import 'photographer_contact_contract.dart';
+import 'provider_repository_contract.dart';
+import 'safety_repository_contract.dart';
 import 'user_contact_contract.dart';
 import 'user_repository_contract.dart';
 
@@ -76,5 +85,39 @@ void main() {
       'HTTP',
       (world) async => HttpContactLinkRepository(api: _api(world.customer)),
     );
+
+    accountRepositoryContract('HTTP', ({
+      bool deadlinePassedOnRestore = false,
+      bool limitExceededOnExport = false,
+      List<DeletionBlocker>? blockers,
+    }) async {
+      final uid = _freshUid();
+      final api = _api(uid);
+      await HttpUserRepository(api: api)
+          .ensureProfile(AuthUser(uid: uid, displayName: 'User Account'));
+      return (repo: HttpAccountRepository(api: api), uid: uid);
+    });
+
+    providerRepositoryContract('HTTP', ({ProviderError? failWith}) async {
+      final uid = _freshUid();
+      final api = _api(uid);
+      final users = HttpUserRepository(api: api);
+      await users.ensureProfile(
+        AuthUser(uid: uid, displayName: 'Thợ Provider'),
+      );
+      await users.setRole(uid, UserRole.photographer);
+      return (repo: HttpProviderRepository(api: api), uid: uid);
+    });
+
+    safetyRepositoryContract('HTTP', ({SafetyError? nextError}) async {
+      final uid = _freshUid();
+      final api = _api(uid);
+      await HttpUserRepository(api: api)
+          .ensureProfile(AuthUser(uid: uid, displayName: 'User Safety'));
+      return (
+        repo: HttpSafetyRepository(api: api, currentUid: () => uid),
+        uid: uid,
+      );
+    });
   });
 }
