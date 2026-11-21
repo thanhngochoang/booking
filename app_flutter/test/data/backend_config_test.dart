@@ -44,6 +44,16 @@ void main() {
     expect(c.uses(SelfhostedRepo.users), isFalse);
   });
 
+  test('accounts code is accepted in SELFHOSTED_REPOS', () {
+    final c = BackendConfig.parse(
+      backend: 'selfhosted',
+      baseUrl: 'https://api.example.vn',
+      repos: 'accounts',
+    );
+    expect(c.uses(SelfhostedRepo.accounts), isTrue);
+    expect(c.uses(SelfhostedRepo.users), isFalse);
+  });
+
   test('default selfhosted selects platform', () {
     final c = BackendConfig.parse(
       backend: 'selfhosted',

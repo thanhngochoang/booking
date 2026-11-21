@@ -170,7 +170,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Health"
   /v1/me:
-    post:
+    put:
       operationId: ensureProfile
       summary: Create the caller's profile when missing (never overwrites) and record the sign-in identity
       requestBody:
@@ -198,6 +198,235 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/me/account:
+    get:
+      operationId: getMyAccount
+      summary: Get caller's account status
+      responses:
+        "200":
+          description: Account status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyAccountResponse"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/me/account/blockers:
+    get:
+      operationId: getAccountDeletionBlockers
+      summary: List blockers preventing account deletion
+      responses:
+        "200":
+          description: Blocker list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountBlockersResponse"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/me/account/deletion:
+    post:
+      operationId: requestAccountDeletion
+      summary: Request account deletion
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestAccountDeletionRequest"
+      responses:
+        "200":
+          description: Deletion requested
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestAccountDeletionResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: reauth_required or unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: not_eligible
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: conflict with blockers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/me/account/restore:
+    post:
+      operationId: restoreAccount
+      summary: Restore an account in deletion_pending status
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RestoreAccountRequest"
+      responses:
+        "200":
+          description: Account restored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestoreAccountResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/me/blocks:
+    get:
+      operationId: listBlocks
+      summary: List users blocked by caller
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Paged list of blocked users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlocksPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/blocks/index:
+    get:
+      operationId: getBlockIndex
+      summary: Block index for caller
+      responses:
+        "200":
+          description: Block index
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockIndex"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/blocks/{userId}:
+    parameters:
+      - $ref: "#/components/parameters/UserId"
+    put:
+      operationId: blockUser
+      summary: Block a user
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlockUserRequest"
+      responses:
+        "200":
+          description: Blocked user id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockUserResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: unblockUser
+      summary: Unblock a user
+      responses:
+        "204":
+          description: Unblocked
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/data-exports:
+    post:
+      operationId: requestDataExport
+      summary: Request data export
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestDataExportRequest"
+      responses:
+        "202":
+          description: Export requested
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestDataExportResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          description: not_eligible
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          description: limit_exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/me/data-exports/latest:
+    get:
+      operationId: getLatestDataExport
+      summary: Get latest data export
+      responses:
+        "200":
+          description: Latest data export
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataExport"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/me/data-exports/{exportId}/download:
+    parameters:
+      - name: exportId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getDataExportDownload
+      summary: Get presigned download URL for data export
+      responses:
+        "200":
+          description: Download URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataExportDownload"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/me/devices/{installationId}:
     put:
       operationId: registerDevice
@@ -239,6 +468,332 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/me/discovery-visibility:
+    put:
+      operationId: setHiddenFromDiscovery
+      summary: Toggle discovery visibility (hide from search)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetHiddenFromDiscoveryRequest"
+      responses:
+        "204":
+          description: Visibility updated
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/me/following:
+    get:
+      operationId: listFollowing
+      summary: List photographers followed by caller
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Paged list of followed photographers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowingPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/following/ids:
+    get:
+      operationId: listFollowingIds
+      summary: List IDs of photographers followed by caller (up to 100)
+      responses:
+        "200":
+          description: List of photographer IDs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowingIds"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/photographer/intro:
+    put:
+      operationId: savePhotographerIntro
+      summary: Save photographer intro (bio and equipment)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavePhotographerIntroRequest"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/me/photographer/services:
+    post:
+      operationId: createService
+      summary: Create a new service package
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServiceRequest"
+      responses:
+        "201":
+          description: Created service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServicePackage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/me/photographer/services/order:
+    put:
+      operationId: reorderServices
+      summary: Reorder service packages
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReorderServicesRequest"
+      responses:
+        "204":
+          description: Reordered
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/me/photographer/services/{serviceId}:
+    parameters:
+      - name: serviceId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    patch:
+      operationId: updateService
+      summary: Update a service package
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateServiceRequest"
+      responses:
+        "200":
+          description: Updated service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServicePackage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/me/photographer/skills:
+    put:
+      operationId: savePhotographerSkills
+      summary: Save and score photographer skills
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavePhotographerSkillsRequest"
+      responses:
+        "200":
+          description: Updated skills
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotographerSkills"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/me/provider-type:
+    put:
+      operationId: setProviderType
+      summary: Set provider type (individual or studio)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetProviderTypeRequest"
+      responses:
+        "200":
+          description: Updated provider type
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SetProviderTypeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/saved-photographers:
+    get:
+      operationId: listSavedPhotographers
+      summary: List photographers saved by caller
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Paged list of saved photographers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedPhotographersPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/saved-photographers/{photographerId}:
+    parameters:
+      - $ref: "#/components/parameters/PhotographerId"
+    put:
+      operationId: savePhotographer
+      summary: Save a photographer for caller
+      responses:
+        "204":
+          description: Saved
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: unsavePhotographer
+      summary: Unsave a photographer for caller
+      responses:
+        "204":
+          description: Unsaved
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    get:
+      operationId: getSavedPhotographerState
+      summary: Check if caller saved this photographer
+      responses:
+        "200":
+          description: Saved state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedPhotographerState"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/social-counts:
+    get:
+      operationId: getSocialCounts
+      summary: Social counts for caller (following, savedPhotographers, savedPosts)
+      responses:
+        "200":
+          description: Social counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SocialCounts"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/studio-address:
+    get:
+      operationId: getMyStudioAddress
+      summary: Get studio address (owner only)
+      responses:
+        "200":
+          description: Studio address
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioAddress"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      operationId: setStudioAddress
+      summary: Set studio address (studio only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudioAddress"
+      responses:
+        "200":
+          description: Stored address
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioAddress"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/photographers/{photographerId}:
+    parameters:
+      - $ref: "#/components/parameters/PhotographerId"
+    get:
+      operationId: getPhotographerProfile
+      summary: Public photographer profile with intro and review stats
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotographerProfile"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/photographers/{photographerId}/contact-channels:
     parameters:
       - $ref: "#/components/parameters/PhotographerId"
@@ -298,6 +853,65 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/photographers/{photographerId}/follow:
+    parameters:
+      - $ref: "#/components/parameters/PhotographerId"
+    put:
+      operationId: followPhotographer
+      summary: Follow a photographer
+      responses:
+        "204":
+          description: Followed
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: unfollowPhotographer
+      summary: Unfollow a photographer
+      responses:
+        "204":
+          description: Unfollowed
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    get:
+      operationId: getFollowState
+      summary: Check if caller follows this photographer
+      responses:
+        "200":
+          description: Follow state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowState"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/photographers/{photographerId}/followers:
+    parameters:
+      - $ref: "#/components/parameters/PhotographerId"
+    get:
+      operationId: listFollowers
+      summary: List followers of photographer (owner only)
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Paged list of followers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowersPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/photographers/{photographerId}/service-area:
     parameters:
       - $ref: "#/components/parameters/PhotographerId"
@@ -315,6 +929,77 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/photographers/{photographerId}/services:
+    parameters:
+      - $ref: "#/components/parameters/PhotographerId"
+    get:
+      operationId: listServices
+      summary: List photographer services
+      parameters:
+        - name: includeInactive
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of services
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceList"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/photographers/{photographerId}/skills:
+    parameters:
+      - $ref: "#/components/parameters/PhotographerId"
+    get:
+      operationId: getPhotographerSkills
+      summary: Photographer skills and completeness
+      responses:
+        "200":
+          description: Skills
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotographerSkills"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/reports:
+    post:
+      operationId: submitReport
+      summary: Submit a report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitReportRequest"
+      responses:
+        "201":
+          description: Report submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitReportResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          description: limit_exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/staff/approvals:
     get:
       operationId: listStaffApprovals
@@ -822,6 +1507,39 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    AccountBlocker:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - count
+      properties:
+        kind:
+          type: string
+          enum:
+            - open_booking
+            - open_job
+            - open_post
+            - open_quote
+            - organized_event
+            - unpaid_earnings
+        count:
+          type: integer
+        amount:
+          type: integer
+        first:
+          type: string
+          nullable: true
+    AccountBlockersResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - blockers
+      properties:
+        blockers:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountBlocker"
     ApprovalPage:
       description: A `Page` of `ApprovalRow`, ordered by id (request time).
       type: object
@@ -957,6 +1675,69 @@ components:
             minItems: 2
             maxItems: 2
             items: {}
+    BlockIndex:
+      type: object
+      additionalProperties: false
+      required:
+        - blockedIds
+        - blockedByIds
+      properties:
+        blockedIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/Id"
+        blockedByIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/Id"
+    BlockItem:
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - displayName
+        - blockedAt
+      properties:
+        userId:
+          $ref: "#/components/schemas/Id"
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        blockedAt:
+          type: string
+    BlockUserRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        source:
+          type: string
+          enum:
+            - menu
+            - report
+    BlockUserResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - blockedId
+      properties:
+        blockedId:
+          $ref: "#/components/schemas/Id"
+    BlocksPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BlockItem"
+        next:
+          type: string
+          nullable: true
     ChangeEvent:
       type: object
       required:
@@ -1093,6 +1874,77 @@ components:
               type: object
               additionalProperties:
                 type: string
+    CreateServiceRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - durationMinutes
+        - priceVnd
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 60
+        durationMinutes:
+          type: integer
+          enum:
+            - 60
+            - 120
+            - 180
+            - 240
+            - 360
+            - 480
+        priceVnd:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+        photoCount:
+          type: integer
+          minimum: 0
+          maximum: 2000
+        editedCount:
+          type: integer
+          minimum: 0
+          maximum: 2000
+        deliveryDays:
+          type: integer
+          minimum: 0
+          maximum: 90
+        active:
+          type: boolean
+        order:
+          type: integer
+          minimum: 0
+          maximum: 999
+    DataExport:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - path
+        - sizeBytes
+        - createdAt
+        - expiresAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        path:
+          type: string
+        sizeBytes:
+          type: integer
+        createdAt:
+          type: string
+        expiresAt:
+          type: string
+    DataExportDownload:
+      type: object
+      additionalProperties: false
+      required:
+        - url
+      properties:
+        url:
+          type: string
     DecideStaffApprovalRequest:
       type: object
       additionalProperties: false
@@ -1321,6 +2173,88 @@ components:
           type: string
           maxLength: 320
           description: Exact e-mail (trimmed, lower-cased); no fuzzy search.
+    FollowState:
+      type: object
+      additionalProperties: false
+      required:
+        - following
+      properties:
+        following:
+          type: boolean
+    FollowedPhotographerItem:
+      type: object
+      additionalProperties: false
+      required:
+        - photographerId
+        - displayName
+        - since
+      properties:
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        userId:
+          $ref: "#/components/schemas/Id"
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        since:
+          type: string
+    FollowerItem:
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - displayName
+        - since
+      properties:
+        userId:
+          $ref: "#/components/schemas/Id"
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        since:
+          type: string
+    FollowersPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FollowerItem"
+        next:
+          type: string
+          nullable: true
+    FollowingIds:
+      type: object
+      additionalProperties: false
+      required:
+        - ids
+      properties:
+        ids:
+          type: array
+          items:
+            $ref: "#/components/schemas/Id"
+    FollowingPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FollowedPhotographerItem"
+        next:
+          type: string
+          nullable: true
     FoundUser:
       type: object
       additionalProperties: false
@@ -1399,6 +2333,21 @@ components:
         - portfolio
         - document
         - claim_proof
+    MyAccountResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - restoreUntil
+      properties:
+        status:
+          type: string
+          enum:
+            - active
+            - deletion_pending
+        restoreUntil:
+          type: string
+          nullable: true
     Page:
       type: object
       required:
@@ -1410,6 +2359,146 @@ components:
           items: {}
         next:
           type: string
+          nullable: true
+    PhotographerProfile:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - displayName
+        - verified
+        - businessVerified
+        - acceptingOrders
+        - onboardingComplete
+        - followerCount
+        - providerType
+        - bio
+        - equipment
+        - reviewCount
+        - completedCount
+        - tomatoCount
+        - brickCount
+        - signedSum
+        - tomatoPct
+        - score
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        verified:
+          type: boolean
+        businessVerified:
+          type: boolean
+        acceptingOrders:
+          type: boolean
+        onboardingComplete:
+          type: boolean
+        followerCount:
+          type: integer
+          minimum: 0
+        providerType:
+          type: string
+          enum:
+            - individual
+            - artist
+            - studio
+        serviceCity:
+          type: string
+          nullable: true
+        serviceRadiusKm:
+          type: integer
+          nullable: true
+        startingPrice:
+          type: integer
+          nullable: true
+        responseMinutesMedian:
+          type: integer
+          nullable: true
+        studioDistrict:
+          type: string
+          nullable: true
+        studioCity:
+          type: string
+          nullable: true
+        bio:
+          type: string
+        equipment:
+          type: array
+          items:
+            type: string
+        hiddenFromDiscovery:
+          type: boolean
+    PhotographerSkills:
+      type: object
+      additionalProperties: false
+      required:
+        - schemaVersion
+        - specialties
+        - styles
+        - extras
+        - languages
+        - audiences
+        - completeness
+        - updatedAt
+      properties:
+        schemaVersion:
+          type: integer
+          enum:
+            - 1
+        specialties:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecialtySkill"
+        styles:
+          type: array
+          items:
+            type: string
+        extras:
+          type: array
+          items:
+            type: string
+        languages:
+          type: array
+          items:
+            type: string
+        audiences:
+          type: array
+          items:
+            type: string
+        yearsExperience:
+          type: integer
+          nullable: true
+        completeness:
+          type: integer
+          minimum: 0
+          maximum: 100
+        completenessNext:
+          type: string
+          nullable: true
+          enum:
+            - specialties
+            - levels
+            - evidence
+            - styles
+            - languages
+            - audiences
+            - extras
+            - null
+        completenessNextAfter:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 100
+        updatedAt:
+          type: string
+          format: date-time
+        evidenceRemovedAt:
+          type: string
+          format: date-time
           nullable: true
     RegisterDeviceRequest:
       type: object
@@ -1433,6 +2522,76 @@ components:
           enum:
             - android
             - ios
+    ReorderServicesRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - ids
+      properties:
+        ids:
+          type: array
+          items:
+            $ref: "#/components/schemas/Id"
+    RequestAccountDeletionRequest:
+      type: object
+      additionalProperties: false
+    RequestAccountDeletionResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - restoreUntil
+      properties:
+        status:
+          type: string
+          enum:
+            - deletion_pending
+        restoreUntil:
+          type: string
+    RequestDataExportRequest:
+      type: object
+      additionalProperties: false
+    RequestDataExportResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - status
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        status:
+          type: string
+          enum:
+            - pending
+    RestoreAccountRequest:
+      type: object
+      additionalProperties: false
+    RestoreAccountResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - active
+    SavePhotographerIntroRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        bio:
+          type: string
+          maxLength: 300
+        equipment:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+    SavePhotographerSkillsRequest:
+      type: object
+      additionalProperties: true
     SaveUserContactRequest:
       type: object
       additionalProperties: false
@@ -1447,6 +2606,47 @@ components:
           type: boolean
         allowWhatsApp:
           type: boolean
+    SavedPhotographerItem:
+      type: object
+      additionalProperties: false
+      required:
+        - photographerId
+        - displayName
+        - since
+      properties:
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        userId:
+          $ref: "#/components/schemas/Id"
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        since:
+          type: string
+    SavedPhotographerState:
+      type: object
+      additionalProperties: false
+      required:
+        - saved
+      properties:
+        saved:
+          type: boolean
+    SavedPhotographersPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavedPhotographerItem"
+        next:
+          type: string
+          nullable: true
     ServiceArea:
       type: object
       additionalProperties: false
@@ -1462,6 +2662,110 @@ components:
           type: integer
           minimum: 1
           maximum: 200
+    ServiceList:
+      type: array
+      items:
+        $ref: "#/components/schemas/ServicePackage"
+    ServicePackage:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - photographerId
+        - name
+        - durationMinutes
+        - priceVnd
+        - currency
+        - active
+        - position
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+          minLength: 2
+          maxLength: 60
+        specialtyId:
+          type: string
+          nullable: true
+        durationMinutes:
+          type: integer
+          enum:
+            - 60
+            - 120
+            - 180
+            - 240
+            - 360
+            - 480
+        priceVnd:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+        currency:
+          type: string
+          default: VND
+        photoCount:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 2000
+        editedCount:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 2000
+        deliveryDays:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 90
+        active:
+          type: boolean
+          default: true
+        position:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    SetHiddenFromDiscoveryRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - hidden
+      properties:
+        hidden:
+          type: boolean
+    SetProviderTypeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - individual
+            - studio
+    SetProviderTypeResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - providerType
+      properties:
+        providerType:
+          type: string
+          enum:
+            - individual
+            - artist
+            - studio
     SetRoleRequest:
       type: object
       additionalProperties: false
@@ -1503,6 +2807,46 @@ components:
         changed:
           type: boolean
           description: False when the member already had this role (nothing written).
+    SocialCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - following
+        - savedPhotographers
+        - savedPosts
+      properties:
+        following:
+          type: integer
+          minimum: 0
+        savedPhotographers:
+          type: integer
+          minimum: 0
+        savedPosts:
+          type: integer
+          minimum: 0
+    SpecialtySkill:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - level
+        - evidencePostIds
+      properties:
+        id:
+          type: string
+        level:
+          type: integer
+          enum:
+            - 1
+            - 2
+            - 3
+        years:
+          type: integer
+          nullable: true
+        evidencePostIds:
+          type: array
+          items:
+            type: string
     StaffEmpty:
       type: object
       additionalProperties: false
@@ -1535,6 +2879,88 @@ components:
         - finance
         - support
         - sales
+    StudioAddress:
+      type: object
+      additionalProperties: false
+      required:
+        - line
+        - district
+        - city
+      properties:
+        line:
+          type: string
+          minLength: 5
+          maxLength: 120
+        ward:
+          type: string
+          nullable: true
+          maxLength: 60
+        district:
+          type: string
+          minLength: 2
+          maxLength: 60
+        city:
+          type: string
+          minLength: 2
+          maxLength: 60
+        lat:
+          type: number
+          nullable: true
+          minimum: 8
+          maximum: 24
+        lng:
+          type: number
+          nullable: true
+          minimum: 102
+          maximum: 110
+    SubmitReportRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - targetId
+        - reason
+      properties:
+        type:
+          type: string
+          enum:
+            - user
+            - post
+            - message
+            - event
+        targetId:
+          $ref: "#/components/schemas/Id"
+        reason:
+          type: string
+          enum:
+            - spam
+            - scam
+            - harassment
+            - inappropriate
+            - stolen_photos
+            - impersonation
+            - other
+        details:
+          type: string
+          maxLength: 500
+        chatId:
+          type: string
+        blockUser:
+          type: boolean
+    SubmitReportResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - reportId
+        - duplicate
+        - blocked
+      properties:
+        reportId:
+          type: string
+        duplicate:
+          type: boolean
+        blocked:
+          type: boolean
     TeamPage:
       description: A `Page` of `TeamRow`; the team is small, so `next` is always null.
       type: object
@@ -1584,16 +3010,55 @@ components:
         grantedAt:
           type: string
           format: date-time
+    UpdateServiceRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 60
+        durationMinutes:
+          type: integer
+          enum:
+            - 60
+            - 120
+            - 180
+            - 240
+            - 360
+            - 480
+        priceVnd:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+        photoCount:
+          type: integer
+          minimum: 0
+          maximum: 2000
+        editedCount:
+          type: integer
+          minimum: 0
+          maximum: 2000
+        deliveryDays:
+          type: integer
+          minimum: 0
+          maximum: 90
+        active:
+          type: boolean
+        order:
+          type: integer
+          minimum: 0
+          maximum: 999
     UpdateUserRequest:
       type: object
       additionalProperties: false
-      required:
-        - displayName
       properties:
         displayName:
           type: string
           minLength: 1
           maxLength: 80
+        avatarFileId:
+          $ref: "#/components/schemas/Id"
     UserContact:
       type: object
       additionalProperties: false

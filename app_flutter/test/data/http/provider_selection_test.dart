@@ -84,4 +84,14 @@ void main() {
       expect(c.read(mediaUrlResolverProvider), isA<HttpMediaUrlResolver>());
     },
   );
+
+  test('SelfhostedRepo.accounts is parsed in SELFHOSTED_REPOS', () {
+    final config = BackendConfig.parse(
+      backend: 'selfhosted',
+      baseUrl: 'http://localhost:8787',
+      repos: 'accounts',
+    );
+    expect(config.uses(SelfhostedRepo.accounts), isTrue);
+    expect(config.uses(SelfhostedRepo.users), isFalse);
+  });
 }
