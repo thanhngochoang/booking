@@ -198,7 +198,7 @@ void main() {
     final descFinder = find.text('Hồ nước ngọt tự nhiên lớn nhất Hà Nội với hoàng hôn tuyệt đẹp.');
     final tipsFinder = find.text('Mẹo chụp');
     final mapFinder = find.text('Chỉ đường');
-    final providersFinder = find.text('Thợ nhận chụp ở đây');
+    final providersFinder = find.text('Darter nhận chụp ở đây');
     final offersFinder = find.text('Gói chụp tại điểm');
     final eventsFinder = find.text('Sự kiện ở đây');
     final photosFinder = find.text('Ảnh chụp ở đây');
@@ -629,7 +629,7 @@ void main() {
     );
   });
 
-  testWidgets('a day without providers shows "Chưa có thợ nhận chụp ngày này · Xem ngày khác"', (tester) async {
+  testWidgets('a day without providers shows "Chưa có Darter nhận chụp ngày này · Xem ngày khác"', (tester) async {
     final world = await _makeWorld();
     final fakeSpots = FakeSpotRepository();
 
@@ -665,7 +665,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Chưa có thợ nhận chụp ngày này · Xem ngày khác'), findsOneWidget);
+    expect(find.text('Chưa có Darter nhận chụp ngày này · Xem ngày khác'), findsOneWidget);
     expect(find.text('Xem ngày khác'), findsOneWidget);
   });
 
@@ -701,7 +701,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Bạn là thợ ảnh? Thêm lịch chụp ở điểm này trong Công việc.'),
+      find.text('Bạn là Darter? Thêm lịch chụp ở điểm này trong Công việc.'),
       findsOneWidget,
     );
 
@@ -720,7 +720,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Bạn là thợ ảnh? Thêm lịch chụp ở điểm này trong Công việc.'),
+      find.text('Bạn là Darter? Thêm lịch chụp ở điểm này trong Công việc.'),
       findsNothing,
     );
   });
@@ -759,7 +759,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Điểm này không còn nhận lịch mới'), findsOneWidget);
-    expect(find.text('Thợ nhận chụp ở đây'), findsNothing);
+    expect(find.text('Darter nhận chụp ở đây'), findsNothing);
     expect(find.text('Gói chụp tại điểm'), findsNothing);
   });
 
@@ -896,7 +896,7 @@ void main() {
     await settle(tester);
 
     expect(find.byKey(const Key('spot-providers-error')), findsOneWidget);
-    expect(find.text('Chưa có thợ nhận chụp ngày này · Xem ngày khác'), findsNothing);
+    expect(find.text('Chưa có Darter nhận chụp ngày này · Xem ngày khác'), findsNothing);
     expect(find.byKey(const Key('spot-provider-sched1')), findsNothing);
 
     fakeSpots.openSchedulesError = null;
@@ -962,7 +962,7 @@ void main() {
 
     expect(find.byKey(const Key('spot-providers-skeleton')), findsOneWidget);
     expect(find.byKey(const Key('spot-offers-skeleton')), findsOneWidget);
-    expect(find.text('Chưa có thợ nhận chụp ngày này · Xem ngày khác'), findsNothing);
+    expect(find.text('Chưa có Darter nhận chụp ngày này · Xem ngày khác'), findsNothing);
 
     schedules.complete([_schedule()]);
     offers.complete([_offer()]);
@@ -1427,7 +1427,7 @@ void main() {
       final spots = FakeSpotRepository()..seedSpot(_spot());
       await open(tester, spots);
       expect(find.byKey(const Key('spot-entry')), findsNothing);
-      expect(find.textContaining('Cần vé cho bạn và thợ'), findsNothing);
+      expect(find.textContaining('Cần vé cho bạn và Darter'), findsNothing);
     });
 
     testWidgets('tickets on sale: prices by type, hours, Bán bởi and Mua vé '
@@ -1445,7 +1445,7 @@ void main() {
       expect(find.byKey(const Key('spot-entry-ref')), findsNothing);
       expect(
         tester.getTopLeft(find.byKey(const Key('spot-entry'))).dy,
-        lessThan(tester.getTopLeft(find.text('Thợ nhận chụp ở đây')).dy),
+        lessThan(tester.getTopLeft(find.text('Darter nhận chụp ở đây')).dy),
       );
       await tester.tap(find.byKey(const Key('spot-entry-buy')));
       await tester.pumpAndSettle();
@@ -1499,21 +1499,21 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('spot-provider-sched2')),
-          matching: find.text('Thợ tại điểm · miễn vé'),
+          matching: find.text('Darter tại điểm · miễn vé'),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
           of: find.byKey(const Key('spot-provider-sched3')),
-          matching: find.text('Thợ tại điểm · miễn vé thợ'),
+          matching: find.text('Darter tại điểm · miễn vé Darter'),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
           of: find.byKey(const Key('spot-provider-sched1')),
-          matching: find.text('Cần vé cho bạn và thợ ≈ 140.000₫'),
+          matching: find.text('Cần vé cho bạn và Darter ≈ 140.000₫'),
         ),
         findsOneWidget,
       );
@@ -1533,7 +1533,7 @@ void main() {
         ]);
       await open(tester, spots);
       expect(find.byKey(const Key('spot-provider-resident')), findsNothing);
-      expect(find.text('Cần vé cho bạn và thợ ≈ 140.000₫'), findsOneWidget);
+      expect(find.text('Cần vé cho bạn và Darter ≈ 140.000₫'), findsOneWidget);
     });
 
     for (final b in Brightness.values) {

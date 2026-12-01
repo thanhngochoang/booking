@@ -85,7 +85,7 @@ void main() {
     await pumpBookingRoute(tester, emptyPackages: true);
     await tester.pumpAndSettle();
 
-    expect(find.text('Nhiếp ảnh gia chưa đăng gói'), findsOneWidget);
+    expect(find.text('Darter chưa đăng gói'), findsOneWidget);
     expect(find.text('Đóng'), findsOneWidget);
 
     await tester.tap(find.text('Đóng'));

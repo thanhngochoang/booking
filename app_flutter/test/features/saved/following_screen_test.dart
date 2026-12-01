@@ -23,7 +23,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Header count
-      expect(find.text('2 nhiếp ảnh gia'), findsOneWidget);
+      expect(find.text('2 Darter'), findsOneWidget);
 
       // Rows present
       expect(find.byKey(const Key('following-row-p1')), findsOneWidget);
@@ -161,7 +161,7 @@ void main() {
 
       expect(find.text('Bạn chưa theo dõi ai'), findsOneWidget);
       expect(
-        find.text('Theo dõi nhiếp ảnh gia để thấy bài mới của họ trước.'),
+        find.text('Theo dõi Darter để thấy bài mới của họ trước.'),
         findsOneWidget,
       );
 

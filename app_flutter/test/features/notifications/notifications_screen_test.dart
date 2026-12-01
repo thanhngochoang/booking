@@ -492,16 +492,16 @@ void main() {
   testWidgets('empty state action differs by role', (tester) async {
     final world = await _open(tester);
     expect(find.text('Chưa có thông báo nào'), findsOneWidget);
-    expect(find.text('Khám phá nhiếp ảnh gia'), findsOneWidget);
+    expect(find.text('Khám phá Darter'), findsOneWidget);
     expect(find.text('Mở Công việc'), findsNothing);
-    await tester.tap(find.text('Khám phá nhiếp ảnh gia'));
+    await tester.tap(find.text('Khám phá Darter'));
     await tester.pumpAndSettle();
     expect(find.text('stub /action'), findsOneWidget);
     expect(world.router.routeInformationProvider.value.uri.path, '/action');
 
     final photographer = await _open(tester, role: UserRole.photographer);
     expect(find.text('Mở Công việc'), findsOneWidget);
-    expect(find.text('Khám phá nhiếp ảnh gia'), findsNothing);
+    expect(find.text('Khám phá Darter'), findsNothing);
     await tester.tap(find.text('Mở Công việc'));
     await tester.pumpAndSettle();
     expect(find.text('stub /bookings'), findsOneWidget);
@@ -520,7 +520,7 @@ void main() {
       find.text('Chưa có thông báo nào trong mục Sự kiện'),
       findsOneWidget,
     );
-    expect(find.text('Khám phá nhiếp ảnh gia'), findsNothing);
+    expect(find.text('Khám phá Darter'), findsNothing);
   });
 
   testWidgets('load more appends the next page without duplicates', (

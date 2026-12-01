@@ -1,4 +1,4 @@
-// S06.01-scan: "Quét mã khách" from two hours before the start, the
+// S06.01-scan: "Quét mã Dartor" from two hours before the start, the
 // photographer's ticket line, "Đang chụp" after the scan and "Đã chụp xong"
 // only once it may be used (Decision 14).
 import 'package:material_ui/material_ui.dart';
@@ -74,11 +74,11 @@ AppButton _scanButton(WidgetTester tester) =>
     tester.widget<AppButton>(find.byKey(const Key('work-scan')));
 
 void main() {
-  testWidgets('Quét mã khách is off before start − 2 h with Mở lúc {time}', (
+  testWidgets('Quét mã Dartor is off before start − 2 h with Mở lúc {time}', (
     tester,
   ) async {
     await _pump(tester, [_today('t1')]);
-    expect(find.text('Quét mã khách'), findsOneWidget);
+    expect(find.text('Quét mã Dartor'), findsOneWidget);
     expect(_scanButton(tester).onPressed, isNull);
     expect(find.text('Mở lúc 12:00'), findsOneWidget);
   });
@@ -120,7 +120,7 @@ void main() {
         ),
       ),
     ]);
-    expect(find.textContaining('khách đã mua vé cho bạn'), findsOneWidget);
+    expect(find.textContaining('Dartor đã mua vé cho bạn'), findsOneWidget);
 
     await _pump(tester, [
       _today(
@@ -150,7 +150,7 @@ void main() {
       ..seedEntryEvent('bd', makeEntryEvent());
     await _pump(tester, [_today('t3', spotId: 'bd')], spots: spots);
     expect(
-      find.textContaining('khách tự mua vé tại cổng ≈ 70.000₫'),
+      find.textContaining('Dartor tự mua vé tại cổng ≈ 70.000₫'),
       findsOneWidget,
     );
   });

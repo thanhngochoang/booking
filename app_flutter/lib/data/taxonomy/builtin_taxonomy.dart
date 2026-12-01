@@ -61,7 +61,7 @@ const List<TaxonomyOption> kAudiences = [
   TaxonomyOption('couple', 'Cặp đôi'),
   TaxonomyOption('family_kids', 'Gia đình có bé nhỏ'),
   TaxonomyOption('business', 'Doanh nghiệp'),
-  TaxonomyOption('foreigner', 'Khách nước ngoài'),
+  TaxonomyOption('foreigner', 'Dartor nước ngoài'),
   TaxonomyOption('shy_subjects', 'Người ngại ống kính'),
 ];
 

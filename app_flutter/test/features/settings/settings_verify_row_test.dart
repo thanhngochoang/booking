@@ -218,7 +218,7 @@ void main() {
     expect(
       find.descendant(
         of: row,
-        matching: find.text('Con dấu Studio, tới 30 thợ'),
+        matching: find.text('Con dấu DartHub, tới 30 Darter'),
       ),
       findsOneWidget,
     );

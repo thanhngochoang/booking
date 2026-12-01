@@ -114,7 +114,7 @@ Future<void> _lookUp(WidgetTester tester, String code) async {
 AppButton _submitButton(WidgetTester tester) =>
     tester.widget<AppButton>(_submit);
 
-const _needsIdentity = 'Xác minh danh tính chủ studio trước.';
+const _needsIdentity = 'Xác minh danh tính chủ DartHub trước.';
 
 void main() {
   testWidgets('only a verified studio sees the form; others see '
@@ -124,7 +124,7 @@ void main() {
     expect(find.text('Xác minh doanh nghiệp'), findsOneWidget);
     expect(
       find.text(
-        'Cần cho con dấu Studio, hơn 3 thành viên và tài khoản nhận tiền '
+        'Cần cho con dấu DartHub, hơn 3 thành viên và tài khoản nhận tiền '
         'đứng tên công ty. Không cần để nhận đơn.',
       ),
       findsOneWidget,
@@ -178,7 +178,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('Staff đối chiếu người đại diện với chủ studio đã xác minh'),
+      find.text('Staff đối chiếu người đại diện với chủ DartHub đã xác minh'),
       findsOneWidget,
     );
   });
@@ -333,7 +333,7 @@ void main() {
     await _settle(tester);
     expect(
       find.text(
-        'Chưa được duyệt: Mã số thuế không khớp với danh tính chủ studio.',
+        'Chưa được duyệt: Mã số thuế không khớp với danh tính chủ DartHub.',
       ),
       findsOneWidget,
     );

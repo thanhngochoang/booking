@@ -509,7 +509,7 @@ class _JobPhotographerDetailState extends ConsumerState<JobPhotographerDetail> {
                     Text(
                       isAccepted
                           ? l.jobChosen
-                          : 'Đang chờ khách phản hồi',
+                          : 'Đang chờ Dartor phản hồi',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: isAccepted
                             ? AppColors.success

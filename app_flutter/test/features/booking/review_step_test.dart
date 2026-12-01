@@ -261,7 +261,7 @@ void main() {
     expect(find.byType(EscrowNotice), findsNothing);
     expect(
       find.text(
-        'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.',
+        'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho Darter theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.',
       ),
       findsOneWidget,
     );

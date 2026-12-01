@@ -212,7 +212,7 @@ void main() {
     expect(find.text('Tên hiển thị'), findsOneWidget);
     expect(
       find.text(
-        'Đổi Cá nhân ↔ Studio được trong Cài đặt khi không còn booking đang chạy.',
+        'Đổi Cá nhân ↔ DartHub được trong Cài đặt khi không còn booking đang chạy.',
       ),
       findsOneWidget,
     );
@@ -279,7 +279,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(_key('type-studio'));
     await tester.pumpAndSettle();
-    expect(find.text('Tên studio'), findsOneWidget);
+    expect(find.text('Tên DartHub'), findsOneWidget);
     expect(find.text('Tên hiển thị'), findsNothing);
     expect(tile(tester, 'type-studio').selected, isTrue);
     expect(
@@ -421,7 +421,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nháp cũ'), findsOneWidget);
     expect(tile(tester, 'type-studio').selected, isTrue);
-    expect(find.text('Tên studio'), findsOneWidget);
+    expect(find.text('Tên DartHub'), findsOneWidget);
   });
 
   testWidgets('an artist switching to Studio is asked first; keeping saves '
@@ -436,7 +436,7 @@ void main() {
     await fillAndNext(tester);
     expect(
       find.text(
-        'Đổi sang Studio sẽ bỏ hạng Nhiếp ảnh gia. Giải thưởng vẫn giữ.',
+        'Đổi sang DartHub sẽ bỏ hạng DartKing. Giải thưởng vẫn giữ.',
       ),
       findsOneWidget,
     );
@@ -451,7 +451,7 @@ void main() {
 
     await tester.tap(_key('setup-next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(AppButton, 'Đổi sang Studio'));
+    await tester.tap(find.widgetWithText(AppButton, 'Đổi sang DartHub'));
     await tester.pumpAndSettle();
     expect(w.providerRepo.type, ProviderType.studio);
     expect(find.text('step 2'), findsOneWidget);

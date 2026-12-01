@@ -202,7 +202,7 @@ void main() {
     expect(_inSheet(find.byType(PolicyTable)), findsOneWidget);
     expect(_inSheet(find.byType(MoneyBreakdown)), findsOneWidget);
     expect(_inSheet(find.byType(ReasonPicker)), findsOneWidget);
-    for (final reason in ['Đổi kế hoạch', 'Tìm được thợ khác', 'Lý do khác']) {
+    for (final reason in ['Đổi kế hoạch', 'Tìm được Darter khác', 'Lý do khác']) {
       expect(_inSheet(find.text(reason)), findsOneWidget, reason: reason);
     }
     final keep = _inSheet(find.widgetWithText(AppButton, 'Giữ lịch'));

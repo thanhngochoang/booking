@@ -23,7 +23,7 @@ DisputeOutcome _outcome(
   int percent = 0,
   int refund = 0,
   int release = 1500000,
-  String note = 'Thợ ảnh đã giao bù đủ 40 ảnh nhưng trễ 3 ngày.',
+  String note = 'Darter đã giao bù đủ 40 ảnh nhưng trễ 3 ngày.',
 }) => DisputeOutcome(
   kind: kind,
   refundPercent: percent,
@@ -219,7 +219,7 @@ void main() {
     expect(find.text('Nhắn cho hỗ trợ…'), findsOneWidget);
   });
 
-  testWidgets('provider view of a split outcome reads "Hoàn cho khách '
+  testWidgets('provider view of a split outcome reads "Hoàn cho Dartor '
       '600.000₫" and "Chuyển cho bạn 900.000₫"', (tester) async {
     await _open(
       tester,
@@ -237,7 +237,7 @@ void main() {
     );
     expect(find.text('ĐÃ XỬ LÝ'), findsOneWidget);
     expect(find.text('Chia: hoàn 40%'), findsOneWidget);
-    expect(find.text('Hoàn cho khách'), findsOneWidget);
+    expect(find.text('Hoàn cho Dartor'), findsOneWidget);
     expect(find.text('600.000₫'), findsOneWidget);
     expect(find.text('Chuyển cho bạn'), findsOneWidget);
     expect(find.text('900.000₫'), findsOneWidget);
@@ -263,7 +263,7 @@ void main() {
     expect(find.text('Hoàn cho bạn'), findsOneWidget);
     expect(find.text('Về tài khoản hoặc ví đã thanh toán'), findsOneWidget);
     expect(find.text('Chuyển cho Minh Trí'), findsOneWidget);
-    expect(find.text('Hoàn cho khách'), findsNothing);
+    expect(find.text('Hoàn cho Dartor'), findsNothing);
   });
 
   testWidgets('S18.02 shows "Chọn tài khoản nhận hoàn" while the dispute '
@@ -403,7 +403,7 @@ void main() {
     expect(find.text('Ghi chú của hỗ trợ: Đã đủ ảnh.'), findsOneWidget);
   });
 
-  testWidgets('messages are labelled Hỗ trợ / "{name} · nhiếp ảnh gia" / mine '
+  testWidgets('messages are labelled Hỗ trợ / "{name} · Darter" / mine '
       'unlabelled', (tester) async {
     await _open(tester, disputes: [fixtureDispute(_id)]);
     await _scrollTo(tester, find.byKey(const Key('bubble-m3')));
@@ -415,17 +415,17 @@ void main() {
     expect(bubble('m1').senderName, isNull);
     expect(bubble('m2').mine, isFalse);
     expect(bubble('m2').senderName, 'Hỗ trợ');
-    expect(bubble('m3').senderName, 'Minh Trí · nhiếp ảnh gia');
+    expect(bubble('m3').senderName, 'Minh Trí · Darter');
     expect(find.text('Trao đổi'), findsOneWidget);
   });
 
-  testWidgets('the provider sees the customer labelled "{name} · khách"; a '
+  testWidgets('the provider sees the customer labelled "{name} · Dartor"; a '
       'ticket host is "{name} · chủ sự kiện"', (tester) async {
     await _open(tester, uid: 'p1', disputes: [fixtureDispute(_id)]);
     await _scrollTo(tester, find.byKey(const Key('bubble-m3')));
     ChatBubble bubble(String id) =>
         tester.widget<ChatBubble>(find.byKey(Key('bubble-$id')));
-    expect(bubble('m1').senderName, 'Lan · khách');
+    expect(bubble('m1').senderName, 'Lan · Dartor');
     expect(bubble('m3').mine, isTrue);
     expect(bubble('m3').senderName, isNull);
 

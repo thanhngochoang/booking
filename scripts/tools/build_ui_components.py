@@ -170,7 +170,7 @@ tile('signatureloader', 'SignatureLoader · sóng tròn',
      '<div class="meta">Loader không có skeleton. Giảm chuyển động: lá khẩu mở, một vòng tĩnh, không sóng.</div>')
 tile('signatureloader-vib', 'SignatureLoader · sóng rung',
      'SignatureLoader(wave: LoaderWave.vibration)',
-     'Chờ một bên khác: cổng thanh toán (S04.04), nhiếp ảnh gia trả lời (S13.03).',
+     'Chờ một bên khác: cổng thanh toán (S04.04), Darter trả lời (S13.03).',
      f'<div class="row3"><figure>{loader("vibration",label="Đang chờ")}screen 150</figure><figure>{loader("vibration","sm",label="Đang chờ")}block 96</figure></div>',
      '<div class="meta">Không hiện cùng sóng tròn. Màu sóng: cyan và hồng của dải logo.</div>')
 tile('asyncview', 'AsyncView · DotRingLoader',
@@ -214,15 +214,15 @@ tile('stattile', 'StatTile', 'StatTile({required String value, required String l
      f'<div class="row" style="gap:8px">' + ''.join(f'<div class="kpi" style="gap:6px">{sk("70%","20px")}{sk("80%","9px")}</div>' for _ in range(3)) + '</div>')
 tile('verdictpad', 'VerdictPad · VerdictLevel',
      'VerdictPad({required VerdictKind? kind, required int hits, required onChanged(kind, hits), compact = false, enabled = true, String? subject}) · VerdictLevel({kind, hits, label, onReset}) · verdictLevelLabel(l10n, kind, hits)',
-     'S05.05 (khối thợ và khối studio dùng compact)',
+     'S05.05 (khối Darter và khối DartHub dùng compact)',
      '<div class="vpad" role="group" aria-label="Đánh giá buổi chụp"><div class="vbtn t on" role="slider" aria-label="Ném cà chua, 7 trên 10"><span class="hit">×7</span><svg><use href="#i-tomato"/></svg>Hài lòng</div><div class="vbtn b" role="slider" aria-label="Ném gạch, 0 trên 10"><svg><use href="#i-brick"/></svg>Chưa hài lòng</div></div>'
      '<div class="vlvl"><div class="sec"><b style="font-family:var(--body);font-size:13px">Rất hài lòng</b><span>Làm lại</span></div><div class="vtrack"><i style="width:91%"></i></div><span class="meta x">Chạm tiếp để tăng mức độ, tối đa 10</span></div>'
-     '<div class="vpad cp"><div class="vbtn t" role="slider" aria-label="Ném cà chua cho studio, 0 trên 10"><svg><use href="#i-tomato"/></svg>Hài lòng</div><div class="vbtn b on" role="slider" aria-label="Ném gạch cho studio, 2 trên 10"><span class="hit">×2</span><svg><use href="#i-brick"/></svg>Chưa hài lòng</div></div>'
+     '<div class="vpad cp"><div class="vbtn t" role="slider" aria-label="Ném cà chua cho DartHub, 0 trên 10"><svg><use href="#i-tomato"/></svg>Hài lòng</div><div class="vbtn b on" role="slider" aria-label="Ném gạch cho DartHub, 2 trên 10"><span class="hit">×2</span><svg><use href="#i-brick"/></svg>Chưa hài lòng</div></div>'
      '<div class="vlvl"><div class="sec"><b style="font-family:var(--body);font-size:13px">Hơi tiếc</b><span>Làm lại</span></div><div class="vtrack b"><i style="width:58%"></i></div></div>',
      '<div class="meta">Không có skeleton: pad là điều khiển, không tải dữ liệu. Chạm: phe mới ×1, chạm tiếp +1, tối đa 10; đổi phe về ×1. Một cú nảy mỗi lần chạm, không hiệu ứng lặp.</div>')
 tile('verdictbadge', 'VerdictBadge · TomatoRatioBar · MetaLine · VerdictIcon',
      'VerdictBadge({kind, hits}) · TomatoRatioBar({tomatoCount, brickCount}) · MetaLine(List<MetaPart>, {style, maxLines = 1}) · MetaPart.text(s) | MetaPart.tomato(pct) · VerdictIcon(kind, {size = 16, color})',
-     'S03.01 (tab Đánh giá, thẻ thợ, hàng kết quả), S02.01, S02.02, S02.06, S12.02, S15.03',
+     'S03.01 (tab Đánh giá, thẻ Darter, hàng kết quả), S02.01, S02.02, S02.06, S12.02, S15.03',
      '<div class="row" style="gap:12px"><b class="tn tm l" style="font-family:var(--display);font-size:26px;font-weight:600"><svg style="width:24px;height:24px"><use href="#i-tomato"/></svg>97%</b><div class="grow"><div class="vratio" role="img" aria-label="56 cà chua, 2 gạch"><i style="flex:56"></i><i style="flex:2"></i></div><div class="meta tn" style="margin-top:5px">56 cà chua · 2 gạch · 58 đánh giá</div></div></div>'
      '<div class="row" style="gap:8px"><span class="vbdg t"><svg><use href="#i-tomato"/></svg>×10</span><span class="vbdg b"><svg><use href="#i-brick"/></svg>×3</span></div>'
      '<div class="meta">Chân dung · Quận 3 · <span class="tm"><svg><use href="#i-tomato"/></svg>97%</span> · 112 buổi</div>',
@@ -237,10 +237,10 @@ tile('identity', 'AppAvatar · VerifiedMark · ReasonChips', 'AppAvatar({url, na
      '<div class="row"><span class="av m"></span><b>Minh Trí</b> <span class="vf" role="img" aria-label="Đã xác minh"><svg><use href="#i-check"/></svg></span></div><div class="row" style="flex-wrap:wrap;gap:6px"><span class="chip">Chuyên chân dung</span><span class="chip">Cách 1,2 km</span></div>',
      f'<div class="row">{skc(40)}{sk("90px")}</div><div class="row" style="gap:6px">{sk("96px","26px","999px")}{sk("80px","26px","999px")}</div>')
 tile('providermarks', 'ProviderMark · ProviderTag · ProviderName',
-     'ProviderMark(kind: verified | artist | studio, {size}) · ProviderTag({type, awards, district, showAwards}) · ProviderName(name, {mark, style}) · providerMarkOf({type, verified})',
+     'ProviderMark(kind: verified | artist | DartHub, {size}) · ProviderTag({type, awards, district, showAwards}) · ProviderName(name, {mark, style}) · providerMarkOf({type, verified})',
      'S02.01, S02.06, S03.01, S08.01',
-     '<div class="row" style="gap:10px;margin-bottom:8px;flex-wrap:wrap"><span><b style="font-family:var(--display);font-size:16px">Minh Trí</b><span class="vf" role="img" aria-label="Đã xác minh"><svg><use href="#i-check"/></svg></span></span><span><b style="font-family:var(--display);font-size:16px">Hoàng Vũ</b><span class="vf gold" role="img" aria-label="Nhiếp ảnh gia đã duyệt"><svg><use href="#i-check"/></svg></span></span><span><b style="font-family:var(--display);font-size:16px">Studio Mây</b><span class="vfs" role="img" aria-label="Studio đã xác minh"><svg><use href="#i-seal"/></svg></span></span></div>'
-     '<div class="row" style="gap:6px;flex-wrap:wrap"><span class="ptag nag"><svg><use href="#i-award"/></svg>Nhiếp ảnh gia · 7 giải</span><span class="ptag"><svg><use href="#i-brief"/></svg>Studio · Hoàn Kiếm</span></div>',
+     '<div class="row" style="gap:10px;margin-bottom:8px;flex-wrap:wrap"><span><b style="font-family:var(--display);font-size:16px">Minh Trí</b><span class="vf" role="img" aria-label="Đã xác minh"><svg><use href="#i-check"/></svg></span></span><span><b style="font-family:var(--display);font-size:16px">Hoàng Vũ</b><span class="vf gold" role="img" aria-label="DartKing đã duyệt"><svg><use href="#i-check"/></svg></span></span><span><b style="font-family:var(--display);font-size:16px">Studio Mây</b><span class="vfs" role="img" aria-label="DartHub đã xác minh"><svg><use href="#i-seal"/></svg></span></span></div>'
+     '<div class="row" style="gap:6px;flex-wrap:wrap"><span class="ptag nag"><svg><use href="#i-award"/></svg>DartKing · 7 giải</span><span class="ptag"><svg><use href="#i-brief"/></svg>DartHub · Hoàn Kiếm</span></div>',
      '<div class="meta">Không có skeleton (không phụ thuộc dữ liệu).</div>')
 tile('albums', 'AlbumTile · PortfolioViewToggle',
      'AlbumTile({title, photoCount, coverUrl, featured = false, dimmedNote, onTap}) · AlbumTile.skeleton({featured}) · PortfolioViewToggle({value: PortfolioView, onChanged})',
@@ -260,7 +260,7 @@ tile('postpicker', 'PostPickerGrid',
 tile('badges', 'BadgeChip · BadgeRow · BadgeTile',
      'BadgeChip({required BadgeView badge, onTap}) · BadgeRow({required List<BadgeView> badges, max = 3, onSeeAll}) · BadgeTile({required BadgeView badge, progress, isNew = false, onTap})',
      'S02.02, S03.01, S02.06, S03.02, S09.01',
-     '<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px"><span class="bdg"><i><svg><use href="#i-star"/></svg></i>Được đánh giá cao</span><span class="bdg"><i><svg><use href="#i-check"/></svg></i>Phản hồi nhanh</span><span class="chip" style="font-size:11px">Tất cả</span></div><div class="card" style="flex-direction:column;align-items:stretch;gap:8px;padding:12px"><div class="row" style="justify-content:space-between"><div class="ic" style="width:36px;height:36px;border-radius:50%;background:var(--cta);color:#fff"><svg style="width:20px;height:20px"><use href="#i-star"/></svg></div><span class="badge b-ok" style="font-size:9.5px;padding:2px 6px">MỚI</span></div><b style="font-size:13px">Được đánh giá cao</b><span class="meta" style="font-size:11px">Nhận tối thiểu 10 đánh giá 5 sao từ khách hàng</span><div class="cbar" style="margin-top:4px"><i style="width:70%"></i></div><span class="meta tn" style="font-size:10.5px">7 / 10 đánh giá</span></div>',
+     '<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px"><span class="bdg"><i><svg><use href="#i-star"/></svg></i>Được đánh giá cao</span><span class="bdg"><i><svg><use href="#i-check"/></svg></i>Phản hồi nhanh</span><span class="chip" style="font-size:11px">Tất cả</span></div><div class="card" style="flex-direction:column;align-items:stretch;gap:8px;padding:12px"><div class="row" style="justify-content:space-between"><div class="ic" style="width:36px;height:36px;border-radius:50%;background:var(--cta);color:#fff"><svg style="width:20px;height:20px"><use href="#i-star"/></svg></div><span class="badge b-ok" style="font-size:9.5px;padding:2px 6px">MỚI</span></div><b style="font-size:13px">Được đánh giá cao</b><span class="meta" style="font-size:11px">Nhận tối thiểu 10 đánh giá 5 sao từ Dartor</span><div class="cbar" style="margin-top:4px"><i style="width:70%"></i></div><span class="meta tn" style="font-size:10.5px">7 / 10 đánh giá</span></div>',
      f'<div class="row" style="gap:6px;margin-bottom:10px">{sk("120px","24px","999px")}{sk("100px","24px","999px")}{sk("50px","24px","999px")}</div><div class="card" style="flex-direction:column;align-items:stretch;gap:8px;padding:12px"><div class="row" style="justify-content:space-between">{skc(36)}{sk("40px","18px","4px")}</div>{sk("70%","14px")}{sk("90%","11px")}{sk("100%","6px","3px")}{sk("50px","10px")}</div>')
 
 tile('awards', 'AwardChip · AwardRow',
@@ -272,7 +272,7 @@ tile('awards', 'AwardChip · AwardRow',
 tile('earningrow', 'EarningRow',
      'EarningRow({required title, required meta, required amount, required amountLabel, required badge, note, noteIcon, onTap}) · EarningRow.skeleton()',
      'S06.05',
-     '<div class="card"><div class="t"><b>Lan Anh · Chân dung 2h</b><span class="meta">T7 12/10</span></div><div style="text-align:right"><b class="tn" style="font-size:13px">450K</b><div style="margin-top:3px"><span class="badge b-pen">Đang giữ</span></div></div></div><div class="card" style="flex-direction:column;align-items:stretch;gap:4px"><div class="row"><div class="t"><b>Thu Hà · Kỷ yếu</b><span class="meta">T5 10/10</span></div><div style="text-align:right"><b class="tn" style="font-size:13px">900K</b><div style="margin-top:3px"><span class="badge b-bad">Đang khiếu nại</span></div></div></div><span class="meta">Lý do: Khách đã báo vấn đề, đang chờ xử lý</span></div>',
+     '<div class="card"><div class="t"><b>Lan Anh · Chân dung 2h</b><span class="meta">T7 12/10</span></div><div style="text-align:right"><b class="tn" style="font-size:13px">450K</b><div style="margin-top:3px"><span class="badge b-pen">Đang giữ</span></div></div></div><div class="card" style="flex-direction:column;align-items:stretch;gap:4px"><div class="row"><div class="t"><b>Thu Hà · Kỷ yếu</b><span class="meta">T5 10/10</span></div><div style="text-align:right"><b class="tn" style="font-size:13px">900K</b><div style="margin-top:3px"><span class="badge b-bad">Đang khiếu nại</span></div></div></div><span class="meta">Lý do: Dartor đã báo vấn đề, đang chờ xử lý</span></div>',
      f'<div class="card"><div class="t" style="display:flex;flex-direction:column;gap:6px">{sk("70%","13px")}{sk("30%","10px")}</div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">{sk("40px","14px")}{sk("64px","18px")}</div></div>')
 
 # --- Controls --------------------------------------------------------------------------------------
@@ -303,7 +303,7 @@ tile('contactdial', 'ContactDial', 'ContactDial({access, channels, onSelected, s
 
 # --- Money and decisions -------------------------------------------------------------------------------
 tile('escrownotice', 'EscrowNotice', 'EscrowNotice({required String text})', 'S04.03, S05.02, S11.03, S11.04, S06.05, S13.01, S13.07',
-     '<div class="esc"><svg><use href="#i-lock"/></svg><span>Tiền cọc được giữ an toàn trên ứng dụng và chỉ chuyển cho nhiếp ảnh gia sau khi buổi chụp hoàn thành.</span></div>',
+     '<div class="esc"><svg><use href="#i-lock"/></svg><span>Tiền cọc được giữ an toàn trên ứng dụng và chỉ chuyển cho Darter sau khi buổi chụp hoàn thành.</span></div>',
      f'<div class="esc">{skc(16)}<div class="grow" style="display:flex;flex-direction:column;gap:5px">{sk("100%","10px")}{sk("70%","10px")}</div></div>')
 tile('moneybreakdown', 'MoneyBreakdown', 'MoneyBreakdown({required List<MoneyLine> lines}) · MoneyLine(label, vnd, style: normal|strong|muted)', 'S04.03, S11.03, S06.05, S13.08',
      '<div style="font-size:12.5px;display:flex;flex-direction:column;gap:4px"><div class="row"><span class="grow">Gói Chân dung 2 giờ</span><span class="tn">1.500.000₫</span></div><div class="row"><b class="grow">Đặt cọc hôm nay (30%)</b><b class="tn">450.000₫</b></div><div class="row meta x"><span class="grow">Còn lại trả tại buổi chụp</span><span class="tn">1.050.000₫</span></div></div>',
@@ -312,7 +312,7 @@ tile('policytable', 'PolicyTable', 'PolicyTable({required List<PolicyRow> rows, 
      '<div style="display:flex;flex-direction:column;gap:6px;font-size:12px"><div class="opt on" style="padding:8px 12px"><span class="grow">Trước 12/10 15:30 hơn 48 giờ</span><b>Hoàn 100%</b></div><div class="opt" style="padding:8px 12px"><span class="grow">Trong 24–48 giờ</span><b>Hoàn 50%</b></div><div class="opt" style="padding:8px 12px"><span class="grow">Dưới 24 giờ</span><b>Không hoàn</b></div></div>',
      ''.join(f'<div class="opt" style="padding:8px 12px">{sk("60%")}<span class="grow"></span>{sk("64px")}</div>' for _ in range(3)))
 tile('reasonpicker', 'ReasonPicker', 'ReasonPicker({reasons, selected, onSelected, style = chips|radio, otherLabel, onOtherText, otherMinLength, otherMaxLength})', 'S05.03, S06.03, S13.08',
-     '<div class="chips" style="flex-wrap:wrap"><span class="chip on">Đổi kế hoạch</span><span class="chip">Tìm được thợ khác</span><span class="chip">Lý do khác</span></div><div class="opt on"><span class="rd"></span><span class="grow">Kín lịch hôm đó</span></div><div class="opt"><span class="rd"></span><span class="grow">Ngoài khu vực phục vụ</span></div>',
+     '<div class="chips" style="flex-wrap:wrap"><span class="chip on">Đổi kế hoạch</span><span class="chip">Tìm được Darter khác</span><span class="chip">Lý do khác</span></div><div class="opt on"><span class="rd"></span><span class="grow">Kín lịch hôm đó</span></div><div class="opt"><span class="rd"></span><span class="grow">Ngoài khu vực phục vụ</span></div>',
      '<div class="meta">Danh sách lý do cố định trong app: không có skeleton.</div>')
 tile('providerpicker', 'ProviderPicker', 'ProviderPicker({required PaymentProviderCode value, required onChanged})', 'S04.03, S04.04, S11.03',
      '<div class="row" style="gap:6px"><div class="btn out sm" style="border-color:var(--accent);color:var(--accent)">MoMo</div><div class="btn out sm">VNPay</div></div>',
@@ -338,13 +338,13 @@ tile('memberrow', 'MemberRow',
      ''.join(f'<div class="irow2">{skc(40)}<div class="grow" style="display:flex;flex-direction:column;gap:6px">{sk("50%")}{sk("70%","10px")}</div></div>' for _ in range(2)))
 tile('memberstrip', 'MemberStrip',
      'MemberStrip({required List<MemberStripItem> members, required int total, required String label, onTap}) · MemberStripItem({id, name, avatarUrl, int? tomatoPct}) · MemberStrip.skeleton()',
-     'S03.01 (studio)',
+     'S03.01 (DartHub)',
      '<div class="mems" role="list" aria-label="Thành viên Studio Mây"><div role="listitem"><span class="av m"></span><b>Minh Trí</b><span class="tm"><svg><use href="#i-tomato"/></svg>97%</span></div><div role="listitem"><span class="av m" style="background:var(--p5)"></span><b>Hồng Nhung</b><span class="tm"><svg><use href="#i-tomato"/></svg>91%</span></div><div role="listitem"><span class="av m" style="background:var(--p6)"></span><b>Quốc Bảo</b><span class="tm"><svg><use href="#i-tomato"/></svg>89%</span></div><div role="listitem"><span class="av m" style="background:var(--p4)"></span><b>Khánh Linh</b><span class="tm"><svg><use href="#i-tomato"/></svg>92%</span></div><div role="listitem" aria-label="và 2 thành viên khác"><span class="more">+2</span></div></div>',
      '<div class="mems">' + ''.join(f'<div>{skc(40)}{sk("44px","10px")}</div>' for _ in range(4)) + '</div>')
 tile('assigneecard', 'AssigneeCard',
      'AssigneeCard({required AssigneeSummary summary, required String studioName, required onViewProfile, String? changeLabel, VoidCallback? onChange}) · AssigneeSummary({id, name, avatarUrl, verified, int? tomatoPct, shoots}) · AssigneeCard.skeleton()',
-     'S05.02 (booking studio)',
-     '<div class="card" style="flex-direction:column;align-items:stretch;gap:10px"><div class="row"><span class="av m"></span><div class="grow"><b style="font-size:13.5px">Minh Trí</b> <span class="vf" role="img" aria-label="Đã xác minh"><span class="ms">check</span></span><div class="meta"><span class="tm"><svg><use href="#i-tomato"/></svg>97%</span> · 112 buổi · thợ của Studio Mây</div></div><div class="btn out xs" style="align-self:center">Xem hồ sơ</div></div><div class="btn out sm">Xin đổi thợ (1 lần)</div></div><div class="card" style="flex-direction:column;align-items:stretch;gap:10px"><div class="row"><span class="av m" style="background:var(--p5)"></span><div class="grow"><b style="font-size:13.5px">Minh Trí</b><div class="meta"><span class="tm"><svg><use href="#i-tomato"/></svg>97%</span> · 112 buổi · thợ của Studio Mây</div></div><div class="btn out xs" style="align-self:center">Xem hồ sơ</div></div><div class="btn out sm" aria-disabled="true" style="opacity:.5">Đã xin đổi · chờ studio</div></div>',
+     'S05.02 (booking DartHub)',
+     '<div class="card" style="flex-direction:column;align-items:stretch;gap:10px"><div class="row"><span class="av m"></span><div class="grow"><b style="font-size:13.5px">Minh Trí</b> <span class="vf" role="img" aria-label="Đã xác minh"><span class="ms">check</span></span><div class="meta"><span class="tm"><svg><use href="#i-tomato"/></svg>97%</span> · 112 buổi · Darter của Studio Mây</div></div><div class="btn out xs" style="align-self:center">Xem hồ sơ</div></div><div class="btn out sm">Xin đổi Darter (1 lần)</div></div><div class="card" style="flex-direction:column;align-items:stretch;gap:10px"><div class="row"><span class="av m" style="background:var(--p5)"></span><div class="grow"><b style="font-size:13.5px">Minh Trí</b><div class="meta"><span class="tm"><svg><use href="#i-tomato"/></svg>97%</span> · 112 buổi · Darter của Studio Mây</div></div><div class="btn out xs" style="align-self:center">Xem hồ sơ</div></div><div class="btn out sm" aria-disabled="true" style="opacity:.5">Đã xin đổi · chờ DartHub</div></div>',
      f'<div class="card" style="align-items:center">{skc(48)}<div class="grow" style="display:flex;flex-direction:column;gap:6px">{sk("40%")}{sk("80%","10px")}</div></div>')
 tile('notificationrow', 'NotificationRow',
      'NotificationRow({required NotificationRowData item, required VoidCallback onTap, required VoidCallback onMarkRead, VoidCallback? onMuteKind}) · NotificationRowData({id, required IconData icon, NotificationTone tone = neutral, title, body, timeLabel, unread, thumbUrl, groupAvatars}) · NotificationTone { neutral, success, action, danger, muted }',
@@ -374,7 +374,7 @@ tile('mappreview', 'MapPreview', 'MapPreview({required List<MapPin> pins, double
 
 # --- States ---------------------------------------------------------------------------------------------
 tile('states', 'EmptyState · ErrorState · OfflineBanner', 'EmptyState({title, body, action}) · ErrorState({message, onRetry}) · OfflineBanner()', 'Mọi màn có dữ liệu',
-     '<div class="toast" style="font-size:11.5px">Đang xem dữ liệu đã lưu</div><div class="empty" style="padding:6px"><div class="ill ph p4" style="border-radius:50%;width:64px;height:64px"></div><b>Chưa có buổi chụp sắp tới</b><div class="btn pri sm" style="flex:none;padding:0 18px">Tìm nhiếp ảnh gia</div></div>',
+     '<div class="toast" style="font-size:11.5px">Đang xem dữ liệu đã lưu</div><div class="empty" style="padding:6px"><div class="ill ph p4" style="border-radius:50%;width:64px;height:64px"></div><b>Chưa có buổi chụp sắp tới</b><div class="btn pri sm" style="flex:none;padding:0 18px">Tìm Darter</div></div>',
      '<div class="meta">Trạng thái kết quả, không có skeleton.</div>')
 
 WIDE = []  # (anchor, name, html) sections after the tiles
@@ -394,7 +394,7 @@ WIDE.append(('icons', 'Icons · Material Symbols Rounded', f'''<div class="api">
       <div class="igrid">{_cells}</div>
       <div class="row3" style="margin-top:6px"><figure><span class="ms" style="font-size:20px">home</span>20 · sm</figure><figure><span class="ms" style="font-size:24px">home</span>24 · md</figure><figure><span class="ms" style="font-size:28px">home</span>28 · lg</figure><figure><span class="ms on" style="font-size:24px;color:var(--accent)">home</span>FILL 1 · đang chọn</figure><figure><span class="ms" style="font-size:24px;color:var(--ink-3)">home</span>tab chưa chọn</figure></div>'''))
 WIDE.append(('mau', 'Màu · quy tắc 60-30-10', f'''<div class="api">AppColors · CtaSurface · 4 màu thương hiệu, nhấn chỉ ở 10%</div>
-      <div class="use">60% nền và bề mặt, 30% kính trung tính, chữ phụ, đường kẻ (không màu), 10% màu nhấn: nút chính cam (chữ xanh rừng 003300), tab đang chọn, mục đang chọn, link, tiến trình bằng xanh ngọc (tối) hoặc olive (sáng). Loader dùng xanh ngọc và cam. Màu trạng thái và vàng của dấu NAG/giải thưởng ngoài quy tắc.</div>
+      <div class="use">60% nền và bề mặt, 30% kính trung tính, chữ phụ, đường kẻ (không màu), 10% màu nhấn: nút chính cam (chữ xanh rừng 003300), tab đang chọn, mục đang chọn, link, tiến trình bằng xanh ngọc (tối) hoặc olive (sáng). Loader dùng xanh ngọc và cam. Màu trạng thái và vàng của dấu DartKing/giải thưởng ngoài quy tắc.</div>
       <div class="split" aria-label="Tỉ lệ 60-30-10 tối"><div style="flex:60;background:#031A0D;color:#F7F7F7">60% nền · surface</div><div style="flex:30;background:#2A2833;color:#D6D6D6">30% trung tính</div><div style="flex:10;background:#00CC99;color:#003300">10%</div></div>
       <div class="split" aria-label="Tỉ lệ 60-30-10 sáng" style="margin-top:6px"><div style="flex:60;background:#F7F6F2;color:#313131">60% nền · surface</div><div style="flex:30;background:#EDE9E3;color:#313131">30% trung tính</div><div style="flex:10;background:#597931;color:#fff">10%</div></div>
       <h4 style="font-size:12px;color:var(--ink-3);margin-top:6px">60% · tối</h4>
@@ -432,7 +432,7 @@ page = f'''<!-- Gallery shared component của app "Cộng đồng nhiếp ảnh
 {SPRITE}
 <div class="gwrap">
   <div class="top">
-    <div class="eyebrow">Cộng đồng nhiếp ảnh gia · shared component · theme dark aurora</div>
+    <div class="eyebrow">DartNow · shared component · theme dark aurora</div>
     <div class="tog" role="group" aria-label="Chế độ giao diện"><button id="t-dark" aria-pressed="true" type="button">Tối</button><button id="t-light" aria-pressed="false" type="button">Sáng</button></div>
   </div>
   <h1>Component <span class="gt">dùng chung</span></h1>

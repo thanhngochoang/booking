@@ -36,7 +36,7 @@ void main() {
     repo.notifyJob('');
     await tester.pumpAndSettle();
 
-    expect(find.text('Chưa tìm được thợ ưng ý? Đăng việc để thợ ảnh báo giá cho bạn'), findsOneWidget);
+    expect(find.text('Chưa tìm được Darter ưng ý? Đăng việc để Darter báo giá cho bạn'), findsOneWidget);
     expect(find.text('Đăng việc'), findsOneWidget);
   });
 

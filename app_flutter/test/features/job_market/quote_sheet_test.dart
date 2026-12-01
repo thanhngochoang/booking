@@ -30,7 +30,7 @@ void main() {
     return Job(
       id: id,
       customerId: 'c1',
-      customer: const JobCustomer(name: 'Khách'),
+      customer: const JobCustomer(name: 'Dartor'),
       specialtyId: 'graduation',
       title: 'Chụp kỷ yếu tốt nghiệp',
       description: 'Mô tả kỷ yếu',
@@ -121,13 +121,13 @@ void main() {
     await tester.pumpWidget(buildTestWidget(repo: repo, job: job));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Mốc 1 sau buổi chụp 0₫ · Mốc 2 khi khách duyệt ảnh 0₫'), findsOneWidget);
+    expect(find.textContaining('Mốc 1 sau buổi chụp 0₫ · Mốc 2 khi Dartor duyệt ảnh 0₫'), findsOneWidget);
 
     final priceField = find.widgetWithText(TextField, 'Giá báo · bắt buộc');
     await tester.enterText(priceField, '3000000');
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Mốc 1 sau buổi chụp 1.500.000₫ · Mốc 2 khi khách duyệt ảnh 1.500.000₫'), findsOneWidget);
+    expect(find.textContaining('Mốc 1 sau buổi chụp 1.500.000₫ · Mốc 2 khi Dartor duyệt ảnh 1.500.000₫'), findsOneWidget);
   });
 
   testWidgets('Dựa trên gói fills price, edited count and delivery days', (tester) async {
@@ -220,7 +220,7 @@ void main() {
       photographerId: 'p1',
       customerId: 'c1',
       jobTitle: job.title,
-      photographer: const QuoteProvider(name: 'Thợ p1', providerType: ProviderType.individual),
+      photographer: const QuoteProvider(name: 'Darter p1', providerType: ProviderType.individual),
       terms: const QuoteTerms(
         price: 2800000,
         durationMinutes: 120,

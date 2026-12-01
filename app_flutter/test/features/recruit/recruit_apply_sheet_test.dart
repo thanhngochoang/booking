@@ -105,11 +105,11 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining('Studio trả trực tiếp cho bạn ngoài ứng dụng'),
+      find.textContaining('DartHub trả trực tiếp cho bạn ngoài ứng dụng'),
       findsOneWidget,
     );
     expect(
-      find.textContaining('Bạn không chào trực tiếp khách'),
+      find.textContaining('Bạn không chào trực tiếp Dartor'),
       findsOneWidget,
     );
     expect(
@@ -130,7 +130,7 @@ void main() {
     expect(find.text('Tôi đồng ý điều khoản cộng tác'), findsNothing);
     expect(
       find.text(
-        'Được nhận thì bạn vào Studio Cúc như thành viên (mỗi thợ ở một studio).',
+        'Được nhận thì bạn vào Studio Cúc như thành viên (mỗi Darter ở một DartHub).',
       ),
       findsOneWidget,
     );
@@ -194,7 +194,7 @@ void main() {
     await _submit(tester);
     expect(
       find.text(
-        'Bạn đang có 10 ứng tuyển chờ trả lời. Chờ studio trả lời hoặc rút bớt.',
+        'Bạn đang có 10 ứng tuyển chờ trả lời. Chờ DartHub trả lời hoặc rút bớt.',
       ),
       findsOneWidget,
     );

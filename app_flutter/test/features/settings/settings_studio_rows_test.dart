@@ -165,7 +165,7 @@ Finder _in(String key, String text) =>
     find.descendant(of: _key(key), matching: find.text(text));
 
 void main() {
-  testWidgets('a studio sees Thành viên studio with {n}/{max} thợ', (
+  testWidgets('a DartHub sees Thành viên DartHub with {n}/{max} Darter', (
     tester,
   ) async {
     await _open(
@@ -189,8 +189,8 @@ void main() {
         );
       },
     );
-    expect(_in('settings-studio-members', 'Thành viên studio'), findsOneWidget);
-    expect(_in('settings-studio-members', '6/30 thợ'), findsOneWidget);
+    expect(_in('settings-studio-members', 'Thành viên DartHub'), findsOneWidget);
+    expect(_in('settings-studio-members', '6/30 Darter'), findsOneWidget);
     expect(_key('settings-my-studio'), findsNothing);
     await tester.tap(_key('settings-studio-members'));
     await tester.pumpAndSettle();
@@ -210,10 +210,10 @@ void main() {
           studios.seedRelation(makeRelation(studioId: uid, memberId: 'x')),
     );
     expect(
-      _in('settings-studio-members', 'Mời thợ, giao việc cho thành viên'),
+      _in('settings-studio-members', 'Mời Darter, giao việc cho thành viên'),
       findsOneWidget,
     );
-    expect(_in('settings-studio-members', '1/3 thợ'), findsNothing);
+    expect(_in('settings-studio-members', '1/3 Darter'), findsNothing);
     intro.add(
       const PhotographerIntro(
         businessVerified: true,
@@ -221,23 +221,23 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(_in('settings-studio-members', '1/30 thợ'), findsOneWidget);
+    expect(_in('settings-studio-members', '1/30 Darter'), findsOneWidget);
   });
 
   testWidgets('an unverified studio counts against 3', (tester) async {
     await _open(tester, type: ProviderType.studio);
-    expect(_in('settings-studio-members', '0/3 thợ'), findsOneWidget);
+    expect(_in('settings-studio-members', '0/3 Darter'), findsOneWidget);
   });
 
-  testWidgets('a photographer sees Studio của tôi with the studio name or '
-      'Chưa ở studio nào', (tester) async {
+  testWidgets('a photographer sees DartHub của tôi with the DartHub name or '
+      'Chưa ở DartHub nào', (tester) async {
     await _open(
       tester,
       seed: (studios, uid) => studios.seedRelation(
         makeRelation(studioId: 'may', studioName: 'Studio Mây', memberId: uid),
       ),
     );
-    expect(_in('settings-my-studio', 'Studio của tôi'), findsOneWidget);
+    expect(_in('settings-my-studio', 'DartHub của tôi'), findsOneWidget);
     expect(_in('settings-my-studio', 'Studio Mây'), findsOneWidget);
     expect(_key('settings-studio-members'), findsNothing);
     await tester.tap(_key('settings-my-studio'));
@@ -258,7 +258,7 @@ void main() {
         ),
       ),
     );
-    expect(_in('settings-my-studio', 'Chưa ở studio nào'), findsOneWidget);
+    expect(_in('settings-my-studio', 'Chưa ở DartHub nào'), findsOneWidget);
   });
 
   testWidgets('a customer sees neither', (tester) async {
@@ -268,7 +268,7 @@ void main() {
   });
 
   group('S27 rows', () {
-    testWidgets('photographer sees "Cộng tác" with "{n} studio · {m} việc chờ '
+    testWidgets('photographer sees "Cộng tác" with "{n} DartHub · {m} việc chờ '
         'nhận" → /collab', (tester) async {
       await _open(
         tester,
@@ -301,11 +301,11 @@ void main() {
       );
       expect(_in('settings-collab', 'Cộng tác'), findsOneWidget);
       expect(
-        _in('settings-collab', '1 studio · 1 việc chờ nhận'),
+        _in('settings-collab', '1 DartHub · 1 việc chờ nhận'),
         findsOneWidget,
       );
       expect(_key('settings-recruit'), findsNothing);
-      // Group Tài khoản: after "Studio của tôi", before the public profile.
+      // Group Tài khoản: after "DartHub của tôi", before the public profile.
       final y = tester.getTopLeft(_key('settings-collab')).dy;
       expect(y, greaterThan(tester.getTopLeft(_key('settings-my-studio')).dy));
       expect(y, lessThan(tester.getTopLeft(_key('profile-public')).dy));
@@ -314,7 +314,7 @@ void main() {
       expect(find.text('stub /collab'), findsOneWidget);
     });
 
-    testWidgets('studio sees "Cộng tác" with "{n} cộng tác viên" and "Tin '
+    testWidgets('DartHub sees "Cộng tác" with "{n} cộng tác viên" and "Tin '
         'tuyển" with "{n}/3 tin mở" → /studio/recruit', (tester) async {
       await _open(
         tester,

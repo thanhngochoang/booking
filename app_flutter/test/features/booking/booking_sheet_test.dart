@@ -177,7 +177,7 @@ void main() {
 
       expect(find.byKey(const Key('app-sheet')), findsOneWidget);
       expect(
-        find.text('Nhiếp ảnh gia này chưa nhận đặt lịch.'),
+        find.text('Darter này chưa nhận đặt lịch.'),
         findsOneWidget,
       );
       expect(find.text('Gói Chân Dung'), findsNothing);

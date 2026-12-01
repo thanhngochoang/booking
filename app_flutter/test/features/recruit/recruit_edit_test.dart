@@ -122,16 +122,16 @@ void main() {
     expect(find.text('Đăng tin tuyển'), findsOneWidget);
     expect(find.text('Còn 2/3 tin mở'), findsOneWidget);
     expect(find.text('Cộng tác theo việc'), findsOneWidget);
-    expect(find.text('Thợ làm từng buổi, không vào studio'), findsOneWidget);
-    expect(find.text('Thành viên studio'), findsOneWidget);
-    expect(find.text('Thợ vào studio của bạn'), findsOneWidget);
+    expect(find.text('Darter làm từng buổi, không vào DartHub'), findsOneWidget);
+    expect(find.text('Thành viên DartHub'), findsOneWidget);
+    expect(find.text('Darter vào DartHub của bạn'), findsOneWidget);
     // Mock captions are uppercase (CSS `text-transform`).
     expect(find.text('Thể loại (tối đa 4)'.toUpperCase()), findsOneWidget);
     expect(find.text('Khu vực (tối đa 5)'.toUpperCase()), findsOneWidget);
     expect(
       find.text(
-        'Không ghi số điện thoại, Zalo hay link. Tin hiện 30 ngày, chỉ thợ ảnh '
-        'và studio thấy.',
+        'Không ghi số điện thoại, Zalo hay link. Tin hiện 30 ngày, chỉ Darter '
+        'và DartHub thấy.',
       ),
       findsOneWidget,
     );
@@ -155,7 +155,7 @@ void main() {
     expect(find.text('Còn 2/3 tin mở'), findsNothing);
     expect(find.text('Tuyển CTV chụp cưới cuối tuần'), findsOneWidget);
     expect(find.text('Có máy full-frame.'), findsOneWidget);
-    final member = find.widgetWithText(AppOptionTile, 'Thành viên studio');
+    final member = find.widgetWithText(AppOptionTile, 'Thành viên DartHub');
     expect(tester.widget<AppOptionTile>(member).enabled, isFalse);
     await _tap(tester, member);
     expect(
@@ -287,7 +287,7 @@ void main() {
 
   testWidgets('a member post with a negotiable fee', (tester) async {
     final w = await _open(tester);
-    await _tap(tester, find.text('Thành viên studio'));
+    await _tap(tester, find.text('Thành viên DartHub'));
     await _fill(tester);
     await _tap(tester, find.text('Thoả thuận'));
     await _submit(tester);
@@ -295,12 +295,12 @@ void main() {
     expect((d.kind, d.fee), (RecruitKind.member, const NegotiableFee()));
   });
 
-  testWidgets('limit_exceeded shows "Studio đã có 3 tin mở."', (tester) async {
+  testWidgets('limit_exceeded shows "DartHub đã có 3 tin mở."', (tester) async {
     final w = await _open(tester);
     await _fill(tester);
     w.recruits.failWith = const RecruitError(RecruitErrorCode.limitExceeded);
     await _submit(tester);
-    expect(find.text('Studio đã có 3 tin mở.'), findsOneWidget);
+    expect(find.text('DartHub đã có 3 tin mở.'), findsOneWidget);
     expect(_code(ScreenCodes.recruitEdit), findsOneWidget);
   });
 
@@ -411,7 +411,7 @@ void main() {
     expect(_enabled(tester, _key('recruit-submit')), isTrue);
   });
 
-  testWidgets('an unverified studio creating gets "Xác minh để đăng tin" → '
+  testWidgets('an unverified DartHub creating gets "Xác minh để đăng tin" → '
       '/verify/start', (tester) async {
     final w = await _open(
       tester,

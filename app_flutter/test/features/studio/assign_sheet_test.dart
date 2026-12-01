@@ -138,13 +138,13 @@ void main() {
   ) async {
     final h = await _open(tester);
 
-    expect(find.text('Giao thợ'), findsOneWidget);
+    expect(find.text('Giao Darter'), findsOneWidget);
     expect(
       find.text('Gói chụp ngoại cảnh · T7 24/10 · 15:00–17:00'),
       findsOneWidget,
     );
     expect(
-      find.text('Hạn giao thợ: 15:00 T6 23/10 (còn 2 ngày)'),
+      find.text('Hạn giao Darter: 15:00 T6 23/10 (còn 2 ngày)'),
       findsOneWidget,
     );
     expect(h.world.studios.calls.single.$1, 'assignmentOptions');
@@ -194,14 +194,14 @@ void main() {
 
     expect(_submit(tester).label, 'Giao cho Minh Trí');
     expect(
-      find.text('Khách được báo ngay; Minh Trí vào nhóm chat của buổi chụp.'),
+      find.text('Dartor được báo ngay; Minh Trí vào nhóm chat của buổi chụp.'),
       findsOneWidget,
     );
     await tester.tap(_key('assign-option-nhung'));
     await tester.pump();
     expect(_submit(tester).label, 'Giao cho Hồng Nhung');
     expect(
-      find.text('Khách được báo ngay; Hồng Nhung vào nhóm chat của buổi chụp.'),
+      find.text('Dartor được báo ngay; Hồng Nhung vào nhóm chat của buổi chụp.'),
       findsOneWidget,
     );
     // A busy member cannot be picked.
@@ -238,11 +238,11 @@ void main() {
     expect(_key('assign-late-warning'), findsOneWidget);
     expect(
       find.text(
-        'Còn dưới 24 giờ: đổi thợ lúc này thì khách được huỷ và hoàn 100%.',
+        'Còn dưới 24 giờ: đổi Darter lúc này thì Dartor được huỷ và hoàn 100%.',
       ),
       findsOneWidget,
     );
-    expect(find.text('Đã quá hạn giao thợ (15:00 T6 23/10)'), findsOneWidget);
+    expect(find.text('Đã quá hạn giao Darter (15:00 T6 23/10)'), findsOneWidget);
     expect(
       find.textContaining('Đang giao', findRichText: true),
       findsOneWidget,
@@ -263,14 +263,14 @@ void main() {
     h.world.bookings.nextError = BookingErrorCode.dayTaken;
     await tester.tap(_key('assign-submit'));
     await _settle(tester);
-    expect(find.text('Thợ này đã bận ngày này.'), findsOneWidget);
+    expect(find.text('Darter này đã bận ngày này.'), findsOneWidget);
     expect(find.byType(AssignSheet), findsOneWidget);
 
     h.world.bookings.nextError = BookingErrorCode.notAcceptingOrders;
     await tester.tap(_key('assign-submit'));
     await _settle(tester);
     expect(
-      find.text('Thợ này chưa xác minh nên chưa giao việc được.'),
+      find.text('Darter này chưa xác minh nên chưa giao việc được.'),
       findsOneWidget,
     );
     expect(find.byType(AssignSheet), findsOneWidget);
@@ -280,9 +280,9 @@ void main() {
   testWidgets('no members shows assignNoMembers', (tester) async {
     await _open(tester, options: const []);
 
-    expect(find.text('Studio chưa có thành viên nào để giao.'), findsOneWidget);
+    expect(find.text('DartHub chưa có thành viên nào để giao.'), findsOneWidget);
     expect(_submit(tester).onPressed, isNull);
-    expect(_submit(tester).label, 'Giao thợ');
+    expect(_submit(tester).label, 'Giao Darter');
   });
 
   testWidgets('fits 320dp at 1.3x text', (tester) async {
@@ -352,8 +352,8 @@ void main() {
       );
       expect(
         find.text(
-          'Lan Phương có 6 giờ để nhận việc; khách chỉ thấy thợ khi Lan '
-          'Phương đã nhận.',
+          'Lan Phương có 6 giờ để nhận việc; Dartor chỉ thấy Lan Phương sau '
+          'khi nhận.',
         ),
         findsOneWidget,
       );

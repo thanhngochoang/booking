@@ -51,7 +51,7 @@ void main() {
             .first,
       );
       expect(code.code, ScreenCodes.instantNoMatch);
-      expect(find.text('Chưa tìm được nhiếp ảnh gia'), findsOneWidget);
+      expect(find.text('Chưa tìm được Darter'), findsOneWidget);
       expect(
         find.text(
           'Bạn đã mời 7 người trong 3 lượt; gần bạn lúc này ít người đang '

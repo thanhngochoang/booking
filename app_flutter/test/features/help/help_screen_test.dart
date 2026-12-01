@@ -89,19 +89,19 @@ void main() {
     await tester.pumpWidget(_wrap(const HelpScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Tiền không đến tay thợ ngay'), findsNothing);
+    expect(find.textContaining('Tiền không đến tay Darter ngay'), findsNothing);
 
     // Tap the question to expand
     await tester.tap(find.text('Vì sao phải trả trước 100%?'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Tiền không đến tay thợ ngay'), findsOneWidget);
+    expect(find.textContaining('Tiền không đến tay Darter ngay'), findsOneWidget);
 
     // Tap again to collapse
     await tester.tap(find.text('Vì sao phải trả trước 100%?'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Tiền không đến tay thợ ngay'), findsNothing);
+    expect(find.textContaining('Tiền không đến tay Darter ngay'), findsNothing);
   });
 
   testWidgets('every FAQ key has a non-empty question and answer', (

@@ -284,17 +284,17 @@ void main() {
     expect(find.text('Điểm này đẹp nhất tháng 10–11'), findsNothing);
   });
 
-  testWidgets('studio shows "Thợ chụp", individual does not', (tester) async {
+  testWidgets('DartHub shows "Darter", individual does not', (tester) async {
     await _pump(
       tester,
       studio: true,
       path: '/me/spot-schedules/new?spotId=spot_cd',
     );
-    expect(find.text('THỢ CHỤP'), findsOneWidget);
+    expect(find.text('DARTER'), findsOneWidget);
     expect(find.text('Minh Trí'), findsOneWidget);
 
     await _pump(tester, path: '/me/spot-schedules/new?spotId=spot_cd');
-    expect(find.text('THỢ CHỤP'), findsNothing);
+    expect(find.text('DARTER'), findsNothing);
   });
 
   testWidgets('packages longer than the window cannot be picked', (
@@ -459,7 +459,7 @@ void main() {
       await _settle(tester);
       expect(
         find.text(
-          'Điểm này thu vé ≈ 70.000₫/người. Bạn chưa thuộc thợ tại điểm, khách sẽ mua vé cho bạn.',
+          'Điểm này thu vé ≈ 70.000₫/người. Bạn chưa thuộc Darter tại điểm, Dartor sẽ mua vé cho bạn.',
         ),
         findsOneWidget,
       );

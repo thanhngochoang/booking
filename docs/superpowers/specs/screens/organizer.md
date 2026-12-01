@@ -70,7 +70,7 @@ Màn của [`../2026-10-12-spot-organizer-entry-tickets-design.md`](../2026-10-1
   - Callable: `updateManagedSpot`, `saveResident`, `removeResident`.
   - Gỡ thợ: sheet xác nhận có nút đỏ.
   - Thêm thợ: tìm theo tên, @username hoặc link hồ sơ; chỉ hiện nhà cung cấp đang nhận đơn; tối đa 50 thợ.
-- **Chuỗi**: `s3003_tabEntry` "Vào cửa", `s3003_tabResidents` "Thợ tại điểm · {n}", `s3003_tabInfo` "Thông tin", `s3003_waiveProvider` "Miễn vé cho thợ", `s3003_waiveGuests` "Miễn vé cho khách của thợ", `s3003_maxGuests` "Tối đa {n} khách mỗi buổi", `s3003_validUntil` "Hiệu lực tới", `s3003_offApp` "Thoả thuận giữa bạn và thợ (phí, hợp đồng) nằm ngoài app…", `s3003_pendingEvents` "Sự kiện ở đây chờ bạn đồng ý", `s3003_create` "Tạo vé vào cửa".
+- **Chuỗi**: `s3003_tabEntry` "Vào cửa", `s3003_tabResidents` "Thợ tại điểm · {n}", `s3003_tabInfo` "Thông tin", `s3003_waiveProvider` "Miễn vé cho Darter", `s3003_waiveGuests` "Miễn vé cho Dartor của Darter", `s3003_maxGuests` "Tối đa {n} Dartor mỗi buổi", `s3003_validUntil` "Hiệu lực tới", `s3003_offApp` "Thoả thuận giữa bạn và Darter (phí, hợp đồng) nằm ngoài app…", `s3003_pendingEvents` "Sự kiện ở đây chờ bạn đồng ý", `s3003_create` "Tạo vé vào cửa".
 - **Chấp nhận**:
   - Thợ vừa thêm hiện ngay nhãn "Thợ tại điểm · miễn vé" ở S29.02 và được bỏ dòng vé ở S04.03-entry.
   - Quyền lợi đã hết hạn thì không còn tác dụng.
@@ -159,7 +159,7 @@ Màn của [`../2026-10-12-spot-organizer-entry-tickets-design.md`](../2026-10-1
 - Thẻ thợ:
   - Thợ tại điểm có `ptag` "Thợ tại điểm · miễn vé" (hoặc "miễn vé thợ") và được xếp trước.
   - Thợ khác có dòng "Cần vé cho bạn và thợ ≈ {giá}".
-- **Chuỗi**: `s2902_entry` "Vào cửa", `s2902_buy` "Mua vé", `s2902_soldBy` "Bán bởi {org}", `s2902_refPrice` "Giá tham khảo · cập nhật {date}", `s2902_resident` "Thợ tại điểm · miễn vé", `s2902_needTickets` "Cần vé cho bạn và thợ ≈ {amount}".
+- **Chuỗi**: `s2902_entry` "Vào cửa", `s2902_buy` "Mua vé", `s2902_soldBy` "Bán bởi {org}", `s2902_refPrice` "Giá tham khảo · cập nhật {date}", `s2902_resident` "Thợ tại điểm · miễn vé", `s2902_needTickets` "Cần vé cho bạn và Darter ≈ {amount}".
 
 ### S04.03 · Vé vào cửa trong đơn (S04.03-entry)
 - Thẻ "Vé vào cửa · {ngày}" có công tắc (bật sẵn) và bộ đếm cho vé của khách; vé cho thợ cố định 1, không có nếu thợ được miễn.

@@ -10,7 +10,7 @@ void main() {
       final lines = [
         const MilestoneLine(
           title: 'Sau buổi chụp',
-          subtitle: 'thả cho thợ ảnh',
+          subtitle: 'thả cho Darter',
           amountVnd: 2100000,
         ),
         const MilestoneLine(
@@ -27,7 +27,7 @@ void main() {
       expect(find.text('1'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
       expect(find.text('Sau buổi chụp'), findsOneWidget);
-      expect(find.text('thả cho thợ ảnh'), findsOneWidget);
+      expect(find.text('thả cho Darter'), findsOneWidget);
       expect(find.text('Khi bạn đồng ý ảnh + 48 giờ kiểm tra'), findsOneWidget);
       expect(find.text('hoặc tự đồng ý sau 3 ngày'), findsOneWidget);
       expect(find.text('2.100.000₫'), findsNWidgets(2));
@@ -37,7 +37,7 @@ void main() {
       final lines = [
         const MilestoneLine(
           title: 'Sau buổi chụp',
-          subtitle: 'thả cho thợ ảnh',
+          subtitle: 'thả cho Darter',
           amountVnd: 2100000,
         ),
         const MilestoneLine(

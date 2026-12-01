@@ -53,8 +53,8 @@ void main() {
       expect(find.text('30 phút · 15 ảnh'), findsOneWidget);
       expect(find.text('1 giờ · 30 ảnh'), findsOneWidget);
       expect(find.text('2 giờ · 60 ảnh'), findsOneWidget);
-      expect(find.text('Khách trả 390K'), findsOneWidget);
-      expect(find.text('Khách trả 1,19M'), findsOneWidget);
+      expect(find.text('Dartor trả 390K'), findsOneWidget);
+      expect(find.text('Dartor trả 1,19M'), findsOneWidget);
       // 20% fee in this config: 390K → 312K, 1,19M → 952K (the mock's values).
       expect(find.text('312K'), findsOneWidget);
       expect(find.text('552K'), findsOneWidget);
@@ -95,7 +95,7 @@ void main() {
       expect(find.byKey(const Key('live-shutter-reasons')), findsNothing);
       expect(
         find.text(
-          'Giá do nền tảng đặt, giống nhau cho mọi nhiếp ảnh gia trong một lượt gợi ý. Đồng ý để bật Live Shutter.',
+          'Giá do nền tảng đặt, giống nhau cho mọi Darter trong một lượt gợi ý. Đồng ý để bật Live Shutter.',
         ),
         findsOneWidget,
       );

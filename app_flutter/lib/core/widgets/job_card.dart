@@ -238,8 +238,8 @@ class JobCard extends StatelessWidget {
               const SizedBox(width: AppSpace.s1),
               Text(
                 Theme.of(context).brightness == Brightness.dark
-                    ? 'Chỉ Nhiếp ảnh gia'
-                    : 'Chỉ Nhiếp ảnh gia',
+                    ? 'Chỉ DartKing'
+                    : 'Chỉ DartKing',
                 style: TextStyle(
                   fontSize: AppText.xs,
                   fontWeight: FontWeight.w600,

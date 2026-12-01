@@ -76,17 +76,17 @@ void main() {
       );
     });
 
-    testWidgets('idle shows "Gõ tên dịch vụ, khu vực hoặc tên thợ ảnh."', (
+    testWidgets('idle shows "Gõ tên dịch vụ, khu vực hoặc tên Darter."', (
       tester,
     ) async {
       await tester.pumpWidget(createScreen());
       expect(
-        find.text('Gõ tên dịch vụ, khu vực hoặc tên thợ ảnh.'),
+        find.text('Gõ tên dịch vụ, khu vực hoặc tên Darter.'),
         findsOneWidget,
       );
     });
 
-    testWidgets('typing "chan" shows Dịch vụ and Thợ ảnh sections', (
+    testWidgets('typing "chan" shows Dịch vụ and Darter sections', (
       tester,
     ) async {
       await tester.pumpWidget(createScreen());
@@ -98,7 +98,7 @@ void main() {
       expect(find.text('Chân dung'), findsOneWidget);
       expect(find.text('128 gói'), findsOneWidget);
 
-      expect(find.text('Thợ ảnh'), findsOneWidget);
+      expect(find.text('Darter'), findsOneWidget);
       expect(
         find.textContaining('Chánh Tâm', findRichText: true),
         findsOneWidget,
@@ -197,7 +197,7 @@ void main() {
     });
 
     testWidgets(
-      'no results shows empty state and "Xem tất cả thợ ảnh" opens /action',
+      'no results shows empty state and "Xem tất cả Darter" opens /action',
       (tester) async {
         String? routedTo;
         final router = GoRouter(
@@ -223,9 +223,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Không tìm thấy “xyz123”'), findsOneWidget);
-        expect(find.text('Xem tất cả thợ ảnh'), findsOneWidget);
+        expect(find.text('Xem tất cả Darter'), findsOneWidget);
 
-        await tester.tap(find.text('Xem tất cả thợ ảnh'));
+        await tester.tap(find.text('Xem tất cả Darter'));
         await tester.pumpAndSettle();
 
         expect(routedTo, '/action');
@@ -245,7 +245,7 @@ void main() {
       await tester.tap(find.byIcon(AppIcons.close));
       await tester.pumpAndSettle();
 
-      expect(find.text('Gõ tên dịch vụ, khu vực hoặc tên thợ ảnh.'), findsOneWidget);
+      expect(find.text('Gõ tên dịch vụ, khu vực hoặc tên Darter.'), findsOneWidget);
       expect(find.text('Chân dung'), findsNothing);
     });
 

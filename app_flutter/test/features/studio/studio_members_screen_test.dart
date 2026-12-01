@@ -118,20 +118,20 @@ void _expectLast(StudioWorld w, String name, Map<String, Object?> payload) {
 }
 
 void main() {
-  testWidgets('shows the quota line 6/30 thợ · còn 4 thao tác hôm nay', (
+  testWidgets('shows the quota line 6/30 Darter · còn 4 thao tác hôm nay', (
     tester,
   ) async {
     await _open(
       tester,
       seed: (w) {
         for (final (i, n) in ['A', 'B', 'C', 'D', 'E', 'F'].indexed) {
-          w.studios.seedRelation(_member('u$i', 'Thợ $n', daysAgo: 10 + i));
+          w.studios.seedRelation(_member('u$i', 'Darter $n', daysAgo: 10 + i));
         }
         w.studios.setQuota('cuc', const StudioQuota(left: 4, max: 5));
       },
     );
     expect(find.text('Thành viên'), findsOneWidget);
-    expect(find.text('6/30 thợ · còn 4 thao tác hôm nay'), findsOneWidget);
+    expect(find.text('6/30 Darter · còn 4 thao tác hôm nay'), findsOneWidget);
     expect(find.byTooltip('Quy định thành viên'), findsOneWidget);
   });
 
@@ -204,16 +204,16 @@ void main() {
     });
   });
 
-  testWidgets('Mời thợ opens S26.02', (tester) async {
+  testWidgets('Mời Darter opens S26.02', (tester) async {
     await _open(tester, seed: _seedMock);
     final primary = find.byWidgetPredicate(
-      (w) => w is AppButton && w.label == 'Mời thợ',
+      (w) => w is AppButton && w.label == 'Mời Darter',
     );
     expect(primary, findsOneWidget);
     await tester.tap(primary);
     await _settle(tester);
     expect(find.byType(InviteMemberSheet), findsOneWidget);
-    expect(find.text('Tìm thợ theo tên'), findsWidgets);
+    expect(find.text('Tìm Darter theo tên'), findsWidgets);
   });
 
   testWidgets('remove opens a red confirmation sheet and removes', (
@@ -222,18 +222,18 @@ void main() {
     final w = await _open(tester, seed: _seedMock);
     await tester.tap(find.byTooltip('Tuỳ chọn cho Quốc Bảo'));
     await _settle(tester);
-    await tester.tap(find.text('Bỏ khỏi studio'));
+    await tester.tap(find.text('Bỏ khỏi DartHub'));
     await _settle(tester);
-    expect(find.text('Bỏ Quốc Bảo khỏi studio?'), findsOneWidget);
+    expect(find.text('Bỏ Quốc Bảo khỏi DartHub?'), findsOneWidget);
     expect(
       find.text(
-        'Quốc Bảo sẽ không nhận việc của studio nữa và 7 ngày sau mới vào '
-        'được studio khác.',
+        'Quốc Bảo sẽ không nhận việc của DartHub nữa và 7 ngày sau mới vào '
+        'được DartHub khác.',
       ),
       findsOneWidget,
     );
     final confirm = find.byWidgetPredicate(
-      (w) => w is AppButton && w.label == 'Bỏ khỏi studio',
+      (w) => w is AppButton && w.label == 'Bỏ khỏi DartHub',
     );
     final filled = tester.widget<FilledButton>(
       find.descendant(of: confirm, matching: find.byType(FilledButton)),
@@ -250,7 +250,7 @@ void main() {
     final w = await _open(tester, seed: _seedMock);
     await tester.tap(find.byTooltip('Tuỳ chọn cho Minh Trí'));
     await _settle(tester);
-    await tester.tap(find.text('Bỏ khỏi studio'));
+    await tester.tap(find.text('Bỏ khỏi DartHub'));
     await _settle(tester);
     expect(find.text('Còn 2 buổi chụp được giao'), findsOneWidget);
     expect(
@@ -259,7 +259,7 @@ void main() {
     );
     expect(
       find.byWidgetPredicate(
-        (w) => w is AppButton && w.label == 'Bỏ khỏi studio',
+        (w) => w is AppButton && w.label == 'Bỏ khỏi DartHub',
       ),
       findsNothing,
     );
@@ -289,9 +289,9 @@ void main() {
     }
 
     await _open(tester, seed: seed);
-    expect(find.text('2/3 thợ · còn 5 thao tác hôm nay'), findsOneWidget);
+    expect(find.text('2/3 Darter · còn 5 thao tác hôm nay'), findsOneWidget);
     expect(
-      find.text('Đã đủ 3 thợ. Xác minh doanh nghiệp để nhận tới 30 thợ.'),
+      find.text('Đã đủ 3 Darter. Xác minh doanh nghiệp để nhận tới 30 Darter.'),
       findsOneWidget,
     );
     await tester.tap(_key('studio-verify-business'));
@@ -307,7 +307,7 @@ void main() {
       },
     );
     expect(
-      find.text('Đã đủ 3 thợ. Xác minh doanh nghiệp để nhận tới 30 thợ.'),
+      find.text('Đã đủ 3 Darter. Xác minh doanh nghiệp để nhận tới 30 Darter.'),
       findsOneWidget,
     );
     expect(_key('studio-verify-business'), findsNothing);
@@ -374,7 +374,7 @@ void main() {
       },
     );
     expect(
-      find.text('Đã đủ 3 thợ. Xác minh doanh nghiệp để nhận tới 30 thợ.'),
+      find.text('Đã đủ 3 Darter. Xác minh doanh nghiệp để nhận tới 30 Darter.'),
       findsOneWidget,
     );
     expect(_key('studio-verify-business'), findsNothing);
@@ -395,9 +395,9 @@ void main() {
     expect(find.textContaining('việc'), findsNothing);
     await tester.tap(find.byTooltip('Tuỳ chọn cho Quốc Bảo'));
     await _settle(tester);
-    await tester.tap(find.text('Bỏ khỏi studio'));
+    await tester.tap(find.text('Bỏ khỏi DartHub'));
     await _settle(tester);
-    expect(find.text('Bỏ Quốc Bảo khỏi studio?'), findsNothing);
+    expect(find.text('Bỏ Quốc Bảo khỏi DartHub?'), findsNothing);
     expect(find.byKey(const Key('studio-blocked-sheet')), findsNothing);
     expect(w.studios.calls, isEmpty);
   });
@@ -424,9 +424,9 @@ void main() {
     expect(button('studio-decline-req_huy').onPressed, isNotNull);
     await tester.tap(find.byTooltip('Tuỳ chọn cho Quốc Bảo'));
     await _settle(tester);
-    await tester.tap(find.text('Bỏ khỏi studio'));
+    await tester.tap(find.text('Bỏ khỏi DartHub'));
     await _settle(tester);
-    expect(find.text('Bỏ Quốc Bảo khỏi studio?'), findsNothing);
+    expect(find.text('Bỏ Quốc Bảo khỏi DartHub?'), findsNothing);
     expect(w.studios.calls, isEmpty);
   });
 
@@ -434,7 +434,7 @@ void main() {
     await _open(tester);
     expect(find.text('Chưa có thành viên'), findsOneWidget);
     expect(
-      find.text('Mời thợ ảnh bạn tin tưởng; họ nhận lời là vào studio.'),
+      find.text('Mời Darter bạn tin tưởng; họ nhận lời là vào DartHub.'),
       findsOneWidget,
     );
     expect(find.text('Đang chờ'), findsNothing);
@@ -447,7 +447,7 @@ void main() {
     await tester.tap(_key('studio-approve-req_huy'));
     await _settle(tester);
     expect(
-      find.text('Studio đã đủ số thợ hoặc đủ 5 lời mời chờ.'),
+      find.text('DartHub đã đủ số Darter hoặc đủ 5 lời mời chờ.'),
       findsOneWidget,
     );
     w.studios.nextError = 'unavailable';

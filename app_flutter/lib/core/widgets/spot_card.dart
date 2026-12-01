@@ -284,7 +284,7 @@ class SpotCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        '${entry.city} · ${entry.providersWeek} thợ',
+                        '${entry.city} · ${entry.providersWeek} Darter',
                         style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 11,

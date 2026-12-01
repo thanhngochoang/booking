@@ -16,7 +16,7 @@ Future<void> _pump(
   WidgetTester tester, {
   AssigneeSummary summary = _minh,
   String studioName = 'Studio Mây',
-  String? changeLabel = 'Xin đổi thợ (1 lần)',
+  String? changeLabel = 'Xin đổi Darter (1 lần)',
   VoidCallback? onChange,
   VoidCallback? onViewProfile,
   double width = 390,
@@ -61,12 +61,12 @@ void main() {
     expect(find.byType(ProviderMark), findsOneWidget);
     expect(find.textContaining('97%'), findsOneWidget);
     expect(
-      find.textContaining('112 buổi · thợ của Studio Mây'),
+      find.textContaining('112 buổi · Darter của Studio Mây'),
       findsOneWidget,
     );
 
     await tester.tap(find.text('Xem hồ sơ'));
-    await tester.tap(find.text('Xin đổi thợ (1 lần)'));
+    await tester.tap(find.text('Xin đổi Darter (1 lần)'));
     expect((viewed, changed), (1, 1));
   });
 
@@ -78,7 +78,7 @@ void main() {
 
     expect(
       find.bySemanticsLabel(
-        'Minh Trí, Đã xác minh, 97% cà chua · 112 buổi · thợ của Studio Mây',
+        'Minh Trí, Đã xác minh, 97% cà chua · 112 buổi · Darter của Studio Mây',
       ),
       findsOneWidget,
     );
@@ -93,7 +93,7 @@ void main() {
   testWidgets('a pending change is disabled; no label, no button', (
     tester,
   ) async {
-    await _pump(tester, changeLabel: 'Đã xin đổi · chờ studio');
+    await _pump(tester, changeLabel: 'Đã xin đổi · chờ DartHub');
     expect(
       tester
           .widget<AppButton>(find.byKey(const Key('assignee-change')))
@@ -114,7 +114,7 @@ void main() {
       studioName: '',
     );
     expect(find.text('3 buổi'), findsOneWidget);
-    expect(find.textContaining('thợ của'), findsNothing);
+    expect(find.textContaining('Darter của'), findsNothing);
     expect(find.textContaining('%'), findsNothing);
     expect(find.byType(ProviderMark), findsNothing);
   });

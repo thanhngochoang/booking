@@ -110,10 +110,10 @@ void main() {
       reason: 'host first',
     );
     expect(
-      find.textContaining('tối đa 30 khách · 350.000₫/vé'),
+      find.textContaining('tối đa 30 Dartor · 350.000₫/vé'),
       findsOneWidget,
     );
-    expect(find.text('Phí quản lý mỗi khách'), findsOneWidget);
+    expect(find.text('Phí quản lý mỗi Dartor'), findsOneWidget);
     expect(_fee(tester).enabled, isNot(false));
     expect(find.textContaining('Còn 2 ngày để trả lời.'), findsOneWidget);
     expect(find.text('Từ chối'), findsOneWidget);

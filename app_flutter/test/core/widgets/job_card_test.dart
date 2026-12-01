@@ -96,7 +96,7 @@ void main() {
         hostWidget(JobCard(data: data, variant: JobCardVariant.customer)),
       );
 
-      expect(find.text('ĐÃ CHỌN THỢ'), findsOneWidget);
+      expect(find.text('ĐÃ CHỌN DARTER'), findsOneWidget);
       expect(find.text('Mở buổi chụp →'), findsOneWidget);
 
       await tester.tap(find.text('Mở buổi chụp →'));
@@ -163,9 +163,9 @@ void main() {
         hostWidget(JobCard(data: data, variant: JobCardVariant.photographer)),
       );
 
-      expect(find.text('Chỉ Nhiếp ảnh gia'), findsOneWidget);
+      expect(find.text('Chỉ DartKing'), findsOneWidget);
       expect(find.text('Hợp 80%'), findsNothing);
-      expect(find.text('Chỉ NAG báo giá được · bạn còn 1 giải đã duyệt nữa'), findsOneWidget);
+      expect(find.text('Chỉ DartKing báo giá được · bạn còn 1 giải đã duyệt nữa'), findsOneWidget);
 
       final opacity = tester.widget<Opacity>(find.byType(Opacity));
       expect(opacity.opacity, 0.7);
@@ -251,7 +251,7 @@ void main() {
         status: JobStatus.awarded,
         awardedTo: const AwardedTo(photographerId: 'p1', name: 'NAG', price: 1000000),
       );
-      expect(customerJobCardOf(awardedJob, now, l).statusLabel, 'Đã chọn thợ');
+      expect(customerJobCardOf(awardedJob, now, l).statusLabel, 'Đã chọn Darter');
 
       final closedJob = makeJob(id: '3', status: JobStatus.closed);
       expect(customerJobCardOf(closedJob, now, l).statusLabel, 'Đã đóng');
@@ -271,7 +271,7 @@ void main() {
 
       final data = photographerJobCardOf(OpenJobItem(job: job), me, now, l);
       expect(data.locked, isTrue);
-      expect(data.lockLabel, 'Chỉ NAG báo giá được · bạn còn 2 giải đã duyệt nữa');
+      expect(data.lockLabel, 'Chỉ DartKing báo giá được · bạn còn 2 giải đã duyệt nữa');
     });
   });
 }

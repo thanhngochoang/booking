@@ -75,19 +75,19 @@ Future<RecordingBookingRepository> _studio(
 
 void main() {
   group('studio owner (S06.01-studio)', () {
-    testWidgets('an accepted unassigned studio booking shows Giao thợ and the '
+    testWidgets('an accepted unassigned DartHub booking shows Giao Darter and the '
         'deadline', (tester) async {
       await _studio(tester, [makeStudioBooking()]);
 
       expect(find.text('Thanh Hà · Gói chụp ngoại cảnh'), findsOneWidget);
       expect(find.text('T7 24/10 · 15:00–17:00'), findsOneWidget);
-      expect(find.text('Hạn giao thợ: 15:00 T6 23/10'), findsOneWidget);
+      expect(find.text('Hạn giao Darter: 15:00 T6 23/10'), findsOneWidget);
       expect(find.byKey(const Key('work-assign-sb1')), findsOneWidget);
-      expect(find.text('Giao thợ'), findsOneWidget);
+      expect(find.text('Giao Darter'), findsOneWidget);
       expect(find.byKey(const Key('work-assign-overdue')), findsNothing);
     });
 
-    testWidgets('an overdue one shows Quá hạn giao thợ', (tester) async {
+    testWidgets('an overdue one shows Quá hạn giao Darter', (tester) async {
       final b = makeStudioBooking();
       await _studio(tester, [
         b.copyWith(
@@ -99,24 +99,24 @@ void main() {
 
       final overdue = find.byKey(const Key('work-assign-overdue'));
       expect(overdue, findsOneWidget);
-      expect(find.text('Quá hạn giao thợ'), findsOneWidget);
+      expect(find.text('Quá hạn giao Darter'), findsOneWidget);
       expect(
-        tester.widget<Text>(find.text('Quá hạn giao thợ')).style?.color,
+        tester.widget<Text>(find.text('Quá hạn giao Darter')).style?.color,
         AppColorsDark.destructive,
       );
-      expect(find.textContaining('Hạn giao thợ:'), findsNothing);
+      expect(find.textContaining('Hạn giao Darter:'), findsNothing);
     });
 
-    testWidgets('an assigned one shows Thợ: Minh Trí', (tester) async {
+    testWidgets('an assigned one shows Darter: Minh Trí', (tester) async {
       await _studio(tester, [makeStudioBooking(assigneeId: 'minh')]);
 
-      expect(find.text('Thợ: Minh Trí'), findsOneWidget);
-      expect(find.textContaining('Hạn giao thợ'), findsNothing);
-      // "Giao thợ" also changes who shoots.
+      expect(find.text('Darter: Minh Trí'), findsOneWidget);
+      expect(find.textContaining('Hạn giao Darter'), findsNothing);
+      // "Giao Darter" also changes who shoots.
       expect(find.byKey(const Key('work-assign-sb1')), findsOneWidget);
     });
 
-    testWidgets('a returned job shows {name} đã trả việc in red so the studio '
+    testWidgets('a returned job shows {name} đã trả việc in red so the DartHub '
         'reassigns', (tester) async {
       final b = makeStudioBooking(assigneeId: 'minh');
       await _studio(tester, [
@@ -130,11 +130,11 @@ void main() {
         tester.widget<Text>(find.text('Minh Trí đã trả việc')).style?.color,
         AppColorsDark.destructive,
       );
-      expect(find.text('Thợ: Minh Trí'), findsNothing);
+      expect(find.text('Darter: Minh Trí'), findsNothing);
       expect(find.byKey(const Key('work-assign-sb1')), findsOneWidget);
     });
 
-    testWidgets('a returned job without a known name reads Thợ đã trả việc', (
+    testWidgets('a returned job without a known name reads Darter đã trả việc', (
       tester,
     ) async {
       final b = makeStudioBooking(assigneeId: 'ghost');
@@ -142,7 +142,7 @@ void main() {
         b.copyWith(studio: b.studio!.copyWith(returnedAt: studioNow)),
       ]);
 
-      expect(find.text('Thợ đã trả việc'), findsOneWidget);
+      expect(find.text('Darter đã trả việc'), findsOneWidget);
     });
 
     testWidgets('a pending change shows the request row; Từ chối đổi needs a '
@@ -161,13 +161,13 @@ void main() {
       ]);
 
       expect(
-        find.text('Khách xin đổi thợ · trả lời trước 14:00'),
+        find.text('Dartor xin đổi Darter · trả lời trước 14:00'),
         findsOneWidget,
       );
       await tester.tap(find.byKey(const Key('work-change-decline-sb1')));
       await _settle(tester);
 
-      expect(_inSheet(find.text('Từ chối đổi thợ?')), findsOneWidget);
+      expect(_inSheet(find.text('Từ chối đổi Darter?')), findsOneWidget);
       expect(_inSheet(find.text('Lý do (bắt buộc)')), findsOneWidget);
       final confirm = _redButton('Từ chối đổi');
       expect(_isRed(tester, confirm), isTrue);
@@ -193,7 +193,7 @@ void main() {
       expect(find.byKey(const Key('work-change-request')), findsNothing);
     });
 
-    testWidgets('Giao thợ opens S26.04', (tester) async {
+    testWidgets('Giao Darter opens S26.04', (tester) async {
       await _studio(tester, [makeStudioBooking()]);
       await tester.tap(find.byKey(const Key('work-assign-sb1')));
       await tester.pump();
@@ -263,7 +263,7 @@ void main() {
       return repo;
     }
 
-    testWidgets('a member sees studio jobs tagged Giao bởi Studio Mây beside '
+    testWidgets('a member sees DartHub jobs tagged Giao bởi Studio Mây beside '
         'personal jobs', (tester) async {
       await member(tester);
 
@@ -280,7 +280,7 @@ void main() {
     });
 
     testWidgets('Trả việc confirms in a red sheet and shows Đã trả việc · chờ '
-        'studio giao lại', (tester) async {
+        'DartHub giao lại', (tester) async {
       final repo = await member(tester);
 
       await tester.tap(find.byKey(const Key('work-return-sb1')));
@@ -289,8 +289,8 @@ void main() {
       expect(
         _inSheet(
           find.text(
-            'Studio Mây được báo để giao người khác. Bạn vẫn là thợ của buổi '
-            'này tới khi studio giao lại.',
+            'Studio Mây được báo để giao người khác. Bạn vẫn là Darter của buổi '
+            'này tới khi DartHub giao lại.',
           ),
         ),
         findsOneWidget,
@@ -304,7 +304,7 @@ void main() {
       final (call, payload) = repo.studioCalls.single;
       expect(call, 'returnAssignment');
       expect(payload, {'bookingId': 'sb1'});
-      expect(find.text('Đã trả việc · chờ studio giao lại'), findsOneWidget);
+      expect(find.text('Đã trả việc · chờ DartHub giao lại'), findsOneWidget);
       expect(find.byKey(const Key('work-return-sb1')), findsNothing);
       expect(find.text('Giao bởi Studio Mây'), findsOneWidget);
     });
@@ -318,7 +318,7 @@ void main() {
         assigned: b.copyWith(studio: b.studio!.copyWith(returnedAt: studioNow)),
       );
 
-      expect(find.text('Đã trả việc · chờ studio giao lại'), findsOneWidget);
+      expect(find.text('Đã trả việc · chờ DartHub giao lại'), findsOneWidget);
       expect(find.byKey(const Key('work-return-sb1')), findsNothing);
       expect(find.text('ĐÃ GIAO'), findsNothing);
     });
@@ -351,7 +351,7 @@ void main() {
     expect(find.textContaining('Huỷ'), findsNothing);
   });
 
-  testWidgets('the studio\'s booking detail has Giao thợ', (tester) async {
+  testWidgets('the DartHub\'s booking detail has Giao Darter', (tester) async {
     final repo = RecordingBookingRepository(clock: () => studioNow)
       ..seedBooking(makeStudioBooking(id: 'b1'));
     await pumpBookingDetail(

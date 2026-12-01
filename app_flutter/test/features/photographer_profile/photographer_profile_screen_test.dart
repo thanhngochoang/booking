@@ -72,7 +72,7 @@ bool _enabled(WidgetTester tester, String key) =>
     null;
 
 void main() {
-  testWidgets('artist profile shows the gold mark and the Nhiếp ảnh gia tag', (
+  testWidgets('artist profile shows the gold mark and the DartKing tag', (
     tester,
   ) async {
     final w = await _world(
@@ -98,7 +98,7 @@ void main() {
     expect(
       find.descendant(
         of: _key('profile-provider-tag'),
-        matching: find.text('Nhiếp ảnh gia'),
+        matching: find.text('DartKing'),
       ),
       findsOneWidget,
     );
@@ -124,7 +124,7 @@ void main() {
     expect(
       find.descendant(
         of: _key('profile-provider-tag'),
-        matching: find.text('Studio'),
+        matching: find.text('DartHub'),
       ),
       findsOneWidget,
     );
@@ -477,7 +477,7 @@ void main() {
     );
     await tester.pumpWidget(w.app('/u/p9'));
     await tester.pumpAndSettle();
-    expect(find.text('Nhiếp ảnh gia chưa đăng gói'), findsOneWidget);
+    expect(find.text('Darter chưa đăng gói'), findsOneWidget);
     expect(_enabled(tester, 'profile-book'), isFalse);
     expect(find.text('Đặt lịch'), findsOneWidget);
   });
@@ -1126,7 +1126,7 @@ void main() {
         expect(_key('profile-book'), findsNothing);
         expect(inBar(find.byType(FilledButton)), findsNothing);
         expect(inBar(find.byType(CtaSurface)), findsNothing);
-        expect(find.text('Nhiếp ảnh gia chưa đăng gói'), findsNothing);
+        expect(find.text('Darter chưa đăng gói'), findsNothing);
       },
     );
 
@@ -1287,7 +1287,7 @@ void main() {
       return w;
     }
 
-    testWidgets('a provider viewing a studio with 2 open posts sees "Đang '
+    testWidgets('a provider viewing a DartHub with 2 open posts sees "Đang '
         'tuyển · 2 tin" and it opens /recruit?studioId=…', (tester) async {
       final w = await open(tester, role: UserRole.photographer);
       final line = find.text('Đang tuyển · 2 tin');

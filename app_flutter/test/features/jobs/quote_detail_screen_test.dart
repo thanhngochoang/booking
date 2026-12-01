@@ -249,7 +249,7 @@ void main() {
     await tester.pumpWidget(world.buildApp(initialLocation: '/jobs/j1/applications/p1'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Thợ ảnh đã rút báo giá này'), findsOneWidget);
+    expect(find.text('Darter đã rút báo giá này'), findsOneWidget);
   });
 
   testWidgets('Từ chối báo giá asks with a red button, sends the reason and returns to S15.03', (tester) async {

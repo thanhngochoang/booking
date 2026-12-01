@@ -74,7 +74,7 @@ void main() {
       expect(find.byType(SeasonTag), findsOneWidget);
 
       // Providers line / stats
-      expect(find.textContaining('6 thợ'), findsOneWidget);
+      expect(find.textContaining('6 Darter'), findsOneWidget);
     });
 
     testWidgets('320 dp and text scale 1.3 without overflow', (tester) async {

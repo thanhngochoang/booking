@@ -139,7 +139,7 @@ abstract class AppLocalizations {
   /// No description provided for @tabFind.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm thợ ảnh'**
+  /// **'Tìm Darter'**
   String get tabFind;
 
   /// No description provided for @tabCreate.
@@ -319,7 +319,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerTagline.
   ///
   /// In vi, this message translates to:
-  /// **'Kết nối thợ ảnh, lưu giữ khoảnh khắc.'**
+  /// **'Kết nối Darter, lưu giữ khoảnh khắc.'**
   String get registerTagline;
 
   /// No description provided for @registerWelcomeBody.
@@ -403,7 +403,7 @@ abstract class AppLocalizations {
   /// No description provided for @roleCustomerTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Thuê nhiếp ảnh gia'**
+  /// **'Thuê Darter'**
   String get roleCustomerTitle;
 
   /// No description provided for @roleCustomerBody.
@@ -469,13 +469,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileRoleCustomer.
   ///
   /// In vi, this message translates to:
-  /// **'Khách hàng'**
+  /// **'Dartor'**
   String get profileRoleCustomer;
 
   /// No description provided for @profileRolePhotographer.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia'**
+  /// **'Darter'**
   String get profileRolePhotographer;
 
   /// No description provided for @settingsTitle.
@@ -547,7 +547,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPublicProfileBody.
   ///
   /// In vi, this message translates to:
-  /// **'Hồ sơ như khách nhìn thấy'**
+  /// **'Hồ sơ như Dartor nhìn thấy'**
   String get settingsPublicProfileBody;
 
   /// No description provided for @settingsAppearance.
@@ -619,7 +619,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsStudioAddress.
   ///
   /// In vi, this message translates to:
-  /// **'Địa chỉ studio'**
+  /// **'Địa chỉ DartHub'**
   String get settingsStudioAddress;
 
   /// No description provided for @settingsStudioAddressEmpty.
@@ -643,25 +643,25 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMyStudio.
   ///
   /// In vi, this message translates to:
-  /// **'Studio của tôi'**
+  /// **'DartHub của tôi'**
   String get settingsMyStudio;
 
   /// No description provided for @settingsMyStudioBody.
   ///
   /// In vi, this message translates to:
-  /// **'Studio đang ở, việc được giao, lời mời'**
+  /// **'DartHub đang ở, việc được giao, lời mời'**
   String get settingsMyStudioBody;
 
   /// No description provided for @settingsStudioMembers.
   ///
   /// In vi, this message translates to:
-  /// **'Thành viên studio'**
+  /// **'Thành viên DartHub'**
   String get settingsStudioMembers;
 
   /// No description provided for @settingsStudioMembersBody.
   ///
   /// In vi, this message translates to:
-  /// **'Mời thợ, giao việc cho thành viên'**
+  /// **'Mời Darter, giao việc cho thành viên'**
   String get settingsStudioMembersBody;
 
   /// No description provided for @settingsDeveloper.
@@ -727,7 +727,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileOfferPhotographerTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tôi là nhiếp ảnh gia'**
+  /// **'Tôi là Darter'**
   String get profileOfferPhotographerTitle;
 
   /// No description provided for @profileOfferPhotographerBody.
@@ -745,7 +745,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileOfferCustomerBody.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm nhiếp ảnh gia, đặt lịch và nhắn tin. Bạn vẫn đổi lại được bất cứ lúc nào.'**
+  /// **'Tìm Darter, đặt lịch và nhắn tin. Bạn vẫn đổi lại được bất cứ lúc nào.'**
   String get profileOfferCustomerBody;
 
   /// No description provided for @profileSwitchToCustomer.
@@ -775,13 +775,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileSetupTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Hoàn thiện hồ sơ nhiếp ảnh gia'**
+  /// **'Hoàn thiện hồ sơ Darter'**
   String get profileSetupTitle;
 
   /// No description provided for @profileSetupBody.
   ///
   /// In vi, this message translates to:
-  /// **'Còn vài bước nữa để khách tìm thấy và đặt lịch với bạn.'**
+  /// **'Còn vài bước nữa để Dartor tìm thấy và đặt lịch với bạn.'**
   String get profileSetupBody;
 
   /// No description provided for @profileSetupContinue.
@@ -1069,7 +1069,7 @@ abstract class AppLocalizations {
   /// No description provided for @addPhoneBody.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia sẽ gọi hoặc nhắn Zalo/WhatsApp cho bạn để chốt chi tiết.'**
+  /// **'Darter sẽ gọi hoặc nhắn Zalo/WhatsApp cho bạn để chốt chi tiết.'**
   String get addPhoneBody;
 
   /// No description provided for @addPhoneExample.
@@ -1093,13 +1093,13 @@ abstract class AppLocalizations {
   /// No description provided for @phonePrivacy.
   ///
   /// In vi, this message translates to:
-  /// **'Số của bạn chỉ hiện với nhiếp ảnh gia sau khi bạn thanh toán.'**
+  /// **'Số của bạn chỉ hiện với Darter sau khi bạn thanh toán.'**
   String get phonePrivacy;
 
   /// No description provided for @editProfilePhoneHint.
   ///
   /// In vi, this message translates to:
-  /// **'Số điện thoại chỉ hiện với nhiếp ảnh gia sau khi bạn thanh toán.'**
+  /// **'Số điện thoại chỉ hiện với Darter sau khi bạn thanh toán.'**
   String get editProfilePhoneHint;
 
   /// No description provided for @addPhoneSave.
@@ -1171,7 +1171,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupFlowTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Hồ sơ nhiếp ảnh gia'**
+  /// **'Hồ sơ Darter'**
   String get setupFlowTitle;
 
   /// No description provided for @setupContactTitle.
@@ -1213,7 +1213,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupContactChannels.
   ///
   /// In vi, this message translates to:
-  /// **'Chọn kênh khách được dùng để liên hệ bạn.'**
+  /// **'Chọn kênh Dartor được dùng để liên hệ bạn.'**
   String get setupContactChannels;
 
   /// No description provided for @setupChannelCall.
@@ -1273,13 +1273,13 @@ abstract class AppLocalizations {
   /// No description provided for @setupInAppOnlyHint.
   ///
   /// In vi, this message translates to:
-  /// **'Khách chỉ nhắn được trong ứng dụng. Bạn có thể bật gọi, Zalo hay WhatsApp sau.'**
+  /// **'Dartor chỉ nhắn được trong ứng dụng. Bạn có thể bật gọi, Zalo hay WhatsApp sau.'**
   String get setupInAppOnlyHint;
 
   /// No description provided for @setupContactPrivacy.
   ///
   /// In vi, this message translates to:
-  /// **'Số của bạn không hiện công khai. Khách chỉ dùng được các kênh này sau khi đã đặt lịch.'**
+  /// **'Số của bạn không hiện công khai. Dartor chỉ dùng được các kênh này sau khi đã đặt lịch.'**
   String get setupContactPrivacy;
 
   /// No description provided for @setupContactBack.
@@ -1387,7 +1387,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupServiceHint.
   ///
   /// In vi, this message translates to:
-  /// **'Khách đặt theo gói. Cần ít nhất một gói để hồ sơ hiện trong Tìm thợ ảnh.'**
+  /// **'Dartor đặt theo gói. Cần ít nhất một gói để hồ sơ hiện trong Tìm Darter.'**
   String get setupServiceHint;
 
   /// No description provided for @setupNoPackages.
@@ -1465,7 +1465,7 @@ abstract class AppLocalizations {
   /// No description provided for @packageHideBody.
   ///
   /// In vi, this message translates to:
-  /// **'Khách sẽ không thấy và không đặt được gói này nữa. Bài đăng cũ vẫn giữ nguyên.'**
+  /// **'Dartor sẽ không thấy và không đặt được gói này nữa. Bài đăng cũ vẫn giữ nguyên.'**
   String get packageHideBody;
 
   /// No description provided for @packageHideConfirm.
@@ -1735,25 +1735,25 @@ abstract class AppLocalizations {
   /// No description provided for @exploreTabPhotographers.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ ảnh'**
+  /// **'Darter'**
   String get exploreTabPhotographers;
 
   /// No description provided for @explorePhotographersAll.
   ///
   /// In vi, this message translates to:
-  /// **'Xem tất cả nhiếp ảnh gia'**
+  /// **'Xem tất cả Darter'**
   String get explorePhotographersAll;
 
   /// No description provided for @exploreSearchHint.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm dịch vụ, địa điểm, tên thợ ảnh'**
+  /// **'Tìm dịch vụ, địa điểm, tên Darter'**
   String get exploreSearchHint;
 
   /// No description provided for @exploreSearchIdle.
   ///
   /// In vi, this message translates to:
-  /// **'Gõ tên dịch vụ, khu vực hoặc tên thợ ảnh.'**
+  /// **'Gõ tên dịch vụ, khu vực hoặc tên Darter.'**
   String get exploreSearchIdle;
 
   /// No description provided for @exploreSearchEmptyTitle.
@@ -1771,7 +1771,7 @@ abstract class AppLocalizations {
   /// No description provided for @exploreSearchSeeAll.
   ///
   /// In vi, this message translates to:
-  /// **'Xem tất cả thợ ảnh'**
+  /// **'Xem tất cả Darter'**
   String get exploreSearchSeeAll;
 
   /// No description provided for @exploreSearchClear.
@@ -1975,7 +1975,7 @@ abstract class AppLocalizations {
   /// No description provided for @skillsIntro.
   ///
   /// In vi, this message translates to:
-  /// **'Chọn đúng thể loại và mức độ để được gợi ý cho khách cần đúng việc đó.'**
+  /// **'Chọn đúng thể loại và mức độ để được gợi ý cho Dartor cần đúng việc đó.'**
   String get skillsIntro;
 
   /// No description provided for @skillsTypes.
@@ -2041,7 +2041,7 @@ abstract class AppLocalizations {
   /// No description provided for @skillsTooManyAudiences.
   ///
   /// In vi, this message translates to:
-  /// **'Tối đa 4 nhóm khách phù hợp'**
+  /// **'Tối đa 4 nhóm Dartor phù hợp'**
   String get skillsTooManyAudiences;
 
   /// No description provided for @skillsStyles.
@@ -2065,7 +2065,7 @@ abstract class AppLocalizations {
   /// No description provided for @skillsAudiences.
   ///
   /// In vi, this message translates to:
-  /// **'Khách phù hợp'**
+  /// **'Dartor phù hợp'**
   String get skillsAudiences;
 
   /// No description provided for @skillsYears.
@@ -2167,7 +2167,7 @@ abstract class AppLocalizations {
   /// No description provided for @skillsHintAudiences.
   ///
   /// In vi, this message translates to:
-  /// **'Chọn khách phù hợp'**
+  /// **'Chọn Dartor phù hợp'**
   String get skillsHintAudiences;
 
   /// No description provided for @skillsHintExtras.
@@ -2359,7 +2359,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarHint.
   ///
   /// In vi, this message translates to:
-  /// **'Chạm ngày trống để đánh dấu Nghỉ. Khách sẽ không đặt được ngày đó.'**
+  /// **'Chạm ngày trống để đánh dấu Nghỉ. Dartor sẽ không đặt được ngày đó.'**
   String get calendarHint;
 
   /// No description provided for @calendarRangeHint.
@@ -2659,7 +2659,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeFromCustomers.
   ///
   /// In vi, this message translates to:
-  /// **'Từ khách hàng'**
+  /// **'Từ Dartor'**
   String get homeFromCustomers;
 
   /// No description provided for @homeRealShootBy.
@@ -2677,13 +2677,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeEmptyBody.
   ///
   /// In vi, this message translates to:
-  /// **'Khám phá nhiếp ảnh gia để thấy ảnh đẹp ở đây.'**
+  /// **'Khám phá Darter để thấy ảnh đẹp ở đây.'**
   String get homeEmptyBody;
 
   /// No description provided for @homeEmptyAction.
   ///
   /// In vi, this message translates to:
-  /// **'Khám phá nhiếp ảnh gia'**
+  /// **'Khám phá Darter'**
   String get homeEmptyAction;
 
   /// No description provided for @homeLoadError.
@@ -2893,13 +2893,13 @@ abstract class AppLocalizations {
   /// No description provided for @findCount.
   ///
   /// In vi, this message translates to:
-  /// **'{count} nhiếp ảnh gia'**
+  /// **'{count} Darter'**
   String findCount(String count);
 
   /// No description provided for @findCountOnDay.
   ///
   /// In vi, this message translates to:
-  /// **'{count} nhiếp ảnh gia rảnh {day}'**
+  /// **'{count} Darter rảnh {day}'**
   String findCountOnDay(String count, String day);
 
   /// No description provided for @findSortBest.
@@ -3085,7 +3085,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileNoServices.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia chưa đăng gói'**
+  /// **'Darter chưa đăng gói'**
   String get profileNoServices;
 
   /// No description provided for @profileOrdersClosedTag.
@@ -3181,7 +3181,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSimilar.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ ảnh tương tự'**
+  /// **'Darter tương tự'**
   String get profileSimilar;
 
   /// No description provided for @profilePhoto.
@@ -3223,7 +3223,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileNotReadyBody.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia đang hoàn thiện hồ sơ. Quay lại sau nhé.'**
+  /// **'Darter đang hoàn thiện hồ sơ. Quay lại sau nhé.'**
   String get profileNotReadyBody;
 
   /// No description provided for @profileLoadError.
@@ -3271,7 +3271,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSavePhotographer.
   ///
   /// In vi, this message translates to:
-  /// **'Lưu nhiếp ảnh gia'**
+  /// **'Lưu Darter'**
   String get profileSavePhotographer;
 
   /// No description provided for @profileSharePhotographer.
@@ -3463,7 +3463,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookNoPackages.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia chưa đăng gói'**
+  /// **'Darter chưa đăng gói'**
   String get bookNoPackages;
 
   /// No description provided for @bookPriceChanged.
@@ -3565,7 +3565,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookNoteHint.
   ///
   /// In vi, this message translates to:
-  /// **'Thêm ghi chú cho nhiếp ảnh gia (tuỳ chọn)'**
+  /// **'Thêm ghi chú cho Darter (tuỳ chọn)'**
   String get bookNoteHint;
 
   /// No description provided for @bookYourPhone.
@@ -3583,7 +3583,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookPolicy.
   ///
   /// In vi, this message translates to:
-  /// **'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.'**
+  /// **'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho Darter theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.'**
   String get bookPolicy;
 
   /// No description provided for @bookPay.
@@ -4021,7 +4021,7 @@ abstract class AppLocalizations {
   /// No description provided for @timelineDeliveryReviewProvider.
   ///
   /// In vi, this message translates to:
-  /// **'Vòng {round} · chờ khách duyệt'**
+  /// **'Vòng {round} · chờ Dartor duyệt'**
   String timelineDeliveryReviewProvider(int round);
 
   /// No description provided for @timelineDeliveryRevisingCustomer.
@@ -4033,7 +4033,7 @@ abstract class AppLocalizations {
   /// No description provided for @timelineDeliveryRevisingProvider.
   ///
   /// In vi, this message translates to:
-  /// **'Khách muốn chỉnh sửa vòng {round}'**
+  /// **'Dartor muốn chỉnh sửa vòng {round}'**
   String timelineDeliveryRevisingProvider(int round);
 
   /// No description provided for @timelineDeliveryApproved.
@@ -4207,19 +4207,19 @@ abstract class AppLocalizations {
   /// No description provided for @detailRevisionCard.
   ///
   /// In vi, this message translates to:
-  /// **'Khách muốn chỉnh sửa vòng {round}'**
+  /// **'Dartor muốn chỉnh sửa vòng {round}'**
   String detailRevisionCard(int round);
 
   /// No description provided for @detailWaitingApproval.
   ///
   /// In vi, this message translates to:
-  /// **'Đã gửi vòng {round} · chờ khách duyệt'**
+  /// **'Đã gửi vòng {round} · chờ Dartor duyệt'**
   String detailWaitingApproval(int round);
 
   /// No description provided for @detailApprovedProvider.
   ///
   /// In vi, this message translates to:
-  /// **'Khách đã đồng ý ảnh; tiền chuyển sau 48 giờ kiểm tra'**
+  /// **'Dartor đã đồng ý ảnh; tiền chuyển sau 48 giờ kiểm tra'**
   String get detailApprovedProvider;
 
   /// No description provided for @detailExtraRoundTitle.
@@ -4267,7 +4267,7 @@ abstract class AppLocalizations {
   /// No description provided for @detailExtraDeclined.
   ///
   /// In vi, this message translates to:
-  /// **'Đã báo khách là không thêm vòng'**
+  /// **'Đã báo Dartor là không thêm vòng'**
   String get detailExtraDeclined;
 
   /// No description provided for @detailBookAgain.
@@ -4429,7 +4429,7 @@ abstract class AppLocalizations {
   /// No description provided for @cancelReasonFound.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm được thợ khác'**
+  /// **'Tìm được Darter khác'**
   String get cancelReasonFound;
 
   /// No description provided for @cancelReasonOther.
@@ -4537,7 +4537,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookingsFindPhotographer.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm nhiếp ảnh gia'**
+  /// **'Tìm Darter'**
   String get bookingsFindPhotographer;
 
   /// No description provided for @bookingsEmptyPending.
@@ -4549,7 +4549,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookingsEmptyPendingBody.
   ///
   /// In vi, this message translates to:
-  /// **'Yêu cầu đã thanh toán, đang chờ nhiếp ảnh gia nhận sẽ hiện ở đây.'**
+  /// **'Yêu cầu đã thanh toán, đang chờ Darter nhận sẽ hiện ở đây.'**
   String get bookingsEmptyPendingBody;
 
   /// No description provided for @bookingsEmptyDone.
@@ -4657,13 +4657,13 @@ abstract class AppLocalizations {
   /// No description provided for @workToDeliverRevision.
   ///
   /// In vi, this message translates to:
-  /// **'Vòng {round} · khách muốn chỉnh sửa'**
+  /// **'Vòng {round} · Dartor muốn chỉnh sửa'**
   String workToDeliverRevision(int round);
 
   /// No description provided for @workToDeliverExtra.
   ///
   /// In vi, this message translates to:
-  /// **'Khách xin thêm 1 vòng'**
+  /// **'Dartor xin thêm 1 vòng'**
   String get workToDeliverExtra;
 
   /// No description provided for @workNoRequests.
@@ -4717,7 +4717,7 @@ abstract class AppLocalizations {
   /// No description provided for @workEmptyBodyPackage.
   ///
   /// In vi, this message translates to:
-  /// **'Khách đặt lịch theo gói. Thêm một gói để nhận yêu cầu đầu tiên.'**
+  /// **'Dartor đặt lịch theo gói. Thêm một gói để nhận yêu cầu đầu tiên.'**
   String get workEmptyBodyPackage;
 
   /// No description provided for @workEmptyAddPackage.
@@ -4729,7 +4729,7 @@ abstract class AppLocalizations {
   /// No description provided for @workEmptyBodySkills.
   ///
   /// In vi, this message translates to:
-  /// **'Kỹ năng càng đầy đủ, hồ sơ càng được gợi ý cho đúng khách.'**
+  /// **'Kỹ năng càng đầy đủ, hồ sơ càng được gợi ý cho đúng Dartor.'**
   String get workEmptyBodySkills;
 
   /// No description provided for @workEmptySkills.
@@ -4741,7 +4741,7 @@ abstract class AppLocalizations {
   /// No description provided for @workEmptyBodyShare.
   ///
   /// In vi, this message translates to:
-  /// **'Hồ sơ đã sẵn sàng. Chia sẻ để khách quen tìm và đặt bạn.'**
+  /// **'Hồ sơ đã sẵn sàng. Chia sẻ để Dartor quen tìm và đặt bạn.'**
   String get workEmptyBodyShare;
 
   /// No description provided for @workEmptyShare.
@@ -4759,13 +4759,13 @@ abstract class AppLocalizations {
   /// No description provided for @workClosedTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Mở nhận đơn để khách đặt được bạn'**
+  /// **'Mở nhận đơn để Dartor đặt được bạn'**
   String get workClosedTitle;
 
   /// No description provided for @workClosedBody.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn vẫn đăng portfolio, tạo gói và trò chuyện. Khách chỉ đặt lịch và xin báo giá sau khi bạn xác minh: số điện thoại, phí xác minh, danh tính và quy định nhận việc.'**
+  /// **'Bạn vẫn đăng portfolio, tạo gói và trò chuyện. Dartor chỉ đặt lịch và xin báo giá sau khi bạn xác minh: số điện thoại, phí xác minh, danh tính và quy định nhận việc.'**
   String get workClosedBody;
 
   /// No description provided for @workClosedNote.
@@ -4897,7 +4897,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatInquiriesOff.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia đang tạm tắt nhận tin hỏi trước.'**
+  /// **'Darter đang tạm tắt nhận tin hỏi trước.'**
   String get chatInquiriesOff;
 
   /// No description provided for @chatOffline.
@@ -4921,19 +4921,19 @@ abstract class AppLocalizations {
   /// No description provided for @chatSysRequested.
   ///
   /// In vi, this message translates to:
-  /// **'Đã thanh toán. Chờ nhiếp ảnh gia nhận trong 24 giờ.'**
+  /// **'Đã thanh toán. Chờ Darter nhận trong 24 giờ.'**
   String get chatSysRequested;
 
   /// No description provided for @chatSysAccepted.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia đã nhận buổi chụp.'**
+  /// **'Darter đã nhận buổi chụp.'**
   String get chatSysAccepted;
 
   /// No description provided for @chatSysDeclined.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia đã từ chối yêu cầu.'**
+  /// **'Darter đã từ chối yêu cầu.'**
   String get chatSysDeclined;
 
   /// No description provided for @chatSysExpired.
@@ -5035,7 +5035,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatsEmptyAction.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm nhiếp ảnh gia'**
+  /// **'Tìm Darter'**
   String get chatsEmptyAction;
 
   /// No description provided for @chatsYouPrefix.
@@ -5053,31 +5053,31 @@ abstract class AppLocalizations {
   /// No description provided for @providerArtist.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia'**
+  /// **'DartKing'**
   String get providerArtist;
 
   /// No description provided for @providerStudio.
   ///
   /// In vi, this message translates to:
-  /// **'Studio'**
+  /// **'DartHub'**
   String get providerStudio;
 
   /// No description provided for @providerArtistMark.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia đã duyệt'**
+  /// **'DartKing đã duyệt'**
   String get providerArtistMark;
 
   /// No description provided for @providerStudioMark.
   ///
   /// In vi, this message translates to:
-  /// **'Studio đã xác minh'**
+  /// **'DartHub đã xác minh'**
   String get providerStudioMark;
 
   /// No description provided for @providerArtistAwards.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia · {n} giải'**
+  /// **'DartKing · {n} giải'**
   String providerArtistAwards(int n);
 
   /// No description provided for @providerAwardsCount.
@@ -5089,7 +5089,7 @@ abstract class AppLocalizations {
   /// No description provided for @providerStudioDistrict.
   ///
   /// In vi, this message translates to:
-  /// **'Studio · {district}'**
+  /// **'DartHub · {district}'**
   String providerStudioDistrict(String district);
 
   /// No description provided for @albumEmptyNote.
@@ -5449,7 +5449,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewTextHintBrick.
   ///
   /// In vi, this message translates to:
-  /// **'Kể rõ điều chưa ổn để thợ cải thiện'**
+  /// **'Kể rõ điều chưa ổn để Darter cải thiện'**
   String get reviewTextHintBrick;
 
   /// No description provided for @reviewReasonsTitle.
@@ -5533,7 +5533,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewShareHint.
   ///
   /// In vi, this message translates to:
-  /// **'Ảnh hiện trong \'Buổi chụp thật\' trên Trang chủ và hồ sơ {name}, có tag nhiếp ảnh gia'**
+  /// **'Ảnh hiện trong \'Buổi chụp thật\' trên Trang chủ và hồ sơ {name}, có tag Darter'**
   String reviewShareHint(String name);
 
   /// No description provided for @reviewOnly.
@@ -5593,7 +5593,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewsAnonymousName.
   ///
   /// In vi, this message translates to:
-  /// **'Khách hàng'**
+  /// **'Dartor'**
   String get reviewsAnonymousName;
 
   /// No description provided for @reviewThumbLabel.
@@ -5629,13 +5629,13 @@ abstract class AppLocalizations {
   /// No description provided for @setupTypeIndividualBody.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn tự chụp và nhận booking. Có giải thưởng? Thêm sau để lên hạng Nhiếp ảnh gia (NAG).'**
+  /// **'Bạn tự chụp và nhận booking. Có giải thưởng? Thêm sau để lên hạng DartKing.'**
   String get setupTypeIndividualBody;
 
   /// No description provided for @setupTypeStudio.
   ///
   /// In vi, this message translates to:
-  /// **'Studio'**
+  /// **'DartHub'**
   String get setupTypeStudio;
 
   /// No description provided for @setupTypeStudioBody.
@@ -5647,13 +5647,13 @@ abstract class AppLocalizations {
   /// No description provided for @setupTypeNote.
   ///
   /// In vi, this message translates to:
-  /// **'Đổi Cá nhân ↔ Studio được trong Cài đặt khi không còn booking đang chạy.'**
+  /// **'Đổi Cá nhân ↔ DartHub được trong Cài đặt khi không còn booking đang chạy.'**
   String get setupTypeNote;
 
   /// No description provided for @setupStudioName.
   ///
   /// In vi, this message translates to:
-  /// **'Tên studio'**
+  /// **'Tên DartHub'**
   String get setupStudioName;
 
   /// No description provided for @setupStudioAddress.
@@ -5713,7 +5713,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupStudioAddressNote.
   ///
   /// In vi, this message translates to:
-  /// **'Khách chỉ thấy tới quận; địa chỉ đầy đủ hiện sau khi đã đặt.'**
+  /// **'Dartor chỉ thấy tới quận; địa chỉ đầy đủ hiện sau khi đã đặt.'**
   String get setupStudioAddressNote;
 
   /// No description provided for @providerNotEligible.
@@ -5731,7 +5731,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsProviderArtist.
   ///
   /// In vi, this message translates to:
-  /// **'Cá nhân · Nhiếp ảnh gia'**
+  /// **'Cá nhân · DartKing'**
   String get settingsProviderArtist;
 
   /// No description provided for @providerTypeSave.
@@ -5749,13 +5749,13 @@ abstract class AppLocalizations {
   /// No description provided for @providerLoseArtistBody.
   ///
   /// In vi, this message translates to:
-  /// **'Đổi sang Studio sẽ bỏ hạng Nhiếp ảnh gia. Giải thưởng vẫn giữ.'**
+  /// **'Đổi sang DartHub sẽ bỏ hạng DartKing. Giải thưởng vẫn giữ.'**
   String get providerLoseArtistBody;
 
   /// No description provided for @providerLoseArtistConfirm.
   ///
   /// In vi, this message translates to:
-  /// **'Đổi sang Studio'**
+  /// **'Đổi sang DartHub'**
   String get providerLoseArtistConfirm;
 
   /// No description provided for @createAlbumLabel.
@@ -6013,7 +6013,7 @@ abstract class AppLocalizations {
   /// No description provided for @myAlbumsEmptyTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Gom bài thành album để khách xem theo bộ'**
+  /// **'Gom bài thành album để Dartor xem theo bộ'**
   String get myAlbumsEmptyTitle;
 
   /// No description provided for @myAlbumsEmptyBody.
@@ -6289,13 +6289,13 @@ abstract class AppLocalizations {
   /// No description provided for @s2501Info.
   ///
   /// In vi, this message translates to:
-  /// **'Về hạng Nhiếp ảnh gia'**
+  /// **'Về hạng DartKing'**
   String get s2501Info;
 
   /// No description provided for @s2501InfoBody.
   ///
   /// In vi, this message translates to:
-  /// **'Khi có ít nhất 3 giải đã được duyệt, hồ sơ Cá nhân của bạn tự lên hạng Nhiếp ảnh gia và có tích vàng. Hồ sơ Studio vẫn khai giải được nhưng không tính hạng. Nếu số giải đã duyệt xuống dưới 3, hạng quay về Cá nhân. Chỉ giải đã duyệt hiện trên hồ sơ công khai.'**
+  /// **'Khi có ít nhất 3 giải đã được duyệt, hồ sơ Cá nhân của bạn tự lên hạng DartKing và có tích vàng. Hồ sơ DartHub vẫn khai giải được nhưng không tính hạng. Nếu số giải đã duyệt xuống dưới 3, hạng quay về Cá nhân. Chỉ giải đã duyệt hiện trên hồ sơ công khai.'**
   String get s2501InfoBody;
 
   /// No description provided for @s2501InfoClose.
@@ -6307,7 +6307,7 @@ abstract class AppLocalizations {
   /// No description provided for @s2501Tier.
   ///
   /// In vi, this message translates to:
-  /// **'Hạng Nhiếp ảnh gia (NAG)'**
+  /// **'Hạng DartKing'**
   String get s2501Tier;
 
   /// No description provided for @s2501Remaining.
@@ -6319,13 +6319,13 @@ abstract class AppLocalizations {
   /// No description provided for @s2501IsArtist.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn là Nhiếp ảnh gia · từ {date}'**
+  /// **'Bạn là DartKing · từ {date}'**
   String s2501IsArtist(String date);
 
   /// No description provided for @s2501IsArtistNoDate.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn là Nhiếp ảnh gia'**
+  /// **'Bạn là DartKing'**
   String get s2501IsArtistNoDate;
 
   /// No description provided for @s2501Progress.
@@ -6355,7 +6355,7 @@ abstract class AppLocalizations {
   /// No description provided for @s2501EmptyTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Giải thưởng giúp khách tin tác phẩm của bạn'**
+  /// **'Giải thưởng giúp Dartor tin tác phẩm của bạn'**
   String get s2501EmptyTitle;
 
   /// No description provided for @s2501EmptyBody.
@@ -6667,13 +6667,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAwardsBody.
   ///
   /// In vi, this message translates to:
-  /// **'Khai giải để lên hạng Nhiếp ảnh gia'**
+  /// **'Khai giải để lên hạng DartKing'**
   String get settingsAwardsBody;
 
   /// No description provided for @profileAwardNudge.
   ///
   /// In vi, this message translates to:
-  /// **'Có giải thưởng? Lên hạng Nhiếp ảnh gia'**
+  /// **'Có giải thưởng? Lên hạng DartKing'**
   String get profileAwardNudge;
 
   /// No description provided for @profileAwardNudgeLater.
@@ -6787,7 +6787,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifEmptyCtaCustomer.
   ///
   /// In vi, this message translates to:
-  /// **'Khám phá nhiếp ảnh gia'**
+  /// **'Khám phá Darter'**
   String get notifEmptyCtaCustomer;
 
   /// No description provided for @notifEmptyCtaPhotographer.
@@ -7267,7 +7267,7 @@ abstract class AppLocalizations {
   /// No description provided for @earningsHoldDispute.
   ///
   /// In vi, this message translates to:
-  /// **'Khách đã báo vấn đề, đang chờ xử lý'**
+  /// **'Dartor đã báo vấn đề, đang chờ xử lý'**
   String get earningsHoldDispute;
 
   /// No description provided for @earningsHoldPayoutOnHold.
@@ -7279,7 +7279,7 @@ abstract class AppLocalizations {
   /// No description provided for @earningsCustomerFallback.
   ///
   /// In vi, this message translates to:
-  /// **'Khách'**
+  /// **'Dartor'**
   String get earningsCustomerFallback;
 
   /// No description provided for @earningsEmptyTitle.
@@ -7291,7 +7291,7 @@ abstract class AppLocalizations {
   /// No description provided for @earningsEmptyBody.
   ///
   /// In vi, this message translates to:
-  /// **'Khoản đầu tiên hiện ở đây khi khách đặt lịch và thanh toán.'**
+  /// **'Khoản đầu tiên hiện ở đây khi Dartor đặt lịch và thanh toán.'**
   String get earningsEmptyBody;
 
   /// No description provided for @earningsMore.
@@ -8167,7 +8167,7 @@ abstract class AppLocalizations {
   /// No description provided for @createEventHostLater.
   ///
   /// In vi, this message translates to:
-  /// **'Tổ chức hộ một nhiếp ảnh gia sẽ có sau.'**
+  /// **'Tổ chức hộ một Darter sẽ có sau.'**
   String get createEventHostLater;
 
   /// No description provided for @createEventContinue.
@@ -8497,7 +8497,7 @@ abstract class AppLocalizations {
   /// No description provided for @createEventSetupBody.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn cần hoàn tất hồ sơ nhiếp ảnh gia trước khi tổ chức sự kiện.'**
+  /// **'Bạn cần hoàn tất hồ sơ Darter trước khi tổ chức sự kiện.'**
   String get createEventSetupBody;
 
   /// No description provided for @createEventSetupCta.
@@ -8509,7 +8509,7 @@ abstract class AppLocalizations {
   /// No description provided for @createEventNotAllowed.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ nhiếp ảnh gia và nhân viên mới tạo được sự kiện.'**
+  /// **'Chỉ Darter và nhân viên mới tạo được sự kiện.'**
   String get createEventNotAllowed;
 
   /// No description provided for @eventStatusDraft.
@@ -9343,7 +9343,7 @@ abstract class AppLocalizations {
   /// No description provided for @createEventFaqHint.
   ///
   /// In vi, this message translates to:
-  /// **'Hiện ở trang sự kiện để khách đọc trước khi đăng ký. Tối đa {max} câu.'**
+  /// **'Hiện ở trang sự kiện để Dartor đọc trước khi đăng ký. Tối đa {max} câu.'**
   String createEventFaqHint(int max);
 
   /// No description provided for @createEventFaqQuestion.
@@ -9481,7 +9481,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookNotAcceptingOrders.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia này chưa nhận đặt lịch.'**
+  /// **'Darter này chưa nhận đặt lịch.'**
   String get bookNotAcceptingOrders;
 
   /// S04: createBooking/createPayment refused because the customer and the photographer blocked each other (blocked).
@@ -9505,7 +9505,7 @@ abstract class AppLocalizations {
   /// No description provided for @savedTabPhotographers.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia · {count}'**
+  /// **'Darter · {count}'**
   String savedTabPhotographers(int count);
 
   /// No description provided for @savedPostsEmptyTitle.
@@ -9523,13 +9523,13 @@ abstract class AppLocalizations {
   /// No description provided for @savedPhotographersEmptyTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa lưu nhiếp ảnh gia nào'**
+  /// **'Chưa lưu Darter nào'**
   String get savedPhotographersEmptyTitle;
 
   /// No description provided for @savedPhotographersEmptyBody.
   ///
   /// In vi, this message translates to:
-  /// **'Bấm biểu tượng lưu trên hồ sơ nhiếp ảnh gia để so sánh và đặt lịch sau.'**
+  /// **'Bấm biểu tượng lưu trên hồ sơ Darter để so sánh và đặt lịch sau.'**
   String get savedPhotographersEmptyBody;
 
   /// No description provided for @savedUnsaved.
@@ -9571,7 +9571,7 @@ abstract class AppLocalizations {
   /// No description provided for @followingCount.
   ///
   /// In vi, this message translates to:
-  /// **'{count} nhiếp ảnh gia'**
+  /// **'{count} Darter'**
   String followingCount(int count);
 
   /// No description provided for @followingButton.
@@ -9601,7 +9601,7 @@ abstract class AppLocalizations {
   /// No description provided for @followingEmptyBody.
   ///
   /// In vi, this message translates to:
-  /// **'Theo dõi nhiếp ảnh gia để thấy bài mới của họ trước.'**
+  /// **'Theo dõi Darter để thấy bài mới của họ trước.'**
   String get followingEmptyBody;
 
   /// No description provided for @followingEmptyAction.
@@ -9649,7 +9649,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileUnsavePhotographer.
   ///
   /// In vi, this message translates to:
-  /// **'Bỏ lưu nhiếp ảnh gia'**
+  /// **'Bỏ lưu Darter'**
   String get profileUnsavePhotographer;
 
   /// No description provided for @reasonFollowing.
@@ -9811,13 +9811,13 @@ abstract class AppLocalizations {
   /// Subtitle of an individual's fee row: names the other kind's price, as the mock.
   ///
   /// In vi, this message translates to:
-  /// **'Studio 299.000₫ · trả bằng QR hoặc ví'**
+  /// **'DartHub 299.000₫ · trả bằng QR hoặc ví'**
   String get verifyStepFeeTodoIndividual;
 
   /// Subtitle of a studio's fee row: names the other kind's price, as the mock.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ ảnh cá nhân 99.000₫ · trả bằng QR hoặc ví'**
+  /// **'Darter 99.000₫ · trả bằng QR hoặc ví'**
   String get verifyStepFeeTodoStudio;
 
   /// No description provided for @verifyStepFeeDone.
@@ -9859,13 +9859,13 @@ abstract class AppLocalizations {
   /// No description provided for @verifyFeeKindIndividual.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ ảnh cá nhân · studio 299.000₫'**
+  /// **'Darter · DartHub 299.000₫'**
   String get verifyFeeKindIndividual;
 
   /// No description provided for @verifyFeeKindStudio.
   ///
   /// In vi, this message translates to:
-  /// **'Studio · thợ ảnh cá nhân 99.000₫'**
+  /// **'DartHub · Darter 99.000₫'**
   String get verifyFeeKindStudio;
 
   /// No description provided for @verifyFeeNoRefund.
@@ -10117,7 +10117,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifyPendingNote.
   ///
   /// In vi, this message translates to:
-  /// **'Trong lúc chờ, bạn vẫn sửa portfolio, tạo gói và trò chuyện với khách.'**
+  /// **'Trong lúc chờ, bạn vẫn sửa portfolio, tạo gói và trò chuyện với Dartor.'**
   String get verifyPendingNote;
 
   /// No description provided for @verifyViewProfile.
@@ -10453,7 +10453,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifyBizIntro.
   ///
   /// In vi, this message translates to:
-  /// **'Cần cho con dấu Studio, hơn 3 thành viên và tài khoản nhận tiền đứng tên công ty. Không cần để nhận đơn.'**
+  /// **'Cần cho con dấu DartHub, hơn 3 thành viên và tài khoản nhận tiền đứng tên công ty. Không cần để nhận đơn.'**
   String get verifyBizIntro;
 
   /// No description provided for @verifyBizTaxCode.
@@ -10507,7 +10507,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifyBizDocBody.
   ///
   /// In vi, this message translates to:
-  /// **'Staff đối chiếu người đại diện với chủ studio đã xác minh'**
+  /// **'Staff đối chiếu người đại diện với chủ DartHub đã xác minh'**
   String get verifyBizDocBody;
 
   /// No description provided for @verifyBizHouseholdNote.
@@ -10549,7 +10549,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifyBizReject_representative_mismatch.
   ///
   /// In vi, this message translates to:
-  /// **'Mã số thuế không khớp với danh tính chủ studio.'**
+  /// **'Mã số thuế không khớp với danh tính chủ DartHub.'**
   String get verifyBizReject_representative_mismatch;
 
   /// No description provided for @verifyBizReject_doc_unreadable.
@@ -10567,7 +10567,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifyBizNeedsIdentity.
   ///
   /// In vi, this message translates to:
-  /// **'Xác minh danh tính chủ studio trước.'**
+  /// **'Xác minh danh tính chủ DartHub trước.'**
   String get verifyBizNeedsIdentity;
 
   /// No description provided for @verifyBizInvalid.
@@ -10615,7 +10615,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBusinessTodo.
   ///
   /// In vi, this message translates to:
-  /// **'Con dấu Studio, tới 30 thợ'**
+  /// **'Con dấu DartHub, tới 30 Darter'**
   String get settingsBusinessTodo;
 
   /// No description provided for @profileOwnerStepsLeft.
@@ -10627,7 +10627,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileOwnerStepsBody.
   ///
   /// In vi, this message translates to:
-  /// **'Khách chưa đặt được bạn cho tới khi xác minh xong.'**
+  /// **'Dartor chưa đặt được bạn cho tới khi xác minh xong.'**
   String get profileOwnerStepsBody;
 
   /// No description provided for @profileOwnerPending.
@@ -10639,7 +10639,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileOwnerPendingBody.
   ///
   /// In vi, this message translates to:
-  /// **'Hồ sơ vẫn hiện \"Chưa nhận đơn\" với khách tới khi được duyệt.'**
+  /// **'Hồ sơ vẫn hiện \"Chưa nhận đơn\" với Dartor tới khi được duyệt.'**
   String get profileOwnerPendingBody;
 
   /// No description provided for @profileOwnerRejected.
@@ -10801,7 +10801,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpTopicProviders.
   ///
   /// In vi, this message translates to:
-  /// **'Dành cho thợ ảnh'**
+  /// **'Dành cho Darter và DartHub'**
   String get helpTopicProviders;
 
   /// No description provided for @helpPayFullQ.
@@ -10813,7 +10813,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpPayFullA.
   ///
   /// In vi, this message translates to:
-  /// **'Tiền không đến tay thợ ngay. Ứng dụng giữ tiền và chỉ chuyển cho thợ theo 2 đợt: sau buổi chụp, và sau khi bạn đồng ý ảnh rồi kiểm tra bộ ảnh gốc trong 48 giờ. Có lỗi thì bạn được hoàn qua ứng dụng.'**
+  /// **'Tiền không đến tay Darter ngay. Ứng dụng giữ tiền và chỉ chuyển cho Darter theo 2 đợt: sau buổi chụp, và sau khi bạn đồng ý ảnh rồi kiểm tra bộ ảnh gốc trong 48 giờ. Có lỗi thì bạn được hoàn qua ứng dụng.'**
   String get helpPayFullA;
 
   /// No description provided for @helpPayHeldQ.
@@ -10825,7 +10825,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpPayHeldA.
   ///
   /// In vi, this message translates to:
-  /// **'Tiền do một tổ chức trung gian thanh toán được cấp phép giữ, không nằm trong tài khoản của ứng dụng, và chưa chuyển cho thợ cho tới khi đủ điều kiện.'**
+  /// **'Tiền do một tổ chức trung gian thanh toán được cấp phép giữ, không nằm trong tài khoản của ứng dụng, và chưa chuyển cho Darter cho tới khi đủ điều kiện.'**
   String get helpPayHeldA;
 
   /// No description provided for @helpPayQrQ.
@@ -10849,7 +10849,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpCancelRefundA.
   ///
   /// In vi, this message translates to:
-  /// **'Huỷ trước giờ chụp từ 48 giờ trở lên: hoàn 100%. Từ 24 đến 48 giờ: hoàn 50%. Dưới 24 giờ: không hoàn. Tính trên toàn bộ số đã trả. Thợ huỷ thì bạn được hoàn 100%.'**
+  /// **'Huỷ trước giờ chụp từ 48 giờ trở lên: hoàn 100%. Từ 24 đến 48 giờ: hoàn 50%. Dưới 24 giờ: không hoàn. Tính trên toàn bộ số đã trả. Darter huỷ thì bạn được hoàn 100%.'**
   String get helpCancelRefundA;
 
   /// No description provided for @helpCancelWhereQ.
@@ -10867,13 +10867,13 @@ abstract class AppLocalizations {
   /// No description provided for @helpCancelLateQ.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ giao ảnh trễ thì sao?'**
+  /// **'Darter giao ảnh trễ thì sao?'**
   String get helpCancelLateQ;
 
   /// No description provided for @helpCancelLateA.
   ///
   /// In vi, this message translates to:
-  /// **'Quá số ngày đã hẹn, bạn được huỷ phần bàn giao và hoàn 100% đợt thanh toán thứ hai; thợ giữ đợt đầu.'**
+  /// **'Quá số ngày đã hẹn, bạn được huỷ phần bàn giao và hoàn 100% đợt thanh toán thứ hai; Darter giữ đợt đầu.'**
   String get helpCancelLateA;
 
   /// No description provided for @helpDeliverySampleQ.
@@ -10885,7 +10885,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpDeliverySampleA.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ gửi ảnh mẫu có watermark trước. Link bộ ảnh gốc bị che và chỉ mở khi bạn bấm \"Đồng ý ảnh\". Không phản hồi trong 3 ngày thì hệ thống tự đồng ý.'**
+  /// **'Darter gửi ảnh mẫu có watermark trước. Link bộ ảnh gốc bị che và chỉ mở khi bạn bấm \"Đồng ý ảnh\". Không phản hồi trong 3 ngày thì hệ thống tự đồng ý.'**
   String get helpDeliverySampleA;
 
   /// No description provided for @helpDeliveryEditQ.
@@ -10921,7 +10921,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpDisputeMoneyA.
   ///
   /// In vi, this message translates to:
-  /// **'Tiền tiếp tục được giữ, không chuyển cho thợ. Đội hỗ trợ xem bằng chứng của hai bên rồi quyết định: chuyển cho thợ, hoàn cho bạn, hoặc chia.'**
+  /// **'Tiền tiếp tục được giữ, không chuyển cho Darter. Đội hỗ trợ xem bằng chứng của hai bên rồi quyết định: chuyển cho Darter, hoàn cho bạn, hoặc chia.'**
   String get helpDisputeMoneyA;
 
   /// No description provided for @helpDisputeEvidenceQ.
@@ -10939,7 +10939,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpContactQ.
   ///
   /// In vi, this message translates to:
-  /// **'Khi nào tôi gọi được cho thợ?'**
+  /// **'Khi nào tôi gọi được cho Darter?'**
   String get helpContactQ;
 
   /// No description provided for @helpContactA.
@@ -10957,7 +10957,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpReviewA.
   ///
   /// In vi, this message translates to:
-  /// **'Cà chua là hài lòng, gạch là chưa hài lòng; bấm 1 đến 10 lần để nói mức độ. Hồ sơ thợ hiện tỉ lệ cà chua. Mỗi buổi chụp đánh giá một lần, gửi rồi không sửa.'**
+  /// **'Cà chua là hài lòng, gạch là chưa hài lòng; bấm 1 đến 10 lần để nói mức độ. Hồ sơ Darter hiện tỉ lệ cà chua. Mỗi buổi chụp đánh giá một lần, gửi rồi không sửa.'**
   String get helpReviewA;
 
   /// No description provided for @helpProviderStartQ.
@@ -10969,7 +10969,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpProviderStartA.
   ///
   /// In vi, this message translates to:
-  /// **'Xác minh số điện thoại, đóng phí xác minh (thợ ảnh 99.000₫, studio 299.000₫, không hoàn), xác minh danh tính bằng VNeID hoặc chip CCCD và đồng ý quy định nhận việc. Nhân viên duyệt trong 24 giờ.'**
+  /// **'Xác minh số điện thoại, đóng phí xác minh (Darter 99.000₫, DartHub 299.000₫, không hoàn), xác minh danh tính bằng VNeID hoặc chip CCCD và đồng ý quy định nhận việc. Nhân viên duyệt trong 24 giờ.'**
   String get helpProviderStartA;
 
   /// No description provided for @helpProviderPaidQ.
@@ -10981,7 +10981,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpProviderPaidA.
   ///
   /// In vi, this message translates to:
-  /// **'Tiền về theo 2 đợt: sau buổi chụp, và sau khi khách đồng ý ảnh và hết 48 giờ kiểm tra. Chi tự động mỗi ngày vào tài khoản đã xác minh; lần chi đầu do nhân viên duyệt.'**
+  /// **'Tiền về theo 2 đợt: sau buổi chụp, và sau khi Dartor đồng ý ảnh và hết 48 giờ kiểm tra. Chi tự động mỗi ngày vào tài khoản đã xác minh; lần chi đầu do nhân viên duyệt.'**
   String get helpProviderPaidA;
 
   /// No description provided for @addonKindMakeup.
@@ -11137,7 +11137,7 @@ abstract class AppLocalizations {
   /// No description provided for @addonsEmptyBody.
   ///
   /// In vi, this message translates to:
-  /// **'Thêm trang điểm, chỉnh ảnh hay xe đưa đón để khách chọn khi đặt lịch.'**
+  /// **'Thêm trang điểm, chỉnh ảnh hay xe đưa đón để Dartor chọn khi đặt lịch.'**
   String get addonsEmptyBody;
 
   /// No description provided for @addonsLoadError.
@@ -11251,7 +11251,7 @@ abstract class AppLocalizations {
   /// No description provided for @addonResponsibility.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn chịu trách nhiệm với khách về dịch vụ này, kể cả khi thuê người ngoài.'**
+  /// **'Bạn chịu trách nhiệm với Dartor về dịch vụ này, kể cả khi thuê người ngoài.'**
   String get addonResponsibility;
 
   /// No description provided for @addonSave.
@@ -11413,7 +11413,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookPickupPrivate.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ thợ chụp cho bạn thấy điểm đón.'**
+  /// **'Chỉ Darter của bạn thấy điểm đón.'**
   String get bookPickupPrivate;
 
   /// No description provided for @bookPickupRequired.
@@ -11893,7 +11893,7 @@ abstract class AppLocalizations {
   /// No description provided for @deliveryLockNote.
   ///
   /// In vi, this message translates to:
-  /// **'Khách chỉ thấy link sau khi đồng ý ảnh mẫu'**
+  /// **'Dartor chỉ thấy link sau khi đồng ý ảnh mẫu'**
   String get deliveryLockNote;
 
   /// No description provided for @deliverySubmit.
@@ -11923,13 +11923,13 @@ abstract class AppLocalizations {
   /// No description provided for @deliveryCustomerNotes.
   ///
   /// In vi, this message translates to:
-  /// **'Khách muốn chỉnh sửa'**
+  /// **'Dartor muốn chỉnh sửa'**
   String get deliveryCustomerNotes;
 
   /// No description provided for @deliveryCustomerNotesRound.
   ///
   /// In vi, this message translates to:
-  /// **'Khách muốn chỉnh sửa vòng {round}'**
+  /// **'Dartor muốn chỉnh sửa vòng {round}'**
   String deliveryCustomerNotesRound(int round);
 
   /// No description provided for @deliveryPhotoNoteCaption.
@@ -12271,7 +12271,7 @@ abstract class AppLocalizations {
   /// No description provided for @disputeReasonNoShow.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ không đến'**
+  /// **'Darter không đến'**
   String get disputeReasonNoShow;
 
   /// No description provided for @disputeReasonNotAsAgreed.
@@ -12541,7 +12541,7 @@ abstract class AppLocalizations {
   /// No description provided for @disputeSenderProvider.
   ///
   /// In vi, this message translates to:
-  /// **'{name} · nhiếp ảnh gia'**
+  /// **'{name} · Darter'**
   String disputeSenderProvider(String name);
 
   /// No description provided for @disputeSenderHost.
@@ -12553,7 +12553,7 @@ abstract class AppLocalizations {
   /// No description provided for @disputeSenderCustomer.
   ///
   /// In vi, this message translates to:
-  /// **'{name} · khách'**
+  /// **'{name} · Dartor'**
   String disputeSenderCustomer(String name);
 
   /// No description provided for @disputeResolvedToast.
@@ -12595,7 +12595,7 @@ abstract class AppLocalizations {
   /// No description provided for @disputeRefundToCustomer.
   ///
   /// In vi, this message translates to:
-  /// **'Hoàn cho khách'**
+  /// **'Hoàn cho Dartor'**
   String get disputeRefundToCustomer;
 
   /// No description provided for @disputeReleaseTo.
@@ -12685,7 +12685,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentsHeldNote.
   ///
   /// In vi, this message translates to:
-  /// **'Tiền bạn trả được trung gian thanh toán giữ, chỉ chuyển cho thợ theo 2 mốc.'**
+  /// **'Tiền bạn trả được trung gian thanh toán giữ, chỉ chuyển cho Darter theo 2 mốc.'**
   String get paymentsHeldNote;
 
   /// No description provided for @paymentsItems.
@@ -12733,7 +12733,7 @@ abstract class AppLocalizations {
   /// No description provided for @payStatusReleasedBooking.
   ///
   /// In vi, this message translates to:
-  /// **'Đã chuyển cho thợ'**
+  /// **'Đã chuyển cho Darter'**
   String get payStatusReleasedBooking;
 
   /// No description provided for @payStatusReleasedTicket.
@@ -12781,7 +12781,7 @@ abstract class AppLocalizations {
   /// No description provided for @payMetaSearching.
   ///
   /// In vi, this message translates to:
-  /// **'đang tìm thợ'**
+  /// **'đang tìm Darter'**
   String get payMetaSearching;
 
   /// No description provided for @payMetaCancelled.
@@ -12913,31 +12913,31 @@ abstract class AppLocalizations {
   /// No description provided for @deleteBlockJob.
   ///
   /// In vi, this message translates to:
-  /// **'{count} buổi chụp khách đã đặt'**
+  /// **'{count} buổi chụp Dartor đã đặt'**
   String deleteBlockJob(int count);
 
   /// No description provided for @deleteBlockJobPost.
   ///
   /// In vi, this message translates to:
-  /// **'{count} tin tìm thợ đang mở'**
+  /// **'{count} tin tìm Darter đang mở'**
   String deleteBlockJobPost(int count);
 
   /// No description provided for @deleteBlockJobPostBody.
   ///
   /// In vi, this message translates to:
-  /// **'Đóng tin hoặc chọn thợ trước.'**
+  /// **'Đóng tin hoặc chọn Darter trước.'**
   String get deleteBlockJobPostBody;
 
   /// No description provided for @deleteBlockQuote.
   ///
   /// In vi, this message translates to:
-  /// **'{count} báo giá đang chờ khách'**
+  /// **'{count} báo giá đang chờ Dartor'**
   String deleteBlockQuote(int count);
 
   /// No description provided for @deleteBlockQuoteBody.
   ///
   /// In vi, this message translates to:
-  /// **'Rút báo giá hoặc đợi khách chọn.'**
+  /// **'Rút báo giá hoặc đợi Dartor chọn.'**
   String get deleteBlockQuoteBody;
 
   /// No description provided for @deleteBlockInstant.
@@ -12949,13 +12949,13 @@ abstract class AppLocalizations {
   /// No description provided for @deleteBlockStudio.
   ///
   /// In vi, this message translates to:
-  /// **'{count} quan hệ studio đang hoạt động'**
+  /// **'{count} quan hệ DartHub đang hoạt động'**
   String deleteBlockStudio(int count);
 
   /// No description provided for @deleteBlockStudioBody.
   ///
   /// In vi, this message translates to:
-  /// **'Rời studio hoặc gỡ thành viên trước.'**
+  /// **'Rời DartHub hoặc gỡ thành viên trước.'**
   String get deleteBlockStudioBody;
 
   /// No description provided for @deleteBlockCollab.
@@ -13129,7 +13129,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyHideBody.
   ///
   /// In vi, this message translates to:
-  /// **'Hồ sơ không hiện trong Tìm thợ và gợi ý. Khách cũ vẫn mở được hồ sơ và đặt lại; bài đăng vẫn hiện như thường.'**
+  /// **'Hồ sơ không hiện trong Tìm Darter và gợi ý. Dartor cũ vẫn mở được hồ sơ và đặt lại; bài đăng vẫn hiện như thường.'**
   String get privacyHideBody;
 
   /// No description provided for @privacyData.
@@ -13273,7 +13273,7 @@ abstract class AppLocalizations {
   /// No description provided for @studioMembersQuota.
   ///
   /// In vi, this message translates to:
-  /// **'{n}/{max} thợ · còn {k} thao tác hôm nay'**
+  /// **'{n}/{max} Darter · còn {k} thao tác hôm nay'**
   String studioMembersQuota(int n, int max, int k);
 
   /// No description provided for @studioMemberAssigned.
@@ -13369,7 +13369,7 @@ abstract class AppLocalizations {
   /// No description provided for @studioInviteAction.
   ///
   /// In vi, this message translates to:
-  /// **'Mời thợ'**
+  /// **'Mời Darter'**
   String get studioInviteAction;
 
   /// No description provided for @studioMembersEmpty.
@@ -13381,25 +13381,25 @@ abstract class AppLocalizations {
   /// No description provided for @studioMembersEmptyBody.
   ///
   /// In vi, this message translates to:
-  /// **'Mời thợ ảnh bạn tin tưởng; họ nhận lời là vào studio.'**
+  /// **'Mời Darter bạn tin tưởng; họ nhận lời là vào DartHub.'**
   String get studioMembersEmptyBody;
 
   /// No description provided for @studioRemoveMember.
   ///
   /// In vi, this message translates to:
-  /// **'Bỏ khỏi studio'**
+  /// **'Bỏ khỏi DartHub'**
   String get studioRemoveMember;
 
   /// No description provided for @studioRemoveTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Bỏ {name} khỏi studio?'**
+  /// **'Bỏ {name} khỏi DartHub?'**
   String studioRemoveTitle(String name);
 
   /// No description provided for @studioRemoveBody.
   ///
   /// In vi, this message translates to:
-  /// **'{name} sẽ không nhận việc của studio nữa và 7 ngày sau mới vào được studio khác.'**
+  /// **'{name} sẽ không nhận việc của DartHub nữa và 7 ngày sau mới vào được DartHub khác.'**
   String studioRemoveBody(String name);
 
   /// No description provided for @studioRemoveKeep.
@@ -13429,7 +13429,7 @@ abstract class AppLocalizations {
   /// No description provided for @studioFullUnverified.
   ///
   /// In vi, this message translates to:
-  /// **'Đã đủ 3 thợ. Xác minh doanh nghiệp để nhận tới 30 thợ.'**
+  /// **'Đã đủ 3 Darter. Xác minh doanh nghiệp để nhận tới 30 Darter.'**
   String get studioFullUnverified;
 
   /// No description provided for @studioFullVerifyAction.
@@ -13453,7 +13453,7 @@ abstract class AppLocalizations {
   /// No description provided for @studioRule1.
   ///
   /// In vi, this message translates to:
-  /// **'Vào studio cần hai bên đồng ý: studio mời và thợ nhận, hoặc thợ xin và studio duyệt.'**
+  /// **'Vào DartHub cần hai bên đồng ý: DartHub mời và Darter nhận, hoặc Darter xin và DartHub duyệt.'**
   String get studioRule1;
 
   /// No description provided for @studioRule2.
@@ -13465,13 +13465,13 @@ abstract class AppLocalizations {
   /// No description provided for @studioRule3.
   ///
   /// In vi, this message translates to:
-  /// **'Mỗi thợ ở tối đa một studio. Rời hoặc bị bỏ thì 7 ngày sau mới vào được studio khác.'**
+  /// **'Mỗi Darter ở tối đa một DartHub. Rời hoặc bị bỏ thì 7 ngày sau mới vào được DartHub khác.'**
   String get studioRule3;
 
   /// No description provided for @studioRule4.
   ///
   /// In vi, this message translates to:
-  /// **'Tối đa 3 thợ khi studio chưa xác minh doanh nghiệp, 30 khi đã xác minh; tối đa 5 thao tác thành viên mỗi ngày.'**
+  /// **'Tối đa 3 Darter khi DartHub chưa xác minh doanh nghiệp, 30 khi đã xác minh; tối đa 5 thao tác thành viên mỗi ngày.'**
   String get studioRule4;
 
   /// No description provided for @studioRule5.
@@ -13483,13 +13483,13 @@ abstract class AppLocalizations {
   /// No description provided for @studioInviteTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Mời thợ'**
+  /// **'Mời Darter'**
   String get studioInviteTitle;
 
   /// No description provided for @studioInviteSearch.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm thợ theo tên'**
+  /// **'Tìm Darter theo tên'**
   String get studioInviteSearch;
 
   /// No description provided for @studioInviteRowAction.
@@ -13537,13 +13537,13 @@ abstract class AppLocalizations {
   /// No description provided for @studioInviteFullMembers.
   ///
   /// In vi, this message translates to:
-  /// **'Studio đã đủ {max} thợ'**
+  /// **'DartHub đã đủ {max} Darter'**
   String studioInviteFullMembers(int max);
 
   /// No description provided for @studioInviteNoResults.
   ///
   /// In vi, this message translates to:
-  /// **'Không tìm thấy thợ tên này'**
+  /// **'Không tìm thấy Darter tên này'**
   String get studioInviteNoResults;
 
   /// No description provided for @studioInviteDone.
@@ -13555,7 +13555,7 @@ abstract class AppLocalizations {
   /// No description provided for @myStudioTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Studio của tôi'**
+  /// **'DartHub của tôi'**
   String get myStudioTitle;
 
   /// No description provided for @myStudioSince.
@@ -13573,13 +13573,13 @@ abstract class AppLocalizations {
   /// No description provided for @myStudioView.
   ///
   /// In vi, this message translates to:
-  /// **'Xem studio'**
+  /// **'Xem DartHub'**
   String get myStudioView;
 
   /// No description provided for @myStudioJobs.
   ///
   /// In vi, this message translates to:
-  /// **'Việc studio giao'**
+  /// **'Việc DartHub giao'**
   String get myStudioJobs;
 
   /// No description provided for @myStudioAssignedBadge.
@@ -13591,7 +13591,7 @@ abstract class AppLocalizations {
   /// No description provided for @myStudioLeave.
   ///
   /// In vi, this message translates to:
-  /// **'Rời studio'**
+  /// **'Rời DartHub'**
   String get myStudioLeave;
 
   /// No description provided for @myStudioInvites.
@@ -13633,19 +13633,19 @@ abstract class AppLocalizations {
   /// No description provided for @myStudioCooldownNote.
   ///
   /// In vi, this message translates to:
-  /// **'Rời hoặc bị bỏ khỏi studio thì 7 ngày sau mới vào được studio khác.'**
+  /// **'Rời hoặc bị bỏ khỏi DartHub thì 7 ngày sau mới vào được DartHub khác.'**
   String get myStudioCooldownNote;
 
   /// No description provided for @myStudioNone.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn chưa ở studio nào'**
+  /// **'Bạn chưa ở DartHub nào'**
   String get myStudioNone;
 
   /// No description provided for @myStudioNoneBody.
   ///
   /// In vi, this message translates to:
-  /// **'Studio mời bạn, hoặc bạn xin gia nhập từ hồ sơ studio.'**
+  /// **'DartHub mời bạn, hoặc bạn xin gia nhập từ hồ sơ DartHub.'**
   String get myStudioNoneBody;
 
   /// No description provided for @myStudioRequestPending.
@@ -13681,7 +13681,7 @@ abstract class AppLocalizations {
   /// No description provided for @myStudioLeaveBody.
   ///
   /// In vi, this message translates to:
-  /// **'7 ngày sau bạn mới vào được studio khác, kể cả {studio}.'**
+  /// **'7 ngày sau bạn mới vào được DartHub khác, kể cả {studio}.'**
   String myStudioLeaveBody(String studio);
 
   /// No description provided for @myStudioLeaveKeep.
@@ -13693,31 +13693,31 @@ abstract class AppLocalizations {
   /// No description provided for @myStudioLeaveBusyBody.
   ///
   /// In vi, this message translates to:
-  /// **'Chụp xong hoặc nhờ studio giao người khác rồi rời.'**
+  /// **'Chụp xong hoặc nhờ DartHub giao người khác rồi rời.'**
   String get myStudioLeaveBusyBody;
 
   /// No description provided for @settingsStudioMembersQuota.
   ///
   /// In vi, this message translates to:
-  /// **'{n}/{max} thợ'**
+  /// **'{n}/{max} Darter'**
   String settingsStudioMembersQuota(int n, int max);
 
   /// No description provided for @settingsMyStudioNone.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa ở studio nào'**
+  /// **'Chưa ở DartHub nào'**
   String get settingsMyStudioNone;
 
   /// No description provided for @studioErr_membership_conflict.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ này đang ở một studio khác.'**
+  /// **'Darter này đang ở một DartHub khác.'**
   String get studioErr_membership_conflict;
 
   /// No description provided for @studioErr_cooldown.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa đủ 7 ngày kể từ lần rời studio.'**
+  /// **'Chưa đủ 7 ngày kể từ lần rời DartHub.'**
   String get studioErr_cooldown;
 
   /// No description provided for @studioErr_member_busy.
@@ -13729,7 +13729,7 @@ abstract class AppLocalizations {
   /// No description provided for @studioErr_studio_full.
   ///
   /// In vi, this message translates to:
-  /// **'Studio đã đủ số thợ hoặc đủ 5 lời mời chờ.'**
+  /// **'DartHub đã đủ số Darter hoặc đủ 5 lời mời chờ.'**
   String get studioErr_studio_full;
 
   /// No description provided for @studioErr_rate_limited.
@@ -13741,13 +13741,13 @@ abstract class AppLocalizations {
   /// No description provided for @studioErr_not_accepting_orders.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ này chưa xác minh nên chưa giao việc được.'**
+  /// **'Darter này chưa xác minh nên chưa giao việc được.'**
   String get studioErr_not_accepting_orders;
 
   /// No description provided for @studioErr_day_taken.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ này đã bận ngày này.'**
+  /// **'Darter này đã bận ngày này.'**
   String get studioErr_day_taken;
 
   /// No description provided for @studioErr_conflict.
@@ -13813,7 +13813,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileJoinCooldown.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn vào được studio từ {date}'**
+  /// **'Bạn vào được DartHub từ {date}'**
   String profileJoinCooldown(String date);
 
   /// No description provided for @profileMemberOf.
@@ -13825,31 +13825,31 @@ abstract class AppLocalizations {
   /// No description provided for @workAssignAction.
   ///
   /// In vi, this message translates to:
-  /// **'Giao thợ'**
+  /// **'Giao Darter'**
   String get workAssignAction;
 
   /// No description provided for @workAssignedTo.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ: {name}'**
+  /// **'Darter: {name}'**
   String workAssignedTo(String name);
 
   /// No description provided for @workAssignOverdue.
   ///
   /// In vi, this message translates to:
-  /// **'Quá hạn giao thợ'**
+  /// **'Quá hạn giao Darter'**
   String get workAssignOverdue;
 
   /// No description provided for @workAssignDeadline.
   ///
   /// In vi, this message translates to:
-  /// **'Hạn giao thợ: {deadline}'**
+  /// **'Hạn giao Darter: {deadline}'**
   String workAssignDeadline(String deadline);
 
   /// No description provided for @workChangeRequested.
   ///
   /// In vi, this message translates to:
-  /// **'Khách xin đổi thợ · trả lời trước {time}'**
+  /// **'Dartor xin đổi Darter · trả lời trước {time}'**
   String workChangeRequested(String time);
 
   /// No description provided for @workChangeDecline.
@@ -13861,7 +13861,7 @@ abstract class AppLocalizations {
   /// No description provided for @changeDeclineTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Từ chối đổi thợ?'**
+  /// **'Từ chối đổi Darter?'**
   String get changeDeclineTitle;
 
   /// No description provided for @changeDeclineReason.
@@ -13873,7 +13873,7 @@ abstract class AppLocalizations {
   /// No description provided for @changeDeclineBody.
   ///
   /// In vi, this message translates to:
-  /// **'Khách sẽ thấy lý do và được huỷ, hoàn 100% nếu không muốn giữ thợ hiện tại.'**
+  /// **'Dartor sẽ thấy lý do và được huỷ, hoàn 100% nếu không muốn giữ Darter hiện tại.'**
   String get changeDeclineBody;
 
   /// No description provided for @changeDeclineConfirm.
@@ -13903,7 +13903,7 @@ abstract class AppLocalizations {
   /// No description provided for @returnJobBody.
   ///
   /// In vi, this message translates to:
-  /// **'{studio} được báo để giao người khác. Bạn vẫn là thợ của buổi này tới khi studio giao lại.'**
+  /// **'{studio} được báo để giao người khác. Bạn vẫn là Darter của buổi này tới khi DartHub giao lại.'**
   String returnJobBody(String studio);
 
   /// No description provided for @returnJobReason.
@@ -13927,7 +13927,7 @@ abstract class AppLocalizations {
   /// No description provided for @workReturned.
   ///
   /// In vi, this message translates to:
-  /// **'Đã trả việc · chờ studio giao lại'**
+  /// **'Đã trả việc · chờ DartHub giao lại'**
   String get workReturned;
 
   /// No description provided for @workAssigneeReturned.
@@ -13939,13 +13939,13 @@ abstract class AppLocalizations {
   /// No description provided for @workAssigneeReturnedNoName.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ đã trả việc'**
+  /// **'Darter đã trả việc'**
   String get workAssigneeReturnedNoName;
 
   /// No description provided for @assignTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Giao thợ'**
+  /// **'Giao Darter'**
   String get assignTitle;
 
   /// No description provided for @assignSummary.
@@ -13957,13 +13957,13 @@ abstract class AppLocalizations {
   /// No description provided for @assignDeadline.
   ///
   /// In vi, this message translates to:
-  /// **'Hạn giao thợ: {deadline} (còn {left})'**
+  /// **'Hạn giao Darter: {deadline} (còn {left})'**
   String assignDeadline(String deadline, String left);
 
   /// No description provided for @assignDeadlinePassed.
   ///
   /// In vi, this message translates to:
-  /// **'Đã quá hạn giao thợ ({deadline})'**
+  /// **'Đã quá hạn giao Darter ({deadline})'**
   String assignDeadlinePassed(String deadline);
 
   /// No description provided for @assignLeftDays.
@@ -14011,13 +14011,13 @@ abstract class AppLocalizations {
   /// No description provided for @assignNote.
   ///
   /// In vi, this message translates to:
-  /// **'Khách được báo ngay; {name} vào nhóm chat của buổi chụp.'**
+  /// **'Dartor được báo ngay; {name} vào nhóm chat của buổi chụp.'**
   String assignNote(String name);
 
   /// No description provided for @assignLateWarning.
   ///
   /// In vi, this message translates to:
-  /// **'Còn dưới 24 giờ: đổi thợ lúc này thì khách được huỷ và hoàn 100%.'**
+  /// **'Còn dưới 24 giờ: đổi Darter lúc này thì Dartor được huỷ và hoàn 100%.'**
   String get assignLateWarning;
 
   /// No description provided for @assignAction.
@@ -14029,25 +14029,25 @@ abstract class AppLocalizations {
   /// No description provided for @assignNoMembers.
   ///
   /// In vi, this message translates to:
-  /// **'Studio chưa có thành viên nào để giao.'**
+  /// **'DartHub chưa có thành viên nào để giao.'**
   String get assignNoMembers;
 
   /// No description provided for @assignPickerA11y.
   ///
   /// In vi, this message translates to:
-  /// **'Chọn thợ chụp'**
+  /// **'Chọn Darter'**
   String get assignPickerA11y;
 
   /// No description provided for @changeTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Xin đổi thợ chụp'**
+  /// **'Xin đổi Darter'**
   String get changeTitle;
 
   /// No description provided for @changeCurrent.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ hiện tại'**
+  /// **'Darter hiện tại'**
   String get changeCurrent;
 
   /// No description provided for @changeReasonLabel.
@@ -14059,13 +14059,13 @@ abstract class AppLocalizations {
   /// No description provided for @changeNoteRespond.
   ///
   /// In vi, this message translates to:
-  /// **'Studio trả lời trong 6 giờ.'**
+  /// **'DartHub trả lời trong 6 giờ.'**
   String get changeNoteRespond;
 
   /// No description provided for @changeNoteRefund.
   ///
   /// In vi, this message translates to:
-  /// **'Nếu studio từ chối hoặc không trả lời, bạn được huỷ và hoàn 100%.'**
+  /// **'Nếu DartHub từ chối hoặc không trả lời, bạn được huỷ và hoàn 100%.'**
   String get changeNoteRefund;
 
   /// No description provided for @changeOnce.
@@ -14083,13 +14083,13 @@ abstract class AppLocalizations {
   /// No description provided for @changeSent.
   ///
   /// In vi, this message translates to:
-  /// **'Đã gửi yêu cầu đổi thợ'**
+  /// **'Đã gửi yêu cầu đổi Darter'**
   String get changeSent;
 
   /// No description provided for @assigneeSection.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ chụp cho bạn'**
+  /// **'Darter của bạn'**
   String get assigneeSection;
 
   /// No description provided for @assigneeAssignedOn.
@@ -14101,13 +14101,13 @@ abstract class AppLocalizations {
   /// No description provided for @assigneeWaiting.
   ///
   /// In vi, this message translates to:
-  /// **'Studio sẽ báo thợ chụp trước {deadline}'**
+  /// **'DartHub sẽ báo Darter trước {deadline}'**
   String assigneeWaiting(String deadline);
 
   /// No description provided for @assigneeMeta.
   ///
   /// In vi, this message translates to:
-  /// **'{shoots} buổi · thợ của {studio}'**
+  /// **'{shoots} buổi · Darter của {studio}'**
   String assigneeMeta(int shoots, String studio);
 
   /// No description provided for @assigneeViewProfile.
@@ -14119,13 +14119,13 @@ abstract class AppLocalizations {
   /// No description provided for @assigneeChange.
   ///
   /// In vi, this message translates to:
-  /// **'Xin đổi thợ (1 lần)'**
+  /// **'Xin đổi Darter (1 lần)'**
   String get assigneeChange;
 
   /// No description provided for @assigneeChangePending.
   ///
   /// In vi, this message translates to:
-  /// **'Đã xin đổi · chờ studio'**
+  /// **'Đã xin đổi · chờ DartHub'**
   String get assigneeChangePending;
 
   /// No description provided for @assigneeOverdueLabel.
@@ -14137,7 +14137,7 @@ abstract class AppLocalizations {
   /// No description provided for @assigneeOverdueTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Studio chưa báo thợ chụp đúng hạn (trước {deadline})'**
+  /// **'DartHub chưa báo Darter đúng hạn (trước {deadline})'**
   String assigneeOverdueTitle(String deadline);
 
   /// No description provided for @assigneeOverdueBody.
@@ -14161,31 +14161,31 @@ abstract class AppLocalizations {
   /// No description provided for @assigneeChangeDeclinedTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Studio không đổi thợ chụp'**
+  /// **'DartHub không đổi Darter'**
   String get assigneeChangeDeclinedTitle;
 
   /// No description provided for @assigneeChangeDeclinedBody.
   ///
   /// In vi, this message translates to:
-  /// **'Lý do: {reason}. Bạn giữ thợ hiện tại hoặc huỷ và được hoàn 100%.'**
+  /// **'Lý do: {reason}. Bạn giữ Darter hiện tại hoặc huỷ và được hoàn 100%.'**
   String assigneeChangeDeclinedBody(String reason);
 
   /// No description provided for @assigneeChangeExpiredTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Studio chưa trả lời yêu cầu đổi thợ'**
+  /// **'DartHub chưa trả lời yêu cầu đổi Darter'**
   String get assigneeChangeExpiredTitle;
 
   /// No description provided for @assigneeChangeExpiredBody.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn giữ thợ hiện tại hoặc huỷ và được hoàn 100%.'**
+  /// **'Bạn giữ Darter hiện tại hoặc huỷ và được hoàn 100%.'**
   String get assigneeChangeExpiredBody;
 
   /// No description provided for @assigneeLateReassignTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Studio đã đổi thợ khi còn dưới 24 giờ'**
+  /// **'DartHub đã đổi Darter khi còn dưới 24 giờ'**
   String get assigneeLateReassignTitle;
 
   /// No description provided for @assigneeLateReassignBody.
@@ -14197,7 +14197,7 @@ abstract class AppLocalizations {
   /// No description provided for @timelineAssigned.
   ///
   /// In vi, this message translates to:
-  /// **'Đã giao thợ chụp'**
+  /// **'Đã giao Darter'**
   String get timelineAssigned;
 
   /// No description provided for @timelineAssignedBody.
@@ -14209,7 +14209,7 @@ abstract class AppLocalizations {
   /// No description provided for @timelineAwaitAssign.
   ///
   /// In vi, this message translates to:
-  /// **'Chờ studio giao thợ chụp'**
+  /// **'Chờ DartHub giao Darter'**
   String get timelineAwaitAssign;
 
   /// No description provided for @timelineAwaitAssignBody.
@@ -14221,7 +14221,7 @@ abstract class AppLocalizations {
   /// No description provided for @detailMessageStudio.
   ///
   /// In vi, this message translates to:
-  /// **'Nhắn studio'**
+  /// **'Nhắn DartHub'**
   String get detailMessageStudio;
 
   /// No description provided for @cancelStudioFaultTitle.
@@ -14239,7 +14239,7 @@ abstract class AppLocalizations {
   /// No description provided for @cancelStudioFaultBody.
   ///
   /// In vi, this message translates to:
-  /// **'Studio chưa giữ đúng cam kết về thợ chụp nên bạn được hoàn toàn bộ số đã trả.'**
+  /// **'DartHub chưa giữ đúng cam kết về Darter nên bạn được hoàn toàn bộ số đã trả.'**
   String get cancelStudioFaultBody;
 
   /// No description provided for @cancelStudioFaultConfirm.
@@ -14257,37 +14257,37 @@ abstract class AppLocalizations {
   /// No description provided for @reviewCardAssignee.
   ///
   /// In vi, this message translates to:
-  /// **'{day} · thợ {name}'**
+  /// **'{day} · Darter {name}'**
   String reviewCardAssignee(String day, String name);
 
   /// No description provided for @reviewBlockAssignee.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ {name}'**
+  /// **'Darter {name}'**
   String reviewBlockAssignee(String name);
 
   /// No description provided for @reviewBlockAssigneeNote.
   ///
   /// In vi, this message translates to:
-  /// **'Tính cho hồ sơ thợ'**
+  /// **'Tính cho hồ sơ Darter'**
   String get reviewBlockAssigneeNote;
 
   /// No description provided for @reviewBlockStudioNote.
   ///
   /// In vi, this message translates to:
-  /// **'Tính cho studio'**
+  /// **'Tính cho DartHub'**
   String get reviewBlockStudioNote;
 
   /// No description provided for @reviewNoteForAssignee.
   ///
   /// In vi, this message translates to:
-  /// **'Nhận xét cho thợ'**
+  /// **'Nhận xét cho Darter'**
   String get reviewNoteForAssignee;
 
   /// No description provided for @reviewNoteForStudio.
   ///
   /// In vi, this message translates to:
-  /// **'Nhận xét cho studio'**
+  /// **'Nhận xét cho DartHub'**
   String get reviewNoteForStudio;
 
   /// No description provided for @reviewSubmitTwo.
@@ -14299,19 +14299,19 @@ abstract class AppLocalizations {
   /// No description provided for @reviewMissingAssignee.
   ///
   /// In vi, this message translates to:
-  /// **'Còn thiếu đánh giá cho thợ'**
+  /// **'Còn thiếu đánh giá cho Darter'**
   String get reviewMissingAssignee;
 
   /// No description provided for @reviewMissingStudio.
   ///
   /// In vi, this message translates to:
-  /// **'Còn thiếu đánh giá cho studio'**
+  /// **'Còn thiếu đánh giá cho DartHub'**
   String get reviewMissingStudio;
 
   /// No description provided for @reviewStudioReason_late_assignment.
   ///
   /// In vi, this message translates to:
-  /// **'Báo thợ trễ'**
+  /// **'Báo Darter trễ'**
   String get reviewStudioReason_late_assignment;
 
   /// No description provided for @reviewStudioReason_slow_response.
@@ -14329,7 +14329,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewStudioReason_poor_assignment.
   ///
   /// In vi, this message translates to:
-  /// **'Giao thợ không hợp'**
+  /// **'Giao Darter không hợp'**
   String get reviewStudioReason_poor_assignment;
 
   /// No description provided for @reviewStudioReason_other.
@@ -14365,19 +14365,19 @@ abstract class AppLocalizations {
   /// No description provided for @reviewWhoAssignee.
   ///
   /// In vi, this message translates to:
-  /// **'thợ'**
+  /// **'Darter'**
   String get reviewWhoAssignee;
 
   /// No description provided for @reviewWhoStudio.
   ///
   /// In vi, this message translates to:
-  /// **'studio'**
+  /// **'DartHub'**
   String get reviewWhoStudio;
 
   /// No description provided for @reviewGroupAssigneeA11y.
   ///
   /// In vi, this message translates to:
-  /// **'Đánh giá thợ {name}'**
+  /// **'Đánh giá Darter {name}'**
   String reviewGroupAssigneeA11y(String name);
 
   /// No description provided for @reviewGroupStudioA11y.
@@ -14395,7 +14395,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewNoAssigneeBody.
   ///
   /// In vi, this message translates to:
-  /// **'Studio chưa giao thợ chụp cho buổi này.'**
+  /// **'DartHub chưa giao Darter cho buổi này.'**
   String get reviewNoAssigneeBody;
 
   /// No description provided for @homeHotSpotsTitle.
@@ -14419,13 +14419,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeSpotProvidersWeek.
   ///
   /// In vi, this message translates to:
-  /// **'{count} thợ nhận chụp tuần này'**
+  /// **'{count} Darter nhận chụp tuần này'**
   String homeSpotProvidersWeek(int count);
 
   /// No description provided for @spotProvidersThisWeek.
   ///
   /// In vi, this message translates to:
-  /// **'{count} thợ nhận chụp tuần này'**
+  /// **'{count} Darter nhận chụp tuần này'**
   String spotProvidersThisWeek(int count);
 
   /// No description provided for @exploreNearbySpotsTitle.
@@ -14473,7 +14473,7 @@ abstract class AppLocalizations {
   /// No description provided for @spotsFilterWeekend.
   ///
   /// In vi, this message translates to:
-  /// **'Cuối tuần này có thợ'**
+  /// **'Cuối tuần này có Darter'**
   String get spotsFilterWeekend;
 
   /// No description provided for @spotsInSeasonCount.
@@ -14557,13 +14557,13 @@ abstract class AppLocalizations {
   /// No description provided for @spotsCardStats.
   ///
   /// In vi, this message translates to:
-  /// **'{providers} thợ · {events} sự kiện sắp tới'**
+  /// **'{providers} Darter · {events} sự kiện sắp tới'**
   String spotsCardStats(int providers, int events);
 
   /// No description provided for @spotCardStats.
   ///
   /// In vi, this message translates to:
-  /// **'{providers} thợ · {events} sự kiện sắp tới'**
+  /// **'{providers} Darter · {events} sự kiện sắp tới'**
   String spotCardStats(int providers, int events);
 
   /// No description provided for @spotAvailableLabel.
@@ -14611,7 +14611,7 @@ abstract class AppLocalizations {
   /// No description provided for @spotProvidersTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ nhận chụp ở đây'**
+  /// **'Darter nhận chụp ở đây'**
   String get spotProvidersTitle;
 
   /// No description provided for @spotToday.
@@ -14695,13 +14695,13 @@ abstract class AppLocalizations {
   /// No description provided for @spotNoProviderDay.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có thợ nhận chụp ngày này · Xem ngày khác'**
+  /// **'Chưa có Darter nhận chụp ngày này · Xem ngày khác'**
   String get spotNoProviderDay;
 
   /// No description provided for @spotEmptyDayTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có thợ nhận chụp ngày này'**
+  /// **'Chưa có Darter nhận chụp ngày này'**
   String get spotEmptyDayTitle;
 
   /// No description provided for @spotEmptyDayAction.
@@ -14713,7 +14713,7 @@ abstract class AppLocalizations {
   /// No description provided for @spotProviderHint.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn là thợ ảnh? Thêm lịch chụp ở điểm này trong Công việc.'**
+  /// **'Bạn là Darter? Thêm lịch chụp ở điểm này trong Công việc.'**
   String get spotProviderHint;
 
   /// No description provided for @spotNotFound.
@@ -14881,7 +14881,7 @@ abstract class AppLocalizations {
   /// No description provided for @spotSchedulesEmptyBody.
   ///
   /// In vi, this message translates to:
-  /// **'Chọn một điểm chụp đang hot và mở lịch cuối tuần để khách đặt.'**
+  /// **'Chọn một điểm chụp đang hot và mở lịch cuối tuần để Dartor đặt.'**
   String get spotSchedulesEmptyBody;
 
   /// No description provided for @spotSchedulesRule.
@@ -14989,7 +14989,7 @@ abstract class AppLocalizations {
   /// No description provided for @spotScheduleCancelBody.
   ///
   /// In vi, this message translates to:
-  /// **'Khách sẽ không đặt được các ngày còn lại của lịch này.'**
+  /// **'Dartor sẽ không đặt được các ngày còn lại của lịch này.'**
   String get spotScheduleCancelBody;
 
   /// No description provided for @spotScheduleCancelConfirm.
@@ -15007,7 +15007,7 @@ abstract class AppLocalizations {
   /// No description provided for @spotScheduleHasBookings.
   ///
   /// In vi, this message translates to:
-  /// **'Còn {count} booking ngày {day}. Liên hệ khách hoặc huỷ từng booking (khách được hoàn 100%).'**
+  /// **'Còn {count} booking ngày {day}. Liên hệ Dartor hoặc huỷ từng booking (Dartor được hoàn 100%).'**
   String spotScheduleHasBookings(int count, String day);
 
   /// No description provided for @spotScheduleCancelled.
@@ -15073,25 +15073,25 @@ abstract class AppLocalizations {
   /// No description provided for @spotScheduleMember.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ chụp'**
+  /// **'Darter'**
   String get spotScheduleMember;
 
   /// No description provided for @spotScheduleMemberRequired.
   ///
   /// In vi, this message translates to:
-  /// **'Chọn thợ chụp ở điểm này'**
+  /// **'Chọn Darter ở điểm này'**
   String get spotScheduleMemberRequired;
 
   /// No description provided for @spotScheduleNoMembers.
   ///
   /// In vi, this message translates to:
-  /// **'Studio chưa có thợ để giao lịch.'**
+  /// **'DartHub chưa có Darter để giao lịch.'**
   String get spotScheduleNoMembers;
 
   /// No description provided for @spotScheduleMemberNotAccepting.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ này chưa được duyệt nhận đơn. Chọn thợ khác.'**
+  /// **'Darter này chưa được duyệt nhận đơn. Chọn Darter khác.'**
   String get spotScheduleMemberNotAccepting;
 
   /// No description provided for @spotScheduleDaysLabel.
@@ -15181,7 +15181,7 @@ abstract class AppLocalizations {
   /// No description provided for @spotScheduleConflictFull.
   ///
   /// In vi, this message translates to:
-  /// **'{day} studio hết chỗ.'**
+  /// **'{day} DartHub hết chỗ.'**
   String spotScheduleConflictFull(String day);
 
   /// No description provided for @spotScheduleConflictHint.
@@ -15402,7 +15402,7 @@ abstract class AppLocalizations {
   /// No description provided for @slotOfferCloseBody.
   ///
   /// In vi, this message translates to:
-  /// **'Khách đã đặt vẫn giữ suất của mình.'**
+  /// **'Dartor đã đặt vẫn giữ suất của mình.'**
   String get slotOfferCloseBody;
 
   /// No description provided for @slotOfferKeep.
@@ -15600,7 +15600,7 @@ abstract class AppLocalizations {
   /// No description provided for @instantStatusFinished.
   ///
   /// In vi, this message translates to:
-  /// **'Chờ khách xác nhận'**
+  /// **'Chờ Dartor xác nhận'**
   String get instantStatusFinished;
 
   /// No description provided for @instantErrorGeneric.
@@ -15618,13 +15618,13 @@ abstract class AppLocalizations {
   /// No description provided for @instantSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia tới trong 30–90 phút'**
+  /// **'Darter tới trong 30–90 phút'**
   String get instantSubtitle;
 
   /// No description provided for @instantCardBody.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia tới chỗ bạn trong khoảng 30–90 phút'**
+  /// **'Darter tới chỗ bạn trong khoảng 30–90 phút'**
   String get instantCardBody;
 
   /// No description provided for @instantCardResumeTitle.
@@ -15672,7 +15672,7 @@ abstract class AppLocalizations {
   /// No description provided for @instantMeetPointRequired.
   ///
   /// In vi, this message translates to:
-  /// **'Nhập tên điểm hẹn để nhiếp ảnh gia dễ tìm.'**
+  /// **'Nhập tên điểm hẹn để Darter dễ tìm.'**
   String get instantMeetPointRequired;
 
   /// No description provided for @instantPhotosCount.
@@ -15684,7 +15684,7 @@ abstract class AppLocalizations {
   /// No description provided for @instantNoteLabel.
   ///
   /// In vi, this message translates to:
-  /// **'Ghi chú cho nhiếp ảnh gia'**
+  /// **'Ghi chú cho Darter'**
   String get instantNoteLabel;
 
   /// No description provided for @instantNoteHint.
@@ -15702,7 +15702,7 @@ abstract class AppLocalizations {
   /// No description provided for @instantSeeMatches.
   ///
   /// In vi, this message translates to:
-  /// **'Xem nhiếp ảnh gia phù hợp'**
+  /// **'Xem Darter phù hợp'**
   String get instantSeeMatches;
 
   /// No description provided for @instantLocationTitle.
@@ -15714,7 +15714,7 @@ abstract class AppLocalizations {
   /// No description provided for @instantLocationBody.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia cần biết bạn đang ở đâu để tới đúng chỗ.'**
+  /// **'Darter cần biết bạn đang ở đâu để tới đúng chỗ.'**
   String get instantLocationBody;
 
   /// No description provided for @instantLocationAllow.
@@ -15870,7 +15870,7 @@ abstract class AppLocalizations {
   /// No description provided for @chooseEmptyTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Hiện chưa có nhiếp ảnh gia sẵn sàng gần bạn'**
+  /// **'Hiện chưa có Darter sẵn sàng gần bạn'**
   String get chooseEmptyTitle;
 
   /// No description provided for @chooseEmptyBody.
@@ -16068,7 +16068,7 @@ abstract class AppLocalizations {
   /// No description provided for @cancelRowEnRoute.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia đang đến'**
+  /// **'Darter đang đến'**
   String get cancelRowEnRoute;
 
   /// No description provided for @cancelRowArrived.
@@ -16170,7 +16170,7 @@ abstract class AppLocalizations {
   /// No description provided for @noShowTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Nhiếp ảnh gia báo bạn không có mặt'**
+  /// **'Darter báo bạn không có mặt'**
   String get noShowTitle;
 
   /// percent is the request's refundPercent, from the server
@@ -16284,7 +16284,7 @@ abstract class AppLocalizations {
   /// No description provided for @noMatchTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa tìm được nhiếp ảnh gia'**
+  /// **'Chưa tìm được Darter'**
   String get noMatchTitle;
 
   /// No description provided for @noMatchBody.
@@ -16386,7 +16386,7 @@ abstract class AppLocalizations {
   /// No description provided for @priceListCustomerPays.
   ///
   /// In vi, this message translates to:
-  /// **'Khách trả'**
+  /// **'Dartor trả'**
   String get priceListCustomerPays;
 
   /// No description provided for @priceListYouGet.
@@ -16398,7 +16398,7 @@ abstract class AppLocalizations {
   /// No description provided for @priceListTermsNote.
   ///
   /// In vi, this message translates to:
-  /// **'Giá do nền tảng đặt, giống nhau cho mọi nhiếp ảnh gia trong một lượt gợi ý. Đồng ý để bật Live Shutter.'**
+  /// **'Giá do nền tảng đặt, giống nhau cho mọi Darter trong một lượt gợi ý. Đồng ý để bật Live Shutter.'**
   String get priceListTermsNote;
 
   /// No description provided for @priceListAccept.
@@ -16494,7 +16494,7 @@ abstract class AppLocalizations {
   /// n is shown bold, so it is passed as text
   ///
   /// In vi, this message translates to:
-  /// **'Khách đã chọn bạn trong {n} người. Ai nhận trước sẽ được việc.'**
+  /// **'Dartor đã chọn bạn trong {n} người. Ai nhận trước sẽ được việc.'**
   String offerChosenAmong(String n);
 
   /// No description provided for @offerNote.
@@ -16518,7 +16518,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerAlreadyAssigned.
   ///
   /// In vi, this message translates to:
-  /// **'Khách đã chọn được người khác'**
+  /// **'Dartor đã chọn được người khác'**
   String get offerAlreadyAssigned;
 
   /// No description provided for @offerExpired.
@@ -16584,7 +16584,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobTitleFinished.
   ///
   /// In vi, this message translates to:
-  /// **'Chờ khách xác nhận'**
+  /// **'Chờ Dartor xác nhận'**
   String get jobTitleFinished;
 
   /// No description provided for @jobTitleCompleted.
@@ -16644,13 +16644,13 @@ abstract class AppLocalizations {
   /// No description provided for @jobLocationNote.
   ///
   /// In vi, this message translates to:
-  /// **'Vị trí của bạn chỉ chia sẻ với khách trong lúc đang đến. Tới nơi là dừng.'**
+  /// **'Vị trí của bạn chỉ chia sẻ với Dartor trong lúc đang đến. Tới nơi là dừng.'**
   String get jobLocationNote;
 
   /// No description provided for @jobLocationNeeded.
   ///
   /// In vi, this message translates to:
-  /// **'Cho phép dùng vị trí để chia sẻ đường đi với khách.'**
+  /// **'Cho phép dùng vị trí để chia sẻ đường đi với Dartor.'**
   String get jobLocationNeeded;
 
   /// No description provided for @jobLocationAllow.
@@ -16722,7 +16722,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobShootNote.
   ///
   /// In vi, this message translates to:
-  /// **'Hết giờ gói hoặc bấm Hoàn thành, khách sẽ xác nhận.'**
+  /// **'Hết giờ gói hoặc bấm Hoàn thành, Dartor sẽ xác nhận.'**
   String get jobShootNote;
 
   /// No description provided for @jobStartedLine.
@@ -16740,13 +16740,13 @@ abstract class AppLocalizations {
   /// No description provided for @jobWaitingBadge.
   ///
   /// In vi, this message translates to:
-  /// **'Chờ khách'**
+  /// **'Chờ Dartor'**
   String get jobWaitingBadge;
 
   /// No description provided for @jobFinishedNote.
   ///
   /// In vi, this message translates to:
-  /// **'Khách xác nhận hoặc tự hoàn thành sau 2 giờ. Tiền chuyển cho bạn 24 giờ sau khi hoàn thành.'**
+  /// **'Dartor xác nhận hoặc tự hoàn thành sau 2 giờ. Tiền chuyển cho bạn 24 giờ sau khi hoàn thành.'**
   String get jobFinishedNote;
 
   /// No description provided for @jobBackToWork.
@@ -16758,31 +16758,31 @@ abstract class AppLocalizations {
   /// No description provided for @jobNoShow.
   ///
   /// In vi, this message translates to:
-  /// **'Khách không có mặt'**
+  /// **'Dartor không có mặt'**
   String get jobNoShow;
 
   /// No description provided for @jobNoShowIn.
   ///
   /// In vi, this message translates to:
-  /// **'Khách không có mặt (sau {time})'**
+  /// **'Dartor không có mặt (sau {time})'**
   String jobNoShowIn(String time);
 
   /// No description provided for @jobNoShowTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Báo khách không có mặt?'**
+  /// **'Báo Dartor không có mặt?'**
   String get jobNoShowTitle;
 
   /// No description provided for @jobNoShowBody.
   ///
   /// In vi, this message translates to:
-  /// **'Khách được hoàn 50%, bạn nhận {amount}.'**
+  /// **'Dartor được hoàn 50%, bạn nhận {amount}.'**
   String jobNoShowBody(String amount);
 
   /// No description provided for @jobNoShowConfirm.
   ///
   /// In vi, this message translates to:
-  /// **'Báo khách không có mặt'**
+  /// **'Báo Dartor không có mặt'**
   String get jobNoShowConfirm;
 
   /// No description provided for @jobNoShowKeep.
@@ -16800,7 +16800,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobCancelledTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Khách đã huỷ yêu cầu'**
+  /// **'Dartor đã huỷ yêu cầu'**
   String get jobCancelledTitle;
 
   /// No description provided for @jobCancelledFee.
@@ -16824,7 +16824,7 @@ abstract class AppLocalizations {
   /// No description provided for @providerCancelBody.
   ///
   /// In vi, this message translates to:
-  /// **'Khách được hoàn 100%. Huỷ sau khi nhận làm giảm điểm tin cậy của bạn.'**
+  /// **'Dartor được hoàn 100%. Huỷ sau khi nhận làm giảm điểm tin cậy của bạn.'**
   String get providerCancelBody;
 
   /// No description provided for @providerCancelConfirm.
@@ -16866,7 +16866,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobStatusAwarded.
   ///
   /// In vi, this message translates to:
-  /// **'Đã chọn thợ'**
+  /// **'Đã chọn Darter'**
   String get jobStatusAwarded;
 
   /// No description provided for @jobStatusClosed.
@@ -16884,7 +16884,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteStatusPending.
   ///
   /// In vi, this message translates to:
-  /// **'đang chờ khách'**
+  /// **'đang chờ Dartor'**
   String get quoteStatusPending;
 
   /// No description provided for @quoteStatusAccepted.
@@ -16902,7 +16902,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteStatusDeclined.
   ///
   /// In vi, this message translates to:
-  /// **'khách đã từ chối'**
+  /// **'Dartor đã từ chối'**
   String get quoteStatusDeclined;
 
   /// No description provided for @quoteStatusWithdrawn.
@@ -16932,7 +16932,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobOpenBudget.
   ///
   /// In vi, this message translates to:
-  /// **'Để thợ báo giá'**
+  /// **'Để Darter báo giá'**
   String get jobOpenBudget;
 
   /// No description provided for @jobDurationHours.
@@ -17070,13 +17070,13 @@ abstract class AppLocalizations {
   /// No description provided for @jobArtistOnly.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ Nhiếp ảnh gia'**
+  /// **'Chỉ DartKing'**
   String get jobArtistOnly;
 
   /// No description provided for @jobArtistLock.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ NAG báo giá được · bạn còn {k} giải đã duyệt nữa'**
+  /// **'Chỉ DartKing báo giá được · bạn còn {k} giải đã duyệt nữa'**
   String jobArtistLock(int k);
 
   /// No description provided for @jobCardMeta.
@@ -17172,7 +17172,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobPostPrivacy.
   ///
   /// In vi, this message translates to:
-  /// **'Đừng ghi số điện thoại hay địa chỉ cụ thể. Thợ ảnh chỉ thấy quận cho tới khi bạn chọn người.'**
+  /// **'Đừng ghi số điện thoại hay địa chỉ cụ thể. Darter chỉ thấy quận cho tới khi bạn chọn người.'**
   String get jobPostPrivacy;
 
   /// No description provided for @jobPostNext.
@@ -17280,7 +17280,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobPostBudgetOpen.
   ///
   /// In vi, this message translates to:
-  /// **'Để thợ ảnh báo giá'**
+  /// **'Để Darter báo giá'**
   String get jobPostBudgetOpen;
 
   /// No description provided for @jobPostWants.
@@ -17328,13 +17328,13 @@ abstract class AppLocalizations {
   /// No description provided for @jobPostWhoArtist.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ Nhiếp ảnh gia'**
+  /// **'Chỉ DartKing'**
   String get jobPostWhoArtist;
 
   /// No description provided for @jobPostWhoStudio.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ Studio'**
+  /// **'Chỉ DartHub'**
   String get jobPostWhoStudio;
 
   /// No description provided for @jobPostDeadline.
@@ -17364,13 +17364,13 @@ abstract class AppLocalizations {
   /// No description provided for @jobPostPosted.
   ///
   /// In vi, this message translates to:
-  /// **'Đã đăng · đang gợi ý cho {n} thợ ảnh phù hợp'**
+  /// **'Đã đăng · đang gợi ý cho {n} Darter phù hợp'**
   String jobPostPosted(int n);
 
   /// No description provided for @jobPostPostedNone.
   ///
   /// In vi, this message translates to:
-  /// **'Đã đăng · thợ ảnh trong khu vực sẽ thấy việc của bạn'**
+  /// **'Đã đăng · Darter trong khu vực sẽ thấy việc của bạn'**
   String get jobPostPostedNone;
 
   /// No description provided for @jobPostSavedToast.
@@ -17484,7 +17484,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobEmptyTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa tìm được thợ ưng ý? Đăng việc để thợ ảnh báo giá cho bạn'**
+  /// **'Chưa tìm được Darter ưng ý? Đăng việc để Darter báo giá cho bạn'**
   String get jobEmptyTitle;
 
   /// No description provided for @jobEmptyAction.
@@ -17532,7 +17532,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobInvite.
   ///
   /// In vi, this message translates to:
-  /// **'Mời thợ ảnh báo giá'**
+  /// **'Mời Darter báo giá'**
   String get jobInvite;
 
   /// No description provided for @jobCompare.
@@ -17574,7 +17574,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobCloseBody.
   ///
   /// In vi, this message translates to:
-  /// **'{n} thợ ảnh đã báo giá sẽ được báo là việc đã đóng.'**
+  /// **'{n} Darter đã báo giá sẽ được báo là việc đã đóng.'**
   String jobCloseBody(int n);
 
   /// No description provided for @jobClosedToast.
@@ -17604,7 +17604,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobInviteTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Mời thợ ảnh báo giá'**
+  /// **'Mời Darter báo giá'**
   String get jobInviteTitle;
 
   /// No description provided for @jobInviteLeft.
@@ -17628,13 +17628,13 @@ abstract class AppLocalizations {
   /// No description provided for @jobInvitedToast.
   ///
   /// In vi, this message translates to:
-  /// **'Đã mời {n} thợ ảnh'**
+  /// **'Đã mời {n} Darter'**
   String jobInvitedToast(int n);
 
   /// No description provided for @jobInviteEmpty.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có thợ ảnh phù hợp trong khu vực'**
+  /// **'Chưa có Darter phù hợp trong khu vực'**
   String get jobInviteEmpty;
 
   /// No description provided for @jobInviteFull.
@@ -17646,7 +17646,7 @@ abstract class AppLocalizations {
   /// No description provided for @findPostJob.
   ///
   /// In vi, this message translates to:
-  /// **'Không tìm thấy? Đăng việc để thợ ảnh báo giá'**
+  /// **'Không tìm thấy? Đăng việc để Darter báo giá'**
   String get findPostJob;
 
   /// No description provided for @quotesTitle.
@@ -17712,7 +17712,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteM1Sub.
   ///
   /// In vi, this message translates to:
-  /// **'thả cho thợ ảnh'**
+  /// **'thả cho Darter'**
   String get quoteM1Sub;
 
   /// No description provided for @quoteM2.
@@ -17766,7 +17766,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteEscrow.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn trả {amount} ngay, app giữ toàn bộ và chỉ chuyển cho thợ ảnh theo từng mốc.'**
+  /// **'Bạn trả {amount} ngay, app giữ toàn bộ và chỉ chuyển cho Darter theo từng mốc.'**
   String quoteEscrow(String amount);
 
   /// No description provided for @quoteChoose.
@@ -17814,7 +17814,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteUnavailableWithdrawn.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ ảnh đã rút báo giá này'**
+  /// **'Darter đã rút báo giá này'**
   String get quoteUnavailableWithdrawn;
 
   /// No description provided for @quoteUnavailableClosed.
@@ -17826,13 +17826,13 @@ abstract class AppLocalizations {
   /// No description provided for @quoteDayTaken.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ ảnh này đã kín lịch ngày đó'**
+  /// **'Darter này đã kín lịch ngày đó'**
   String get quoteDayTaken;
 
   /// No description provided for @quoteNotAccepting.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ ảnh này tạm thời chưa nhận đơn'**
+  /// **'Darter này tạm thời chưa nhận đơn'**
   String get quoteNotAccepting;
 
   /// No description provided for @quotePayTitle.
@@ -17856,7 +17856,7 @@ abstract class AppLocalizations {
   /// No description provided for @quotePayAddressNote.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ thợ ảnh bạn chọn thấy địa chỉ này.'**
+  /// **'Chỉ Darter bạn chọn thấy địa chỉ này.'**
   String get quotePayAddressNote;
 
   /// No description provided for @quotePayNote.
@@ -17880,7 +17880,7 @@ abstract class AppLocalizations {
   /// No description provided for @quotePayPolicy.
   ///
   /// In vi, this message translates to:
-  /// **'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.'**
+  /// **'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho Darter theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.'**
   String get quotePayPolicy;
 
   /// No description provided for @quotePayButton.
@@ -18060,13 +18060,13 @@ abstract class AppLocalizations {
   /// No description provided for @jobCompetition.
   ///
   /// In vi, this message translates to:
-  /// **'{n} thợ ảnh đã báo giá · còn {m} ngày'**
+  /// **'{n} Darter đã báo giá · còn {m} ngày'**
   String jobCompetition(int n, int m);
 
   /// No description provided for @jobAsk.
   ///
   /// In vi, this message translates to:
-  /// **'Hỏi khách'**
+  /// **'Hỏi Dartor'**
   String get jobAsk;
 
   /// No description provided for @jobQuote.
@@ -18096,7 +18096,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobWithdrawBody.
   ///
   /// In vi, this message translates to:
-  /// **'Khách sẽ không thấy báo giá này nữa. Bạn có thể gửi lại khi việc còn mở.'**
+  /// **'Dartor sẽ không thấy báo giá này nữa. Bạn có thể gửi lại khi việc còn mở.'**
   String get jobWithdrawBody;
 
   /// No description provided for @jobWithdrawnToast.
@@ -18114,7 +18114,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobChosen.
   ///
   /// In vi, this message translates to:
-  /// **'Khách đã chọn bạn'**
+  /// **'Dartor đã chọn bạn'**
   String get jobChosen;
 
   /// No description provided for @jobOpenShoot.
@@ -18138,7 +18138,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobArtistLockButton.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ Nhiếp ảnh gia báo giá được'**
+  /// **'Chỉ DartKing báo giá được'**
   String get jobArtistLockButton;
 
   /// No description provided for @jobNotFound.
@@ -18156,7 +18156,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteSheetBudget.
   ///
   /// In vi, this message translates to:
-  /// **'Ngân sách khách {range}'**
+  /// **'Ngân sách của Dartor {range}'**
   String quoteSheetBudget(String range);
 
   /// No description provided for @quoteBasedOn.
@@ -18192,7 +18192,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteMilestones.
   ///
   /// In vi, this message translates to:
-  /// **'Mốc 1 sau buổi chụp {a} · Mốc 2 khi khách duyệt ảnh {b}'**
+  /// **'Mốc 1 sau buổi chụp {a} · Mốc 2 khi Dartor duyệt ảnh {b}'**
   String quoteMilestones(String a, String b);
 
   /// No description provided for @quoteEditedField.
@@ -18258,7 +18258,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteNote.
   ///
   /// In vi, this message translates to:
-  /// **'Khách chọn và trả tiền thì buổi chụp được xác nhận luôn. Sửa hoặc rút báo giá được tới lúc đó.'**
+  /// **'Dartor chọn và trả tiền thì buổi chụp được xác nhận luôn. Sửa hoặc rút báo giá được tới lúc đó.'**
   String get quoteNote;
 
   /// No description provided for @quoteSend.
@@ -18324,7 +18324,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteErrLimit.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn đang có 20 báo giá chờ khách. Rút bớt để gửi thêm.'**
+  /// **'Bạn đang có 20 báo giá chờ Dartor. Rút bớt để gửi thêm.'**
   String get quoteErrLimit;
 
   /// No description provided for @quoteErrDayTaken.
@@ -18348,13 +18348,13 @@ abstract class AppLocalizations {
   /// No description provided for @quoteErrInCheckout.
   ///
   /// In vi, this message translates to:
-  /// **'Khách đang thanh toán báo giá này, chưa sửa hay rút được.'**
+  /// **'Dartor đang thanh toán báo giá này, chưa sửa hay rút được.'**
   String get quoteErrInCheckout;
 
   /// No description provided for @quoteErrProposal.
   ///
   /// In vi, this message translates to:
-  /// **'Chọn ngày trong khoảng của khách'**
+  /// **'Chọn ngày trong khoảng của Dartor'**
   String get quoteErrProposal;
 
   /// No description provided for @chatKindCollab.
@@ -18378,13 +18378,13 @@ abstract class AppLocalizations {
   /// No description provided for @recruitErrorApplyLimit.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn đang có 10 ứng tuyển chờ trả lời. Chờ studio trả lời hoặc rút bớt.'**
+  /// **'Bạn đang có 10 ứng tuyển chờ trả lời. Chờ DartHub trả lời hoặc rút bớt.'**
   String get recruitErrorApplyLimit;
 
   /// No description provided for @recruitErrorPostLimit.
   ///
   /// In vi, this message translates to:
-  /// **'Studio đã có 3 tin mở.'**
+  /// **'DartHub đã có 3 tin mở.'**
   String get recruitErrorPostLimit;
 
   /// No description provided for @recruitErrorClosed.
@@ -18420,7 +18420,7 @@ abstract class AppLocalizations {
   /// No description provided for @collabErrorConflict.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ này đang là thành viên của studio bạn.'**
+  /// **'Darter này đang là thành viên DartHub của bạn.'**
   String get collabErrorConflict;
 
   /// No description provided for @collabErrorDayTaken.
@@ -18480,19 +18480,19 @@ abstract class AppLocalizations {
   /// No description provided for @recruitTab.
   ///
   /// In vi, this message translates to:
-  /// **'Tuyển thợ'**
+  /// **'Tuyển Darter'**
   String get recruitTab;
 
   /// No description provided for @recruitTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tuyển thợ'**
+  /// **'Tuyển Darter'**
   String get recruitTitle;
 
   /// No description provided for @recruitStudioPostsTooltip.
   ///
   /// In vi, this message translates to:
-  /// **'Tin tuyển của studio'**
+  /// **'Tin tuyển của DartHub'**
   String get recruitStudioPostsTooltip;
 
   /// No description provided for @recruitFilterArea.
@@ -18522,7 +18522,7 @@ abstract class AppLocalizations {
   /// No description provided for @recruitKindMember.
   ///
   /// In vi, this message translates to:
-  /// **'Vào studio'**
+  /// **'Vào DartHub'**
   String get recruitKindMember;
 
   /// No description provided for @recruitMatch.
@@ -18600,7 +18600,7 @@ abstract class AppLocalizations {
   /// No description provided for @recruitOnlyProvidersNote.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ thợ ảnh và studio thấy mục này.'**
+  /// **'Chỉ Darter và DartHub thấy mục này.'**
   String get recruitOnlyProvidersNote;
 
   /// No description provided for @recruitEmpty.
@@ -18636,7 +18636,7 @@ abstract class AppLocalizations {
   /// No description provided for @recruitFeeLabel.
   ///
   /// In vi, this message translates to:
-  /// **'Thù lao tham khảo · studio trả trực tiếp cho bạn, ngoài ứng dụng'**
+  /// **'Thù lao tham khảo · DartHub trả trực tiếp cho bạn, ngoài ứng dụng'**
   String get recruitFeeLabel;
 
   /// No description provided for @recruitRequirements.
@@ -18660,7 +18660,7 @@ abstract class AppLocalizations {
   /// No description provided for @recruitViewStudio.
   ///
   /// In vi, this message translates to:
-  /// **'Xem studio'**
+  /// **'Xem DartHub'**
   String get recruitViewStudio;
 
   /// No description provided for @recruitApply.
@@ -18684,7 +18684,7 @@ abstract class AppLocalizations {
   /// No description provided for @recruitApplied.
   ///
   /// In vi, this message translates to:
-  /// **'Đã ứng tuyển · chờ studio'**
+  /// **'Đã ứng tuyển · chờ DartHub'**
   String get recruitApplied;
 
   /// No description provided for @recruitWithdraw.
@@ -18720,7 +18720,7 @@ abstract class AppLocalizations {
   /// No description provided for @recruitStudioViewerNote.
   ///
   /// In vi, this message translates to:
-  /// **'Studio xem được tin nhưng không ứng tuyển.'**
+  /// **'DartHub xem được tin nhưng không ứng tuyển.'**
   String get recruitStudioViewerNote;
 
   /// No description provided for @recruitClosedNote.
@@ -18732,13 +18732,13 @@ abstract class AppLocalizations {
   /// No description provided for @recruitResultAccepted.
   ///
   /// In vi, this message translates to:
-  /// **'Studio đã nhận bạn'**
+  /// **'DartHub đã nhận bạn'**
   String get recruitResultAccepted;
 
   /// No description provided for @recruitResultDeclined.
   ///
   /// In vi, this message translates to:
-  /// **'Studio chưa nhận ứng tuyển này'**
+  /// **'DartHub chưa nhận ứng tuyển này'**
   String get recruitResultDeclined;
 
   /// No description provided for @recruitApplyTitle.
@@ -18762,7 +18762,7 @@ abstract class AppLocalizations {
   /// No description provided for @recruitMessageLabel.
   ///
   /// In vi, this message translates to:
-  /// **'Lời nhắn cho studio'**
+  /// **'Lời nhắn cho DartHub'**
   String get recruitMessageLabel;
 
   /// No description provided for @recruitMessageHint.
@@ -18810,13 +18810,13 @@ abstract class AppLocalizations {
   /// No description provided for @collabTerm2.
   ///
   /// In vi, this message translates to:
-  /// **'Thù lao do hai bên thoả thuận từng việc. Studio trả trực tiếp cho bạn ngoài ứng dụng; ứng dụng không bảo lãnh khoản này.'**
+  /// **'Thù lao do hai bên thoả thuận từng việc. DartHub trả trực tiếp cho bạn ngoài ứng dụng; ứng dụng không bảo lãnh khoản này.'**
   String get collabTerm2;
 
   /// No description provided for @collabTerm3.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn không chào trực tiếp khách mà studio giao cho bạn trong 6 tháng.'**
+  /// **'Bạn không chào trực tiếp Dartor mà DartHub giao cho bạn trong 6 tháng.'**
   String get collabTerm3;
 
   /// No description provided for @collabTermsAgree.
@@ -18834,7 +18834,7 @@ abstract class AppLocalizations {
   /// No description provided for @recruitMemberNote.
   ///
   /// In vi, this message translates to:
-  /// **'Được nhận thì bạn vào {studio} như thành viên (mỗi thợ ở một studio).'**
+  /// **'Được nhận thì bạn vào {studio} như thành viên (mỗi Darter ở một DartHub).'**
   String recruitMemberNote(String studio);
 
   /// No description provided for @recruitSend.
@@ -18894,19 +18894,19 @@ abstract class AppLocalizations {
   /// No description provided for @recruitKindCollaboratorHint.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ làm từng buổi, không vào studio'**
+  /// **'Darter làm từng buổi, không vào DartHub'**
   String get recruitKindCollaboratorHint;
 
   /// No description provided for @recruitKindMemberLabel.
   ///
   /// In vi, this message translates to:
-  /// **'Thành viên studio'**
+  /// **'Thành viên DartHub'**
   String get recruitKindMemberLabel;
 
   /// No description provided for @recruitKindMemberHint.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ vào studio của bạn'**
+  /// **'Darter vào DartHub của bạn'**
   String get recruitKindMemberHint;
 
   /// No description provided for @recruitTitleLabel.
@@ -18966,7 +18966,7 @@ abstract class AppLocalizations {
   /// No description provided for @recruitFormNote.
   ///
   /// In vi, this message translates to:
-  /// **'Không ghi số điện thoại, Zalo hay link. Tin hiện 30 ngày, chỉ thợ ảnh và studio thấy.'**
+  /// **'Không ghi số điện thoại, Zalo hay link. Tin hiện 30 ngày, chỉ Darter và DartHub thấy.'**
   String get recruitFormNote;
 
   /// No description provided for @recruitPublish.
@@ -19026,13 +19026,13 @@ abstract class AppLocalizations {
   /// No description provided for @recruitVerifyToPostNote.
   ///
   /// In vi, this message translates to:
-  /// **'Studio cần xác minh trước khi đăng tin.'**
+  /// **'DartHub cần xác minh trước khi đăng tin.'**
   String get recruitVerifyToPostNote;
 
   /// No description provided for @recruitStudioTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tin tuyển của studio'**
+  /// **'Tin tuyển của DartHub'**
   String get recruitStudioTitle;
 
   /// No description provided for @recruitStudioMeta.
@@ -19152,7 +19152,7 @@ abstract class AppLocalizations {
   /// No description provided for @recruitDeclineConfirmBody.
   ///
   /// In vi, this message translates to:
-  /// **'{name} được báo là studio chưa nhận ứng tuyển này.'**
+  /// **'{name} được báo là DartHub chưa nhận ứng tuyển này.'**
   String recruitDeclineConfirmBody(String name);
 
   /// No description provided for @recruitDeclineKeep.
@@ -19194,25 +19194,25 @@ abstract class AppLocalizations {
   /// No description provided for @recruitNoPosts.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có tin tuyển. Đăng tin để thợ ảnh khu vực của bạn thấy.'**
+  /// **'Chưa có tin tuyển. Đăng tin để Darter khu vực của bạn thấy.'**
   String get recruitNoPosts;
 
   /// No description provided for @recruitAcceptConflict.
   ///
   /// In vi, this message translates to:
-  /// **'{name} đang ở studio khác hoặc đang cộng tác với studio bạn.'**
+  /// **'{name} đang ở DartHub khác hoặc đang cộng tác với DartHub của bạn.'**
   String recruitAcceptConflict(String name);
 
   /// No description provided for @recruitAcceptCooldown.
   ///
   /// In vi, this message translates to:
-  /// **'{name} mới rời studio, chưa vào được studio mới.'**
+  /// **'{name} mới rời DartHub, chưa vào được DartHub mới.'**
   String recruitAcceptCooldown(String name);
 
   /// No description provided for @recruitAcceptStudioFull.
   ///
   /// In vi, this message translates to:
-  /// **'Studio đã đủ thành viên.'**
+  /// **'DartHub đã đủ thành viên.'**
   String get recruitAcceptStudioFull;
 
   /// No description provided for @recruitAcceptCollabFull.
@@ -19374,7 +19374,7 @@ abstract class AppLocalizations {
   /// No description provided for @collabStudioEmpty.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có cộng tác viên. Mời thợ hoặc đăng tin tuyển ở Tin tuyển.'**
+  /// **'Chưa có cộng tác viên. Mời Darter hoặc đăng tin tuyển ở Tin tuyển.'**
   String get collabStudioEmpty;
 
   /// No description provided for @collabPaidSheetTitle.
@@ -19452,13 +19452,13 @@ abstract class AppLocalizations {
   /// No description provided for @collabInviteSearch.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm thợ theo tên'**
+  /// **'Tìm Darter theo tên'**
   String get collabInviteSearch;
 
   /// No description provided for @collabInviteRowMember.
   ///
   /// In vi, this message translates to:
-  /// **'Thành viên của studio bạn'**
+  /// **'Thành viên DartHub của bạn'**
   String get collabInviteRowMember;
 
   /// S26.02-collab: the studio already sent this photographer an S26 member invite that is still pending, so no collaborator invite.
@@ -19518,7 +19518,7 @@ abstract class AppLocalizations {
   /// No description provided for @collabStudiosHeader.
   ///
   /// In vi, this message translates to:
-  /// **'Studio cộng tác'**
+  /// **'DartHub cộng tác'**
   String get collabStudiosHeader;
 
   /// No description provided for @collabStudiosCount.
@@ -19590,7 +19590,7 @@ abstract class AppLocalizations {
   /// No description provided for @collabPayReportedMeta.
   ///
   /// In vi, this message translates to:
-  /// **'Studio báo đã trả {date} ({method})'**
+  /// **'DartHub báo đã trả {date} ({method})'**
   String collabPayReportedMeta(String date, String method);
 
   /// No description provided for @collabConfirmReceived.
@@ -19614,13 +19614,13 @@ abstract class AppLocalizations {
   /// No description provided for @collabNotReceivedConfirmBody.
   ///
   /// In vi, this message translates to:
-  /// **'Studio và bộ phận hỗ trợ được báo. Ứng dụng không bảo lãnh khoản này.'**
+  /// **'DartHub và bộ phận hỗ trợ được báo. Ứng dụng không bảo lãnh khoản này.'**
   String get collabNotReceivedConfirmBody;
 
   /// No description provided for @collabEmpty.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có studio cộng tác. Xem tin ở Công việc → Tuyển thợ.'**
+  /// **'Chưa có DartHub cộng tác. Xem tin ở Công việc → Tuyển Darter.'**
   String get collabEmpty;
 
   /// No description provided for @collabOfferTitle.
@@ -19632,13 +19632,13 @@ abstract class AppLocalizations {
   /// No description provided for @collabOfferStudioNote.
   ///
   /// In vi, this message translates to:
-  /// **'Studio chịu trách nhiệm với khách và lo bàn giao ảnh'**
+  /// **'DartHub chịu trách nhiệm với Dartor và lo bàn giao ảnh'**
   String get collabOfferStudioNote;
 
   /// No description provided for @collabOfferFeeNote.
   ///
   /// In vi, this message translates to:
-  /// **'Thù lao · studio trả trực tiếp cho bạn sau buổi chụp'**
+  /// **'Thù lao · DartHub trả trực tiếp cho bạn sau buổi chụp'**
   String get collabOfferFeeNote;
 
   /// No description provided for @collabOfferDeadline.
@@ -19662,7 +19662,7 @@ abstract class AppLocalizations {
   /// No description provided for @collabOfferLockNote.
   ///
   /// In vi, this message translates to:
-  /// **'Nhận việc thì khung giờ này bị khoá trên lịch của bạn và bạn vào hội thoại với khách.'**
+  /// **'Nhận việc thì khung giờ này bị khoá trên lịch của bạn và bạn vào hội thoại với Dartor.'**
   String get collabOfferLockNote;
 
   /// No description provided for @collabOfferAccept.
@@ -19686,7 +19686,7 @@ abstract class AppLocalizations {
   /// No description provided for @collabOfferDeclinedToast.
   ///
   /// In vi, this message translates to:
-  /// **'Đã từ chối, studio được báo'**
+  /// **'Đã từ chối, DartHub được báo'**
   String get collabOfferDeclinedToast;
 
   /// No description provided for @collabOfferExpired.
@@ -19746,7 +19746,7 @@ abstract class AppLocalizations {
   /// No description provided for @assignCollabNote.
   ///
   /// In vi, this message translates to:
-  /// **'{name} có 6 giờ để nhận việc; khách chỉ thấy thợ khi {name} đã nhận.'**
+  /// **'{name} có 6 giờ để nhận việc; Dartor chỉ thấy {name} sau khi nhận.'**
   String assignCollabNote(String name);
 
   /// No description provided for @assignSendTo.
@@ -19788,7 +19788,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCollabProviderMeta.
   ///
   /// In vi, this message translates to:
-  /// **'{studios} studio · {offers} việc chờ nhận'**
+  /// **'{studios} DartHub · {offers} việc chờ nhận'**
   String settingsCollabProviderMeta(int studios, int offers);
 
   /// No description provided for @settingsCollabStudioMeta.
@@ -19824,7 +19824,7 @@ abstract class AppLocalizations {
   /// No description provided for @collabDeclineConfirmBody.
   ///
   /// In vi, this message translates to:
-  /// **'Từ chối không bị tính là vi phạm. Studio được báo để giao người khác.'**
+  /// **'Từ chối không bị tính là vi phạm. DartHub được báo để giao người khác.'**
   String get collabDeclineConfirmBody;
 
   /// S22.04 (mock): sheet title.
@@ -20022,7 +20022,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.01 line under the headline (mock).
   ///
   /// In vi, this message translates to:
-  /// **'Dành cho địa điểm, câu lạc bộ, ban tổ chức. Thợ ảnh vẫn tạo sự kiện bằng tài khoản thợ như cũ.'**
+  /// **'Dành cho địa điểm, câu lạc bộ, ban tổ chức. Darter vẫn tạo sự kiện bằng tài khoản Darter như cũ.'**
   String get s3001_intro;
 
   /// S30 (#223) S30.01 avatar picker label.
@@ -20166,7 +20166,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.02 review note (mock text; the spec abbreviates it).
   ///
   /// In vi, this message translates to:
-  /// **'Staff duyệt trong 2 ngày làm việc. Được duyệt, bạn sửa được giá vé, giờ mở cửa, thợ tại điểm và đồng ý cho sự kiện của người khác ở đây.'**
+  /// **'Staff duyệt trong 2 ngày làm việc. Được duyệt, bạn sửa được giá vé, giờ mở cửa, Darter tại điểm và đồng ý cho sự kiện của người khác ở đây.'**
   String get s3002_review;
 
   /// S30 (#223) S30.02 proposal link.
@@ -20286,7 +20286,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.03 tab.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ tại điểm · {n}'**
+  /// **'Darter tại điểm · {n}'**
   String s3003_tabResidents(int n);
 
   /// S30 (#223) S30.03 tab.
@@ -20334,7 +20334,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.03 empty ticket card.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa bán vé qua app · Khách đang thấy giá tham khảo'**
+  /// **'Chưa bán vé qua app · Dartor đang thấy giá tham khảo'**
   String get s3003_noTickets;
 
   /// S30 (#223) S30.03 KPI line (spec {in} is {entered}: `in` is a Dart keyword).
@@ -20376,31 +20376,31 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.03 residents first row.
   ///
   /// In vi, this message translates to:
-  /// **'Thêm thợ'**
+  /// **'Thêm Darter'**
   String get s3003_addResident;
 
   /// S30 (#223) S30.03 residents empty.
   ///
   /// In vi, this message translates to:
-  /// **'Thêm thợ chụp thường xuyên ở đây để khách biết họ được miễn vé'**
+  /// **'Thêm Darter chụp thường xuyên ở đây để Dartor biết họ được miễn vé'**
   String get s3003_residentsEmpty;
 
   /// S30 (#223) S30.03 resident row.
   ///
   /// In vi, this message translates to:
-  /// **'Miễn vé thợ và khách'**
+  /// **'Miễn vé Darter và Dartor'**
   String get s3003_residentBoth;
 
   /// S30 (#223) S30.03 resident row.
   ///
   /// In vi, this message translates to:
-  /// **'Miễn vé thợ'**
+  /// **'Miễn vé Darter'**
   String get s3003_residentProviderOnly;
 
   /// S30 (#223) S30.03 resident row.
   ///
   /// In vi, this message translates to:
-  /// **'Miễn vé khách của thợ'**
+  /// **'Miễn vé Dartor của Darter'**
   String get s3003_residentGuestsOnly;
 
   /// S30 (#223) S30.03 resident row without waivers.
@@ -20412,7 +20412,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.03 resident row guests cap.
   ///
   /// In vi, this message translates to:
-  /// **'tối đa {n} khách'**
+  /// **'tối đa {n} Dartor'**
   String s3003_residentMax(int n);
 
   /// S30 (#223) S30.03 resident row end day.
@@ -20436,13 +20436,13 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.03-residents sheet title.
   ///
   /// In vi, this message translates to:
-  /// **'Thêm thợ tại điểm'**
+  /// **'Thêm Darter tại điểm'**
   String get s3003_residentAddTitle;
 
   /// S30 (#223) S30.03-residents sheet title when editing.
   ///
   /// In vi, this message translates to:
-  /// **'Sửa thợ tại điểm'**
+  /// **'Sửa Darter tại điểm'**
   String get s3003_residentEditTitle;
 
   /// S30 (#223) S30.03-residents search.
@@ -20460,37 +20460,37 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.03-residents no candidate.
   ///
   /// In vi, this message translates to:
-  /// **'Không tìm thấy thợ đang nhận đơn'**
+  /// **'Không tìm thấy Darter đang nhận đơn'**
   String get s3003_residentNoMatch;
 
   /// S30 (#223) S30.03-residents switch.
   ///
   /// In vi, this message translates to:
-  /// **'Miễn vé cho thợ'**
+  /// **'Miễn vé cho Darter'**
   String get s3003_waiveProvider;
 
   /// S30 (#223) S30.03-residents switch line.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ vào không cần vé'**
+  /// **'Darter vào không cần vé'**
   String get s3003_waiveProviderSub;
 
   /// S30 (#223) S30.03-residents switch.
   ///
   /// In vi, this message translates to:
-  /// **'Miễn vé cho khách của thợ'**
+  /// **'Miễn vé cho Dartor của Darter'**
   String get s3003_waiveGuests;
 
   /// S30 (#223) S30.03-residents guests switch line.
   ///
   /// In vi, this message translates to:
-  /// **'Tối đa {n} khách mỗi buổi'**
+  /// **'Tối đa {n} Dartor mỗi buổi'**
   String s3003_maxGuests(int n);
 
   /// S30 (#223) S30.03-residents guests cap field.
   ///
   /// In vi, this message translates to:
-  /// **'Số khách tối đa mỗi buổi'**
+  /// **'Số Dartor tối đa mỗi buổi'**
   String get s3003_maxGuestsField;
 
   /// S30 (#223) S30.03-residents guests cap hint.
@@ -20520,7 +20520,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.03-residents note (mock text).
   ///
   /// In vi, this message translates to:
-  /// **'Thoả thuận giữa bạn và thợ (phí, hợp đồng) nằm ngoài app. Khách thấy nhãn \"Thợ tại điểm · miễn vé\".'**
+  /// **'Thoả thuận giữa bạn và Darter (phí, hợp đồng) nằm ngoài app. Dartor thấy nhãn \"Darter tại điểm · miễn vé\".'**
   String get s3003_offApp;
 
   /// S30 (#223) S30.03-residents add button.
@@ -20544,25 +20544,25 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.03 remove confirm button.
   ///
   /// In vi, this message translates to:
-  /// **'Gỡ thợ'**
+  /// **'Gỡ Darter'**
   String get s3003_removeResident;
 
   /// S30 (#223) S30.03 remove confirm title.
   ///
   /// In vi, this message translates to:
-  /// **'Gỡ {name} khỏi thợ tại điểm?'**
+  /// **'Gỡ {name} khỏi Darter tại điểm?'**
   String s3003_removeResidentTitle(String name);
 
   /// S30 (#223) S30.03 limit_exceeded.
   ///
   /// In vi, this message translates to:
-  /// **'Tối đa 50 thợ tại điểm'**
+  /// **'Tối đa 50 Darter tại điểm'**
   String get s3003_residentLimit;
 
   /// S30 (#223) S30.03 not_accepting_orders.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ này đang không nhận đơn'**
+  /// **'Darter này đang không nhận đơn'**
   String get s3003_notAccepting;
 
   /// S30 (#223) S30.03 info field.
@@ -20862,7 +20862,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.04 refund and payout note.
   ///
   /// In vi, this message translates to:
-  /// **'Khách huỷ trước 48 giờ hoàn 100%. Tiền vé chuyển cho bạn sau ngày tham quan 1 ngày + 48 giờ.'**
+  /// **'Dartor huỷ trước 48 giờ hoàn 100%. Tiền vé chuyển cho bạn sau ngày tham quan 1 ngày + 48 giờ.'**
   String get s3004_refundNote;
 
   /// S30 (#223) S30.04 primary when creating.
@@ -20994,7 +20994,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.06 scope note (mock text; the spec abbreviates it).
   ///
   /// In vi, this message translates to:
-  /// **'Nhân viên chỉ mở được màn quét mã và số người đã vào hôm nay. Không thấy doanh thu, số điện thoại khách, không sửa được gì.'**
+  /// **'Nhân viên chỉ mở được màn quét mã và số người đã vào hôm nay. Không thấy doanh thu, số điện thoại Dartor, không sửa được gì.'**
   String get s3006_scope;
 
   /// S30 (#223) S30.06 empty list.
@@ -21156,7 +21156,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S12.03-entry confirm body.
   ///
   /// In vi, this message translates to:
-  /// **'{n} vé · hoàn {amount} cho khách. Khách nhận thông báo ngay.'**
+  /// **'{n} vé · hoàn {amount} cho Dartor. Dartor nhận thông báo ngay.'**
   String s1203_closeDayBody(int n, String amount);
 
   /// S30 (#223) S12.03-entry confirm button (red).
@@ -21390,7 +21390,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.07 wrong_day note.
   ///
   /// In vi, this message translates to:
-  /// **'Khách đổi ngày bằng cách huỷ vé (trước 48 giờ) và mua lại. Không cho vào bằng vé này hôm nay.'**
+  /// **'Dartor đổi ngày bằng cách huỷ vé (trước 48 giờ) và mua lại. Không cho vào bằng vé này hôm nay.'**
   String get s3007_wrongDayNote;
 
   /// S30 (#223) S30.07 already_checked_in.
@@ -21522,19 +21522,19 @@ abstract class AppLocalizations {
   /// S30 (#223) S30.07-booking ticket line.
   ///
   /// In vi, this message translates to:
-  /// **'Khách đã mua vé vào cửa cho bạn qua app. Nhân viên cổng quét cùng mã này.'**
+  /// **'Dartor đã mua vé vào cửa cho bạn qua app. Nhân viên cổng quét cùng mã này.'**
   String get s3007_ticketBought;
 
   /// S30 (#223) S30.07-booking ticket line.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn được miễn vé (thợ tại điểm).'**
+  /// **'Bạn được miễn vé (Darter tại điểm).'**
   String get s3007_ticketWaived;
 
   /// S30 (#223) S30.07-booking ticket line.
   ///
   /// In vi, this message translates to:
-  /// **'Khách tự mua vé tại cổng.'**
+  /// **'Dartor tự mua vé tại cổng.'**
   String get s3007_ticketOnSite;
 
   /// S30 (#223) S29.02-entry block title.
@@ -21564,19 +21564,19 @@ abstract class AppLocalizations {
   /// S30 (#223) S29.02-entry tag.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ tại điểm · miễn vé'**
+  /// **'Darter tại điểm · miễn vé'**
   String get s2902_resident;
 
   /// S30 (#223) S29.02-entry tag (provider only).
   ///
   /// In vi, this message translates to:
-  /// **'Thợ tại điểm · miễn vé thợ'**
+  /// **'Darter tại điểm · miễn vé Darter'**
   String get s2902_residentProvider;
 
   /// S30 (#223) S29.02-entry line.
   ///
   /// In vi, this message translates to:
-  /// **'Cần vé cho bạn và thợ ≈ {amount}'**
+  /// **'Cần vé cho bạn và Darter ≈ {amount}'**
   String s2902_needTickets(String amount);
 
   /// S30 (#223) S29.02-entry price row.
@@ -21588,7 +21588,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S29.04 note at a ticketed spot.
   ///
   /// In vi, this message translates to:
-  /// **'Điểm này thu vé ≈ {amount}/người. Bạn chưa thuộc thợ tại điểm, khách sẽ mua vé cho bạn.'**
+  /// **'Điểm này thu vé ≈ {amount}/người. Bạn chưa thuộc Darter tại điểm, Dartor sẽ mua vé cho bạn.'**
   String s2904_entryNote(String amount);
 
   /// S30 (#223) S04.03-entry card.
@@ -21612,25 +21612,25 @@ abstract class AppLocalizations {
   /// S30 (#223) S04.03-entry provider row.
   ///
   /// In vi, this message translates to:
-  /// **'Vé cho thợ'**
+  /// **'Vé cho Darter'**
   String get s0403_entryProvider;
 
   /// S30 (#223) S04.03-entry provider row with name.
   ///
   /// In vi, this message translates to:
-  /// **'Vé cho thợ ({name})'**
+  /// **'Vé cho Darter ({name})'**
   String s0403_entryProviderName(String name);
 
   /// S30 (#223) S04.03-entry waived provider.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ tại điểm · miễn vé'**
+  /// **'Darter tại điểm · miễn vé'**
   String get s0403_entryWaivedProvider;
 
   /// S30 (#223) S04.03-entry all waived.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn và thợ được miễn vé'**
+  /// **'Bạn và Darter được miễn vé'**
   String get s0403_entryWaivedAll;
 
   /// S30 (#223) S04.03-entry switched off.
@@ -21648,7 +21648,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S04.03-entry note.
   ///
   /// In vi, this message translates to:
-  /// **'Tiền buổi chụp chuyển cho thợ, tiền vé chuyển cho địa điểm.'**
+  /// **'Tiền buổi chụp chuyển cho Darter, tiền vé chuyển cho địa điểm.'**
   String get s0403_twoPayees;
 
   /// S30 (#223) S04.03-entry reference-only section.
@@ -21660,7 +21660,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S04.03-entry reference-only line.
   ///
   /// In vi, this message translates to:
-  /// **'Vé vào cửa ≈ {amount} × 2 (bạn và thợ)'**
+  /// **'Vé vào cửa ≈ {amount} × 2 (bạn và Darter)'**
   String s0403_onSiteTickets(String amount);
 
   /// S30 (#223) S04.03-entry sold_out_day.
@@ -21678,13 +21678,13 @@ abstract class AppLocalizations {
   /// S30 (#223) S05.02-pass title.
   ///
   /// In vi, this message translates to:
-  /// **'Mã gặp thợ'**
+  /// **'Mã gặp Darter'**
   String get s0502_passTitle;
 
   /// S30 (#223) S05.02-pass hint.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ quét mã này khi gặp bạn'**
+  /// **'Darter quét mã này khi gặp bạn'**
   String get s0502_passHint;
 
   /// S30 (#223) S05.02-pass without tickets.
@@ -21720,7 +21720,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S05.02 entry line.
   ///
   /// In vi, this message translates to:
-  /// **'Đã gồm vé vào cửa cho bạn và thợ'**
+  /// **'Đã gồm vé vào cửa cho bạn và Darter'**
   String get s0502_entryIncluded;
 
   /// S30 (#223) S05.02 entry line.
@@ -21750,7 +21750,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S05.02-askshot option.
   ///
   /// In vi, this message translates to:
-  /// **'Thợ quên quét mã'**
+  /// **'Darter quên quét mã'**
   String get s0502_askYesSub;
 
   /// S30 (#223) S05.02-askshot option.
@@ -21810,7 +21810,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S06.01-scan button / S30.07 title.
   ///
   /// In vi, this message translates to:
-  /// **'Quét mã khách'**
+  /// **'Quét mã Dartor'**
   String get s0601_scan;
 
   /// S30 (#223) S06.01-scan before start − 2 h.
@@ -21822,7 +21822,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S06.01-scan ticket line.
   ///
   /// In vi, this message translates to:
-  /// **'khách đã mua vé cho bạn'**
+  /// **'Dartor đã mua vé cho bạn'**
   String get s0601_ticketBought;
 
   /// S30 (#223) S06.01-scan ticket line.
@@ -21834,7 +21834,7 @@ abstract class AppLocalizations {
   /// S30 (#223) S06.01-scan ticket line.
   ///
   /// In vi, this message translates to:
-  /// **'khách tự mua vé tại cổng ≈ {amount}'**
+  /// **'Dartor tự mua vé tại cổng ≈ {amount}'**
   String s0601_ticketOnSite(String amount);
 
   /// S30 (#223) S06.01-scan badge.
@@ -22062,7 +22062,7 @@ abstract class AppLocalizations {
   /// S30 (#223) Task 10. S11.02-venue-consent event line (mock).
   ///
   /// In vi, this message translates to:
-  /// **'{host} · {when} · tối đa {n} khách · {price}'**
+  /// **'{host} · {when} · tối đa {n} Dartor · {price}'**
   String s1102_consentMeta(String host, String when, int n, String price);
 
   /// S30 (#223) Task 10. S11.02-venue-consent price per ticket (mock).
@@ -22074,13 +22074,13 @@ abstract class AppLocalizations {
   /// S30 (#223) Task 10. S11.02-venue-consent fee field.
   ///
   /// In vi, this message translates to:
-  /// **'Phí quản lý mỗi khách'**
+  /// **'Phí quản lý mỗi Dartor'**
   String get s1102_consentFee;
 
   /// S30 (#223) Task 10. S11.02-venue-consent note. The mock says the fee is added to the price; Decision 16 (fee inside the price) wins (ledgered).
   ///
   /// In vi, this message translates to:
-  /// **'Phí nằm trong giá vé của khách và gồm cả vào cổng: nhân viên của bạn quét vé sự kiện ở cổng. Tiền chuyển cho bạn sau khi sự kiện kết thúc.'**
+  /// **'Phí nằm trong giá vé của Dartor và gồm cả vào cổng: nhân viên của bạn quét vé sự kiện ở cổng. Tiền chuyển cho bạn sau khi sự kiện kết thúc.'**
   String get s1102_consentBody;
 
   /// S30 (#223) Task 10. S11.02-venue-consent deadline (mock).
@@ -22182,7 +22182,7 @@ abstract class AppLocalizations {
   /// S30 (#223) Task 10. S30.03 pending venue request line (mock).
   ///
   /// In vi, this message translates to:
-  /// **'{host} · {n} khách · hết hạn sau {left}'**
+  /// **'{host} · {n} Dartor · hết hạn sau {left}'**
   String s3003_pendingMeta(String host, int n, String left);
 
   /// No description provided for @detailDeliveryDue.
@@ -22290,7 +22290,7 @@ abstract class AppLocalizations {
   /// No description provided for @detailLateCancelledProvider.
   ///
   /// In vi, this message translates to:
-  /// **'Khách đã huỷ phần bàn giao vì quá hạn (hạn {date}). Bạn giữ mốc 1, mốc 2 đã hoàn cho khách.'**
+  /// **'Dartor đã huỷ phần bàn giao vì quá hạn (hạn {date}). Bạn giữ mốc 1, mốc 2 đã hoàn cho Dartor.'**
   String detailLateCancelledProvider(String date);
 
   /// No description provided for @timelineLateCancelled.
@@ -22302,7 +22302,7 @@ abstract class AppLocalizations {
   /// No description provided for @earningsMilestoneRefundedSuffix.
   ///
   /// In vi, this message translates to:
-  /// **' · mốc {n} đã hoàn cho khách'**
+  /// **' · mốc {n} đã hoàn cho Dartor'**
   String earningsMilestoneRefundedSuffix(int n);
 
   /// No description provided for @s0808_title.
@@ -22320,13 +22320,13 @@ abstract class AppLocalizations {
   /// No description provided for @s0808_empty.
   ///
   /// In vi, this message translates to:
-  /// **'Thêm gói đầu tiên để khách đặt được bạn'**
+  /// **'Thêm gói đầu tiên để Dartor đặt được bạn'**
   String get s0808_empty;
 
   /// No description provided for @s0808_lastOff.
   ///
   /// In vi, this message translates to:
-  /// **'Khách sẽ không đặt được bạn cho tới khi bật lại một gói'**
+  /// **'Dartor sẽ không đặt được bạn cho tới khi bật lại một gói'**
   String get s0808_lastOff;
 
   /// No description provided for @s0808_lastOffTitle.
@@ -22398,7 +22398,7 @@ abstract class AppLocalizations {
   /// No description provided for @s0808_sortHint.
   ///
   /// In vi, this message translates to:
-  /// **'Kéo, hoặc dùng nút Lên / Xuống. Thứ tự này hiện ở hồ sơ và khi khách chọn gói.'**
+  /// **'Kéo, hoặc dùng nút Lên / Xuống. Thứ tự này hiện ở hồ sơ và khi Dartor chọn gói.'**
   String get s0808_sortHint;
 
   /// No description provided for @s0808_dragHandle.

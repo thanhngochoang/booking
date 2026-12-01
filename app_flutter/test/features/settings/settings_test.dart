@@ -553,7 +553,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.text(
-          'Số điện thoại chỉ hiện với nhiếp ảnh gia sau khi bạn thanh toán.',
+          'Số điện thoại chỉ hiện với Darter sau khi bạn thanh toán.',
         ),
         findsOneWidget,
       );
@@ -1106,7 +1106,7 @@ void main() {
       expect(y(tester, key), lessThan(y(tester, 'profile-awards')));
       final row = find.byKey(const Key(key));
       expect(
-        find.descendant(of: row, matching: find.text('Địa chỉ studio')),
+        find.descendant(of: row, matching: find.text('Địa chỉ DartHub')),
         findsOneWidget,
       );
       expect(
@@ -1171,14 +1171,14 @@ void main() {
         greaterThan(y(tester, 'settings-my-studio')),
       );
       // No relation in the fake studio repository: not in a studio.
-      expect(find.text('Chưa ở studio nào'), findsOneWidget);
+      expect(find.text('Chưa ở DartHub nào'), findsOneWidget);
       await tapRow(tester, 'settings-my-studio');
       expect(find.text('stub /me/studio'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
 
       await open(tester, type: ProviderType.studio, flags: true);
       expect(find.byKey(const Key('settings-my-studio')), findsNothing);
-      expect(find.text('Mời thợ, giao việc cho thành viên'), findsOneWidget);
+      expect(find.text('Mời Darter, giao việc cho thành viên'), findsOneWidget);
       await tapRow(tester, 'settings-studio-members');
       expect(find.text('stub /studio/members'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());

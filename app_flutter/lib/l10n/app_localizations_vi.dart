@@ -33,7 +33,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tabExplore => 'Khám phá';
 
   @override
-  String get tabFind => 'Tìm thợ ảnh';
+  String get tabFind => 'Tìm Darter';
 
   @override
   String get tabCreate => 'Đăng bài';
@@ -123,7 +123,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get registerHeadlineAccent => 'cộng đồng ảnh';
 
   @override
-  String get registerTagline => 'Kết nối thợ ảnh, lưu giữ khoảnh khắc.';
+  String get registerTagline => 'Kết nối Darter, lưu giữ khoảnh khắc.';
 
   @override
   String get registerWelcomeBody => 'Điền vài thông tin để bắt đầu';
@@ -165,7 +165,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get roleTitle => 'Bạn muốn làm gì?';
 
   @override
-  String get roleCustomerTitle => 'Thuê nhiếp ảnh gia';
+  String get roleCustomerTitle => 'Thuê Darter';
 
   @override
   String get roleCustomerBody =>
@@ -201,10 +201,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get emptyWorkBody => 'Hoàn thiện hồ sơ và đăng ảnh để được tìm thấy.';
 
   @override
-  String get profileRoleCustomer => 'Khách hàng';
+  String get profileRoleCustomer => 'Dartor';
 
   @override
-  String get profileRolePhotographer => 'Nhiếp ảnh gia';
+  String get profileRolePhotographer => 'Darter';
 
   @override
   String get settingsTitle => 'Cài đặt';
@@ -242,7 +242,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsPublicProfile => 'Xem hồ sơ công khai';
 
   @override
-  String get settingsPublicProfileBody => 'Hồ sơ như khách nhìn thấy';
+  String get settingsPublicProfileBody => 'Hồ sơ như Dartor nhìn thấy';
 
   @override
   String get settingsAppearance => 'Giao diện';
@@ -279,7 +279,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsButtonGradientShort => 'Gradient';
 
   @override
-  String get settingsStudioAddress => 'Địa chỉ studio';
+  String get settingsStudioAddress => 'Địa chỉ DartHub';
 
   @override
   String get settingsStudioAddressEmpty => 'Chưa có địa chỉ';
@@ -291,16 +291,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsVerifyBody => 'Xác minh danh tính để bắt đầu nhận đơn';
 
   @override
-  String get settingsMyStudio => 'Studio của tôi';
+  String get settingsMyStudio => 'DartHub của tôi';
 
   @override
-  String get settingsMyStudioBody => 'Studio đang ở, việc được giao, lời mời';
+  String get settingsMyStudioBody => 'DartHub đang ở, việc được giao, lời mời';
 
   @override
-  String get settingsStudioMembers => 'Thành viên studio';
+  String get settingsStudioMembers => 'Thành viên DartHub';
 
   @override
-  String get settingsStudioMembersBody => 'Mời thợ, giao việc cho thành viên';
+  String get settingsStudioMembersBody =>
+      'Mời Darter, giao việc cho thành viên';
 
   @override
   String get settingsDeveloper => 'Dành cho nhà phát triển';
@@ -335,7 +336,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get editProfileAvatarError => 'Không đổi được ảnh. Thử lại nhé.';
 
   @override
-  String get profileOfferPhotographerTitle => 'Tôi là nhiếp ảnh gia';
+  String get profileOfferPhotographerTitle => 'Tôi là Darter';
 
   @override
   String get profileOfferPhotographerBody =>
@@ -346,7 +347,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get profileOfferCustomerBody =>
-      'Tìm nhiếp ảnh gia, đặt lịch và nhắn tin. Bạn vẫn đổi lại được bất cứ lúc nào.';
+      'Tìm Darter, đặt lịch và nhắn tin. Bạn vẫn đổi lại được bất cứ lúc nào.';
 
   @override
   String get profileSwitchToCustomer => 'Chuyển qua chế độ đặt lịch';
@@ -361,11 +362,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileSwitchedToPhotographer => 'Đã chuyển qua chế độ nhiếp ảnh.';
 
   @override
-  String get profileSetupTitle => 'Hoàn thiện hồ sơ nhiếp ảnh gia';
+  String get profileSetupTitle => 'Hoàn thiện hồ sơ Darter';
 
   @override
   String get profileSetupBody =>
-      'Còn vài bước nữa để khách tìm thấy và đặt lịch với bạn.';
+      'Còn vài bước nữa để Dartor tìm thấy và đặt lịch với bạn.';
 
   @override
   String get profileSetupContinue => 'Tiếp tục thiết lập';
@@ -531,7 +532,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get addPhoneBody =>
-      'Nhiếp ảnh gia sẽ gọi hoặc nhắn Zalo/WhatsApp cho bạn để chốt chi tiết.';
+      'Darter sẽ gọi hoặc nhắn Zalo/WhatsApp cho bạn để chốt chi tiết.';
 
   @override
   String get addPhoneExample =>
@@ -545,11 +546,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get phonePrivacy =>
-      'Số của bạn chỉ hiện với nhiếp ảnh gia sau khi bạn thanh toán.';
+      'Số của bạn chỉ hiện với Darter sau khi bạn thanh toán.';
 
   @override
   String get editProfilePhoneHint =>
-      'Số điện thoại chỉ hiện với nhiếp ảnh gia sau khi bạn thanh toán.';
+      'Số điện thoại chỉ hiện với Darter sau khi bạn thanh toán.';
 
   @override
   String get addPhoneSave => 'Lưu và tiếp tục';
@@ -586,7 +587,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get contactOpenError => 'Không mở được liên hệ. Thử lại nhé.';
 
   @override
-  String get setupFlowTitle => 'Hồ sơ nhiếp ảnh gia';
+  String get setupFlowTitle => 'Hồ sơ Darter';
 
   @override
   String get setupContactTitle => 'Khu vực và liên hệ';
@@ -610,7 +611,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupContactChannels =>
-      'Chọn kênh khách được dùng để liên hệ bạn.';
+      'Chọn kênh Dartor được dùng để liên hệ bạn.';
 
   @override
   String get setupChannelCall => 'Gọi điện';
@@ -642,11 +643,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupInAppOnlyHint =>
-      'Khách chỉ nhắn được trong ứng dụng. Bạn có thể bật gọi, Zalo hay WhatsApp sau.';
+      'Dartor chỉ nhắn được trong ứng dụng. Bạn có thể bật gọi, Zalo hay WhatsApp sau.';
 
   @override
   String get setupContactPrivacy =>
-      'Số của bạn không hiện công khai. Khách chỉ dùng được các kênh này sau khi đã đặt lịch.';
+      'Số của bạn không hiện công khai. Dartor chỉ dùng được các kênh này sau khi đã đặt lịch.';
 
   @override
   String get setupContactBack => 'Quay lại';
@@ -707,7 +708,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupServiceHint =>
-      'Khách đặt theo gói. Cần ít nhất một gói để hồ sơ hiện trong Tìm thợ ảnh.';
+      'Dartor đặt theo gói. Cần ít nhất một gói để hồ sơ hiện trong Tìm Darter.';
 
   @override
   String get setupNoPackages => 'Chưa có gói nào. Thêm gói đầu tiên bên dưới.';
@@ -759,7 +760,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get packageHideBody =>
-      'Khách sẽ không thấy và không đặt được gói này nữa. Bài đăng cũ vẫn giữ nguyên.';
+      'Dartor sẽ không thấy và không đặt được gói này nữa. Bài đăng cũ vẫn giữ nguyên.';
 
   @override
   String get packageHideConfirm => 'Ẩn gói';
@@ -905,16 +906,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get exploreTabStyles => 'Phong cách';
 
   @override
-  String get exploreTabPhotographers => 'Thợ ảnh';
+  String get exploreTabPhotographers => 'Darter';
 
   @override
-  String get explorePhotographersAll => 'Xem tất cả nhiếp ảnh gia';
+  String get explorePhotographersAll => 'Xem tất cả Darter';
 
   @override
-  String get exploreSearchHint => 'Tìm dịch vụ, địa điểm, tên thợ ảnh';
+  String get exploreSearchHint => 'Tìm dịch vụ, địa điểm, tên Darter';
 
   @override
-  String get exploreSearchIdle => 'Gõ tên dịch vụ, khu vực hoặc tên thợ ảnh.';
+  String get exploreSearchIdle => 'Gõ tên dịch vụ, khu vực hoặc tên Darter.';
 
   @override
   String exploreSearchEmptyTitle(String query) {
@@ -925,7 +926,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get exploreSearchEmptyBody => 'Thử từ ngắn hơn, hoặc gõ không dấu.';
 
   @override
-  String get exploreSearchSeeAll => 'Xem tất cả thợ ảnh';
+  String get exploreSearchSeeAll => 'Xem tất cả Darter';
 
   @override
   String get exploreSearchClear => 'Xoá';
@@ -1061,7 +1062,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get skillsIntro =>
-      'Chọn đúng thể loại và mức độ để được gợi ý cho khách cần đúng việc đó.';
+      'Chọn đúng thể loại và mức độ để được gợi ý cho Dartor cần đúng việc đó.';
 
   @override
   String get skillsTypes => 'Thể loại chụp';
@@ -1097,7 +1098,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get skillsTooManyExtras => 'Tối đa 8 kỹ năng thêm';
 
   @override
-  String get skillsTooManyAudiences => 'Tối đa 4 nhóm khách phù hợp';
+  String get skillsTooManyAudiences => 'Tối đa 4 nhóm Dartor phù hợp';
 
   @override
   String get skillsStyles => 'Phong cách';
@@ -1109,7 +1110,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get skillsLanguages => 'Ngôn ngữ';
 
   @override
-  String get skillsAudiences => 'Khách phù hợp';
+  String get skillsAudiences => 'Dartor phù hợp';
 
   @override
   String get skillsYears => 'Kinh nghiệm';
@@ -1163,7 +1164,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get skillsHintLanguages => 'Chọn ngôn ngữ';
 
   @override
-  String get skillsHintAudiences => 'Chọn khách phù hợp';
+  String get skillsHintAudiences => 'Chọn Dartor phù hợp';
 
   @override
   String get skillsHintExtras => 'Chọn kỹ năng thêm';
@@ -1293,7 +1294,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get calendarHint =>
-      'Chạm ngày trống để đánh dấu Nghỉ. Khách sẽ không đặt được ngày đó.';
+      'Chạm ngày trống để đánh dấu Nghỉ. Dartor sẽ không đặt được ngày đó.';
 
   @override
   String get calendarRangeHint => 'Chạm ngày cuối để đánh dấu nghỉ cả khoảng.';
@@ -1463,7 +1464,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeRealShoots => 'Buổi chụp thật';
 
   @override
-  String get homeFromCustomers => 'Từ khách hàng';
+  String get homeFromCustomers => 'Từ Dartor';
 
   @override
   String homeRealShootBy(String name) {
@@ -1474,10 +1475,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeEmptyTitle => 'Chưa có ảnh nào quanh bạn';
 
   @override
-  String get homeEmptyBody => 'Khám phá nhiếp ảnh gia để thấy ảnh đẹp ở đây.';
+  String get homeEmptyBody => 'Khám phá Darter để thấy ảnh đẹp ở đây.';
 
   @override
-  String get homeEmptyAction => 'Khám phá nhiếp ảnh gia';
+  String get homeEmptyAction => 'Khám phá Darter';
 
   @override
   String get homeLoadError => 'Không tải được ảnh. Kiểm tra mạng rồi thử lại.';
@@ -1604,12 +1605,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String findCount(String count) {
-    return '$count nhiếp ảnh gia';
+    return '$count Darter';
   }
 
   @override
   String findCountOnDay(String count, String day) {
-    return '$count nhiếp ảnh gia rảnh $day';
+    return '$count Darter rảnh $day';
   }
 
   @override
@@ -1718,7 +1719,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get profileNoServices => 'Nhiếp ảnh gia chưa đăng gói';
+  String get profileNoServices => 'Darter chưa đăng gói';
 
   @override
   String get profileOrdersClosedTag => 'Chưa nhận đơn';
@@ -1776,7 +1777,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileMorePhotos => 'Xem thêm ảnh';
 
   @override
-  String get profileSimilar => 'Thợ ảnh tương tự';
+  String get profileSimilar => 'Darter tương tự';
 
   @override
   String get profilePhoto => 'Ảnh portfolio';
@@ -1799,7 +1800,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get profileNotReadyBody =>
-      'Nhiếp ảnh gia đang hoàn thiện hồ sơ. Quay lại sau nhé.';
+      'Darter đang hoàn thiện hồ sơ. Quay lại sau nhé.';
 
   @override
   String get profileLoadError => 'Không tải được hồ sơ.';
@@ -1823,7 +1824,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileEditContact => 'Khu vực và liên hệ';
 
   @override
-  String get profileSavePhotographer => 'Lưu nhiếp ảnh gia';
+  String get profileSavePhotographer => 'Lưu Darter';
 
   @override
   String get profileSharePhotographer => 'Chia sẻ hồ sơ';
@@ -1932,7 +1933,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get bookNoPackages => 'Nhiếp ảnh gia chưa đăng gói';
+  String get bookNoPackages => 'Darter chưa đăng gói';
 
   @override
   String get bookPriceChanged => 'Giá gói đã đổi';
@@ -1987,7 +1988,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bookNote => 'Ghi chú';
 
   @override
-  String get bookNoteHint => 'Thêm ghi chú cho nhiếp ảnh gia (tuỳ chọn)';
+  String get bookNoteHint => 'Thêm ghi chú cho Darter (tuỳ chọn)';
 
   @override
   String get bookYourPhone => 'SĐT của bạn';
@@ -1997,7 +1998,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get bookPolicy =>
-      'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.';
+      'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho Darter theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.';
 
   @override
   String bookPay(String amount) {
@@ -2257,7 +2258,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String timelineDeliveryReviewProvider(int round) {
-    return 'Vòng $round · chờ khách duyệt';
+    return 'Vòng $round · chờ Dartor duyệt';
   }
 
   @override
@@ -2267,7 +2268,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String timelineDeliveryRevisingProvider(int round) {
-    return 'Khách muốn chỉnh sửa vòng $round';
+    return 'Dartor muốn chỉnh sửa vòng $round';
   }
 
   @override
@@ -2380,17 +2381,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String detailRevisionCard(int round) {
-    return 'Khách muốn chỉnh sửa vòng $round';
+    return 'Dartor muốn chỉnh sửa vòng $round';
   }
 
   @override
   String detailWaitingApproval(int round) {
-    return 'Đã gửi vòng $round · chờ khách duyệt';
+    return 'Đã gửi vòng $round · chờ Dartor duyệt';
   }
 
   @override
   String get detailApprovedProvider =>
-      'Khách đã đồng ý ảnh; tiền chuyển sau 48 giờ kiểm tra';
+      'Dartor đã đồng ý ảnh; tiền chuyển sau 48 giờ kiểm tra';
 
   @override
   String detailExtraRoundTitle(String name) {
@@ -2420,7 +2421,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get detailExtraGranted => 'Đã cho thêm 1 vòng sửa';
 
   @override
-  String get detailExtraDeclined => 'Đã báo khách là không thêm vòng';
+  String get detailExtraDeclined => 'Đã báo Dartor là không thêm vòng';
 
   @override
   String get detailBookAgain => 'Đặt lại';
@@ -2508,7 +2509,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get cancelReasonPlans => 'Đổi kế hoạch';
 
   @override
-  String get cancelReasonFound => 'Tìm được thợ khác';
+  String get cancelReasonFound => 'Tìm được Darter khác';
 
   @override
   String get cancelReasonOther => 'Lý do khác';
@@ -2569,14 +2570,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Buổi chụp đã được nhận sẽ hiện ở đây.';
 
   @override
-  String get bookingsFindPhotographer => 'Tìm nhiếp ảnh gia';
+  String get bookingsFindPhotographer => 'Tìm Darter';
 
   @override
   String get bookingsEmptyPending => 'Chưa có yêu cầu chờ';
 
   @override
   String get bookingsEmptyPendingBody =>
-      'Yêu cầu đã thanh toán, đang chờ nhiếp ảnh gia nhận sẽ hiện ở đây.';
+      'Yêu cầu đã thanh toán, đang chờ Darter nhận sẽ hiện ở đây.';
 
   @override
   String get bookingsEmptyDone => 'Chưa có buổi nào xong';
@@ -2640,11 +2641,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String workToDeliverRevision(int round) {
-    return 'Vòng $round · khách muốn chỉnh sửa';
+    return 'Vòng $round · Dartor muốn chỉnh sửa';
   }
 
   @override
-  String get workToDeliverExtra => 'Khách xin thêm 1 vòng';
+  String get workToDeliverExtra => 'Dartor xin thêm 1 vòng';
 
   @override
   String get workNoRequests => 'Không có yêu cầu mới';
@@ -2682,21 +2683,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get workEmptyBodyPackage =>
-      'Khách đặt lịch theo gói. Thêm một gói để nhận yêu cầu đầu tiên.';
+      'Dartor đặt lịch theo gói. Thêm một gói để nhận yêu cầu đầu tiên.';
 
   @override
   String get workEmptyAddPackage => 'Thêm gói';
 
   @override
   String get workEmptyBodySkills =>
-      'Kỹ năng càng đầy đủ, hồ sơ càng được gợi ý cho đúng khách.';
+      'Kỹ năng càng đầy đủ, hồ sơ càng được gợi ý cho đúng Dartor.';
 
   @override
   String get workEmptySkills => 'Hoàn thiện kỹ năng';
 
   @override
   String get workEmptyBodyShare =>
-      'Hồ sơ đã sẵn sàng. Chia sẻ để khách quen tìm và đặt bạn.';
+      'Hồ sơ đã sẵn sàng. Chia sẻ để Dartor quen tìm và đặt bạn.';
 
   @override
   String get workEmptyShare => 'Chia sẻ hồ sơ';
@@ -2707,11 +2708,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get workClosedTitle => 'Mở nhận đơn để khách đặt được bạn';
+  String get workClosedTitle => 'Mở nhận đơn để Dartor đặt được bạn';
 
   @override
   String get workClosedBody =>
-      'Bạn vẫn đăng portfolio, tạo gói và trò chuyện. Khách chỉ đặt lịch và xin báo giá sau khi bạn xác minh: số điện thoại, phí xác minh, danh tính và quy định nhận việc.';
+      'Bạn vẫn đăng portfolio, tạo gói và trò chuyện. Dartor chỉ đặt lịch và xin báo giá sau khi bạn xác minh: số điện thoại, phí xác minh, danh tính và quy định nhận việc.';
 
   @override
   String get workClosedNote => 'Staff duyệt trong 24 giờ sau khi bạn gửi';
@@ -2785,8 +2786,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatViewProfile => 'Xem hồ sơ';
 
   @override
-  String get chatInquiriesOff =>
-      'Nhiếp ảnh gia đang tạm tắt nhận tin hỏi trước.';
+  String get chatInquiriesOff => 'Darter đang tạm tắt nhận tin hỏi trước.';
 
   @override
   String get chatOffline => 'Không có kết nối. Bạn vẫn xem được tin cũ.';
@@ -2801,14 +2801,13 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không thể lấy vị trí. Vui lòng cấp quyền vị trí.';
 
   @override
-  String get chatSysRequested =>
-      'Đã thanh toán. Chờ nhiếp ảnh gia nhận trong 24 giờ.';
+  String get chatSysRequested => 'Đã thanh toán. Chờ Darter nhận trong 24 giờ.';
 
   @override
-  String get chatSysAccepted => 'Nhiếp ảnh gia đã nhận buổi chụp.';
+  String get chatSysAccepted => 'Darter đã nhận buổi chụp.';
 
   @override
-  String get chatSysDeclined => 'Nhiếp ảnh gia đã từ chối yêu cầu.';
+  String get chatSysDeclined => 'Darter đã từ chối yêu cầu.';
 
   @override
   String get chatSysExpired => 'Yêu cầu đã hết hạn.';
@@ -2861,7 +2860,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatsEmptyTitle => 'Chưa có cuộc trò chuyện nào';
 
   @override
-  String get chatsEmptyAction => 'Tìm nhiếp ảnh gia';
+  String get chatsEmptyAction => 'Tìm Darter';
 
   @override
   String chatsYouPrefix(String text) {
@@ -2874,20 +2873,20 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get providerArtist => 'Nhiếp ảnh gia';
+  String get providerArtist => 'DartKing';
 
   @override
-  String get providerStudio => 'Studio';
+  String get providerStudio => 'DartHub';
 
   @override
-  String get providerArtistMark => 'Nhiếp ảnh gia đã duyệt';
+  String get providerArtistMark => 'DartKing đã duyệt';
 
   @override
-  String get providerStudioMark => 'Studio đã xác minh';
+  String get providerStudioMark => 'DartHub đã xác minh';
 
   @override
   String providerArtistAwards(int n) {
-    return 'Nhiếp ảnh gia · $n giải';
+    return 'DartKing · $n giải';
   }
 
   @override
@@ -2897,7 +2896,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String providerStudioDistrict(String district) {
-    return 'Studio · $district';
+    return 'DartHub · $district';
   }
 
   @override
@@ -3110,7 +3109,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reviewTextHintTomato => 'Điều bạn thích nhất ở buổi chụp';
 
   @override
-  String get reviewTextHintBrick => 'Kể rõ điều chưa ổn để thợ cải thiện';
+  String get reviewTextHintBrick => 'Kể rõ điều chưa ổn để Darter cải thiện';
 
   @override
   String get reviewReasonsTitle => 'Điều gì chưa ổn?';
@@ -3153,7 +3152,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String reviewShareHint(String name) {
-    return 'Ảnh hiện trong \'Buổi chụp thật\' trên Trang chủ và hồ sơ $name, có tag nhiếp ảnh gia';
+    return 'Ảnh hiện trong \'Buổi chụp thật\' trên Trang chủ và hồ sơ $name, có tag Darter';
   }
 
   @override
@@ -3187,7 +3186,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reviewAlreadyDone => 'Bạn đã đánh giá buổi chụp này.';
 
   @override
-  String get reviewsAnonymousName => 'Khách hàng';
+  String get reviewsAnonymousName => 'Dartor';
 
   @override
   String get reviewThumbLabel => 'Ảnh buổi chụp';
@@ -3208,10 +3207,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupTypeIndividualBody =>
-      'Bạn tự chụp và nhận booking. Có giải thưởng? Thêm sau để lên hạng Nhiếp ảnh gia (NAG).';
+      'Bạn tự chụp và nhận booking. Có giải thưởng? Thêm sau để lên hạng DartKing.';
 
   @override
-  String get setupTypeStudio => 'Studio';
+  String get setupTypeStudio => 'DartHub';
 
   @override
   String get setupTypeStudioBody =>
@@ -3219,10 +3218,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupTypeNote =>
-      'Đổi Cá nhân ↔ Studio được trong Cài đặt khi không còn booking đang chạy.';
+      'Đổi Cá nhân ↔ DartHub được trong Cài đặt khi không còn booking đang chạy.';
 
   @override
-  String get setupStudioName => 'Tên studio';
+  String get setupStudioName => 'Tên DartHub';
 
   @override
   String get setupStudioAddress => 'Địa chỉ cơ sở';
@@ -3253,7 +3252,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupStudioAddressNote =>
-      'Khách chỉ thấy tới quận; địa chỉ đầy đủ hiện sau khi đã đặt.';
+      'Dartor chỉ thấy tới quận; địa chỉ đầy đủ hiện sau khi đã đặt.';
 
   @override
   String get providerNotEligible =>
@@ -3263,7 +3262,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsProviderType => 'Hình thức nhận việc';
 
   @override
-  String get settingsProviderArtist => 'Cá nhân · Nhiếp ảnh gia';
+  String get settingsProviderArtist => 'Cá nhân · DartKing';
 
   @override
   String get providerTypeSave => 'Lưu';
@@ -3273,10 +3272,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get providerLoseArtistBody =>
-      'Đổi sang Studio sẽ bỏ hạng Nhiếp ảnh gia. Giải thưởng vẫn giữ.';
+      'Đổi sang DartHub sẽ bỏ hạng DartKing. Giải thưởng vẫn giữ.';
 
   @override
-  String get providerLoseArtistConfirm => 'Đổi sang Studio';
+  String get providerLoseArtistConfirm => 'Đổi sang DartHub';
 
   @override
   String get createAlbumLabel => 'Album · tuỳ chọn';
@@ -3419,7 +3418,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get myAlbumsEmptyTitle => 'Gom bài thành album để khách xem theo bộ';
+  String get myAlbumsEmptyTitle => 'Gom bài thành album để Dartor xem theo bộ';
 
   @override
   String get myAlbumsEmptyBody =>
@@ -3578,17 +3577,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s2501Title => 'Giải thưởng';
 
   @override
-  String get s2501Info => 'Về hạng Nhiếp ảnh gia';
+  String get s2501Info => 'Về hạng DartKing';
 
   @override
   String get s2501InfoBody =>
-      'Khi có ít nhất 3 giải đã được duyệt, hồ sơ Cá nhân của bạn tự lên hạng Nhiếp ảnh gia và có tích vàng. Hồ sơ Studio vẫn khai giải được nhưng không tính hạng. Nếu số giải đã duyệt xuống dưới 3, hạng quay về Cá nhân. Chỉ giải đã duyệt hiện trên hồ sơ công khai.';
+      'Khi có ít nhất 3 giải đã được duyệt, hồ sơ Cá nhân của bạn tự lên hạng DartKing và có tích vàng. Hồ sơ DartHub vẫn khai giải được nhưng không tính hạng. Nếu số giải đã duyệt xuống dưới 3, hạng quay về Cá nhân. Chỉ giải đã duyệt hiện trên hồ sơ công khai.';
 
   @override
   String get s2501InfoClose => 'Đã hiểu';
 
   @override
-  String get s2501Tier => 'Hạng Nhiếp ảnh gia (NAG)';
+  String get s2501Tier => 'Hạng DartKing';
 
   @override
   String s2501Remaining(int n) {
@@ -3597,11 +3596,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String s2501IsArtist(String date) {
-    return 'Bạn là Nhiếp ảnh gia · từ $date';
+    return 'Bạn là DartKing · từ $date';
   }
 
   @override
-  String get s2501IsArtistNoDate => 'Bạn là Nhiếp ảnh gia';
+  String get s2501IsArtistNoDate => 'Bạn là DartKing';
 
   @override
   String s2501Progress(int a, int n) {
@@ -3620,7 +3619,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s2501Add => 'Thêm giải thưởng';
 
   @override
-  String get s2501EmptyTitle => 'Giải thưởng giúp khách tin tác phẩm của bạn';
+  String get s2501EmptyTitle => 'Giải thưởng giúp Dartor tin tác phẩm của bạn';
 
   @override
   String get s2501EmptyBody =>
@@ -3804,10 +3803,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsAwards => 'Giải thưởng';
 
   @override
-  String get settingsAwardsBody => 'Khai giải để lên hạng Nhiếp ảnh gia';
+  String get settingsAwardsBody => 'Khai giải để lên hạng DartKing';
 
   @override
-  String get profileAwardNudge => 'Có giải thưởng? Lên hạng Nhiếp ảnh gia';
+  String get profileAwardNudge => 'Có giải thưởng? Lên hạng DartKing';
 
   @override
   String get profileAwardNudgeLater => 'Để sau';
@@ -3877,7 +3876,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lịch hẹn, tin nhắn và huy hiệu của bạn sẽ hiện ở đây.';
 
   @override
-  String get notifEmptyCtaCustomer => 'Khám phá nhiếp ảnh gia';
+  String get notifEmptyCtaCustomer => 'Khám phá Darter';
 
   @override
   String get notifEmptyCtaPhotographer => 'Mở Công việc';
@@ -4163,20 +4162,20 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get earningsHoldDispute => 'Khách đã báo vấn đề, đang chờ xử lý';
+  String get earningsHoldDispute => 'Dartor đã báo vấn đề, đang chờ xử lý';
 
   @override
   String get earningsHoldPayoutOnHold => 'Lô chi trả đang tạm giữ';
 
   @override
-  String get earningsCustomerFallback => 'Khách';
+  String get earningsCustomerFallback => 'Dartor';
 
   @override
   String get earningsEmptyTitle => 'Chưa có khoản thu nào';
 
   @override
   String get earningsEmptyBody =>
-      'Khoản đầu tiên hiện ở đây khi khách đặt lịch và thanh toán.';
+      'Khoản đầu tiên hiện ở đây khi Dartor đặt lịch và thanh toán.';
 
   @override
   String get earningsMore => 'Xem thêm';
@@ -4676,7 +4675,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get createEventHostPlatform => 'Nền tảng';
 
   @override
-  String get createEventHostLater => 'Tổ chức hộ một nhiếp ảnh gia sẽ có sau.';
+  String get createEventHostLater => 'Tổ chức hộ một Darter sẽ có sau.';
 
   @override
   String get createEventContinue => 'Tiếp tục';
@@ -4851,14 +4850,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get createEventSetupBody =>
-      'Bạn cần hoàn tất hồ sơ nhiếp ảnh gia trước khi tổ chức sự kiện.';
+      'Bạn cần hoàn tất hồ sơ Darter trước khi tổ chức sự kiện.';
 
   @override
   String get createEventSetupCta => 'Hoàn thiện hồ sơ';
 
   @override
   String get createEventNotAllowed =>
-      'Chỉ nhiếp ảnh gia và nhân viên mới tạo được sự kiện.';
+      'Chỉ Darter và nhân viên mới tạo được sự kiện.';
 
   @override
   String get eventStatusDraft => 'Nháp';
@@ -5317,7 +5316,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String createEventFaqHint(int max) {
-    return 'Hiện ở trang sự kiện để khách đọc trước khi đăng ký. Tối đa $max câu.';
+    return 'Hiện ở trang sự kiện để Dartor đọc trước khi đăng ký. Tối đa $max câu.';
   }
 
   @override
@@ -5401,7 +5400,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get bookNotAcceptingOrders => 'Nhiếp ảnh gia này chưa nhận đặt lịch.';
+  String get bookNotAcceptingOrders => 'Darter này chưa nhận đặt lịch.';
 
   @override
   String get bookingErrBlocked => 'Không đặt lịch được với người này.';
@@ -5416,7 +5415,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String savedTabPhotographers(int count) {
-    return 'Nhiếp ảnh gia · $count';
+    return 'Darter · $count';
   }
 
   @override
@@ -5427,11 +5426,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bấm biểu tượng lưu trên ảnh để xem lại ở đây.';
 
   @override
-  String get savedPhotographersEmptyTitle => 'Chưa lưu nhiếp ảnh gia nào';
+  String get savedPhotographersEmptyTitle => 'Chưa lưu Darter nào';
 
   @override
   String get savedPhotographersEmptyBody =>
-      'Bấm biểu tượng lưu trên hồ sơ nhiếp ảnh gia để so sánh và đặt lịch sau.';
+      'Bấm biểu tượng lưu trên hồ sơ Darter để so sánh và đặt lịch sau.';
 
   @override
   String savedUnsaved(String name) {
@@ -5459,7 +5458,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String followingCount(int count) {
-    return '$count nhiếp ảnh gia';
+    return '$count Darter';
   }
 
   @override
@@ -5478,7 +5477,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get followingEmptyBody =>
-      'Theo dõi nhiếp ảnh gia để thấy bài mới của họ trước.';
+      'Theo dõi Darter để thấy bài mới của họ trước.';
 
   @override
   String get followingEmptyAction => 'Khám phá';
@@ -5507,7 +5506,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileCountFollowers => 'người theo dõi';
 
   @override
-  String get profileUnsavePhotographer => 'Bỏ lưu nhiếp ảnh gia';
+  String get profileUnsavePhotographer => 'Bỏ lưu Darter';
 
   @override
   String get reasonFollowing => 'Bạn đang theo dõi';
@@ -5603,11 +5602,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get verifyStepFeeTodoIndividual =>
-      'Studio 299.000₫ · trả bằng QR hoặc ví';
+      'DartHub 299.000₫ · trả bằng QR hoặc ví';
 
   @override
-  String get verifyStepFeeTodoStudio =>
-      'Thợ ảnh cá nhân 99.000₫ · trả bằng QR hoặc ví';
+  String get verifyStepFeeTodoStudio => 'Darter 99.000₫ · trả bằng QR hoặc ví';
 
   @override
   String verifyStepFeeDone(String amount) {
@@ -5630,10 +5628,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get verifyFeeBenefitReview => 'Staff duyệt trong 24 giờ';
 
   @override
-  String get verifyFeeKindIndividual => 'Thợ ảnh cá nhân · studio 299.000₫';
+  String get verifyFeeKindIndividual => 'Darter · DartHub 299.000₫';
 
   @override
-  String get verifyFeeKindStudio => 'Studio · thợ ảnh cá nhân 99.000₫';
+  String get verifyFeeKindStudio => 'DartHub · Darter 99.000₫';
 
   @override
   String get verifyFeeNoRefund =>
@@ -5784,7 +5782,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get verifyPendingNote =>
-      'Trong lúc chờ, bạn vẫn sửa portfolio, tạo gói và trò chuyện với khách.';
+      'Trong lúc chờ, bạn vẫn sửa portfolio, tạo gói và trò chuyện với Dartor.';
 
   @override
   String get verifyViewProfile => 'Xem hồ sơ';
@@ -5981,7 +5979,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get verifyBizIntro =>
-      'Cần cho con dấu Studio, hơn 3 thành viên và tài khoản nhận tiền đứng tên công ty. Không cần để nhận đơn.';
+      'Cần cho con dấu DartHub, hơn 3 thành viên và tài khoản nhận tiền đứng tên công ty. Không cần để nhận đơn.';
 
   @override
   String get verifyBizTaxCode => 'Mã số thuế';
@@ -6010,7 +6008,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get verifyBizDocBody =>
-      'Staff đối chiếu người đại diện với chủ studio đã xác minh';
+      'Staff đối chiếu người đại diện với chủ DartHub đã xác minh';
 
   @override
   String get verifyBizHouseholdNote =>
@@ -6036,7 +6034,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get verifyBizReject_representative_mismatch =>
-      'Mã số thuế không khớp với danh tính chủ studio.';
+      'Mã số thuế không khớp với danh tính chủ DartHub.';
 
   @override
   String get verifyBizReject_doc_unreadable =>
@@ -6046,7 +6044,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get verifyBizNotFound => 'Không tìm thấy mã số thuế này.';
 
   @override
-  String get verifyBizNeedsIdentity => 'Xác minh danh tính chủ studio trước.';
+  String get verifyBizNeedsIdentity => 'Xác minh danh tính chủ DartHub trước.';
 
   @override
   String get verifyBizInvalid => 'Mã số thuế gồm 10 hoặc 12 chữ số.';
@@ -6072,7 +6070,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsBusiness => 'Xác minh doanh nghiệp';
 
   @override
-  String get settingsBusinessTodo => 'Con dấu Studio, tới 30 thợ';
+  String get settingsBusinessTodo => 'Con dấu DartHub, tới 30 Darter';
 
   @override
   String profileOwnerStepsLeft(int n) {
@@ -6081,14 +6079,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get profileOwnerStepsBody =>
-      'Khách chưa đặt được bạn cho tới khi xác minh xong.';
+      'Dartor chưa đặt được bạn cho tới khi xác minh xong.';
 
   @override
   String get profileOwnerPending => 'Đang chờ duyệt · trong 24 giờ';
 
   @override
   String get profileOwnerPendingBody =>
-      'Hồ sơ vẫn hiện \"Chưa nhận đơn\" với khách tới khi được duyệt.';
+      'Hồ sơ vẫn hiện \"Chưa nhận đơn\" với Dartor tới khi được duyệt.';
 
   @override
   String get profileOwnerRejected => 'Hồ sơ chưa được duyệt';
@@ -6178,21 +6176,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get helpTopicReviews => 'Đánh giá';
 
   @override
-  String get helpTopicProviders => 'Dành cho thợ ảnh';
+  String get helpTopicProviders => 'Dành cho Darter và DartHub';
 
   @override
   String get helpPayFullQ => 'Vì sao phải trả trước 100%?';
 
   @override
   String get helpPayFullA =>
-      'Tiền không đến tay thợ ngay. Ứng dụng giữ tiền và chỉ chuyển cho thợ theo 2 đợt: sau buổi chụp, và sau khi bạn đồng ý ảnh rồi kiểm tra bộ ảnh gốc trong 48 giờ. Có lỗi thì bạn được hoàn qua ứng dụng.';
+      'Tiền không đến tay Darter ngay. Ứng dụng giữ tiền và chỉ chuyển cho Darter theo 2 đợt: sau buổi chụp, và sau khi bạn đồng ý ảnh rồi kiểm tra bộ ảnh gốc trong 48 giờ. Có lỗi thì bạn được hoàn qua ứng dụng.';
 
   @override
   String get helpPayHeldQ => 'Tiền của tôi được giữ ở đâu?';
 
   @override
   String get helpPayHeldA =>
-      'Tiền do một tổ chức trung gian thanh toán được cấp phép giữ, không nằm trong tài khoản của ứng dụng, và chưa chuyển cho thợ cho tới khi đủ điều kiện.';
+      'Tiền do một tổ chức trung gian thanh toán được cấp phép giữ, không nằm trong tài khoản của ứng dụng, và chưa chuyển cho Darter cho tới khi đủ điều kiện.';
 
   @override
   String get helpPayQrQ => 'Chuyển khoản QR sai số tiền thì sao?';
@@ -6206,7 +6204,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get helpCancelRefundA =>
-      'Huỷ trước giờ chụp từ 48 giờ trở lên: hoàn 100%. Từ 24 đến 48 giờ: hoàn 50%. Dưới 24 giờ: không hoàn. Tính trên toàn bộ số đã trả. Thợ huỷ thì bạn được hoàn 100%.';
+      'Huỷ trước giờ chụp từ 48 giờ trở lên: hoàn 100%. Từ 24 đến 48 giờ: hoàn 50%. Dưới 24 giờ: không hoàn. Tính trên toàn bộ số đã trả. Darter huỷ thì bạn được hoàn 100%.';
 
   @override
   String get helpCancelWhereQ => 'Tiền hoàn về đâu?';
@@ -6216,18 +6214,18 @@ class AppLocalizationsVi extends AppLocalizations {
       'Trả bằng ví MoMo hoặc ZaloPay thì hoàn về ví. Chuyển khoản thì hoàn về tài khoản đã chuyển, hoặc tài khoản khác bạn khai.';
 
   @override
-  String get helpCancelLateQ => 'Thợ giao ảnh trễ thì sao?';
+  String get helpCancelLateQ => 'Darter giao ảnh trễ thì sao?';
 
   @override
   String get helpCancelLateA =>
-      'Quá số ngày đã hẹn, bạn được huỷ phần bàn giao và hoàn 100% đợt thanh toán thứ hai; thợ giữ đợt đầu.';
+      'Quá số ngày đã hẹn, bạn được huỷ phần bàn giao và hoàn 100% đợt thanh toán thứ hai; Darter giữ đợt đầu.';
 
   @override
   String get helpDeliverySampleQ => 'Ảnh mẫu có watermark là gì?';
 
   @override
   String get helpDeliverySampleA =>
-      'Thợ gửi ảnh mẫu có watermark trước. Link bộ ảnh gốc bị che và chỉ mở khi bạn bấm \"Đồng ý ảnh\". Không phản hồi trong 3 ngày thì hệ thống tự đồng ý.';
+      'Darter gửi ảnh mẫu có watermark trước. Link bộ ảnh gốc bị che và chỉ mở khi bạn bấm \"Đồng ý ảnh\". Không phản hồi trong 3 ngày thì hệ thống tự đồng ý.';
 
   @override
   String get helpDeliveryEditQ => 'Muốn sửa ảnh thì làm sao?';
@@ -6248,7 +6246,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get helpDisputeMoneyA =>
-      'Tiền tiếp tục được giữ, không chuyển cho thợ. Đội hỗ trợ xem bằng chứng của hai bên rồi quyết định: chuyển cho thợ, hoàn cho bạn, hoặc chia.';
+      'Tiền tiếp tục được giữ, không chuyển cho Darter. Đội hỗ trợ xem bằng chứng của hai bên rồi quyết định: chuyển cho Darter, hoàn cho bạn, hoặc chia.';
 
   @override
   String get helpDisputeEvidenceQ => 'Ai xem được ảnh bằng chứng?';
@@ -6258,7 +6256,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chỉ bạn, người bị khiếu nại và đội hỗ trợ.';
 
   @override
-  String get helpContactQ => 'Khi nào tôi gọi được cho thợ?';
+  String get helpContactQ => 'Khi nào tôi gọi được cho Darter?';
 
   @override
   String get helpContactA =>
@@ -6269,21 +6267,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get helpReviewA =>
-      'Cà chua là hài lòng, gạch là chưa hài lòng; bấm 1 đến 10 lần để nói mức độ. Hồ sơ thợ hiện tỉ lệ cà chua. Mỗi buổi chụp đánh giá một lần, gửi rồi không sửa.';
+      'Cà chua là hài lòng, gạch là chưa hài lòng; bấm 1 đến 10 lần để nói mức độ. Hồ sơ Darter hiện tỉ lệ cà chua. Mỗi buổi chụp đánh giá một lần, gửi rồi không sửa.';
 
   @override
   String get helpProviderStartQ => 'Làm sao để bắt đầu nhận đơn?';
 
   @override
   String get helpProviderStartA =>
-      'Xác minh số điện thoại, đóng phí xác minh (thợ ảnh 99.000₫, studio 299.000₫, không hoàn), xác minh danh tính bằng VNeID hoặc chip CCCD và đồng ý quy định nhận việc. Nhân viên duyệt trong 24 giờ.';
+      'Xác minh số điện thoại, đóng phí xác minh (Darter 99.000₫, DartHub 299.000₫, không hoàn), xác minh danh tính bằng VNeID hoặc chip CCCD và đồng ý quy định nhận việc. Nhân viên duyệt trong 24 giờ.';
 
   @override
   String get helpProviderPaidQ => 'Khi nào tôi nhận được tiền?';
 
   @override
   String get helpProviderPaidA =>
-      'Tiền về theo 2 đợt: sau buổi chụp, và sau khi khách đồng ý ảnh và hết 48 giờ kiểm tra. Chi tự động mỗi ngày vào tài khoản đã xác minh; lần chi đầu do nhân viên duyệt.';
+      'Tiền về theo 2 đợt: sau buổi chụp, và sau khi Dartor đồng ý ảnh và hết 48 giờ kiểm tra. Chi tự động mỗi ngày vào tài khoản đã xác minh; lần chi đầu do nhân viên duyệt.';
 
   @override
   String get addonKindMakeup => 'Trang điểm';
@@ -6380,7 +6378,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get addonsEmptyBody =>
-      'Thêm trang điểm, chỉnh ảnh hay xe đưa đón để khách chọn khi đặt lịch.';
+      'Thêm trang điểm, chỉnh ảnh hay xe đưa đón để Dartor chọn khi đặt lịch.';
 
   @override
   String get addonsLoadError => 'Không tải được dịch vụ đi kèm. Thử lại.';
@@ -6441,7 +6439,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get addonResponsibility =>
-      'Bạn chịu trách nhiệm với khách về dịch vụ này, kể cả khi thuê người ngoài.';
+      'Bạn chịu trách nhiệm với Dartor về dịch vụ này, kể cả khi thuê người ngoài.';
 
   @override
   String get addonSave => 'Lưu';
@@ -6532,7 +6530,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bookPickupHint => 'Tên điểm đón (tối thiểu 3 ký tự)';
 
   @override
-  String get bookPickupPrivate => 'Chỉ thợ chụp cho bạn thấy điểm đón.';
+  String get bookPickupPrivate => 'Chỉ Darter của bạn thấy điểm đón.';
 
   @override
   String get bookPickupRequired => 'Nhập điểm đón cho xe đưa đón';
@@ -6814,7 +6812,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get deliveryNoteLabel => 'Ghi chú · tuỳ chọn';
 
   @override
-  String get deliveryLockNote => 'Khách chỉ thấy link sau khi đồng ý ảnh mẫu';
+  String get deliveryLockNote => 'Dartor chỉ thấy link sau khi đồng ý ảnh mẫu';
 
   @override
   String get deliverySubmit => 'Nộp bàn giao';
@@ -6829,11 +6827,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get deliveryWaitProcessing => 'Đợi ảnh mẫu đóng watermark xong';
 
   @override
-  String get deliveryCustomerNotes => 'Khách muốn chỉnh sửa';
+  String get deliveryCustomerNotes => 'Dartor muốn chỉnh sửa';
 
   @override
   String deliveryCustomerNotesRound(int round) {
-    return 'Khách muốn chỉnh sửa vòng $round';
+    return 'Dartor muốn chỉnh sửa vòng $round';
   }
 
   @override
@@ -7049,7 +7047,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get disputeReasonTitle => 'Vấn đề là gì?';
 
   @override
-  String get disputeReasonNoShow => 'Thợ không đến';
+  String get disputeReasonNoShow => 'Darter không đến';
 
   @override
   String get disputeReasonNotAsAgreed => 'Không đúng thoả thuận';
@@ -7200,7 +7198,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String disputeSenderProvider(String name) {
-    return '$name · nhiếp ảnh gia';
+    return '$name · Darter';
   }
 
   @override
@@ -7210,7 +7208,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String disputeSenderCustomer(String name) {
-    return '$name · khách';
+    return '$name · Dartor';
   }
 
   @override
@@ -7238,7 +7236,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get disputeRefundToYou => 'Hoàn cho bạn';
 
   @override
-  String get disputeRefundToCustomer => 'Hoàn cho khách';
+  String get disputeRefundToCustomer => 'Hoàn cho Dartor';
 
   @override
   String disputeReleaseTo(String name) {
@@ -7291,7 +7289,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get paymentsHeldNote =>
-      'Tiền bạn trả được trung gian thanh toán giữ, chỉ chuyển cho thợ theo 2 mốc.';
+      'Tiền bạn trả được trung gian thanh toán giữ, chỉ chuyển cho Darter theo 2 mốc.';
 
   @override
   String get paymentsItems => 'Các khoản';
@@ -7316,7 +7314,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get payStatusDisputed => 'Đang khiếu nại';
 
   @override
-  String get payStatusReleasedBooking => 'Đã chuyển cho thợ';
+  String get payStatusReleasedBooking => 'Đã chuyển cho Darter';
 
   @override
   String get payStatusReleasedTicket => 'Đã chuyển cho chủ sự kiện';
@@ -7342,7 +7340,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get payMetaSearching => 'đang tìm thợ';
+  String get payMetaSearching => 'đang tìm Darter';
 
   @override
   String get payMetaCancelled => 'đã huỷ';
@@ -7423,24 +7421,24 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String deleteBlockJob(int count) {
-    return '$count buổi chụp khách đã đặt';
+    return '$count buổi chụp Dartor đã đặt';
   }
 
   @override
   String deleteBlockJobPost(int count) {
-    return '$count tin tìm thợ đang mở';
+    return '$count tin tìm Darter đang mở';
   }
 
   @override
-  String get deleteBlockJobPostBody => 'Đóng tin hoặc chọn thợ trước.';
+  String get deleteBlockJobPostBody => 'Đóng tin hoặc chọn Darter trước.';
 
   @override
   String deleteBlockQuote(int count) {
-    return '$count báo giá đang chờ khách';
+    return '$count báo giá đang chờ Dartor';
   }
 
   @override
-  String get deleteBlockQuoteBody => 'Rút báo giá hoặc đợi khách chọn.';
+  String get deleteBlockQuoteBody => 'Rút báo giá hoặc đợi Dartor chọn.';
 
   @override
   String deleteBlockInstant(int count) {
@@ -7449,11 +7447,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String deleteBlockStudio(int count) {
-    return '$count quan hệ studio đang hoạt động';
+    return '$count quan hệ DartHub đang hoạt động';
   }
 
   @override
-  String get deleteBlockStudioBody => 'Rời studio hoặc gỡ thành viên trước.';
+  String get deleteBlockStudioBody => 'Rời DartHub hoặc gỡ thành viên trước.';
 
   @override
   String deleteBlockCollab(int count) {
@@ -7565,7 +7563,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get privacyHideBody =>
-      'Hồ sơ không hiện trong Tìm thợ và gợi ý. Khách cũ vẫn mở được hồ sơ và đặt lại; bài đăng vẫn hiện như thường.';
+      'Hồ sơ không hiện trong Tìm Darter và gợi ý. Dartor cũ vẫn mở được hồ sơ và đặt lại; bài đăng vẫn hiện như thường.';
 
   @override
   String get privacyData => 'Dữ liệu của bạn';
@@ -7647,7 +7645,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String studioMembersQuota(int n, int max, int k) {
-    return '$n/$max thợ · còn $k thao tác hôm nay';
+    return '$n/$max Darter · còn $k thao tác hôm nay';
   }
 
   @override
@@ -7712,26 +7710,26 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studioApprove => 'Duyệt';
 
   @override
-  String get studioInviteAction => 'Mời thợ';
+  String get studioInviteAction => 'Mời Darter';
 
   @override
   String get studioMembersEmpty => 'Chưa có thành viên';
 
   @override
   String get studioMembersEmptyBody =>
-      'Mời thợ ảnh bạn tin tưởng; họ nhận lời là vào studio.';
+      'Mời Darter bạn tin tưởng; họ nhận lời là vào DartHub.';
 
   @override
-  String get studioRemoveMember => 'Bỏ khỏi studio';
+  String get studioRemoveMember => 'Bỏ khỏi DartHub';
 
   @override
   String studioRemoveTitle(String name) {
-    return 'Bỏ $name khỏi studio?';
+    return 'Bỏ $name khỏi DartHub?';
   }
 
   @override
   String studioRemoveBody(String name) {
-    return '$name sẽ không nhận việc của studio nữa và 7 ngày sau mới vào được studio khác.';
+    return '$name sẽ không nhận việc của DartHub nữa và 7 ngày sau mới vào được DartHub khác.';
   }
 
   @override
@@ -7751,7 +7749,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get studioFullUnverified =>
-      'Đã đủ 3 thợ. Xác minh doanh nghiệp để nhận tới 30 thợ.';
+      'Đã đủ 3 Darter. Xác minh doanh nghiệp để nhận tới 30 Darter.';
 
   @override
   String get studioFullVerifyAction => 'Xác minh doanh nghiệp';
@@ -7764,28 +7762,28 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get studioRule1 =>
-      'Vào studio cần hai bên đồng ý: studio mời và thợ nhận, hoặc thợ xin và studio duyệt.';
+      'Vào DartHub cần hai bên đồng ý: DartHub mời và Darter nhận, hoặc Darter xin và DartHub duyệt.';
 
   @override
   String get studioRule2 => 'Lời mời hết hạn sau 7 ngày, tối đa 5 lời mời chờ.';
 
   @override
   String get studioRule3 =>
-      'Mỗi thợ ở tối đa một studio. Rời hoặc bị bỏ thì 7 ngày sau mới vào được studio khác.';
+      'Mỗi Darter ở tối đa một DartHub. Rời hoặc bị bỏ thì 7 ngày sau mới vào được DartHub khác.';
 
   @override
   String get studioRule4 =>
-      'Tối đa 3 thợ khi studio chưa xác minh doanh nghiệp, 30 khi đã xác minh; tối đa 5 thao tác thành viên mỗi ngày.';
+      'Tối đa 3 Darter khi DartHub chưa xác minh doanh nghiệp, 30 khi đã xác minh; tối đa 5 thao tác thành viên mỗi ngày.';
 
   @override
   String get studioRule5 =>
       'Không bỏ được thành viên còn buổi chụp được giao chưa xong.';
 
   @override
-  String get studioInviteTitle => 'Mời thợ';
+  String get studioInviteTitle => 'Mời Darter';
 
   @override
-  String get studioInviteSearch => 'Tìm thợ theo tên';
+  String get studioInviteSearch => 'Tìm Darter theo tên';
 
   @override
   String get studioInviteRowAction => 'Mời';
@@ -7815,11 +7813,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String studioInviteFullMembers(int max) {
-    return 'Studio đã đủ $max thợ';
+    return 'DartHub đã đủ $max Darter';
   }
 
   @override
-  String get studioInviteNoResults => 'Không tìm thấy thợ tên này';
+  String get studioInviteNoResults => 'Không tìm thấy Darter tên này';
 
   @override
   String studioInviteDone(String name) {
@@ -7827,7 +7825,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get myStudioTitle => 'Studio của tôi';
+  String get myStudioTitle => 'DartHub của tôi';
 
   @override
   String myStudioSince(String month, int m) {
@@ -7840,16 +7838,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get myStudioView => 'Xem studio';
+  String get myStudioView => 'Xem DartHub';
 
   @override
-  String get myStudioJobs => 'Việc studio giao';
+  String get myStudioJobs => 'Việc DartHub giao';
 
   @override
   String get myStudioAssignedBadge => 'Đã giao';
 
   @override
-  String get myStudioLeave => 'Rời studio';
+  String get myStudioLeave => 'Rời DartHub';
 
   @override
   String get myStudioInvites => 'Lời mời';
@@ -7875,14 +7873,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get myStudioCooldownNote =>
-      'Rời hoặc bị bỏ khỏi studio thì 7 ngày sau mới vào được studio khác.';
+      'Rời hoặc bị bỏ khỏi DartHub thì 7 ngày sau mới vào được DartHub khác.';
 
   @override
-  String get myStudioNone => 'Bạn chưa ở studio nào';
+  String get myStudioNone => 'Bạn chưa ở DartHub nào';
 
   @override
   String get myStudioNoneBody =>
-      'Studio mời bạn, hoặc bạn xin gia nhập từ hồ sơ studio.';
+      'DartHub mời bạn, hoặc bạn xin gia nhập từ hồ sơ DartHub.';
 
   @override
   String myStudioRequestPending(String studio) {
@@ -7909,7 +7907,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String myStudioLeaveBody(String studio) {
-    return '7 ngày sau bạn mới vào được studio khác, kể cả $studio.';
+    return '7 ngày sau bạn mới vào được DartHub khác, kể cả $studio.';
   }
 
   @override
@@ -7917,28 +7915,29 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get myStudioLeaveBusyBody =>
-      'Chụp xong hoặc nhờ studio giao người khác rồi rời.';
+      'Chụp xong hoặc nhờ DartHub giao người khác rồi rời.';
 
   @override
   String settingsStudioMembersQuota(int n, int max) {
-    return '$n/$max thợ';
+    return '$n/$max Darter';
   }
 
   @override
-  String get settingsMyStudioNone => 'Chưa ở studio nào';
+  String get settingsMyStudioNone => 'Chưa ở DartHub nào';
 
   @override
-  String get studioErr_membership_conflict => 'Thợ này đang ở một studio khác.';
+  String get studioErr_membership_conflict =>
+      'Darter này đang ở một DartHub khác.';
 
   @override
-  String get studioErr_cooldown => 'Chưa đủ 7 ngày kể từ lần rời studio.';
+  String get studioErr_cooldown => 'Chưa đủ 7 ngày kể từ lần rời DartHub.';
 
   @override
   String get studioErr_member_busy => 'Còn buổi chụp được giao chưa xong.';
 
   @override
   String get studioErr_studio_full =>
-      'Studio đã đủ số thợ hoặc đủ 5 lời mời chờ.';
+      'DartHub đã đủ số Darter hoặc đủ 5 lời mời chờ.';
 
   @override
   String get studioErr_rate_limited =>
@@ -7946,10 +7945,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get studioErr_not_accepting_orders =>
-      'Thợ này chưa xác minh nên chưa giao việc được.';
+      'Darter này chưa xác minh nên chưa giao việc được.';
 
   @override
-  String get studioErr_day_taken => 'Thợ này đã bận ngày này.';
+  String get studioErr_day_taken => 'Darter này đã bận ngày này.';
 
   @override
   String get studioErr_conflict => 'Yêu cầu đã được xử lý trước đó.';
@@ -7989,7 +7988,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String profileJoinCooldown(String date) {
-    return 'Bạn vào được studio từ $date';
+    return 'Bạn vào được DartHub từ $date';
   }
 
   @override
@@ -7998,38 +7997,38 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get workAssignAction => 'Giao thợ';
+  String get workAssignAction => 'Giao Darter';
 
   @override
   String workAssignedTo(String name) {
-    return 'Thợ: $name';
+    return 'Darter: $name';
   }
 
   @override
-  String get workAssignOverdue => 'Quá hạn giao thợ';
+  String get workAssignOverdue => 'Quá hạn giao Darter';
 
   @override
   String workAssignDeadline(String deadline) {
-    return 'Hạn giao thợ: $deadline';
+    return 'Hạn giao Darter: $deadline';
   }
 
   @override
   String workChangeRequested(String time) {
-    return 'Khách xin đổi thợ · trả lời trước $time';
+    return 'Dartor xin đổi Darter · trả lời trước $time';
   }
 
   @override
   String get workChangeDecline => 'Từ chối đổi';
 
   @override
-  String get changeDeclineTitle => 'Từ chối đổi thợ?';
+  String get changeDeclineTitle => 'Từ chối đổi Darter?';
 
   @override
   String get changeDeclineReason => 'Lý do (bắt buộc)';
 
   @override
   String get changeDeclineBody =>
-      'Khách sẽ thấy lý do và được huỷ, hoàn 100% nếu không muốn giữ thợ hiện tại.';
+      'Dartor sẽ thấy lý do và được huỷ, hoàn 100% nếu không muốn giữ Darter hiện tại.';
 
   @override
   String get changeDeclineConfirm => 'Từ chối đổi';
@@ -8045,7 +8044,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String returnJobBody(String studio) {
-    return '$studio được báo để giao người khác. Bạn vẫn là thợ của buổi này tới khi studio giao lại.';
+    return '$studio được báo để giao người khác. Bạn vẫn là Darter của buổi này tới khi DartHub giao lại.';
   }
 
   @override
@@ -8058,7 +8057,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get returnJobKeep => 'Giữ việc';
 
   @override
-  String get workReturned => 'Đã trả việc · chờ studio giao lại';
+  String get workReturned => 'Đã trả việc · chờ DartHub giao lại';
 
   @override
   String workAssigneeReturned(String name) {
@@ -8066,10 +8065,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get workAssigneeReturnedNoName => 'Thợ đã trả việc';
+  String get workAssigneeReturnedNoName => 'Darter đã trả việc';
 
   @override
-  String get assignTitle => 'Giao thợ';
+  String get assignTitle => 'Giao Darter';
 
   @override
   String assignSummary(String service, String day, String start, String end) {
@@ -8078,12 +8077,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String assignDeadline(String deadline, String left) {
-    return 'Hạn giao thợ: $deadline (còn $left)';
+    return 'Hạn giao Darter: $deadline (còn $left)';
   }
 
   @override
   String assignDeadlinePassed(String deadline) {
-    return 'Đã quá hạn giao thợ ($deadline)';
+    return 'Đã quá hạn giao Darter ($deadline)';
   }
 
   @override
@@ -8115,12 +8114,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String assignNote(String name) {
-    return 'Khách được báo ngay; $name vào nhóm chat của buổi chụp.';
+    return 'Dartor được báo ngay; $name vào nhóm chat của buổi chụp.';
   }
 
   @override
   String get assignLateWarning =>
-      'Còn dưới 24 giờ: đổi thợ lúc này thì khách được huỷ và hoàn 100%.';
+      'Còn dưới 24 giờ: đổi Darter lúc này thì Dartor được huỷ và hoàn 100%.';
 
   @override
   String assignAction(String name) {
@@ -8128,26 +8127,26 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get assignNoMembers => 'Studio chưa có thành viên nào để giao.';
+  String get assignNoMembers => 'DartHub chưa có thành viên nào để giao.';
 
   @override
-  String get assignPickerA11y => 'Chọn thợ chụp';
+  String get assignPickerA11y => 'Chọn Darter';
 
   @override
-  String get changeTitle => 'Xin đổi thợ chụp';
+  String get changeTitle => 'Xin đổi Darter';
 
   @override
-  String get changeCurrent => 'Thợ hiện tại';
+  String get changeCurrent => 'Darter hiện tại';
 
   @override
   String get changeReasonLabel => 'Lý do (tuỳ chọn)';
 
   @override
-  String get changeNoteRespond => 'Studio trả lời trong 6 giờ.';
+  String get changeNoteRespond => 'DartHub trả lời trong 6 giờ.';
 
   @override
   String get changeNoteRefund =>
-      'Nếu studio từ chối hoặc không trả lời, bạn được huỷ và hoàn 100%.';
+      'Nếu DartHub từ chối hoặc không trả lời, bạn được huỷ và hoàn 100%.';
 
   @override
   String get changeOnce => 'Bạn chỉ xin đổi được 1 lần.';
@@ -8156,10 +8155,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get changeSend => 'Gửi yêu cầu đổi';
 
   @override
-  String get changeSent => 'Đã gửi yêu cầu đổi thợ';
+  String get changeSent => 'Đã gửi yêu cầu đổi Darter';
 
   @override
-  String get assigneeSection => 'Thợ chụp cho bạn';
+  String get assigneeSection => 'Darter của bạn';
 
   @override
   String assigneeAssignedOn(String date) {
@@ -8168,29 +8167,29 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String assigneeWaiting(String deadline) {
-    return 'Studio sẽ báo thợ chụp trước $deadline';
+    return 'DartHub sẽ báo Darter trước $deadline';
   }
 
   @override
   String assigneeMeta(int shoots, String studio) {
-    return '$shoots buổi · thợ của $studio';
+    return '$shoots buổi · Darter của $studio';
   }
 
   @override
   String get assigneeViewProfile => 'Xem hồ sơ';
 
   @override
-  String get assigneeChange => 'Xin đổi thợ (1 lần)';
+  String get assigneeChange => 'Xin đổi Darter (1 lần)';
 
   @override
-  String get assigneeChangePending => 'Đã xin đổi · chờ studio';
+  String get assigneeChangePending => 'Đã xin đổi · chờ DartHub';
 
   @override
   String get assigneeOverdueLabel => 'Quá hạn';
 
   @override
   String assigneeOverdueTitle(String deadline) {
-    return 'Studio chưa báo thợ chụp đúng hạn (trước $deadline)';
+    return 'DartHub chưa báo Darter đúng hạn (trước $deadline)';
   }
 
   @override
@@ -8206,30 +8205,30 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get assigneeChangeDeclinedTitle => 'Studio không đổi thợ chụp';
+  String get assigneeChangeDeclinedTitle => 'DartHub không đổi Darter';
 
   @override
   String assigneeChangeDeclinedBody(String reason) {
-    return 'Lý do: $reason. Bạn giữ thợ hiện tại hoặc huỷ và được hoàn 100%.';
+    return 'Lý do: $reason. Bạn giữ Darter hiện tại hoặc huỷ và được hoàn 100%.';
   }
 
   @override
   String get assigneeChangeExpiredTitle =>
-      'Studio chưa trả lời yêu cầu đổi thợ';
+      'DartHub chưa trả lời yêu cầu đổi Darter';
 
   @override
   String get assigneeChangeExpiredBody =>
-      'Bạn giữ thợ hiện tại hoặc huỷ và được hoàn 100%.';
+      'Bạn giữ Darter hiện tại hoặc huỷ và được hoàn 100%.';
 
   @override
   String get assigneeLateReassignTitle =>
-      'Studio đã đổi thợ khi còn dưới 24 giờ';
+      'DartHub đã đổi Darter khi còn dưới 24 giờ';
 
   @override
   String get assigneeLateReassignBody => 'Bạn có thể huỷ và được hoàn 100%.';
 
   @override
-  String get timelineAssigned => 'Đã giao thợ chụp';
+  String get timelineAssigned => 'Đã giao Darter';
 
   @override
   String timelineAssignedBody(String name) {
@@ -8237,7 +8236,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get timelineAwaitAssign => 'Chờ studio giao thợ chụp';
+  String get timelineAwaitAssign => 'Chờ DartHub giao Darter';
 
   @override
   String timelineAwaitAssignBody(String deadline) {
@@ -8245,7 +8244,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get detailMessageStudio => 'Nhắn studio';
+  String get detailMessageStudio => 'Nhắn DartHub';
 
   @override
   String get cancelStudioFaultTitle => 'Huỷ và hoàn 100%?';
@@ -8255,7 +8254,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get cancelStudioFaultBody =>
-      'Studio chưa giữ đúng cam kết về thợ chụp nên bạn được hoàn toàn bộ số đã trả.';
+      'DartHub chưa giữ đúng cam kết về Darter nên bạn được hoàn toàn bộ số đã trả.';
 
   @override
   String get cancelStudioFaultConfirm => 'Huỷ và hoàn 100%';
@@ -8265,37 +8264,37 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String reviewCardAssignee(String day, String name) {
-    return '$day · thợ $name';
+    return '$day · Darter $name';
   }
 
   @override
   String reviewBlockAssignee(String name) {
-    return 'Thợ $name';
+    return 'Darter $name';
   }
 
   @override
-  String get reviewBlockAssigneeNote => 'Tính cho hồ sơ thợ';
+  String get reviewBlockAssigneeNote => 'Tính cho hồ sơ Darter';
 
   @override
-  String get reviewBlockStudioNote => 'Tính cho studio';
+  String get reviewBlockStudioNote => 'Tính cho DartHub';
 
   @override
-  String get reviewNoteForAssignee => 'Nhận xét cho thợ';
+  String get reviewNoteForAssignee => 'Nhận xét cho Darter';
 
   @override
-  String get reviewNoteForStudio => 'Nhận xét cho studio';
+  String get reviewNoteForStudio => 'Nhận xét cho DartHub';
 
   @override
   String get reviewSubmitTwo => 'Gửi 2 đánh giá';
 
   @override
-  String get reviewMissingAssignee => 'Còn thiếu đánh giá cho thợ';
+  String get reviewMissingAssignee => 'Còn thiếu đánh giá cho Darter';
 
   @override
-  String get reviewMissingStudio => 'Còn thiếu đánh giá cho studio';
+  String get reviewMissingStudio => 'Còn thiếu đánh giá cho DartHub';
 
   @override
-  String get reviewStudioReason_late_assignment => 'Báo thợ trễ';
+  String get reviewStudioReason_late_assignment => 'Báo Darter trễ';
 
   @override
   String get reviewStudioReason_slow_response => 'Tư vấn chậm';
@@ -8304,7 +8303,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reviewStudioReason_price_changed => 'Đổi giá';
 
   @override
-  String get reviewStudioReason_poor_assignment => 'Giao thợ không hợp';
+  String get reviewStudioReason_poor_assignment => 'Giao Darter không hợp';
 
   @override
   String get reviewStudioReason_other => 'Khác';
@@ -8330,14 +8329,14 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get reviewWhoAssignee => 'thợ';
+  String get reviewWhoAssignee => 'Darter';
 
   @override
-  String get reviewWhoStudio => 'studio';
+  String get reviewWhoStudio => 'DartHub';
 
   @override
   String reviewGroupAssigneeA11y(String name) {
-    return 'Đánh giá thợ $name';
+    return 'Đánh giá Darter $name';
   }
 
   @override
@@ -8349,7 +8348,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reviewNoAssigneeTitle => 'Chưa đánh giá được';
 
   @override
-  String get reviewNoAssigneeBody => 'Studio chưa giao thợ chụp cho buổi này.';
+  String get reviewNoAssigneeBody => 'DartHub chưa giao Darter cho buổi này.';
 
   @override
   String get homeHotSpotsTitle => 'Điểm chụp đang hot';
@@ -8362,12 +8361,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String homeSpotProvidersWeek(int count) {
-    return '$count thợ nhận chụp tuần này';
+    return '$count Darter nhận chụp tuần này';
   }
 
   @override
   String spotProvidersThisWeek(int count) {
-    return '$count thợ nhận chụp tuần này';
+    return '$count Darter nhận chụp tuần này';
   }
 
   @override
@@ -8392,7 +8391,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get spotsFilterInSeason => 'Đang vào mùa';
 
   @override
-  String get spotsFilterWeekend => 'Cuối tuần này có thợ';
+  String get spotsFilterWeekend => 'Cuối tuần này có Darter';
 
   @override
   String spotsInSeasonCount(int count) {
@@ -8449,12 +8448,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String spotsCardStats(int providers, int events) {
-    return '$providers thợ · $events sự kiện sắp tới';
+    return '$providers Darter · $events sự kiện sắp tới';
   }
 
   @override
   String spotCardStats(int providers, int events) {
-    return '$providers thợ · $events sự kiện sắp tới';
+    return '$providers Darter · $events sự kiện sắp tới';
   }
 
   @override
@@ -8483,7 +8482,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get spotDirections => 'Chỉ đường';
 
   @override
-  String get spotProvidersTitle => 'Thợ nhận chụp ở đây';
+  String get spotProvidersTitle => 'Darter nhận chụp ở đây';
 
   @override
   String get spotToday => 'Hôm nay';
@@ -8532,17 +8531,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get spotNoProviderDay =>
-      'Chưa có thợ nhận chụp ngày này · Xem ngày khác';
+      'Chưa có Darter nhận chụp ngày này · Xem ngày khác';
 
   @override
-  String get spotEmptyDayTitle => 'Chưa có thợ nhận chụp ngày này';
+  String get spotEmptyDayTitle => 'Chưa có Darter nhận chụp ngày này';
 
   @override
   String get spotEmptyDayAction => 'Xem ngày khác';
 
   @override
   String get spotProviderHint =>
-      'Bạn là thợ ảnh? Thêm lịch chụp ở điểm này trong Công việc.';
+      'Bạn là Darter? Thêm lịch chụp ở điểm này trong Công việc.';
 
   @override
   String get spotNotFound => 'Không tìm thấy điểm chụp.';
@@ -8649,7 +8648,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get spotSchedulesEmptyBody =>
-      'Chọn một điểm chụp đang hot và mở lịch cuối tuần để khách đặt.';
+      'Chọn một điểm chụp đang hot và mở lịch cuối tuần để Dartor đặt.';
 
   @override
   String get spotSchedulesRule =>
@@ -8722,7 +8721,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get spotScheduleCancelBody =>
-      'Khách sẽ không đặt được các ngày còn lại của lịch này.';
+      'Dartor sẽ không đặt được các ngày còn lại của lịch này.';
 
   @override
   String get spotScheduleCancelConfirm => 'Huỷ lịch';
@@ -8732,7 +8731,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String spotScheduleHasBookings(int count, String day) {
-    return 'Còn $count booking ngày $day. Liên hệ khách hoặc huỷ từng booking (khách được hoàn 100%).';
+    return 'Còn $count booking ngày $day. Liên hệ Dartor hoặc huỷ từng booking (Dartor được hoàn 100%).';
   }
 
   @override
@@ -8768,17 +8767,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get spotScheduleSpotRequired => 'Chọn một điểm chụp';
 
   @override
-  String get spotScheduleMember => 'Thợ chụp';
+  String get spotScheduleMember => 'Darter';
 
   @override
-  String get spotScheduleMemberRequired => 'Chọn thợ chụp ở điểm này';
+  String get spotScheduleMemberRequired => 'Chọn Darter ở điểm này';
 
   @override
-  String get spotScheduleNoMembers => 'Studio chưa có thợ để giao lịch.';
+  String get spotScheduleNoMembers => 'DartHub chưa có Darter để giao lịch.';
 
   @override
   String get spotScheduleMemberNotAccepting =>
-      'Thợ này chưa được duyệt nhận đơn. Chọn thợ khác.';
+      'Darter này chưa được duyệt nhận đơn. Chọn Darter khác.';
 
   @override
   String get spotScheduleDaysLabel => 'Ngày';
@@ -8832,7 +8831,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String spotScheduleConflictFull(String day) {
-    return '$day studio hết chỗ.';
+    return '$day DartHub hết chỗ.';
   }
 
   @override
@@ -8964,7 +8963,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get slotOfferCloseBody => 'Khách đã đặt vẫn giữ suất của mình.';
+  String get slotOfferCloseBody => 'Dartor đã đặt vẫn giữ suất của mình.';
 
   @override
   String get slotOfferKeep => 'Giữ lại';
@@ -9079,7 +9078,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get instantStatusInProgress => 'Đang chụp';
 
   @override
-  String get instantStatusFinished => 'Chờ khách xác nhận';
+  String get instantStatusFinished => 'Chờ Dartor xác nhận';
 
   @override
   String get instantErrorGeneric => 'Chưa thực hiện được. Thử lại nhé.';
@@ -9088,11 +9087,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get instantErrorNetwork => 'Mất kết nối. Thử lại nhé.';
 
   @override
-  String get instantSubtitle => 'Nhiếp ảnh gia tới trong 30–90 phút';
+  String get instantSubtitle => 'Darter tới trong 30–90 phút';
 
   @override
-  String get instantCardBody =>
-      'Nhiếp ảnh gia tới chỗ bạn trong khoảng 30–90 phút';
+  String get instantCardBody => 'Darter tới chỗ bạn trong khoảng 30–90 phút';
 
   @override
   String get instantCardResumeTitle => 'Yêu cầu chụp ngay đang mở';
@@ -9119,8 +9117,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Ví dụ: Cổng Trương Định, Công viên Tao Đàn';
 
   @override
-  String get instantMeetPointRequired =>
-      'Nhập tên điểm hẹn để nhiếp ảnh gia dễ tìm.';
+  String get instantMeetPointRequired => 'Nhập tên điểm hẹn để Darter dễ tìm.';
 
   @override
   String instantPhotosCount(int n) {
@@ -9128,7 +9125,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get instantNoteLabel => 'Ghi chú cho nhiếp ảnh gia';
+  String get instantNoteLabel => 'Ghi chú cho Darter';
 
   @override
   String get instantNoteHint => 'Mình mặc áo dài trắng, chụp ở hồ…';
@@ -9138,14 +9135,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Xem 5 người phù hợp miễn phí. Chỉ trả khi gửi lời mời; tiền được giữ an toàn và hoàn 100% nếu bạn huỷ khi chưa có người nhận.';
 
   @override
-  String get instantSeeMatches => 'Xem nhiếp ảnh gia phù hợp';
+  String get instantSeeMatches => 'Xem Darter phù hợp';
 
   @override
   String get instantLocationTitle => 'Bật vị trí để Chụp ngay';
 
   @override
   String get instantLocationBody =>
-      'Nhiếp ảnh gia cần biết bạn đang ở đâu để tới đúng chỗ.';
+      'Darter cần biết bạn đang ở đâu để tới đúng chỗ.';
 
   @override
   String get instantLocationAllow => 'Cho phép vị trí';
@@ -9239,7 +9236,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chooseRoundEnded => 'Chưa ai nhận. Chọn thêm người nhé.';
 
   @override
-  String get chooseEmptyTitle => 'Hiện chưa có nhiếp ảnh gia sẵn sàng gần bạn';
+  String get chooseEmptyTitle => 'Hiện chưa có Darter sẵn sàng gần bạn';
 
   @override
   String get chooseEmptyBody =>
@@ -9371,7 +9368,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đang chọn, đang chờ trả lời, chưa tìm được, hoặc 2 phút đầu sau khi có người nhận';
 
   @override
-  String get cancelRowEnRoute => 'Nhiếp ảnh gia đang đến';
+  String get cancelRowEnRoute => 'Darter đang đến';
 
   @override
   String get cancelRowArrived => 'Đã đến, bạn không có mặt sau 15 phút';
@@ -9439,7 +9436,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn chưa gửi lời mời trong 30 phút nên yêu cầu đã đóng.';
 
   @override
-  String get noShowTitle => 'Nhiếp ảnh gia báo bạn không có mặt';
+  String get noShowTitle => 'Darter báo bạn không có mặt';
 
   @override
   String noShowBody(String amount, int percent) {
@@ -9508,7 +9505,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get waitingCancel => 'Huỷ yêu cầu';
 
   @override
-  String get noMatchTitle => 'Chưa tìm được nhiếp ảnh gia';
+  String get noMatchTitle => 'Chưa tìm được Darter';
 
   @override
   String noMatchBody(int invited, int rounds) {
@@ -9574,14 +9571,14 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get priceListCustomerPays => 'Khách trả';
+  String get priceListCustomerPays => 'Dartor trả';
 
   @override
   String get priceListYouGet => 'Bạn nhận';
 
   @override
   String get priceListTermsNote =>
-      'Giá do nền tảng đặt, giống nhau cho mọi nhiếp ảnh gia trong một lượt gợi ý. Đồng ý để bật Live Shutter.';
+      'Giá do nền tảng đặt, giống nhau cho mọi Darter trong một lượt gợi ý. Đồng ý để bật Live Shutter.';
 
   @override
   String get priceListAccept => 'Đồng ý bảng giá';
@@ -9640,7 +9637,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String offerChosenAmong(String n) {
-    return 'Khách đã chọn bạn trong $n người. Ai nhận trước sẽ được việc.';
+    return 'Dartor đã chọn bạn trong $n người. Ai nhận trước sẽ được việc.';
   }
 
   @override
@@ -9655,7 +9652,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get offerAccept => 'Nhận việc';
 
   @override
-  String get offerAlreadyAssigned => 'Khách đã chọn được người khác';
+  String get offerAlreadyAssigned => 'Dartor đã chọn được người khác';
 
   @override
   String get offerExpired => 'Lời mời đã hết hạn';
@@ -9696,7 +9693,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get jobTitleShooting => 'Đang chụp';
 
   @override
-  String get jobTitleFinished => 'Chờ khách xác nhận';
+  String get jobTitleFinished => 'Chờ Dartor xác nhận';
 
   @override
   String get jobTitleCompleted => 'Đã hoàn thành';
@@ -9737,11 +9734,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get jobLocationNote =>
-      'Vị trí của bạn chỉ chia sẻ với khách trong lúc đang đến. Tới nơi là dừng.';
+      'Vị trí của bạn chỉ chia sẻ với Dartor trong lúc đang đến. Tới nơi là dừng.';
 
   @override
   String get jobLocationNeeded =>
-      'Cho phép dùng vị trí để chia sẻ đường đi với khách.';
+      'Cho phép dùng vị trí để chia sẻ đường đi với Dartor.';
 
   @override
   String get jobLocationAllow => 'Cho phép';
@@ -9784,7 +9781,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get jobShootNote =>
-      'Hết giờ gói hoặc bấm Hoàn thành, khách sẽ xác nhận.';
+      'Hết giờ gói hoặc bấm Hoàn thành, Dartor sẽ xác nhận.';
 
   @override
   String jobStartedLine(String time, String place) {
@@ -9797,33 +9794,33 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get jobWaitingBadge => 'Chờ khách';
+  String get jobWaitingBadge => 'Chờ Dartor';
 
   @override
   String get jobFinishedNote =>
-      'Khách xác nhận hoặc tự hoàn thành sau 2 giờ. Tiền chuyển cho bạn 24 giờ sau khi hoàn thành.';
+      'Dartor xác nhận hoặc tự hoàn thành sau 2 giờ. Tiền chuyển cho bạn 24 giờ sau khi hoàn thành.';
 
   @override
   String get jobBackToWork => 'Về Công việc';
 
   @override
-  String get jobNoShow => 'Khách không có mặt';
+  String get jobNoShow => 'Dartor không có mặt';
 
   @override
   String jobNoShowIn(String time) {
-    return 'Khách không có mặt (sau $time)';
+    return 'Dartor không có mặt (sau $time)';
   }
 
   @override
-  String get jobNoShowTitle => 'Báo khách không có mặt?';
+  String get jobNoShowTitle => 'Báo Dartor không có mặt?';
 
   @override
   String jobNoShowBody(String amount) {
-    return 'Khách được hoàn 50%, bạn nhận $amount.';
+    return 'Dartor được hoàn 50%, bạn nhận $amount.';
   }
 
   @override
-  String get jobNoShowConfirm => 'Báo khách không có mặt';
+  String get jobNoShowConfirm => 'Báo Dartor không có mặt';
 
   @override
   String get jobNoShowKeep => 'Chờ thêm';
@@ -9832,7 +9829,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get jobCancel => 'Huỷ việc';
 
   @override
-  String get jobCancelledTitle => 'Khách đã huỷ yêu cầu';
+  String get jobCancelledTitle => 'Dartor đã huỷ yêu cầu';
 
   @override
   String jobCancelledFee(String amount) {
@@ -9847,7 +9844,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get providerCancelBody =>
-      'Khách được hoàn 100%. Huỷ sau khi nhận làm giảm điểm tin cậy của bạn.';
+      'Dartor được hoàn 100%. Huỷ sau khi nhận làm giảm điểm tin cậy của bạn.';
 
   @override
   String get providerCancelConfirm => 'Huỷ việc';
@@ -9870,7 +9867,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get jobStatusOpen => 'Đang nhận báo giá';
 
   @override
-  String get jobStatusAwarded => 'Đã chọn thợ';
+  String get jobStatusAwarded => 'Đã chọn Darter';
 
   @override
   String get jobStatusClosed => 'Đã đóng';
@@ -9879,7 +9876,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get jobStatusExpired => 'Hết hạn';
 
   @override
-  String get quoteStatusPending => 'đang chờ khách';
+  String get quoteStatusPending => 'đang chờ Dartor';
 
   @override
   String get quoteStatusAccepted => 'được chọn';
@@ -9888,7 +9885,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get quoteStatusNotSelected => 'không được chọn';
 
   @override
-  String get quoteStatusDeclined => 'khách đã từ chối';
+  String get quoteStatusDeclined => 'Dartor đã từ chối';
 
   @override
   String get quoteStatusWithdrawn => 'đã rút';
@@ -9909,7 +9906,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get jobOpenBudget => 'Để thợ báo giá';
+  String get jobOpenBudget => 'Để Darter báo giá';
 
   @override
   String jobDurationHours(int n) {
@@ -9999,11 +9996,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get jobYouInvited => 'Bạn được mời';
 
   @override
-  String get jobArtistOnly => 'Chỉ Nhiếp ảnh gia';
+  String get jobArtistOnly => 'Chỉ DartKing';
 
   @override
   String jobArtistLock(int k) {
-    return 'Chỉ NAG báo giá được · bạn còn $k giải đã duyệt nữa';
+    return 'Chỉ DartKing báo giá được · bạn còn $k giải đã duyệt nữa';
   }
 
   @override
@@ -10067,7 +10064,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get jobPostPrivacy =>
-      'Đừng ghi số điện thoại hay địa chỉ cụ thể. Thợ ảnh chỉ thấy quận cho tới khi bạn chọn người.';
+      'Đừng ghi số điện thoại hay địa chỉ cụ thể. Darter chỉ thấy quận cho tới khi bạn chọn người.';
 
   @override
   String get jobPostNext => 'Tiếp tục';
@@ -10125,7 +10122,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get jobPostBudgetTo => 'Đến';
 
   @override
-  String get jobPostBudgetOpen => 'Để thợ ảnh báo giá';
+  String get jobPostBudgetOpen => 'Để Darter báo giá';
 
   @override
   String get jobPostWants => 'Bàn giao mong muốn';
@@ -10151,10 +10148,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get jobPostWhoAll => 'Tất cả';
 
   @override
-  String get jobPostWhoArtist => 'Chỉ Nhiếp ảnh gia';
+  String get jobPostWhoArtist => 'Chỉ DartKing';
 
   @override
-  String get jobPostWhoStudio => 'Chỉ Studio';
+  String get jobPostWhoStudio => 'Chỉ DartHub';
 
   @override
   String get jobPostDeadline => 'Nhận báo giá trong';
@@ -10172,12 +10169,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String jobPostPosted(int n) {
-    return 'Đã đăng · đang gợi ý cho $n thợ ảnh phù hợp';
+    return 'Đã đăng · đang gợi ý cho $n Darter phù hợp';
   }
 
   @override
   String get jobPostPostedNone =>
-      'Đã đăng · thợ ảnh trong khu vực sẽ thấy việc của bạn';
+      'Đã đăng · Darter trong khu vực sẽ thấy việc của bạn';
 
   @override
   String get jobPostSavedToast => 'Đã lưu thay đổi';
@@ -10237,7 +10234,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get jobEmptyTitle =>
-      'Chưa tìm được thợ ưng ý? Đăng việc để thợ ảnh báo giá cho bạn';
+      'Chưa tìm được Darter ưng ý? Đăng việc để Darter báo giá cho bạn';
 
   @override
   String get jobEmptyAction => 'Đăng việc';
@@ -10263,7 +10260,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get jobSeeAll => 'Xem tất cả';
 
   @override
-  String get jobInvite => 'Mời thợ ảnh báo giá';
+  String get jobInvite => 'Mời Darter báo giá';
 
   @override
   String jobCompare(int n) {
@@ -10287,7 +10284,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String jobCloseBody(int n) {
-    return '$n thợ ảnh đã báo giá sẽ được báo là việc đã đóng.';
+    return '$n Darter đã báo giá sẽ được báo là việc đã đóng.';
   }
 
   @override
@@ -10305,7 +10302,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get jobInCheckout => 'Bạn đang thanh toán một báo giá của việc này.';
 
   @override
-  String get jobInviteTitle => 'Mời thợ ảnh báo giá';
+  String get jobInviteTitle => 'Mời Darter báo giá';
 
   @override
   String jobInviteLeft(int n) {
@@ -10322,17 +10319,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String jobInvitedToast(int n) {
-    return 'Đã mời $n thợ ảnh';
+    return 'Đã mời $n Darter';
   }
 
   @override
-  String get jobInviteEmpty => 'Chưa có thợ ảnh phù hợp trong khu vực';
+  String get jobInviteEmpty => 'Chưa có Darter phù hợp trong khu vực';
 
   @override
   String get jobInviteFull => 'Việc này đã mời đủ 5 người';
 
   @override
-  String get findPostJob => 'Không tìm thấy? Đăng việc để thợ ảnh báo giá';
+  String get findPostJob => 'Không tìm thấy? Đăng việc để Darter báo giá';
 
   @override
   String quotesTitle(int n) {
@@ -10369,7 +10366,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get quoteM1 => 'Sau buổi chụp';
 
   @override
-  String get quoteM1Sub => 'thả cho thợ ảnh';
+  String get quoteM1Sub => 'thả cho Darter';
 
   @override
   String get quoteM2 => 'Khi bạn đồng ý ảnh + 48 giờ kiểm tra';
@@ -10403,7 +10400,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String quoteEscrow(String amount) {
-    return 'Bạn trả $amount ngay, app giữ toàn bộ và chỉ chuyển cho thợ ảnh theo từng mốc.';
+    return 'Bạn trả $amount ngay, app giữ toàn bộ và chỉ chuyển cho Darter theo từng mốc.';
   }
 
   @override
@@ -10430,16 +10427,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get quoteDeclinedToast => 'Đã từ chối báo giá';
 
   @override
-  String get quoteUnavailableWithdrawn => 'Thợ ảnh đã rút báo giá này';
+  String get quoteUnavailableWithdrawn => 'Darter đã rút báo giá này';
 
   @override
   String get quoteUnavailableClosed => 'Việc không còn nhận báo giá';
 
   @override
-  String get quoteDayTaken => 'Thợ ảnh này đã kín lịch ngày đó';
+  String get quoteDayTaken => 'Darter này đã kín lịch ngày đó';
 
   @override
-  String get quoteNotAccepting => 'Thợ ảnh này tạm thời chưa nhận đơn';
+  String get quoteNotAccepting => 'Darter này tạm thời chưa nhận đơn';
 
   @override
   String get quotePayTitle => 'Xem lại';
@@ -10451,7 +10448,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get quotePayAddressHint => 'Số nhà, đường, phường';
 
   @override
-  String get quotePayAddressNote => 'Chỉ thợ ảnh bạn chọn thấy địa chỉ này.';
+  String get quotePayAddressNote => 'Chỉ Darter bạn chọn thấy địa chỉ này.';
 
   @override
   String get quotePayNote => 'Ghi chú · tuỳ chọn';
@@ -10466,7 +10463,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get quotePayPolicy =>
-      'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.';
+      'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho Darter theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.';
 
   @override
   String quotePayButton(String amount) {
@@ -10570,11 +10567,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String jobCompetition(int n, int m) {
-    return '$n thợ ảnh đã báo giá · còn $m ngày';
+    return '$n Darter đã báo giá · còn $m ngày';
   }
 
   @override
-  String get jobAsk => 'Hỏi khách';
+  String get jobAsk => 'Hỏi Dartor';
 
   @override
   String get jobQuote => 'Gửi báo giá';
@@ -10590,7 +10587,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get jobWithdrawBody =>
-      'Khách sẽ không thấy báo giá này nữa. Bạn có thể gửi lại khi việc còn mở.';
+      'Dartor sẽ không thấy báo giá này nữa. Bạn có thể gửi lại khi việc còn mở.';
 
   @override
   String get jobWithdrawnToast => 'Đã rút báo giá';
@@ -10601,7 +10598,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get jobChosen => 'Khách đã chọn bạn';
+  String get jobChosen => 'Dartor đã chọn bạn';
 
   @override
   String get jobOpenShoot => 'Mở buổi chụp';
@@ -10613,7 +10610,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get jobDayBusy => 'Ngày này bạn đã có lịch';
 
   @override
-  String get jobArtistLockButton => 'Chỉ Nhiếp ảnh gia báo giá được';
+  String get jobArtistLockButton => 'Chỉ DartKing báo giá được';
 
   @override
   String get jobNotFound => 'Không tìm thấy việc này';
@@ -10623,7 +10620,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String quoteSheetBudget(String range) {
-    return 'Ngân sách khách $range';
+    return 'Ngân sách của Dartor $range';
   }
 
   @override
@@ -10645,7 +10642,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String quoteMilestones(String a, String b) {
-    return 'Mốc 1 sau buổi chụp $a · Mốc 2 khi khách duyệt ảnh $b';
+    return 'Mốc 1 sau buổi chụp $a · Mốc 2 khi Dartor duyệt ảnh $b';
   }
 
   @override
@@ -10688,7 +10685,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get quoteNote =>
-      'Khách chọn và trả tiền thì buổi chụp được xác nhận luôn. Sửa hoặc rút báo giá được tới lúc đó.';
+      'Dartor chọn và trả tiền thì buổi chụp được xác nhận luôn. Sửa hoặc rút báo giá được tới lúc đó.';
 
   @override
   String get quoteSend => 'Gửi báo giá';
@@ -10722,7 +10719,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get quoteErrLimit =>
-      'Bạn đang có 20 báo giá chờ khách. Rút bớt để gửi thêm.';
+      'Bạn đang có 20 báo giá chờ Dartor. Rút bớt để gửi thêm.';
 
   @override
   String get quoteErrDayTaken => 'Ngày này bạn đã có lịch';
@@ -10735,10 +10732,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get quoteErrInCheckout =>
-      'Khách đang thanh toán báo giá này, chưa sửa hay rút được.';
+      'Dartor đang thanh toán báo giá này, chưa sửa hay rút được.';
 
   @override
-  String get quoteErrProposal => 'Chọn ngày trong khoảng của khách';
+  String get quoteErrProposal => 'Chọn ngày trong khoảng của Dartor';
 
   @override
   String get chatKindCollab => 'Cộng tác';
@@ -10752,10 +10749,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get recruitErrorApplyLimit =>
-      'Bạn đang có 10 ứng tuyển chờ trả lời. Chờ studio trả lời hoặc rút bớt.';
+      'Bạn đang có 10 ứng tuyển chờ trả lời. Chờ DartHub trả lời hoặc rút bớt.';
 
   @override
-  String get recruitErrorPostLimit => 'Studio đã có 3 tin mở.';
+  String get recruitErrorPostLimit => 'DartHub đã có 3 tin mở.';
 
   @override
   String get recruitErrorClosed => 'Tin đã đóng hoặc hết hạn.';
@@ -10774,7 +10771,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get collabErrorConflict =>
-      'Thợ này đang là thành viên của studio bạn.';
+      'Darter này đang là thành viên DartHub của bạn.';
 
   @override
   String get collabErrorDayTaken => 'Bạn đã có lịch trong ngày này.';
@@ -10805,13 +10802,13 @@ class AppLocalizationsVi extends AppLocalizations {
       'Ngày chụp,Dịch vụ,Cộng tác viên,Thù lao,Trạng thái,Ngày trả,Cách trả';
 
   @override
-  String get recruitTab => 'Tuyển thợ';
+  String get recruitTab => 'Tuyển Darter';
 
   @override
-  String get recruitTitle => 'Tuyển thợ';
+  String get recruitTitle => 'Tuyển Darter';
 
   @override
-  String get recruitStudioPostsTooltip => 'Tin tuyển của studio';
+  String get recruitStudioPostsTooltip => 'Tin tuyển của DartHub';
 
   @override
   String get recruitFilterArea => 'Khu vực';
@@ -10826,7 +10823,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get recruitKindCollaborator => 'Cộng tác theo việc';
 
   @override
-  String get recruitKindMember => 'Vào studio';
+  String get recruitKindMember => 'Vào DartHub';
 
   @override
   String get recruitMatch => 'Hợp với bạn';
@@ -10871,7 +10868,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get recruitOnlyProvidersNote => 'Chỉ thợ ảnh và studio thấy mục này.';
+  String get recruitOnlyProvidersNote => 'Chỉ Darter và DartHub thấy mục này.';
 
   @override
   String get recruitEmpty => 'Chưa có tin tuyển nào hợp bộ lọc.';
@@ -10890,7 +10887,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get recruitFeeLabel =>
-      'Thù lao tham khảo · studio trả trực tiếp cho bạn, ngoài ứng dụng';
+      'Thù lao tham khảo · DartHub trả trực tiếp cho bạn, ngoài ứng dụng';
 
   @override
   String get recruitRequirements => 'Yêu cầu';
@@ -10906,7 +10903,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get recruitViewStudio => 'Xem studio';
+  String get recruitViewStudio => 'Xem DartHub';
 
   @override
   String get recruitApply => 'Ứng tuyển';
@@ -10919,7 +10916,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn cần xác minh danh tính trước khi ứng tuyển.';
 
   @override
-  String get recruitApplied => 'Đã ứng tuyển · chờ studio';
+  String get recruitApplied => 'Đã ứng tuyển · chờ DartHub';
 
   @override
   String get recruitWithdraw => 'Rút ứng tuyển';
@@ -10941,16 +10938,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get recruitStudioViewerNote =>
-      'Studio xem được tin nhưng không ứng tuyển.';
+      'DartHub xem được tin nhưng không ứng tuyển.';
 
   @override
   String get recruitClosedNote => 'Tin đã đóng hoặc hết hạn.';
 
   @override
-  String get recruitResultAccepted => 'Studio đã nhận bạn';
+  String get recruitResultAccepted => 'DartHub đã nhận bạn';
 
   @override
-  String get recruitResultDeclined => 'Studio chưa nhận ứng tuyển này';
+  String get recruitResultDeclined => 'DartHub chưa nhận ứng tuyển này';
 
   @override
   String get recruitApplyTitle => 'Ứng tuyển';
@@ -10964,7 +10961,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get recruitSheetClose => 'Đóng';
 
   @override
-  String get recruitMessageLabel => 'Lời nhắn cho studio';
+  String get recruitMessageLabel => 'Lời nhắn cho DartHub';
 
   @override
   String get recruitMessageHint =>
@@ -10993,11 +10990,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get collabTerm2 =>
-      'Thù lao do hai bên thoả thuận từng việc. Studio trả trực tiếp cho bạn ngoài ứng dụng; ứng dụng không bảo lãnh khoản này.';
+      'Thù lao do hai bên thoả thuận từng việc. DartHub trả trực tiếp cho bạn ngoài ứng dụng; ứng dụng không bảo lãnh khoản này.';
 
   @override
   String get collabTerm3 =>
-      'Bạn không chào trực tiếp khách mà studio giao cho bạn trong 6 tháng.';
+      'Bạn không chào trực tiếp Dartor mà DartHub giao cho bạn trong 6 tháng.';
 
   @override
   String get collabTermsAgree => 'Tôi đồng ý điều khoản cộng tác';
@@ -11008,7 +11005,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String recruitMemberNote(String studio) {
-    return 'Được nhận thì bạn vào $studio như thành viên (mỗi thợ ở một studio).';
+    return 'Được nhận thì bạn vào $studio như thành viên (mỗi Darter ở một DartHub).';
   }
 
   @override
@@ -11044,13 +11041,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get recruitKindCollaboratorHint =>
-      'Thợ làm từng buổi, không vào studio';
+      'Darter làm từng buổi, không vào DartHub';
 
   @override
-  String get recruitKindMemberLabel => 'Thành viên studio';
+  String get recruitKindMemberLabel => 'Thành viên DartHub';
 
   @override
-  String get recruitKindMemberHint => 'Thợ vào studio của bạn';
+  String get recruitKindMemberHint => 'Darter vào DartHub của bạn';
 
   @override
   String get recruitTitleLabel => 'Tiêu đề';
@@ -11081,7 +11078,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get recruitFormNote =>
-      'Không ghi số điện thoại, Zalo hay link. Tin hiện 30 ngày, chỉ thợ ảnh và studio thấy.';
+      'Không ghi số điện thoại, Zalo hay link. Tin hiện 30 ngày, chỉ Darter và DartHub thấy.';
 
   @override
   String get recruitPublish => 'Đăng tin';
@@ -11112,10 +11109,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get recruitVerifyToPostNote =>
-      'Studio cần xác minh trước khi đăng tin.';
+      'DartHub cần xác minh trước khi đăng tin.';
 
   @override
-  String get recruitStudioTitle => 'Tin tuyển của studio';
+  String get recruitStudioTitle => 'Tin tuyển của DartHub';
 
   @override
   String recruitStudioMeta(int open, int left) {
@@ -11193,7 +11190,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String recruitDeclineConfirmBody(String name) {
-    return '$name được báo là studio chưa nhận ứng tuyển này.';
+    return '$name được báo là DartHub chưa nhận ứng tuyển này.';
   }
 
   @override
@@ -11218,20 +11215,20 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get recruitNoPosts =>
-      'Chưa có tin tuyển. Đăng tin để thợ ảnh khu vực của bạn thấy.';
+      'Chưa có tin tuyển. Đăng tin để Darter khu vực của bạn thấy.';
 
   @override
   String recruitAcceptConflict(String name) {
-    return '$name đang ở studio khác hoặc đang cộng tác với studio bạn.';
+    return '$name đang ở DartHub khác hoặc đang cộng tác với DartHub của bạn.';
   }
 
   @override
   String recruitAcceptCooldown(String name) {
-    return '$name mới rời studio, chưa vào được studio mới.';
+    return '$name mới rời DartHub, chưa vào được DartHub mới.';
   }
 
   @override
-  String get recruitAcceptStudioFull => 'Studio đã đủ thành viên.';
+  String get recruitAcceptStudioFull => 'DartHub đã đủ thành viên.';
 
   @override
   String get recruitAcceptCollabFull => 'Đã đủ số cộng tác viên.';
@@ -11338,7 +11335,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get collabStudioEmpty =>
-      'Chưa có cộng tác viên. Mời thợ hoặc đăng tin tuyển ở Tin tuyển.';
+      'Chưa có cộng tác viên. Mời Darter hoặc đăng tin tuyển ở Tin tuyển.';
 
   @override
   String get collabPaidSheetTitle => 'Đã trả thù lao';
@@ -11380,10 +11377,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get collabFeeSaved => 'Đã lưu thù lao gợi ý';
 
   @override
-  String get collabInviteSearch => 'Tìm thợ theo tên';
+  String get collabInviteSearch => 'Tìm Darter theo tên';
 
   @override
-  String get collabInviteRowMember => 'Thành viên của studio bạn';
+  String get collabInviteRowMember => 'Thành viên DartHub của bạn';
 
   @override
   String get collabInviteRowMemberInvited => 'Đã mời làm thành viên';
@@ -11420,7 +11417,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get collabStudiosHeader => 'Studio cộng tác';
+  String get collabStudiosHeader => 'DartHub cộng tác';
 
   @override
   String collabStudiosCount(int n) {
@@ -11469,7 +11466,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String collabPayReportedMeta(String date, String method) {
-    return 'Studio báo đã trả $date ($method)';
+    return 'DartHub báo đã trả $date ($method)';
   }
 
   @override
@@ -11483,22 +11480,22 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get collabNotReceivedConfirmBody =>
-      'Studio và bộ phận hỗ trợ được báo. Ứng dụng không bảo lãnh khoản này.';
+      'DartHub và bộ phận hỗ trợ được báo. Ứng dụng không bảo lãnh khoản này.';
 
   @override
   String get collabEmpty =>
-      'Chưa có studio cộng tác. Xem tin ở Công việc → Tuyển thợ.';
+      'Chưa có DartHub cộng tác. Xem tin ở Công việc → Tuyển Darter.';
 
   @override
   String get collabOfferTitle => 'Nhận việc cộng tác';
 
   @override
   String get collabOfferStudioNote =>
-      'Studio chịu trách nhiệm với khách và lo bàn giao ảnh';
+      'DartHub chịu trách nhiệm với Dartor và lo bàn giao ảnh';
 
   @override
   String get collabOfferFeeNote =>
-      'Thù lao · studio trả trực tiếp cho bạn sau buổi chụp';
+      'Thù lao · DartHub trả trực tiếp cho bạn sau buổi chụp';
 
   @override
   String collabOfferDeadline(String time, String left) {
@@ -11515,7 +11512,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get collabOfferLockNote =>
-      'Nhận việc thì khung giờ này bị khoá trên lịch của bạn và bạn vào hội thoại với khách.';
+      'Nhận việc thì khung giờ này bị khoá trên lịch của bạn và bạn vào hội thoại với Dartor.';
 
   @override
   String get collabOfferAccept => 'Nhận việc';
@@ -11527,7 +11524,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get collabOfferAcceptedToast => 'Đã nhận việc';
 
   @override
-  String get collabOfferDeclinedToast => 'Đã từ chối, studio được báo';
+  String get collabOfferDeclinedToast => 'Đã từ chối, DartHub được báo';
 
   @override
   String get collabOfferExpired => 'Việc này đã hết hạn trả lời';
@@ -11562,7 +11559,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String assignCollabNote(String name) {
-    return '$name có 6 giờ để nhận việc; khách chỉ thấy thợ khi $name đã nhận.';
+    return '$name có 6 giờ để nhận việc; Dartor chỉ thấy $name sau khi nhận.';
   }
 
   @override
@@ -11595,7 +11592,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String settingsCollabProviderMeta(int studios, int offers) {
-    return '$studios studio · $offers việc chờ nhận';
+    return '$studios DartHub · $offers việc chờ nhận';
   }
 
   @override
@@ -11619,7 +11616,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get collabDeclineConfirmBody =>
-      'Từ chối không bị tính là vi phạm. Studio được báo để giao người khác.';
+      'Từ chối không bị tính là vi phạm. DartHub được báo để giao người khác.';
 
   @override
   String get refundAccountTitle => 'Tài khoản nhận hoàn';
@@ -11734,7 +11731,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s3001_intro =>
-      'Dành cho địa điểm, câu lạc bộ, ban tổ chức. Thợ ảnh vẫn tạo sự kiện bằng tài khoản thợ như cũ.';
+      'Dành cho địa điểm, câu lạc bộ, ban tổ chức. Darter vẫn tạo sự kiện bằng tài khoản Darter như cũ.';
 
   @override
   String get s3001_avatar => 'Ảnh đại diện';
@@ -11817,7 +11814,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s3002_review =>
-      'Staff duyệt trong 2 ngày làm việc. Được duyệt, bạn sửa được giá vé, giờ mở cửa, thợ tại điểm và đồng ý cho sự kiện của người khác ở đây.';
+      'Staff duyệt trong 2 ngày làm việc. Được duyệt, bạn sửa được giá vé, giờ mở cửa, Darter tại điểm và đồng ý cho sự kiện của người khác ở đây.';
 
   @override
   String get s3002_propose =>
@@ -11885,7 +11882,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String s3003_tabResidents(int n) {
-    return 'Thợ tại điểm · $n';
+    return 'Darter tại điểm · $n';
   }
 
   @override
@@ -11919,7 +11916,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s3003_noTickets =>
-      'Chưa bán vé qua app · Khách đang thấy giá tham khảo';
+      'Chưa bán vé qua app · Dartor đang thấy giá tham khảo';
 
   @override
   String s3003_kpiToday(int sold, int entered, int held) {
@@ -11942,27 +11939,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s3003_payoutBody => 'Đứng tên doanh nghiệp đã xác minh';
 
   @override
-  String get s3003_addResident => 'Thêm thợ';
+  String get s3003_addResident => 'Thêm Darter';
 
   @override
   String get s3003_residentsEmpty =>
-      'Thêm thợ chụp thường xuyên ở đây để khách biết họ được miễn vé';
+      'Thêm Darter chụp thường xuyên ở đây để Dartor biết họ được miễn vé';
 
   @override
-  String get s3003_residentBoth => 'Miễn vé thợ và khách';
+  String get s3003_residentBoth => 'Miễn vé Darter và Dartor';
 
   @override
-  String get s3003_residentProviderOnly => 'Miễn vé thợ';
+  String get s3003_residentProviderOnly => 'Miễn vé Darter';
 
   @override
-  String get s3003_residentGuestsOnly => 'Miễn vé khách của thợ';
+  String get s3003_residentGuestsOnly => 'Miễn vé Dartor của Darter';
 
   @override
   String get s3003_residentNone => 'Không miễn vé';
 
   @override
   String s3003_residentMax(int n) {
-    return 'tối đa $n khách';
+    return 'tối đa $n Dartor';
   }
 
   @override
@@ -11977,10 +11974,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s3003_residentExpired => 'đã hết hạn';
 
   @override
-  String get s3003_residentAddTitle => 'Thêm thợ tại điểm';
+  String get s3003_residentAddTitle => 'Thêm Darter tại điểm';
 
   @override
-  String get s3003_residentEditTitle => 'Sửa thợ tại điểm';
+  String get s3003_residentEditTitle => 'Sửa Darter tại điểm';
 
   @override
   String get s3003_residentSearch => 'Tên, @username hoặc link hồ sơ';
@@ -11989,24 +11986,24 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s3003_residentAccepting => 'đang nhận đơn';
 
   @override
-  String get s3003_residentNoMatch => 'Không tìm thấy thợ đang nhận đơn';
+  String get s3003_residentNoMatch => 'Không tìm thấy Darter đang nhận đơn';
 
   @override
-  String get s3003_waiveProvider => 'Miễn vé cho thợ';
+  String get s3003_waiveProvider => 'Miễn vé cho Darter';
 
   @override
-  String get s3003_waiveProviderSub => 'Thợ vào không cần vé';
+  String get s3003_waiveProviderSub => 'Darter vào không cần vé';
 
   @override
-  String get s3003_waiveGuests => 'Miễn vé cho khách của thợ';
+  String get s3003_waiveGuests => 'Miễn vé cho Dartor của Darter';
 
   @override
   String s3003_maxGuests(int n) {
-    return 'Tối đa $n khách mỗi buổi';
+    return 'Tối đa $n Dartor mỗi buổi';
   }
 
   @override
-  String get s3003_maxGuestsField => 'Số khách tối đa mỗi buổi';
+  String get s3003_maxGuestsField => 'Số Dartor tối đa mỗi buổi';
 
   @override
   String get s3003_maxGuestsHint => 'Để trống = không giới hạn';
@@ -12022,7 +12019,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s3003_offApp =>
-      'Thoả thuận giữa bạn và thợ (phí, hợp đồng) nằm ngoài app. Khách thấy nhãn \"Thợ tại điểm · miễn vé\".';
+      'Thoả thuận giữa bạn và Darter (phí, hợp đồng) nằm ngoài app. Dartor thấy nhãn \"Darter tại điểm · miễn vé\".';
 
   @override
   String get s3003_addConfirm => 'Thêm';
@@ -12034,18 +12031,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s3003_removeResidentLink => 'Gỡ khỏi danh sách';
 
   @override
-  String get s3003_removeResident => 'Gỡ thợ';
+  String get s3003_removeResident => 'Gỡ Darter';
 
   @override
   String s3003_removeResidentTitle(String name) {
-    return 'Gỡ $name khỏi thợ tại điểm?';
+    return 'Gỡ $name khỏi Darter tại điểm?';
   }
 
   @override
-  String get s3003_residentLimit => 'Tối đa 50 thợ tại điểm';
+  String get s3003_residentLimit => 'Tối đa 50 Darter tại điểm';
 
   @override
-  String get s3003_notAccepting => 'Thợ này đang không nhận đơn';
+  String get s3003_notAccepting => 'Darter này đang không nhận đơn';
 
   @override
   String get s3003_description => 'Mô tả';
@@ -12201,7 +12198,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s3004_refundNote =>
-      'Khách huỷ trước 48 giờ hoàn 100%. Tiền vé chuyển cho bạn sau ngày tham quan 1 ngày + 48 giờ.';
+      'Dartor huỷ trước 48 giờ hoàn 100%. Tiền vé chuyển cho bạn sau ngày tham quan 1 ngày + 48 giờ.';
 
   @override
   String get s3004_submit => 'Mở bán';
@@ -12273,7 +12270,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s3006_scope =>
-      'Nhân viên chỉ mở được màn quét mã và số người đã vào hôm nay. Không thấy doanh thu, số điện thoại khách, không sửa được gì.';
+      'Nhân viên chỉ mở được màn quét mã và số người đã vào hôm nay. Không thấy doanh thu, số điện thoại Dartor, không sửa được gì.';
 
   @override
   String get s3006_empty => 'Chưa có nhân viên soát vé';
@@ -12373,7 +12370,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String s1203_closeDayBody(int n, String amount) {
-    return '$n vé · hoàn $amount cho khách. Khách nhận thông báo ngay.';
+    return '$n vé · hoàn $amount cho Dartor. Dartor nhận thông báo ngay.';
   }
 
   @override
@@ -12523,7 +12520,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s3007_wrongDayNote =>
-      'Khách đổi ngày bằng cách huỷ vé (trước 48 giờ) và mua lại. Không cho vào bằng vé này hôm nay.';
+      'Dartor đổi ngày bằng cách huỷ vé (trước 48 giờ) và mua lại. Không cho vào bằng vé này hôm nay.';
 
   @override
   String s3007_already(String time) {
@@ -12598,13 +12595,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s3007_ticketBought =>
-      'Khách đã mua vé vào cửa cho bạn qua app. Nhân viên cổng quét cùng mã này.';
+      'Dartor đã mua vé vào cửa cho bạn qua app. Nhân viên cổng quét cùng mã này.';
 
   @override
-  String get s3007_ticketWaived => 'Bạn được miễn vé (thợ tại điểm).';
+  String get s3007_ticketWaived => 'Bạn được miễn vé (Darter tại điểm).';
 
   @override
-  String get s3007_ticketOnSite => 'Khách tự mua vé tại cổng.';
+  String get s3007_ticketOnSite => 'Dartor tự mua vé tại cổng.';
 
   @override
   String get s2902_entry => 'Vào cửa';
@@ -12623,14 +12620,14 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get s2902_resident => 'Thợ tại điểm · miễn vé';
+  String get s2902_resident => 'Darter tại điểm · miễn vé';
 
   @override
-  String get s2902_residentProvider => 'Thợ tại điểm · miễn vé thợ';
+  String get s2902_residentProvider => 'Darter tại điểm · miễn vé Darter';
 
   @override
   String s2902_needTickets(String amount) {
-    return 'Cần vé cho bạn và thợ ≈ $amount';
+    return 'Cần vé cho bạn và Darter ≈ $amount';
   }
 
   @override
@@ -12640,7 +12637,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String s2904_entryNote(String amount) {
-    return 'Điểm này thu vé ≈ $amount/người. Bạn chưa thuộc thợ tại điểm, khách sẽ mua vé cho bạn.';
+    return 'Điểm này thu vé ≈ $amount/người. Bạn chưa thuộc Darter tại điểm, Dartor sẽ mua vé cho bạn.';
   }
 
   @override
@@ -12657,18 +12654,18 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get s0403_entryProvider => 'Vé cho thợ';
+  String get s0403_entryProvider => 'Vé cho Darter';
 
   @override
   String s0403_entryProviderName(String name) {
-    return 'Vé cho thợ ($name)';
+    return 'Vé cho Darter ($name)';
   }
 
   @override
-  String get s0403_entryWaivedProvider => 'Thợ tại điểm · miễn vé';
+  String get s0403_entryWaivedProvider => 'Darter tại điểm · miễn vé';
 
   @override
-  String get s0403_entryWaivedAll => 'Bạn và thợ được miễn vé';
+  String get s0403_entryWaivedAll => 'Bạn và Darter được miễn vé';
 
   @override
   String s0403_entryOff(String amount) {
@@ -12682,14 +12679,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s0403_twoPayees =>
-      'Tiền buổi chụp chuyển cho thợ, tiền vé chuyển cho địa điểm.';
+      'Tiền buổi chụp chuyển cho Darter, tiền vé chuyển cho địa điểm.';
 
   @override
   String get s0403_onSite => 'Chi phí tại chỗ (không qua app)';
 
   @override
   String s0403_onSiteTickets(String amount) {
-    return 'Vé vào cửa ≈ $amount × 2 (bạn và thợ)';
+    return 'Vé vào cửa ≈ $amount × 2 (bạn và Darter)';
   }
 
   @override
@@ -12700,10 +12697,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s0403_dayClosed => 'Điểm đóng cửa ngày này. Chọn ngày khác.';
 
   @override
-  String get s0502_passTitle => 'Mã gặp thợ';
+  String get s0502_passTitle => 'Mã gặp Darter';
 
   @override
-  String get s0502_passHint => 'Thợ quét mã này khi gặp bạn';
+  String get s0502_passHint => 'Darter quét mã này khi gặp bạn';
 
   @override
   String s0502_passShow(String name) {
@@ -12729,7 +12726,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s0502_passOpen => 'Mở mã toàn màn hình';
 
   @override
-  String get s0502_entryIncluded => 'Đã gồm vé vào cửa cho bạn và thợ';
+  String get s0502_entryIncluded => 'Đã gồm vé vào cửa cho bạn và Darter';
 
   @override
   String s0502_entryOnSite(String amount) {
@@ -12748,7 +12745,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s0502_askYes => 'Có, đã chụp';
 
   @override
-  String get s0502_askYesSub => 'Thợ quên quét mã';
+  String get s0502_askYesSub => 'Darter quên quét mã';
 
   @override
   String get s0502_askNo => 'Không diễn ra';
@@ -12781,7 +12778,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get s0601_scan => 'Quét mã khách';
+  String get s0601_scan => 'Quét mã Dartor';
 
   @override
   String s0601_scanOpensAt(String time) {
@@ -12789,14 +12786,14 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get s0601_ticketBought => 'khách đã mua vé cho bạn';
+  String get s0601_ticketBought => 'Dartor đã mua vé cho bạn';
 
   @override
   String get s0601_ticketWaived => 'bạn được miễn vé';
 
   @override
   String s0601_ticketOnSite(String amount) {
-    return 'khách tự mua vé tại cổng ≈ $amount';
+    return 'Dartor tự mua vé tại cổng ≈ $amount';
   }
 
   @override
@@ -12931,7 +12928,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String s1102_consentMeta(String host, String when, int n, String price) {
-    return '$host · $when · tối đa $n khách · $price';
+    return '$host · $when · tối đa $n Dartor · $price';
   }
 
   @override
@@ -12940,11 +12937,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get s1102_consentFee => 'Phí quản lý mỗi khách';
+  String get s1102_consentFee => 'Phí quản lý mỗi Dartor';
 
   @override
   String get s1102_consentBody =>
-      'Phí nằm trong giá vé của khách và gồm cả vào cổng: nhân viên của bạn quét vé sự kiện ở cổng. Tiền chuyển cho bạn sau khi sự kiện kết thúc.';
+      'Phí nằm trong giá vé của Dartor và gồm cả vào cổng: nhân viên của bạn quét vé sự kiện ở cổng. Tiền chuyển cho bạn sau khi sự kiện kết thúc.';
 
   @override
   String s1102_consentLeft(String left) {
@@ -13015,7 +13012,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String s3003_pendingMeta(String host, int n, String left) {
-    return '$host · $n khách · hết hạn sau $left';
+    return '$host · $n Dartor · hết hạn sau $left';
   }
 
   @override
@@ -13086,7 +13083,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String detailLateCancelledProvider(String date) {
-    return 'Khách đã huỷ phần bàn giao vì quá hạn (hạn $date). Bạn giữ mốc 1, mốc 2 đã hoàn cho khách.';
+    return 'Dartor đã huỷ phần bàn giao vì quá hạn (hạn $date). Bạn giữ mốc 1, mốc 2 đã hoàn cho Dartor.';
   }
 
   @override
@@ -13096,7 +13093,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String earningsMilestoneRefundedSuffix(int n) {
-    return ' · mốc $n đã hoàn cho khách';
+    return ' · mốc $n đã hoàn cho Dartor';
   }
 
   @override
@@ -13106,11 +13103,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s0808_add => 'Thêm gói';
 
   @override
-  String get s0808_empty => 'Thêm gói đầu tiên để khách đặt được bạn';
+  String get s0808_empty => 'Thêm gói đầu tiên để Dartor đặt được bạn';
 
   @override
   String get s0808_lastOff =>
-      'Khách sẽ không đặt được bạn cho tới khi bật lại một gói';
+      'Dartor sẽ không đặt được bạn cho tới khi bật lại một gói';
 
   @override
   String get s0808_lastOffTitle => 'Tắt gói cuối cùng?';
@@ -13149,7 +13146,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s0808_sortHint =>
-      'Kéo, hoặc dùng nút Lên / Xuống. Thứ tự này hiện ở hồ sơ và khi khách chọn gói.';
+      'Kéo, hoặc dùng nút Lên / Xuống. Thứ tự này hiện ở hồ sơ và khi Dartor chọn gói.';
 
   @override
   String get s0808_dragHandle => 'Kéo để sắp xếp';

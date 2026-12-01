@@ -167,12 +167,12 @@ void main() {
       expect(find.text('Điểm đón'), findsWidgets);
       expect(find.text('Xe đón trong nội thành'), findsOneWidget);
       expect(find.byKey(const Key('book-pickup-field')), findsOneWidget);
-      expect(find.text('Chỉ thợ chụp cho bạn thấy điểm đón.'), findsOneWidget);
+      expect(find.text('Chỉ Darter của bạn thấy điểm đón.'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await toPlace(tester, car: false);
       expect(find.byKey(const Key('book-pickup-field')), findsNothing);
-      expect(find.text('Chỉ thợ chụp cho bạn thấy điểm đón.'), findsNothing);
+      expect(find.text('Chỉ Darter của bạn thấy điểm đón.'), findsNothing);
     });
 
     testWidgets('Tiếp tục waits for a pickup of 3 characters; chips fill it', (

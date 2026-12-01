@@ -330,7 +330,7 @@ void main() {
       expect(find.text('Tổ chức bởi'), findsOneWidget);
       expect(find.text('Nền tảng'), findsOneWidget);
       expect(
-        find.text('Tổ chức hộ một nhiếp ảnh gia sẽ có sau.'),
+        find.text('Tổ chức hộ một Darter sẽ có sau.'),
         findsOneWidget,
       );
     });
@@ -357,7 +357,7 @@ void main() {
       final w = EventsWorld(role: UserRole.customer);
       await _open(tester, w);
       expect(
-        find.text('Chỉ nhiếp ảnh gia và nhân viên mới tạo được sự kiện.'),
+        find.text('Chỉ Darter và nhân viên mới tạo được sự kiện.'),
         findsOneWidget,
       );
     });

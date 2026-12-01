@@ -145,7 +145,7 @@ void main() {
     );
     expect(
       find.text(
-        'Khách huỷ trước 48 giờ hoàn 100%. Tiền vé chuyển cho bạn sau ngày tham quan 1 ngày + 48 giờ.',
+        'Dartor huỷ trước 48 giờ hoàn 100%. Tiền vé chuyển cho bạn sau ngày tham quan 1 ngày + 48 giờ.',
       ),
       findsOneWidget,
     );

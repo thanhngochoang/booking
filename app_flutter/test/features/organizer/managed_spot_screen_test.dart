@@ -84,7 +84,7 @@ void main() {
 
     expect(find.text('Bãi đá sông Hồng'), findsOneWidget);
     expect(find.text('Vào cửa'), findsOneWidget);
-    expect(find.text('Thợ tại điểm · 2'), findsOneWidget);
+    expect(find.text('Darter tại điểm · 2'), findsOneWidget);
     expect(find.text('Thông tin'), findsOneWidget);
 
     expect(find.text('Vé vào cửa mùa cúc hoạ mi'), findsOneWidget);
@@ -112,7 +112,7 @@ void main() {
     await w.pump(tester, location: _path);
 
     expect(
-      find.text('Chưa bán vé qua app · Khách đang thấy giá tham khảo'),
+      find.text('Chưa bán vé qua app · Dartor đang thấy giá tham khảo'),
       findsOneWidget,
     );
     expect(_primary(tester).label, 'Tạo vé vào cửa');
@@ -158,14 +158,14 @@ void main() {
   ) async {
     final w = _world();
     await w.pump(tester, location: _path);
-    await _tab(tester, 'Thợ tại điểm · 2');
+    await _tab(tester, 'Darter tại điểm · 2');
 
-    expect(find.text('Thêm thợ'), findsOneWidget);
+    expect(find.text('Thêm Darter'), findsOneWidget);
     expect(find.text('Minh Trí'), findsOneWidget);
-    expect(find.text('Miễn vé thợ và khách · tối đa 4 khách'), findsOneWidget);
+    expect(find.text('Miễn vé Darter và Dartor · tối đa 4 Dartor'), findsOneWidget);
     expect(find.text('tới 31/12'), findsOneWidget);
     expect(find.text('Studio Mây'), findsOneWidget);
-    expect(find.text('Miễn vé thợ'), findsOneWidget);
+    expect(find.text('Miễn vé Darter'), findsOneWidget);
     expect(find.text('không hết hạn'), findsOneWidget);
   });
 
@@ -173,10 +173,10 @@ void main() {
     final w = _world();
     w.spots.seedResidents('bd', const []);
     await w.pump(tester, location: _path);
-    await _tab(tester, 'Thợ tại điểm · 0');
+    await _tab(tester, 'Darter tại điểm · 0');
     expect(
       find.text(
-        'Thêm thợ chụp thường xuyên ở đây để khách biết họ được miễn vé',
+        'Thêm Darter chụp thường xuyên ở đây để Dartor biết họ được miễn vé',
       ),
       findsOneWidget,
     );
@@ -187,27 +187,27 @@ void main() {
     (tester) async {
       final w = _world();
       await w.pump(tester, location: _path);
-      await _tab(tester, 'Thợ tại điểm · 2');
+      await _tab(tester, 'Darter tại điểm · 2');
       await tapOrganizer(tester, _key('resident-add'));
 
-      expect(find.text('Thêm thợ tại điểm'), findsOneWidget);
+      expect(find.text('Thêm Darter tại điểm'), findsOneWidget);
       await tester.enterText(_key('resident-search'), 'hồng');
       await settleOrganizer(tester);
       // Only providers taking orders are offered.
       expect(find.text('Hồng Hà'), findsNothing);
       await tapOrganizer(tester, _key('resident-pick-nhung'));
 
-      expect(find.text('Miễn vé cho thợ'), findsOneWidget);
-      expect(find.text('Miễn vé cho khách của thợ'), findsOneWidget);
+      expect(find.text('Miễn vé cho Darter'), findsOneWidget);
+      expect(find.text('Miễn vé cho Dartor của Darter'), findsOneWidget);
       await tapOrganizer(tester, _key('resident-waive-guests'));
       await tester.enterText(_key('resident-max-guests'), '4');
       await tester.pump();
-      expect(find.text('Tối đa 4 khách mỗi buổi'), findsOneWidget);
+      expect(find.text('Tối đa 4 Dartor mỗi buổi'), findsOneWidget);
 
       await tapOrganizer(tester, _key('resident-valid-until'));
       await tapOrganizer(tester, calendarCell(DateTime.utc(2026, 12, 10)));
       await tapOrganizer(tester, find.text('Chọn'));
-      expect(find.textContaining('Thoả thuận giữa bạn và thợ'), findsOneWidget);
+      expect(find.textContaining('Thoả thuận giữa bạn và Darter'), findsOneWidget);
 
       await tapOrganizer(tester, _key('resident-save'));
       expectOnlyCall(w, (
@@ -227,13 +227,13 @@ void main() {
   testWidgets('remove via the red ConfirmSheet', (tester) async {
     final w = _world();
     await w.pump(tester, location: _path);
-    await _tab(tester, 'Thợ tại điểm · 2');
+    await _tab(tester, 'Darter tại điểm · 2');
     await tapOrganizer(tester, _key('resident-tri'));
     await tapOrganizer(tester, _key('resident-remove'));
 
-    expect(find.text('Gỡ Minh Trí khỏi thợ tại điểm?'), findsOneWidget);
-    expectRedButton(tester, 'Gỡ thợ');
-    await tapOrganizer(tester, find.widgetWithText(AppButton, 'Gỡ thợ'));
+    expect(find.text('Gỡ Minh Trí khỏi Darter tại điểm?'), findsOneWidget);
+    expectRedButton(tester, 'Gỡ Darter');
+    await tapOrganizer(tester, find.widgetWithText(AppButton, 'Gỡ Darter'));
     expectOnlyCall(w, (
       'removeResident',
       {'spotId': 'bd', 'providerId': 'tri'},
@@ -302,7 +302,7 @@ void main() {
         brightness: b,
       );
       expect(tester.takeException(), isNull);
-      await _tab(tester, 'Thợ tại điểm · 2');
+      await _tab(tester, 'Darter tại điểm · 2');
       expect(tester.takeException(), isNull);
       await _tab(tester, 'Thông tin');
       expect(tester.takeException(), isNull);
@@ -351,7 +351,7 @@ void main() {
         expect(find.text('Sự kiện ở đây chờ bạn đồng ý'), findsOneWidget);
         expect(find.text('Photo walk cúc hoạ mi'), findsOneWidget);
         expect(
-          find.text('Quốc Bảo · 30 khách · hết hạn sau 2 ngày'),
+          find.text('Quốc Bảo · 30 Dartor · hết hạn sau 2 ngày'),
           findsOneWidget,
         );
         expect(_key('managed-venue-request-ev2'), findsNothing);

@@ -275,7 +275,7 @@ void main() {
     await w.pump(tester);
     await _scan(tester, w, _code);
     expect(
-      find.textContaining('Khách đổi ngày bằng cách huỷ vé'),
+      find.textContaining('Dartor đổi ngày bằng cách huỷ vé'),
       findsOneWidget,
     );
   });
@@ -307,7 +307,7 @@ void main() {
   });
 
   testWidgets(
-    'shooter (S30.07-booking): Đang chụp · {khách}, ticket line, Về buổi chụp',
+    'shooter (S30.07-booking): Đang chụp · {Dartor}, ticket line, Về buổi chụp',
     (tester) async {
       final w = ScanWorld(uid: 'p1');
       w.bookings.seedBooking(
@@ -333,13 +333,13 @@ void main() {
         ),
       );
       await w.pump(tester, location: '/scan?booking=b1');
-      expect(find.text('Quét mã khách'), findsOneWidget);
+      expect(find.text('Quét mã Dartor'), findsOneWidget);
       expect(find.byKey(const Key('scan-today')), findsNothing);
       await _scan(tester, w, _code);
       expect(find.text('Đang chụp · Lan Anh'), findsOneWidget);
       expect(
         find.text(
-          'Khách đã mua vé vào cửa cho bạn qua app. Nhân viên cổng quét cùng mã này.',
+          'Dartor đã mua vé vào cửa cho bạn qua app. Nhân viên cổng quét cùng mã này.',
         ),
         findsOneWidget,
       );

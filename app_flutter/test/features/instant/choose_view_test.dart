@@ -17,7 +17,7 @@ final _more = find.byKey(const Key('choose-more'));
 
 const _summaryTitle = 'Những người bạn đã chọn';
 const _roundEnded = 'Chưa ai nhận. Chọn thêm người nhé.';
-const _emptyTitle = 'Hiện chưa có nhiếp ảnh gia sẵn sàng gần bạn';
+const _emptyTitle = 'Hiện chưa có Darter sẵn sàng gần bạn';
 
 Future<void> _tap(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f);

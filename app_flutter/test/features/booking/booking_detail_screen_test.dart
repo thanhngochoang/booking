@@ -810,7 +810,7 @@ void main() {
       );
       await _settle(tester);
 
-      expect(find.text('Khách muốn chỉnh sửa vòng 1'), findsWidgets);
+      expect(find.text('Dartor muốn chỉnh sửa vòng 1'), findsWidgets);
       expect(find.widgetWithText(AppButton, 'Nộp vòng 2'), findsOneWidget);
     });
 
@@ -825,7 +825,7 @@ void main() {
       );
       await _settle(tester);
 
-      expect(find.text('Đã gửi vòng 1 · chờ khách duyệt'), findsOneWidget);
+      expect(find.text('Đã gửi vòng 1 · chờ Dartor duyệt'), findsOneWidget);
       expect(find.widgetWithText(AppButton, 'Nộp bàn giao'), findsNothing);
     });
 
@@ -861,7 +861,7 @@ void main() {
       await _settle(tester);
 
       expect(
-        find.text('Khách đã đồng ý ảnh; tiền chuyển sau 48 giờ kiểm tra'),
+        find.text('Dartor đã đồng ý ảnh; tiền chuyển sau 48 giờ kiểm tra'),
         findsOneWidget,
       );
     });
@@ -917,10 +917,10 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(find.text('Thợ không đến'));
+      await tester.tap(find.text('Darter không đến'));
       await tester.enterText(
         find.byKey(const Key('dispute-description')),
-        'Đợi 1 tiếng mà thợ không tới.',
+        'Đợi 1 tiếng mà Darter không tới.',
       );
       await tester.pump();
       await tester.ensureVisible(find.byKey(const Key('dispute-submit')));
@@ -1145,8 +1145,8 @@ void main() {
 
         expect(
           find.text(
-            'Khách đã huỷ phần bàn giao vì quá hạn (hạn 17/10). '
-            'Bạn giữ mốc 1, mốc 2 đã hoàn cho khách.',
+            'Dartor đã huỷ phần bàn giao vì quá hạn (hạn 17/10). '
+            'Bạn giữ mốc 1, mốc 2 đã hoàn cho Dartor.',
           ),
           findsOneWidget,
         );

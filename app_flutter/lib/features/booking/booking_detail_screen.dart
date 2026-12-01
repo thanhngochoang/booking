@@ -1069,7 +1069,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
 
   Future<void> _confirmDeclineExtraRound(Booking b, String counterpartName) async {
     final l10n = context.l10n;
-    final name = counterpartName.isNotEmpty ? counterpartName : 'Khách';
+    final name = counterpartName.isNotEmpty ? counterpartName : 'Dartor';
     final confirmed = await showConfirmSheet(
       context,
       title: l10n.detailExtraDeclineTitle,

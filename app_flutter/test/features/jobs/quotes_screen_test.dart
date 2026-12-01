@@ -274,9 +274,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Đang chờ báo giá đầu tiên'), findsOneWidget);
-    expect(find.text('Mời thợ ảnh báo giá'), findsOneWidget);
+    expect(find.text('Mời Darter báo giá'), findsOneWidget);
 
-    await tester.tap(find.text('Mời thợ ảnh báo giá'));
+    await tester.tap(find.text('Mời Darter báo giá'));
     await tester.pumpAndSettle();
 
     // Invite sheet opens

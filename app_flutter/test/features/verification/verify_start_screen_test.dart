@@ -304,7 +304,7 @@ void main() {
       expect(
         find.text(
           'Trong lúc chờ, bạn vẫn sửa portfolio, tạo gói và trò chuyện với '
-          'khách.',
+          'Dartor.',
         ),
         findsOneWidget,
       );
@@ -532,7 +532,7 @@ void main() {
       expect(find.byType(VerifyStepTile), findsNWidgets(4));
       expect(_inTile('fee', 'Phí xác minh 99.000₫'), findsOneWidget);
       expect(
-        _inTile('fee', 'Studio 299.000₫ · trả bằng QR hoặc ví'),
+        _inTile('fee', 'DartHub 299.000₫ · trả bằng QR hoặc ví'),
         findsOneWidget,
       );
       expect(_inTile('fee', 'Chưa làm'), findsOneWidget);
@@ -574,7 +574,7 @@ void main() {
 
       expect(_inTile('fee', 'Phí xác minh 299.000₫'), findsOneWidget);
       expect(
-        _inTile('fee', 'Thợ ảnh cá nhân 99.000₫ · trả bằng QR hoặc ví'),
+        _inTile('fee', 'Darter 99.000₫ · trả bằng QR hoặc ví'),
         findsOneWidget,
       );
     });
