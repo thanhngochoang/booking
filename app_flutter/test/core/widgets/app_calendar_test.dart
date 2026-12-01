@@ -719,7 +719,10 @@ void main() {
         tester.getSemantics(_cell(_d(13))).flagsCollection.isSelected,
         Tristate.isFalse,
       );
-      expect(tester.widget<Text>(_solar(_d(12))).style?.color, Colors.white);
+      expect(
+        tester.widget<Text>(_solar(_d(12))).style?.color,
+        AppColors.ctaForeground,
+      );
       h.dispose();
     });
 

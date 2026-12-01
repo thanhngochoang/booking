@@ -90,6 +90,10 @@ flutter:
   generate: true
   assets:
     - assets/brand/logo.png
+    - assets/brand/backdrop_ball.svg
+    - assets/brand/backdrop_dragonfly.svg
+    - assets/brand/backdrop_wings_bottom.svg
+    - assets/brand/backdrop_waves.svg
     - assets/social/
     - assets/icons/
     # S30 (#223) Decision 17: drafts until the lawyer's text arrives.

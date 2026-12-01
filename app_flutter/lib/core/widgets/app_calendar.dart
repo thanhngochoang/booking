@@ -610,11 +610,13 @@ class _DayCell extends StatelessWidget {
     // Mock: border-radius 10px; AppRadius.lg (12) is the closest token.
     final radius = BorderRadius.circular(AppRadius.lg);
     final fg = selected
-        ? Colors.white
+        ? AppColors.ctaForeground
         : (style?.foreground ?? scheme.onSurface);
     final firstOfMonth = lunar.day == 1;
     final lunarColor = selected
-        ? (firstOfMonth ? Colors.white : Colors.white.withValues(alpha: 0.8))
+        ? (firstOfMonth
+              ? AppColors.ctaForeground
+              : AppColors.ctaForeground.withValues(alpha: 0.8))
         : (firstOfMonth ? scheme.primary : tertiary);
     final bold = today || selected || emphasized;
 
@@ -676,7 +678,7 @@ class _DayCell extends StatelessWidget {
           style: TextStyle(
             fontSize: 8.5,
             height: 1.1,
-            color: selected ? Colors.white : scheme.onSurfaceVariant,
+            color: selected ? AppColors.ctaForeground : scheme.onSurfaceVariant,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
           child: Column(
@@ -712,7 +714,7 @@ class _DayCell extends StatelessWidget {
                   width: 4,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: selected ? Colors.white : scheme.primary,
+                    color: selected ? AppColors.ctaForeground : scheme.primary,
                     shape: BoxShape.circle,
                   ),
                 ),

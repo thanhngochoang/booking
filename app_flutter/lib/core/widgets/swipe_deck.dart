@@ -342,7 +342,7 @@ class _SwipeDeckState<T> extends State<SwipeDeck<T>>
           visual: _bigButton,
           box: _bigButton,
           gradient: true,
-          color: AppColors.foregroundInverse,
+          color: AppColors.ctaForeground,
           onTap: card ? () => _fly(1) : null,
         ),
       ],

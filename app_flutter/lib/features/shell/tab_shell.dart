@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -142,7 +143,9 @@ class MiddleTabDestination extends StatelessWidget {
               height: 36,
               child: CtaSurface(
                 borderRadius: BorderRadius.circular(18),
-                child: Center(child: AppIcon(icon, color: Colors.white)),
+                child: Center(
+                  child: AppIcon(icon, color: AppColors.ctaForeground),
+                ),
               ),
             ),
           ),

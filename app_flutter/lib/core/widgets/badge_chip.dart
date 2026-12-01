@@ -80,7 +80,7 @@ class BadgeChip extends StatelessWidget {
                   badgeIconOf(badge.code),
                   selected: true,
                   size: 10,
-                  color: Colors.white,
+                  color: AppColors.ctaForeground,
                 ),
               ),
             ),

@@ -164,7 +164,9 @@ class AppButton extends StatelessWidget {
                     AppButtonSize.small => 4,
                     AppButtonSize.xsmall => 3,
                   },
-                  color: (onGradient || _kind == _Kind.danger)
+                  color: onGradient
+                      ? AppColors.ctaForeground
+                      : _kind == _Kind.danger
                       ? Colors.white
                       : style?.foregroundColor?.resolve(const {}) ??
                             DefaultTextStyle.of(context).style.color,
@@ -203,8 +205,8 @@ class AppButton extends StatelessWidget {
             FilledButton.styleFrom(
               backgroundColor: Colors.transparent,
               disabledBackgroundColor: Colors.transparent,
-              foregroundColor: Colors.white,
-              disabledForegroundColor: Colors.white,
+              foregroundColor: AppColors.ctaForeground,
+              disabledForegroundColor: AppColors.ctaForeground,
               shadowColor: Colors.transparent,
             ),
           ),

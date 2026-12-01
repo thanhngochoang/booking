@@ -1,4 +1,4 @@
-# Cộng đồng nhiếp ảnh gia — Android
+# DartNow (trước đây: Cộng đồng nhiếp ảnh gia) — Android
 
 Ứng dụng Android (Java) kết nối khách hàng với nhiếp ảnh gia: tìm theo vị trí và khoảng giá, đặt lịch (booking), đăng dự án mở, chat 1‑1, quản lý album và lịch làm việc. Backend hoàn toàn trên Firebase (Auth, Firestore, Realtime Database, Storage).
 
@@ -110,6 +110,21 @@ Project gốc dùng Gradle 4.1, AGP 3.0.1, Support Library 26, Firebase 11.8. Đ
 Phiên bản kế tiếp là app Flutter mới trong `app_flutter/`, thiết kế theo `docs/superpowers/specs/2026-09-30-photography-marketplace-design.md` (marketplace nhiếp ảnh vận hành bởi cộng đồng: khám phá → tin cậy → đặt cọc → chụp → review → chia sẻ). App Java cũ giữ nguyên để tham chiếu và migrate dữ liệu.
 
 Bắt đầu: xem `app_flutter/README.md`. CI (`.github/workflows/flutter.yml`) chạy analyze và test mỗi lần push; backend Firebase (Functions, rules) nằm ở `booking-be` từ #299 và được test ở đó.
+
+## Tên app và danh hiệu cộng đồng
+
+**DartNow** — "bắt, chụp ngay". Slogan: *Đặt nhanh, chụp ngay, trả ảnh cấp tốc.* (chủ dự án, 2026-12-01; chi tiết ở `docs/superpowers/specs/2026-12-01-dartnow-naming.md`).
+
+Bốn danh hiệu dưới đây để dành cho **cộng đồng DartNow** về sau: tên gọi các thành viên đã xác thực. Hiện **chưa hiển thị ở đâu trong app**; giao diện vẫn dùng tên tiếng Việt dễ đọc ("khách", "thợ ảnh", "nhiếp ảnh gia", "studio").
+
+| Danh hiệu | Thành viên | Tương ứng trong app |
+|---|---|---|
+| **Dartor** | Khách đi chụp ảnh | role `customer` |
+| **Darter** | Thợ chụp ảnh | `providerType = photographer` |
+| **DartKing** | Nhiếp ảnh gia chuyên nghiệp (hạng đã duyệt giải thưởng, trước gọi là NAG) | `providerType = artist` |
+| **DartHub** | Studio chụp ảnh | `providerType = studio` |
+
+Khi làm tính năng cộng đồng: chốt điều kiện "đã xác thực" của từng danh hiệu và chỗ hiển thị, làm mock trước; không đổi mã, khoá chuỗi hay dữ liệu.
 
 ## Tài liệu
 

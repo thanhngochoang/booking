@@ -201,7 +201,7 @@ class _ChatComposerState extends State<ChatComposer> {
                         child: AppIcon(
                           AppIcons.forward,
                           size: 20,
-                          color: Colors.white,
+                          color: AppColors.ctaForeground,
                         ),
                       ),
                     ),

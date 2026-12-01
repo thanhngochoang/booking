@@ -27,7 +27,7 @@ class _RoleScreenState extends ConsumerState<RoleScreen> {
     });
     return ScreenCode(
       ScreenCodes.role,
-      child: AuroraBackground(
+      child: BrandBackdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(

@@ -152,7 +152,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ScreenCodes.register,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: overlayStyleFor(theme),
-        child: AuroraBackground(
+        child: BrandBackdrop(
           child: Scaffold(
             backgroundColor: Colors.transparent,
             body: SafeArea(

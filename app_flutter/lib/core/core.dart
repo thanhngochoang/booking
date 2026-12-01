@@ -37,6 +37,7 @@ export 'package:photobooking/core/widgets/app_option_tile.dart';
 export 'package:photobooking/core/widgets/app_skeleton.dart';
 export 'package:photobooking/core/widgets/async_view.dart';
 export 'package:photobooking/core/widgets/aurora_background.dart';
+export 'package:photobooking/core/widgets/brand_backdrop.dart';
 export 'package:photobooking/core/widgets/aurora_hero.dart';
 export 'package:photobooking/core/widgets/capacity_bar.dart';
 export 'package:photobooking/core/widgets/completeness_meter.dart';
