@@ -1,6 +1,6 @@
-# Điểm đứng chụp trên bản đồ, tool thu thập và MCP chung
+# Điểm đứng chụp trên bản đồ, thu thập trong app và MCP chung
 
-Ngày: 2026-12-01 · Trạng thái: chủ dự án duyệt hướng qua POC (2026-12-01), chờ duyệt tài liệu · POC: `Booking-app/poc/viewpoint-map/index.html` (ngoài repo) · Dựa trên:
+Ngày: 2026-12-01 · Trạng thái: chủ dự án duyệt hướng qua POC (2026-12-01); sửa cùng ngày: thu thập là công cụ nội bộ trong app, vai trò `creator`, chỉ `admin` duyệt; chờ duyệt tài liệu · Mock: `docs/design/ui-mock.html` S29.02-viewpoints, S29.07–S29.11 · POC: `Booking-app/poc/viewpoint-map/index.html` (ngoài repo) · Dựa trên:
 - `2026-10-08-trending-spots-design.md` (S29);
 - `2026-10-12-spot-organizer-entry-tickets-design.md` (S30, chủ quản lý điểm);
 - `2026-11-20-phase2-backend-api-design.md` (API Node.js + PostgreSQL, mục 6);
@@ -15,8 +15,9 @@ Khách chọn một điểm chụp (S29) nhưng không biết **đứng ở đâ
 - **Trung tâm thương mại:** chỗ đứng gắn với **tầng**.
 
 Chủ dự án (2026-12-01):
-- Nhân sự của team đi thực địa, chụp ảnh và mô tả chỗ đứng bằng **một tool riêng**.
-- Tool đó và hệ thống chính phải dùng **cùng một nguồn**: một hợp đồng API và một MCP đồng nhất.
+- Nhân sự của team đi thực địa, chụp ảnh và mô tả chỗ đứng.
+- Sửa cùng ngày: phần thu thập là **tính năng nội bộ ngay trong app**, chỉ cho tài khoản vai trò `creator` hoặc `admin`; chỉ `admin` duyệt. Không làm web tool riêng.
+- Phần thu thập, hệ thống chính và agent AI phải dùng **cùng một nguồn**: một hợp đồng API và một MCP đồng nhất.
 - Hiển thị phải là **bản đồ thật**. Cách hiển thị đã duyệt qua POC: địa hình 3D, ghim ghi độ cao, vùng khu, chọn tầng, mặt cắt độ cao.
 
 ## 2. Mục tiêu, không làm, phản mục tiêu
@@ -26,19 +27,20 @@ Chủ dự án (2026-12-01):
    - toạ độ, ảnh minh hoạ, mô tả, giờ đẹp;
    - **độ cao** (tra từ dữ liệu độ cao DEM), **khu** hoặc **tầng**.
 2. Nhân sự thu thập tại chỗ bằng điện thoại, **kể cả khi mất sóng** (trên núi): bản ghi được lưu trên máy và gửi khi có mạng.
-3. Bản thu thập là **bản nháp**. Staff duyệt xong mới hiện cho khách.
+3. Bản thu thập là **bản nháp**. `admin` duyệt xong mới hiện cho khách.
 4. **Một nguồn:** OpenAPI của booking-be là hợp đồng duy nhất. MCP server gọi đúng các operation đó, không có logic riêng. Một test bắt buộc hai bên luôn khớp nhau.
-5. Khách xem điểm đứng trên bản đồ thật ở trang điểm chụp (S29.02) và màn bản đồ mới (đề xuất S29.07).
+5. Khách xem điểm đứng trên bản đồ thật ở trang điểm chụp (S29.02) và các màn mới S29.07, S29.08.
 
 **Không làm**
-- Không đóng góp ngược hay nhập hàng loạt từ OpenStreetMap. OSM chỉ là lớp gợi ý trong tool (§8).
+- Không đóng góp ngược hay nhập hàng loạt từ OpenStreetMap. OSM chỉ là lớp gợi ý khi thu thập (§8).
 - Không làm sơ đồ trong nhà chi tiết (indoor map) cho trung tâm thương mại: chỉ có tầng, tên và thứ tự tầng.
 - Không đo độ cao bằng GPS hay áp kế của điện thoại để lưu (sai số lớn). Thiết bị chỉ cung cấp toạ độ và hướng camera.
 - Không cho khách hay thợ đóng góp ở bản này. Chủ quản lý điểm (S30) đóng góp là việc của sau này (§12).
 
 **Phản mục tiêu (dù chạy được vẫn coi là hỏng)**
 - MCP server có luật hay truy vấn riêng, khác với API.
-- Tool thu thập ghi thẳng vào database, hoặc gọi một API không nằm trong OpenAPI.
+- Phần thu thập ghi thẳng vào database, hoặc gọi một API không nằm trong OpenAPI.
+- Khách thường thấy công cụ thu thập, hoặc app gọi API staff cho tài khoản không có vai trò.
 - Ảnh gốc (có GPS trong EXIF) rời khỏi kho trong nước (spec Cloudflare + R2).
 - Khách thấy điểm chưa duyệt.
 
@@ -54,8 +56,8 @@ Chủ dự án (2026-12-01):
 
 | | Cách | Chọn |
 |---|---|---|
-| 1 | **Web app chạy trên điện thoại (PWA) trong booking-be `apps/collector`**, cùng chỗ với dashboard: MapLibre như POC, camera, GPS, la bàn, hàng đợi offline (IndexedDB) | **Có**: một lần build, không qua cửa hàng ứng dụng, dùng lại đăng nhập Firebase và cổng staff |
-| 2 | Thêm chế độ "thu thập" vào app Flutter | Không: app khách thêm quyền camera nền và giao diện staff; phát hành chậm theo cửa hàng ứng dụng |
+| 1 | Web app chạy trên điện thoại (PWA) trong booking-be `apps/collector` | Không (chủ dự án, 2026-12-01): thêm một app phải build, deploy và đăng nhập riêng |
+| 2 | **Chế độ nội bộ trong app Flutter**, chỉ hiện cho vai trò `creator` và `admin` (mock S29.07-internal → S29.11) | **Có** (chủ dự án, 2026-12-01): cùng bản đồ khách thấy, cùng đăng nhập; app đã có camera, vị trí và `maplibre_gl`. Đổi lại: thay đổi đi theo bản phát hành app |
 | 3 | App native riêng | Không: tốn công nhất cho vài người dùng nội bộ |
 
 ## 4. Dữ liệu (PostgreSQL, booking-be)
@@ -82,8 +84,8 @@ Bảng mới. Quy ước theo `data-model/README.md`: id ULID, thời điểm UT
 | `needs_ticket` | boolean | mặc định false |
 | `access_note` | text null | ≤ 200 ký tự ("đi bộ 15 phút từ ga cáp treo") |
 | `status` | text | `draft` → `submitted` → `approved` \| `rejected`; `approved` → `archived` |
-| `source` | text | `field_tool` \| `staff_web` \| `mcp` |
-| `client_id` | text null | khoá chống trùng từ tool (UNIQUE cùng `created_by`) |
+| `source` | text | `app` (thu thập trong app) \| `staff_web` \| `mcp` |
+| `client_id` | text null | khoá chống trùng từ app (UNIQUE cùng `created_by`) |
 | `created_by`, `reviewed_by` | text | uid |
 | `reviewed_at` | timestamptz null | |
 | `reject_reason` | text null | ≤ 300 ký tự |
@@ -115,13 +117,13 @@ Chỉ mục: `(spot_id, status)`, GIST(`geog`), UNIQUE(`created_by`, `client_id`
   - sửa bản `submitted` thì đưa về `draft`.
 - `profileStats(samples)`: độ dài, tổng leo lên, tổng xuống, thấp nhất, cao nhất.
 - `decodeTerrarium(r, g, b)` = `r * 256 + g + b / 256 − 32768`. Đây là cùng công thức POC dùng.
-- Vai trò staff mới **`field`** (thu thập).
+- Vai trò staff mới **`creator`** (thu thập).
 
   | Vai trò | Quyền |
   |---|---|
-  | `field` | `viewpoint.draft`, `viewpoint.submit`, `spot.read_layout` |
-  | `sales` | các quyền trên, cộng `viewpoint.review`, `spot.layout_write` |
-  | `admin` | tất cả |
+  | `creator` | `viewpoint.draft`, `viewpoint.submit`, `spot.read_layout` |
+  | `admin` | các quyền trên, cộng `viewpoint.review`, `spot.layout_write` (chỉ `admin` duyệt và sửa bố cục) |
+  | `finance`, `support`, `sales` | không có quyền nào ở đây |
 
   Dòng nào cũng có nhật ký kiểm toán (`audit_log`) như các hành động staff khác.
 
@@ -142,16 +144,17 @@ Chỉ mục: `(spot_id, status)`, GIST(`geog`), UNIQUE(`created_by`, `client_id`
 
 | Operation | Ai | Ghi chú |
 |---|---|---|
-| `GET /v1/staff/spots/search?q=&near=lat,lng` | `field`+ | tối đa 20, gần nhất trước |
-| `GET /v1/staff/spots/{spotId}/layout` | `field`+ | khu, tầng, đường cùng mặt cắt |
-| `PUT /v1/staff/spots/{spotId}/layout` | `sales`, `admin` | thay toàn bộ khu, tầng, đường; tính lại mặt cắt |
-| `GET /v1/staff/spots/{spotId}/viewpoints?status=` | `field`+ | `field` chỉ thấy bản của mình và bản đã duyệt |
-| `POST /v1/staff/spots/{spotId}/viewpoints` | `field`+ | tạo `draft`; `Idempotency-Key` = `client_id` |
-| `PATCH /v1/staff/viewpoints/{id}` | người tạo (khi `draft`), người duyệt | `version` bắt buộc |
-| `POST /v1/staff/viewpoints/{id}:submit` | người tạo | |
-| `POST /v1/staff/viewpoints/{id}:review` | `sales`, `admin` | `{decision: approve\|reject, reason?}` |
-| `POST /v1/staff/viewpoints/{id}:archive` | `sales`, `admin` | |
-| `GET /v1/staff/elevation?points=lat,lng;…` | `field`+ | tối đa 100 điểm; để tool xem trước, không lưu |
+| `GET /v1/staff/spots/search?q=&near=lat,lng` | `creator`, `admin` | tối đa 20, gần nhất trước |
+| `GET /v1/staff/spots/{spotId}/layout` | `creator`, `admin` | khu, tầng, đường cùng mặt cắt |
+| `PUT /v1/staff/spots/{spotId}/layout` | `admin` | thay toàn bộ khu, tầng, đường; tính lại mặt cắt |
+| `GET /v1/staff/spots/{spotId}/viewpoints?status=` | `creator`, `admin` | `creator` chỉ thấy bản của mình và bản đã duyệt |
+| `GET /v1/staff/viewpoints?status=&mine=&after=` | `creator`, `admin` | mọi điểm chụp, cho S29.10 "Của tôi" và "Chờ duyệt" (be#77 R21) |
+| `POST /v1/staff/spots/{spotId}/viewpoints` | `creator`, `admin` | tạo `draft`; `Idempotency-Key` = `client_id` |
+| `PATCH /v1/staff/viewpoints/{id}` | người tạo (khi `draft`, `submitted` hoặc `rejected`; về `draft`), `admin` | `version` bắt buộc |
+| `POST /v1/staff/viewpoints/{id}/submit` | người tạo | |
+| `POST /v1/staff/viewpoints/{id}/review` | `admin` | `{decision: approve\|reject, reason?}` |
+| `POST /v1/staff/viewpoints/{id}/archive` | `admin` | |
+| `GET /v1/staff/elevation?points=lat,lng;…` | `creator`, `admin` | tối đa 100 điểm; để app xem trước, không lưu |
 
 Ảnh đi qua API tệp có sẵn (`POST /v1/files`, purpose `viewpointPhoto`, presigned POST vào kho trong nước, rồi `complete`).
 
@@ -182,8 +185,8 @@ Chỉ mục: `(spot_id, status)`, GIST(`geog`), UNIQUE(`created_by`, `client_id`
   | `viewpoints_list` | `GET /v1/staff/spots/{spotId}/viewpoints` |
   | `viewpoint_create_draft` | `POST /v1/staff/spots/{spotId}/viewpoints` |
   | `viewpoint_update` | `PATCH /v1/staff/viewpoints/{id}` |
-  | `viewpoint_submit` | `POST /v1/staff/viewpoints/{id}:submit` |
-  | `viewpoint_review` | `POST /v1/staff/viewpoints/{id}:review` |
+  | `viewpoint_submit` | `POST /v1/staff/viewpoints/{id}/submit` |
+  | `viewpoint_review` | `POST /v1/staff/viewpoints/{id}/review` |
   | `elevation_at` | `GET /v1/staff/elevation` |
   | `file_upload_create` | `POST /v1/files` (trả URL tải lên; agent tự tải ảnh lên rồi gọi `file_upload_complete`) |
   | `file_upload_complete` | `POST /v1/files/{id}/complete` |
@@ -196,41 +199,36 @@ Chỉ mục: `(spot_id, status)`, GIST(`geog`), UNIQUE(`created_by`, `client_id`
 
 ## 8. OpenStreetMap và giấy phép
 
-- Tool hiển thị các điểm OSM (lớp `poi` của OpenFreeMap) **chỉ làm gợi ý**: "Ở đây có Chùa Linh Ứng".
+- Chế độ thu thập hiển thị các điểm OSM (lớp `poi` của OpenFreeMap) **chỉ làm gợi ý**: "Ở đây có Chùa Linh Ứng".
 - Nhân sự đứng tại chỗ và tự lấy toạ độ của mình. Bản ghi không chép toạ độ từ OSM, nên là dữ liệu gốc của team, không phải cơ sở dữ liệu phái sinh theo ODbL.
 - Nút "Dùng vị trí OSM" **không có**. Toạ độ chỉ đến từ GPS của máy hoặc staff kéo ghim trên bản đồ.
 - Mọi bản đồ ghi "© OpenStreetMap contributors" (nền OpenFreeMap) và nguồn độ cao (§5).
 - Phần này là cách hiểu giấy phép ODbL, chưa phải ý kiến luật sư.
 
-## 9. Tool thu thập (`apps/collector`, PWA)
+## 9. Thu thập trong app (công cụ nội bộ)
 
-- **Đăng nhập:** Firebase Auth, tài khoản có vai trò staff `field` trở lên. Không có vai trò thì màn hình báo "Tài khoản chưa được cấp quyền thu thập".
-- **Luồng:**
-  1. Chọn điểm chụp: gần vị trí hiện tại trước, hoặc tìm theo tên.
-  2. Xem bản đồ của điểm, giống POC: địa hình 3D, khu, tầng, các điểm đã duyệt, lớp gợi ý OSM.
-  3. Bấm "Thêm chỗ đứng ở đây". Vị trí lấy từ GPS, chờ độ chính xác ≤ 15 m (hiện vòng sai số), hoặc kéo ghim. Hướng camera lấy từ la bàn nếu máy cho phép.
-  4. Chụp 1–6 ảnh bằng camera.
-  5. Nhập tên, mô tả, giờ đẹp, tháng đẹp, cần vé hay không, lối đi; chọn khu hoặc tầng.
-  6. Lưu → bản ghi vào **hàng đợi trên máy** (IndexedDB) kèm `client_id`.
-  7. Có mạng thì hàng đợi lần lượt: tải ảnh, tạo bản nháp, rồi nộp (submit).
-- **Mất mạng:** bản đồ nền và ô độ cao của điểm đã mở được giữ trong cache (service worker, giới hạn 200 MB). Hàng đợi hiện "3 bản chưa gửi". Gửi lại an toàn nhờ `client_id`.
-- **Xem lại:** tab "Của tôi": nháp, đã nộp, bị từ chối (kèm lý do, sửa và nộp lại được).
-- **Người duyệt** (`sales`, `admin`): tab "Chờ duyệt" trong cùng app, xem ảnh lớn và vị trí trên bản đồ, rồi duyệt hoặc từ chối kèm lý do. Dashboard staff (S23) có thể dùng lại cùng API sau.
-- **Quyền riêng tư:** ảnh có thể có người lạ. Tool nhắc "Tránh chụp rõ mặt người khác", và staff được làm mờ hoặc từ chối khi duyệt. Ảnh gốc không bao giờ được công khai (§6.3).
+Mock: S29.07-internal, S29.09, S29.09-more, S29.10, S29.11, S29.11-reject.
+
+- **Ai thấy:** tài khoản có vai trò staff `creator` hoặc `admin` (`GET /v1/staff/me` khi mở app, cache theo phiên). Khách thường không thấy gì và app không gọi API staff cho họ. Cổng staff đòi TOTP: khi API trả `mfa_required`, app hỏi mã 6 số (đăng ký TOTP vẫn làm ở dashboard).
+- **Lối vào:** nút "Thêm chỗ đứng" trên bản đồ S29.07 ở chế độ nội bộ, "+ Thêm" ở khối chỗ đứng của S29.02, và Hồ sơ → "Công cụ nội bộ · Chỗ đứng chụp" (S29.10).
+- **Luồng (S29.09):**
+  1. Ở trong một điểm chụp, hoặc chọn điểm gần vị trí hiện tại.
+  2. Vị trí lấy từ GPS, hiện vòng sai số; độ chính xác ≤ 15 m là đạt, kém hơn vẫn lưu được kèm cảnh báo. Kéo bản đồ để dời ghim (khi đó `accuracy_m` trống). Hướng chụp lấy từ la bàn.
+  3. App gợi ý khu theo vùng gần nhất, hoặc ô chọn tầng; xem trước độ cao (server mới là bên tra và lưu); cảnh báo khi cách chỗ đứng đã duyệt ≤ 30 m.
+  4. Chụp hoặc chọn 1–6 ảnh, đổi sang JPEG ≤ 12 MB trên máy.
+  5. Nhập tên, mô tả, giờ đẹp, tháng đẹp, cần vé, lối đi; "Lưu nháp" hoặc "Gửi duyệt".
+- **Mất mạng:** bản ghi vào hàng đợi trên máy kèm `client_id`; có mạng thì lần lượt tải ảnh → tạo → gửi, lùi dần khi lỗi, chạy khi app mở. Ô bản đồ của điểm đã mở được giữ để dùng ngoại tuyến (giới hạn 200 MB).
+- **Xem lại (S29.10):** "Của tôi" ở mọi điểm, trạng thái Chờ mạng / Nháp / Chờ duyệt / Bị từ chối (kèm lý do, sửa và gửi lại) / Đã duyệt / Đã gỡ.
+- **Duyệt (S29.11, chỉ `admin`):** tab "Chờ duyệt", cũ nhất trước; ảnh, người gửi, bản đồ nhỏ có sai số GPS, chip kiểm tra; "Duyệt", "Từ chối" (lý do 5–300 ký tự, sheet nút đỏ), "Sửa trước khi duyệt". Người gửi nhận thông báo kết quả.
+- **Quyền riêng tư:** màn nhắc "Tránh chụp rõ mặt người khác"; `admin` từ chối ảnh lộ mặt người lạ (làm mờ để sau). Ảnh gốc không bao giờ được công khai (§6.3).
 
 ## 10. Hiển thị cho khách (app Flutter)
 
-Theo POC đã duyệt:
-- **S29.02** thêm khối "Chỗ đứng chụp": bản đồ nhỏ và danh sách.
-- **Màn mới đề xuất S29.07 "Bản đồ điểm chụp"**, có:
-  - địa hình 3D và đổ bóng;
-  - ghim ghi độ cao, hoặc ghi tầng;
-  - vùng khu và chip lọc theo khu;
-  - chip chọn tầng, kèm ô nổi đặt đúng chiều cao tầng;
-  - mặt cắt độ cao của đường đi.
-- Engine bản đồ là `maplibre_gl` sau port `MapEngine` (như S13). Ô nền và ô độ cao lấy theo cấu hình.
-
-Mock và plan phía app là issue riêng ở repo booking, chờ issue backend xong.
+Mock: S29.02-viewpoints, S29.07, S29.07-floors, S29.08, S29.08-route.
+- **S29.02** thêm khối "Chỗ đứng chụp đẹp": bản đồ thật nhỏ và thẻ cuộn ngang; điểm chưa có chỗ đứng đã duyệt thì giữ như cũ.
+- **S29.07 "Bản đồ chỗ đứng"**: bản đồ thật, đổ bóng và nghiêng 3D; ghim ghi độ cao (ngoài trời) hoặc tầng (trong nhà), gom cụm khi gần nhau; vùng khu và chip lọc theo khu; cột chọn tầng với ô nổi đúng chiều cao tầng; sheet danh sách sắp theo độ cao, khoảng cách hoặc giờ đẹp.
+- **S29.08 "Chỗ đứng"** (sheet): ảnh, độ cao hoặc tầng, hướng chụp, giờ và tháng đẹp, cần vé, lối đi; "Đường đi" mở mặt cắt độ cao của đường đi bộ (S29.08-route); nút chính "Tìm thợ chụp ở đây".
+- Engine bản đồ là `maplibre_gl` sau port `MapEngine` (như S13). Ô nền và ô độ cao lấy theo cấu hình. Luôn ghi nguồn bản đồ.
 
 ## 11. Chi phí
 
@@ -250,7 +248,7 @@ Mock và plan phía app là issue riêng ở repo booking, chờ issue backend x
 
 | Câu hỏi | Mặc định |
 |---|---|
-| Ai duyệt? | `sales` và `admin` |
+| Ai duyệt? | Chỉ `admin` (chủ dự án, 2026-12-01) |
 | Bán kính cho phép quanh điểm chụp | bán kính của điểm + 300 m |
 | Số ảnh mỗi điểm đứng | 1–6 |
 | Độ chính xác GPS tối thiểu khi thu | ≤ 15 m (cho phép lưu nếu kém hơn, kèm cảnh báo, và staff thấy `accuracy_m`) |
@@ -261,5 +259,5 @@ Mock và plan phía app là issue riêng ở repo booking, chờ issue backend x
 | Issue | Repo | Nội dung | Chờ |
 |---|---|---|---|
 | [be#77](https://github.com/thanhngochoang/booking-be/issues/77) | booking-be | Dữ liệu, luật domain, API staff và công khai, độ cao, ảnh `viewpointPhoto`, MCP | be#52 |
-| [be#78](https://github.com/thanhngochoang/booking-be/issues/78) | booking-be | Tool thu thập `apps/collector` (PWA) | be#77 |
-| [#362](https://github.com/thanhngochoang/booking/issues/362) | booking | App: khối ở S29.02 và màn S29.07, mock trước | be#77 |
+| [#362](https://github.com/thanhngochoang/booking/issues/362) | booking | App: phần khách (S29.02-viewpoints, S29.07, S29.08) và công cụ nội bộ (S29.07-internal, S29.09–S29.11) | be#77 |
+| ~~[be#78](https://github.com/thanhngochoang/booking-be/issues/78)~~ | booking-be | ~~Tool thu thập `apps/collector` (PWA)~~: bỏ, gộp vào #362 (chủ dự án, 2026-12-01) | |

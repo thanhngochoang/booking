@@ -117,3 +117,15 @@ Dữ liệu dùng chung: `spotRankingProvider(areaCode)` (một tài liệu `spo
 - **Chuỗi**: `s2906_title` "Chọn suất", `s2906_left` "{day} · còn {n} / {total} suất", `s2906_full` "Đã kín", `s2906_note` (dòng trên), `s2906_continue` "Tiếp tục · {price}", `s2906_taken` "Suất này vừa có người đặt. Chọn suất khác.".
 - **Phân tích**: `spot_slot_pick{offerId, day}`.
 - **Chấp nhận**: suất kín không chọn được và có chữ (không chỉ dựa vào độ mờ); trình đọc màn hình đọc "08:40 đến 09:10, còn trống".
+
+## Chỗ đứng chụp (S29.07–S29.11, #362)
+
+Spec: [`2026-12-01-viewpoints-field-collector-design.md`](../2026-12-01-viewpoints-field-collector-design.md) §9–§10. Bố cục, chữ và trạng thái của từng màn nằm ở chú thích mock (`docs/design/ui-mock.html`, khu S29); chuỗi, phân tích và tiêu chí chấp nhận chi tiết do plan của #362 viết.
+
+- **S29.02-viewpoints** · khối "Chỗ đứng chụp đẹp" trên S29.02: bản đồ thật nhỏ + thẻ cuộn ngang; chỉ chỗ đứng đã duyệt (`GET /v1/spots/{spotId}/viewpoints`). Không có chỗ đứng: giữ bản đồ tĩnh cũ.
+- **S29.07** · Bản đồ chỗ đứng (`/spots/:spotId/map`): `maplibre_gl` sau port `MapEngine`; khu và chip lọc khu, ghim ghi độ cao hoặc tầng (S29.07-floors), gom cụm, sheet danh sách. Biến thể **S29.07-internal** cho vai trò `creator`/`admin`: ghim nháp, dải hàng đợi, nút "Thêm chỗ đứng".
+- **S29.08** · Chỗ đứng (sheet): ảnh, độ cao/tầng, hướng chụp, giờ và tháng đẹp, vé, lối đi; "Tìm thợ chụp ở đây". **S29.08-route**: đường đi bộ với mặt cắt độ cao (60 mẫu server đã tính).
+- **S29.09** · Thêm / sửa chỗ đứng (nội bộ, `creator`/`admin`): GPS ≤ 15 m (kém hơn thì cảnh báo), la bàn, 1–6 ảnh JPEG ≤ 12 MB, hàng đợi ngoại tuyến với `clientId`; S29.09-more là phần mô tả và gửi.
+- **S29.10** · Chỗ đứng của tôi (nội bộ): trạng thái và hàng đợi; tab "Chờ duyệt" chỉ `admin`.
+- **S29.11** · Duyệt chỗ đứng (chỉ `admin`): duyệt, từ chối kèm lý do 5–300 ký tự (S29.11-reject), sửa trước khi duyệt.
+
