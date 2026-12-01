@@ -25,8 +25,7 @@ Chủ dự án (2026-12-01): bốn danh từ dưới đây là **danh hiệu** c
 
 ## 3. Luật dùng
 
-- Danh hiệu chỉ hiện ở chỗ thể hiện danh hiệu của một tài khoản: nhãn cạnh tên, huy hiệu hồ sơ, thẻ hồ sơ trong danh sách. Chưa xác thực thì không có danh hiệu.
-- Câu chữ, tiêu đề màn, nút và thông báo giữ tên tiếng Việt ("Đặt thợ", "Khách đã thanh toán", "Thành viên studio").
-- Danh hiệu là danh từ riêng: viết đúng hoa thường như bảng, không dịch, không chia số nhiều.
-- Điều kiện "đã xác thực" của từng danh hiệu (khách cần xác thực gì để là Dartor; thợ là Darter khi xác minh danh tính xong hay khi đủ điều kiện nhận đơn) và vị trí hiện huy hiệu sẽ chốt trong một thay đổi riêng, kèm mock.
+- **Chưa hiển thị ở đâu trong app** (chủ dự án, 2026-12-01). Danh hiệu được ghi vào `README.md` để dành cho tính năng cộng đồng sau này.
+- Mọi chữ trong giao diện giữ tên tiếng Việt dễ đọc, dễ hiểu ("khách", "thợ ảnh", "nhiếp ảnh gia", "studio").
+- Khi làm tính năng cộng đồng: chốt điều kiện "đã xác thực" của từng danh hiệu và chỗ hiển thị, có mock trước. Danh hiệu là danh từ riêng, viết đúng như bảng, không dịch.
 - Không đổi mã, khoá chuỗi, route hay dữ liệu. Văn bản quy định đã ký (`verifyRule1`–`verifyRule4`) giữ nguyên.
