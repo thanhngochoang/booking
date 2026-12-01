@@ -35,8 +35,8 @@ void main() {
     expect(find.byType(VerifiedMark), findsOneWidget);
     expect(find.byType(ProviderMark), findsOneWidget);
     expect(find.byType(ProviderTag), findsOneWidget);
-    expect(find.text('DartKing'), findsNothing);
-    expect(find.text('DartHub'), findsNothing);
+    expect(find.text('Nhiếp ảnh gia'), findsNothing);
+    expect(find.text('Studio'), findsNothing);
   });
 
   testWidgets('individual not verified shows no mark', (tester) async {
@@ -55,14 +55,14 @@ void main() {
     await tester.pumpWidget(_row(ProviderType.artist, awards: 7));
     final mark = tester.widget<ProviderMark>(find.byType(ProviderMark));
     expect(mark.kind, ProviderMarkKind.artist);
-    expect(find.text('DartKing · 7 giải'), findsOneWidget);
+    expect(find.text('Nhiếp ảnh gia · 7 giải'), findsOneWidget);
   });
 
   testWidgets('artist with no award count shows the tag without a count', (
     tester,
   ) async {
     await tester.pumpWidget(_row(ProviderType.artist));
-    expect(find.text('DartKing'), findsOneWidget);
+    expect(find.text('Nhiếp ảnh gia'), findsOneWidget);
     expect(find.textContaining('giải'), findsNothing);
   });
 
@@ -79,7 +79,7 @@ void main() {
       final mark = tester.widget<ProviderMark>(find.byType(ProviderMark));
       expect(mark.kind, ProviderMarkKind.studio);
       expect(find.byType(VerifiedMark), findsNothing);
-      expect(find.text('DartHub · Hoàn Kiếm'), findsOneWidget);
+      expect(find.text('Studio · Hoàn Kiếm'), findsOneWidget);
     },
   );
 
@@ -90,7 +90,7 @@ void main() {
       final mark = tester.widget<ProviderMark>(find.byType(ProviderMark));
       expect(mark.kind, ProviderMarkKind.verified);
       expect(find.byType(VerifiedMark), findsOneWidget);
-      expect(find.text('DartHub · Quận 3'), findsOneWidget);
+      expect(find.text('Studio · Quận 3'), findsOneWidget);
     },
   );
 
@@ -110,7 +110,7 @@ void main() {
       _row(ProviderType.studio, verified: false, district: 'Quận 3'),
     );
     expect(find.byType(ProviderMark), findsNothing);
-    expect(find.text('DartHub · Quận 3'), findsOneWidget);
+    expect(find.text('Studio · Quận 3'), findsOneWidget);
   });
 
   test('providerMarkOf follows decision 5 and #135 Decision 17', () {
@@ -143,8 +143,8 @@ void main() {
       ),
     );
     expect(find.bySemanticsLabel('Đã xác minh'), findsOneWidget);
-    expect(find.bySemanticsLabel('DartKing đã duyệt'), findsOneWidget);
-    expect(find.bySemanticsLabel('DartHub đã xác minh'), findsOneWidget);
+    expect(find.bySemanticsLabel('Nhiếp ảnh gia đã duyệt'), findsOneWidget);
+    expect(find.bySemanticsLabel('Studio đã xác minh'), findsOneWidget);
     handle.dispose();
   });
 

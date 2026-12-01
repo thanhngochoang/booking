@@ -149,7 +149,7 @@ void main() {
       'ngày"', (tester) async {
     await _open(tester);
     expect(_code(ScreenCodes.studioRecruit), findsOneWidget);
-    expect(find.text('Tin tuyển của DartHub'), findsOneWidget);
+    expect(find.text('Tin tuyển của studio'), findsOneWidget);
     expect(
       find.text('2/3 tin mở · còn 3 lượt đăng/đóng hôm nay'),
       findsOneWidget,
@@ -161,7 +161,7 @@ void main() {
       _inKey('recruit-post-p1', find.text('Cộng tác theo việc')),
       findsOneWidget,
     );
-    expect(_inKey('recruit-post-p2', find.text('Vào DartHub')), findsOneWidget);
+    expect(_inKey('recruit-post-p2', find.text('Vào studio')), findsOneWidget);
     expect(
       _inKey('recruit-post-p1', find.text('12 ứng viên · còn 26 ngày')),
       findsOneWidget,
@@ -286,13 +286,13 @@ void main() {
   for (final (code, text) in [
     (
       RecruitErrorCode.membershipConflict,
-      'Thảo Vy đang ở DartHub khác hoặc đang cộng tác với DartHub của bạn.',
+      'Thảo Vy đang ở studio khác hoặc đang cộng tác với studio bạn.',
     ),
     (
       RecruitErrorCode.cooldown,
-      'Thảo Vy mới rời DartHub, chưa vào được DartHub mới.',
+      'Thảo Vy mới rời studio, chưa vào được studio mới.',
     ),
-    (RecruitErrorCode.studioFull, 'DartHub đã đủ thành viên.'),
+    (RecruitErrorCode.studioFull, 'Studio đã đủ thành viên.'),
     (RecruitErrorCode.collabFull, 'Đã đủ số cộng tác viên.'),
     (RecruitErrorCode.notAcceptingOrders, 'Thảo Vy hiện chưa nhận đơn được.'),
   ]) {
@@ -418,7 +418,7 @@ void main() {
     expect(_enabled(tester, _key('recruit-new-post')), isFalse);
   });
 
-  testWidgets('unverified DartHub: primary "Xác minh để đăng tin" → '
+  testWidgets('unverified studio: primary "Xác minh để đăng tin" → '
       '/verify/start', (tester) async {
     final w = await _open(
       tester,
@@ -473,7 +473,7 @@ void main() {
   testWidgets('no posts yet: the empty line', (tester) async {
     await _open(tester, posts: const [], counters: const RecruitCounters());
     expect(
-      find.text('Chưa có tin tuyển. Đăng tin để Darter khu vực của bạn thấy.'),
+      find.text('Chưa có tin tuyển. Đăng tin để thợ ảnh khu vực của bạn thấy.'),
       findsOneWidget,
     );
     expect(_enabled(tester, _key('recruit-new-post')), isTrue);

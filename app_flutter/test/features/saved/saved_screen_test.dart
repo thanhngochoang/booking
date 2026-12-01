@@ -84,7 +84,7 @@ void main() {
     await tester.pumpWidget(w.app('/me/saved?tab=photographers'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Chưa lưu Darter nào'), findsOneWidget);
+    expect(find.text('Chưa lưu nhiếp ảnh gia nào'), findsOneWidget);
   });
 
   testWidgets(
@@ -161,7 +161,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Bài · 1'), findsOneWidget);
-    expect(find.text('Darter · 1'), findsOneWidget);
+    expect(find.text('Nhiếp ảnh gia · 1'), findsOneWidget);
   });
 
   testWidgets(

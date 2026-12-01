@@ -135,7 +135,7 @@ void main() {
         _booking(),
         now: _start.subtract(const Duration(hours: 23)),
       );
-      expect(find.text('Mã gặp Darter'), findsOneWidget);
+      expect(find.text('Mã gặp thợ'), findsOneWidget);
       expect(find.byType(QrImageView), findsOneWidget);
       expect(find.text('VE-7K2Q-4R9X'), findsOneWidget);
       expect(find.text('Kèm 3 vé vào cửa'), findsOneWidget);
@@ -153,7 +153,7 @@ void main() {
         _booking(),
         now: _start.subtract(const Duration(hours: 25)),
       );
-      expect(find.text('Mã gặp Darter'), findsNothing);
+      expect(find.text('Mã gặp thợ'), findsNothing);
       await _open(
         tester,
         _World(),
@@ -161,7 +161,7 @@ void main() {
         now: _start.subtract(const Duration(hours: 1)),
         uid: detailPhotographerUid,
       );
-      expect(find.text('Mã gặp Darter'), findsNothing);
+      expect(find.text('Mã gặp thợ'), findsNothing);
     });
 
     testWidgets('a booking without tickets: "Đưa mã cho {thợ} khi gặp"', (
@@ -233,7 +233,7 @@ void main() {
         _booking(),
         now: _start.subtract(const Duration(days: 3)),
       );
-      expect(find.text('Đã gồm vé vào cửa cho bạn và Darter'), findsOneWidget);
+      expect(find.text('Đã gồm vé vào cửa cho bạn và thợ'), findsOneWidget);
 
       final w = _World();
       w.spots.seedSpot(

@@ -32,7 +32,7 @@ void main() {
       );
     });
 
-    test('spotCardStats → "3 Darter · 1 sự kiện sắp tới"', () {
+    test('spotCardStats → "3 thợ · 1 sự kiện sắp tới"', () {
       const entry = SpotEntry(
         spotId: 's1',
         name: 'Hồ Tây',
@@ -53,7 +53,7 @@ void main() {
         upcomingEvents: 1,
       );
 
-      expect(spotCardStats(l, entry), '3 Darter · 1 sự kiện sắp tới');
+      expect(spotCardStats(l, entry), '3 thợ · 1 sự kiện sắp tới');
     });
 
     test('spotAvailableLabel → "Có mặt CN 18/10 · 06:00–11:00"', () {

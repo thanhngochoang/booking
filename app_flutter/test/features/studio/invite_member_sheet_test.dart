@@ -50,7 +50,7 @@ final _cooldownRow = InviteCandidate(
   availableFrom: DateTime.utc(2026, 10, 14, 3),
 );
 
-/// Opens S26.01 and its "Mời Darter" sheet.
+/// Opens S26.01 and its "Mời thợ" sheet.
 Future<StudioWorld> _open(
   WidgetTester tester, {
   void Function(StudioWorld w)? seed,
@@ -153,7 +153,7 @@ void main() {
     w.studios.nextError = 'membership_conflict';
     await tester.tap(_key('invite-phuong'));
     await _settle(tester);
-    expect(find.text('Darter này đang ở một DartHub khác.'), findsOneWidget);
+    expect(find.text('Thợ này đang ở một studio khác.'), findsOneWidget);
     expect(_key('invite-phuong'), findsOneWidget);
   });
 
@@ -201,7 +201,7 @@ void main() {
   testWidgets('no results text', (tester) async {
     await _open(tester, seed: (w) => w.studios.searchRows = const []);
     await _type(tester, 'Zz');
-    expect(find.text('Không tìm thấy Darter tên này'), findsOneWidget);
+    expect(find.text('Không tìm thấy thợ tên này'), findsOneWidget);
   });
 
   testWidgets('the close button closes the sheet', (tester) async {
@@ -311,7 +311,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(findMeta('Thành viên DartHub của bạn'), findsOneWidget);
+      expect(findMeta('Thành viên của studio bạn'), findsOneWidget);
       expect(findMeta('Đang cộng tác'), findsOneWidget);
       expect(findMeta('Mời lại được từ 23/10'), findsOneWidget);
       expect(findMeta('Chưa xác minh'), findsOneWidget);

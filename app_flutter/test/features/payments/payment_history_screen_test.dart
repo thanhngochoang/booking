@@ -240,7 +240,7 @@ void main() {
     expect(find.widgetWithText(StatTile, 'Đang hoàn'), findsOneWidget);
     expect(
       find.text(
-        'Tiền bạn trả được trung gian thanh toán giữ, chỉ chuyển cho Darter '
+        'Tiền bạn trả được trung gian thanh toán giữ, chỉ chuyển cho thợ '
         'theo 2 mốc.',
       ),
       findsOneWidget,
@@ -320,7 +320,7 @@ void main() {
       findsOneWidget,
     );
     expect(_inRow('p', find.text('Đã thanh toán')), findsOneWidget);
-    expect(_inRow('b', find.text('Đã chuyển cho Darter')), findsOneWidget);
+    expect(_inRow('b', find.text('Đã chuyển cho thợ')), findsOneWidget);
   });
 
   testWidgets('the S21 fee row reads "Phí xác minh" and "Đã thanh toán"', (
@@ -351,13 +351,13 @@ void main() {
     );
   });
 
-  testWidgets('an instant row reads "Chụp ngay · Quận 1" and "đang tìm Darter"', (
+  testWidgets('an instant row reads "Chụp ngay · Quận 1" and "đang tìm thợ"', (
     tester,
   ) async {
     await _open(tester, rows: [_instant()]);
     expect(_inRow('i1', find.text('Chụp ngay · Quận 1')), findsOneWidget);
     expect(
-      _inRow('i1', find.text('Hôm nay 09:12 · MoMo · đang tìm Darter')),
+      _inRow('i1', find.text('Hôm nay 09:12 · MoMo · đang tìm thợ')),
       findsOneWidget,
     );
     expect(_inRow('i1', find.text('800K')), findsOneWidget);

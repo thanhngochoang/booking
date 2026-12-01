@@ -176,7 +176,7 @@ void main() {
     expect(find.text('Bắt đầu chụp · Hoàn thành'), findsOneWidget);
     expect(
       find.text(
-        'Vị trí của bạn chỉ chia sẻ với Dartor trong lúc đang đến. Tới nơi là dừng.',
+        'Vị trí của bạn chỉ chia sẻ với khách trong lúc đang đến. Tới nơi là dừng.',
       ),
       findsOneWidget,
     );
@@ -288,9 +288,9 @@ void main() {
   );
 
   testWidgets(
-    'arrived: "Bắt đầu chụp" calls start; "Dartor không có mặt (sau 12:40)" '
+    'arrived: "Bắt đầu chụp" calls start; "Khách không có mặt (sau 12:40)" '
     'disabled until 15 minutes, then confirm sheet with the server quote '
-    '"Dartor được hoàn 50%, bạn nhận 345.001₫." calls noShow',
+    '"Khách được hoàn 50%, bạn nhận 345.001₫." calls noShow',
     (tester) async {
       final w = _world(
         request: jobRequestOf(
@@ -321,12 +321,12 @@ void main() {
       AppButton noShowButton() => tester.widget<AppButton>(
         find.descendant(of: noShow, matching: find.byType(AppButton)),
       );
-      expect(find.text('Dartor không có mặt (sau 12:40)'), findsOneWidget);
+      expect(find.text('Khách không có mặt (sau 12:40)'), findsOneWidget);
       expect(noShowButton().onPressed, isNull);
       await w.wait(tester, const Duration(minutes: 12, seconds: 30));
-      expect(find.text('Dartor không có mặt (sau 00:10)'), findsOneWidget);
+      expect(find.text('Khách không có mặt (sau 00:10)'), findsOneWidget);
       await w.wait(tester, const Duration(seconds: 10));
-      expect(find.text('Dartor không có mặt'), findsOneWidget);
+      expect(find.text('Khách không có mặt'), findsOneWidget);
       expect(noShowButton().onPressed, isNotNull);
 
       // An odd amount no client formula gives: the sheet shows the server's.
@@ -340,12 +340,12 @@ void main() {
       await tester.tap(noShow);
       await settleInstant(tester);
       expect(w.repo.callsOf('noShowQuote').single.args, {'requestId': 'req1'});
-      expect(find.text('Báo Dartor không có mặt?'), findsOneWidget);
+      expect(find.text('Báo khách không có mặt?'), findsOneWidget);
       expect(
-        find.text('Dartor được hoàn 50%, bạn nhận 345.001₫.'),
+        find.text('Khách được hoàn 50%, bạn nhận 345.001₫.'),
         findsOneWidget,
       );
-      await tester.tap(find.text('Báo Dartor không có mặt'));
+      await tester.tap(find.text('Báo khách không có mặt'));
       await settleInstant(tester);
       expect(
         w.repo.callsOf('updateJob').last.args['action'],
@@ -356,7 +356,7 @@ void main() {
   );
 
   testWidgets(
-    'a double tap on "Dartor không có mặt" while the quote loads asks once and '
+    'a double tap on "Khách không có mặt" while the quote loads asks once and '
     'opens one sheet',
     (tester) async {
       final w = _world(
@@ -385,12 +385,12 @@ void main() {
       gate.complete();
       w.repo.gate = null;
       await settleInstant(tester);
-      expect(find.text('Báo Dartor không có mặt?'), findsOneWidget);
+      expect(find.text('Báo khách không có mặt?'), findsOneWidget);
       expect(w.repo.callsOf('noShowQuote'), hasLength(1));
 
       await tester.tap(find.text('Chờ thêm').last);
       await settleInstant(tester);
-      expect(find.text('Báo Dartor không có mặt?'), findsNothing);
+      expect(find.text('Báo khách không có mặt?'), findsNothing);
       expect(noShowButton().loading, isFalse);
       expect(w.repo.callsOf('updateJob'), isEmpty);
       await _end(tester, w.repo);
@@ -420,7 +420,7 @@ void main() {
       expect(find.text('còn lại'), findsOneWidget);
       expect(find.text('Bắt đầu 08:38 · Công viên Tao Đàn'), findsOneWidget);
       expect(
-        find.text('Hết giờ gói hoặc bấm Hoàn thành, Dartor sẽ xác nhận.'),
+        find.text('Hết giờ gói hoặc bấm Hoàn thành, khách sẽ xác nhận.'),
         findsOneWidget,
       );
 
@@ -450,12 +450,12 @@ void main() {
     );
     final router = await pumpJobScreen(tester, w);
 
-    expect(find.text('Chờ Dartor xác nhận'), findsOneWidget);
+    expect(find.text('Chờ khách xác nhận'), findsOneWidget);
     expect(find.text('Hoàn thành 09:00 · Công viên Tao Đàn'), findsOneWidget);
-    expect(find.text('CHỜ DARTOR'), findsOneWidget);
+    expect(find.text('CHỜ KHÁCH'), findsOneWidget);
     expect(
       find.text(
-        'Dartor xác nhận hoặc tự hoàn thành sau 2 giờ. Tiền chuyển cho bạn 24 giờ sau khi hoàn thành.',
+        'Khách xác nhận hoặc tự hoàn thành sau 2 giờ. Tiền chuyển cho bạn 24 giờ sau khi hoàn thành.',
       ),
       findsOneWidget,
     );
@@ -482,7 +482,7 @@ void main() {
   });
 
   testWidgets(
-    'customer cancelled: "Dartor đã huỷ yêu cầu" and "Bạn nhận 138.000₫ phí đi lại."',
+    'customer cancelled: "Khách đã huỷ yêu cầu" and "Bạn nhận 138.000₫ phí đi lại."',
     (tester) async {
       final w = _world(
         request: jobRequestOf(
@@ -493,7 +493,7 @@ void main() {
       );
       await pumpJobScreen(tester, w);
 
-      expect(find.text('Dartor đã huỷ yêu cầu'), findsOneWidget);
+      expect(find.text('Khách đã huỷ yêu cầu'), findsOneWidget);
       expect(find.text('Bạn nhận 138.000₫ phí đi lại.'), findsOneWidget);
       expect(find.text('Về Công việc'), findsOneWidget);
 
@@ -548,7 +548,7 @@ void main() {
     await pumpJobScreen(tester, w);
 
     expect(
-      find.text('Cho phép dùng vị trí để chia sẻ đường đi với Dartor.'),
+      find.text('Cho phép dùng vị trí để chia sẻ đường đi với khách.'),
       findsOneWidget,
     );
     expect(w.repo.callsOf('updateJob'), isEmpty);
@@ -566,7 +566,7 @@ void main() {
       InstantJobAction.startRoute,
     );
     expect(
-      find.text('Cho phép dùng vị trí để chia sẻ đường đi với Dartor.'),
+      find.text('Cho phép dùng vị trí để chia sẻ đường đi với khách.'),
       findsNothing,
     );
     await _end(tester, w.repo);
@@ -615,7 +615,7 @@ void main() {
       w.location.status = LocationPermissionStatus.denied;
       await w.wait(tester, const Duration(seconds: 20));
       expect(
-        find.text('Cho phép dùng vị trí để chia sẻ đường đi với Dartor.'),
+        find.text('Cho phép dùng vị trí để chia sẻ đường đi với khách.'),
         findsOneWidget,
       );
       expect(
@@ -642,7 +642,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await settleInstant(tester);
     expect(
-      find.text('Cho phép dùng vị trí để chia sẻ đường đi với Dartor.'),
+      find.text('Cho phép dùng vị trí để chia sẻ đường đi với khách.'),
       findsOneWidget,
     );
     expect(find.text('Mở cài đặt'), findsOneWidget);

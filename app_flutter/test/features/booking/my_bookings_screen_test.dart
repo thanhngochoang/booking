@@ -318,12 +318,12 @@ void main() {
     expect(find.text('Chưa có buổi chụp sắp tới'), findsOneWidget);
     await _openTab(tester, 'Đang chờ');
     expect(find.text('Chưa có yêu cầu chờ'), findsOneWidget);
-    expect(find.text('Tìm Darter'), findsNothing);
+    expect(find.text('Tìm nhiếp ảnh gia'), findsNothing);
     await _openTab(tester, 'Đã xong');
     expect(find.text('Chưa có buổi nào xong'), findsOneWidget);
 
     await _openTab(tester, 'Sắp tới');
-    await tester.tap(find.widgetWithText(AppButton, 'Tìm Darter'));
+    await tester.tap(find.widgetWithText(AppButton, 'Tìm nhiếp ảnh gia'));
     await _settle(tester);
     expect(handles.location, '/action');
   });

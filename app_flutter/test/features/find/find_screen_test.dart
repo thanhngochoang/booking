@@ -141,7 +141,7 @@ void main() {
     );
     expect(
       tester.getBottomLeft(button).dy,
-      lessThanOrEqualTo(tester.getTopLeft(find.text('4 Darter')).dy),
+      lessThanOrEqualTo(tester.getTopLeft(find.text('4 nhiếp ảnh gia')).dy),
     );
     final sortRow = find.byKey(const Key('find-sort-best'));
     expect(
@@ -154,7 +154,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, DiscoveryWorld());
-    expect(find.text('Tìm Darter'), findsWidgets);
+    expect(find.text('Tìm thợ ảnh'), findsWidgets);
     for (final key in [
       'find-area-chip',
       'find-date',
@@ -165,7 +165,7 @@ void main() {
       expect(find.byKey(Key(key)), findsOneWidget, reason: key);
     }
     expect(find.text('Chọn khu vực'), findsOneWidget, reason: 'no area yet');
-    expect(find.text('4 Darter'), findsOneWidget);
+    expect(find.text('4 nhiếp ảnh gia'), findsOneWidget);
     expect(_top(tester, 'p1'), lessThan(_top(tester, 'p2')));
     expect(_top(tester, 'p2'), lessThan(_top(tester, 'p3')));
     expect(find.byType(BackdropFilter), findsNothing);
@@ -201,16 +201,16 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('2 Darter'), findsOneWidget);
+    expect(find.text('2 nhiếp ảnh gia'), findsOneWidget);
     expect(find.byKey(const Key('find-card-p3')), findsNothing);
   });
 
   testWidgets('budget and tomato sheets', (tester) async {
     await _open(tester, DiscoveryWorld());
     await _choose(tester, 'find-price', 'Dưới 2M');
-    expect(find.text('2 Darter'), findsOneWidget);
+    expect(find.text('2 nhiếp ảnh gia'), findsOneWidget);
     await _choose(tester, 'find-rating', '95%+');
-    expect(find.text('1 Darter'), findsOneWidget);
+    expect(find.text('1 nhiếp ảnh gia'), findsOneWidget);
     expect(find.byKey(const Key('find-card-p1')), findsOneWidget);
   });
 
@@ -269,7 +269,7 @@ void main() {
   testWidgets('clearing the chip resets minTomatoPct', (tester) async {
     await _open(tester, DiscoveryWorld());
     await _choose(tester, 'find-rating', '95%+');
-    expect(find.text('1 Darter'), findsOneWidget);
+    expect(find.text('1 nhiếp ảnh gia'), findsOneWidget);
 
     await _choose(tester, 'find-rating', 'Mọi đánh giá');
     final chip = find.byKey(const Key('find-rating'));
@@ -278,7 +278,7 @@ void main() {
       findsOneWidget,
     );
     expect(tomatoIconInChip(), findsNothing);
-    expect(find.text('4 Darter'), findsOneWidget);
+    expect(find.text('4 nhiếp ảnh gia'), findsOneWidget);
   });
 
   testWidgets('sort by price puts the cheapest first', (tester) async {
@@ -314,7 +314,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('3 Darter rảnh T7 03/10'), findsOneWidget);
+      expect(find.text('3 nhiếp ảnh gia rảnh T7 03/10'), findsOneWidget);
       expect(find.byKey(const Key('find-card-p2')), findsNothing);
       expect(
         find.descendant(
@@ -361,7 +361,7 @@ void main() {
     await _tapChip(tester, 'find-service');
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-    expect(find.text('4 Darter'), findsOneWidget);
+    expect(find.text('4 nhiếp ảnh gia'), findsOneWidget);
   });
 
   testWidgets(
@@ -372,7 +372,7 @@ void main() {
       expect(find.text('Chưa có ai khớp bộ lọc'), findsOneWidget);
       await tester.tap(find.text('Xoá bộ lọc'));
       await tester.pumpAndSettle();
-      expect(find.text('4 Darter'), findsOneWidget);
+      expect(find.text('4 nhiếp ảnh gia'), findsOneWidget);
     },
   );
 
@@ -439,7 +439,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('4 Darter'), findsOneWidget);
+      expect(find.text('4 nhiếp ảnh gia'), findsOneWidget);
     },
   );
 
@@ -453,7 +453,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('2 Darter'), findsOneWidget);
+      expect(find.text('2 nhiếp ảnh gia'), findsOneWidget);
     });
 
     testWidgets(
@@ -461,10 +461,10 @@ void main() {
       (tester) async {
         await _open(tester, DiscoveryWorld(), start: '/action?style=film');
         expect(find.byKey(const Key('find-style')), findsOneWidget);
-        expect(find.text('1 Darter'), findsOneWidget);
+        expect(find.text('1 nhiếp ảnh gia'), findsOneWidget);
         await _tapChip(tester, 'find-style');
         expect(find.byKey(const Key('find-style')), findsNothing);
-        expect(find.text('4 Darter'), findsOneWidget);
+        expect(find.text('4 nhiếp ảnh gia'), findsOneWidget);
       },
     );
 
@@ -500,7 +500,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('1 Darter'), findsOneWidget);
+      expect(find.text('1 nhiếp ảnh gia'), findsOneWidget);
     });
   });
 
@@ -512,13 +512,13 @@ void main() {
         for (var i = 0; i < 30; i++)
           fixturePhotographer(
             'p${i.toString().padLeft(2, '0')}',
-            name: 'Darter $i',
+            name: 'Thợ $i',
             tomatoCount: 10 + i,
           ),
       ],
     );
     await _open(tester, w);
-    expect(find.text('20+ Darter'), findsOneWidget);
+    expect(find.text('20+ nhiếp ảnh gia'), findsOneWidget);
     // More reviews rank higher, so p00 is the last card.
     await tester.scrollUntilVisible(
       find.byKey(const Key('find-card-p00')),
@@ -539,7 +539,7 @@ void main() {
       100000,
     );
     await tester.pumpAndSettle();
-    expect(find.text('30 Darter'), findsOneWidget);
+    expect(find.text('30 nhiếp ảnh gia'), findsOneWidget);
   });
 
   testWidgets(
@@ -575,7 +575,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('find-card-b00')), findsOneWidget);
       expect(find.byKey(const Key('find-card-c00')), findsOneWidget);
-      expect(find.text('21 Darter'), findsOneWidget);
+      expect(find.text('21 nhiếp ảnh gia'), findsOneWidget);
     },
   );
 
@@ -611,7 +611,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(
-      find.textContaining(RegExp(r'^15\+? Darter$')),
+      find.textContaining(RegExp(r'^15\+? nhiếp ảnh gia$')),
       findsOneWidget,
     );
     expect(find.byKey(const Key('find-card-h00')), findsOneWidget);

@@ -11,7 +11,7 @@ import '../../support/screen_host.dart';
 
 const _title = 'Huỷ việc chụp ngay?';
 const _body =
-    'Dartor được hoàn 100%. Huỷ sau khi nhận làm giảm điểm tin cậy của bạn.';
+    'Khách được hoàn 100%. Huỷ sau khi nhận làm giảm điểm tin cậy của bạn.';
 
 /// A page with one button that opens S13.08; the result lands in [results].
 Future<List<bool>> _open(WidgetTester tester, InstantWorld w) async {

@@ -109,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Nộp bàn giao · vòng 2'), findsOneWidget);
-    expect(find.text('Dartor muốn chỉnh sửa vòng 1'), findsOneWidget);
+    expect(find.text('Khách muốn chỉnh sửa vòng 1'), findsOneWidget);
     expect(find.text('Chỉnh màu sáng hơn giúp mình nhé'), findsOneWidget);
     expect(find.text('Ảnh 1: Xoá vết mờ góc trái'), findsOneWidget);
   });

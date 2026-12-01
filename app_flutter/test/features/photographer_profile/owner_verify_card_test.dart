@@ -66,7 +66,7 @@ void main() {
     // Phone, fee (#203), identity and rules all to do.
     expect(_inCard('Còn 4 bước để nhận đơn'), findsOneWidget);
     expect(
-      _inCard('Dartor chưa đặt được bạn cho tới khi xác minh xong.'),
+      _inCard('Khách chưa đặt được bạn cho tới khi xác minh xong.'),
       findsOneWidget,
     );
     expect(_inCard('Tiếp tục'), findsOneWidget);
@@ -81,7 +81,7 @@ void main() {
     await _open(tester, doc: _doc('submitted'));
     expect(_inCard('Đang chờ duyệt · trong 24 giờ'), findsOneWidget);
     expect(
-      _inCard('Hồ sơ vẫn hiện "Chưa nhận đơn" với Dartor tới khi được duyệt.'),
+      _inCard('Hồ sơ vẫn hiện "Chưa nhận đơn" với khách tới khi được duyệt.'),
       findsOneWidget,
     );
     expect(_inCard('Xem'), findsOneWidget);

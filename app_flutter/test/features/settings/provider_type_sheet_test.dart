@@ -83,7 +83,7 @@ void main() {
 
   testWidgets('an artist reads Cá nhân · Nhiếp ảnh gia', (tester) async {
     await _open(tester, type: ProviderType.artist);
-    expect(find.text('Cá nhân · DartKing'), findsOneWidget);
+    expect(find.text('Cá nhân · Nhiếp ảnh gia'), findsOneWidget);
   });
 
   testWidgets("the sheet's tiles use the icon variant", (tester) async {
@@ -162,7 +162,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Đổi sang DartHub sẽ bỏ hạng DartKing. Giải thưởng vẫn giữ.',
+        'Đổi sang Studio sẽ bỏ hạng Nhiếp ảnh gia. Giải thưởng vẫn giữ.',
       ),
       findsOneWidget,
     );
@@ -175,7 +175,7 @@ void main() {
 
     await tester.tap(_key('type-save'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(AppButton, 'Đổi sang DartHub'));
+    await tester.tap(find.widgetWithText(AppButton, 'Đổi sang Studio'));
     await tester.pumpAndSettle();
     expect(w.providerRepo.type, ProviderType.studio);
   });
@@ -183,12 +183,12 @@ void main() {
   testWidgets('a tier that turns artist mid-session updates the row and '
       'asks before switching to Studio', (tester) async {
     final w = await _open(tester);
-    expect(find.text('Cá nhân · DartKing'), findsNothing);
+    expect(find.text('Cá nhân · Nhiếp ảnh gia'), findsNothing);
     // The third award was approved: the server set artist, the cached
     // profile still says individual.
     w.awardRepo.setTier(const AwardTier(providerType: ProviderType.artist));
     await tester.pumpAndSettle();
-    expect(find.text('Cá nhân · DartKing'), findsOneWidget);
+    expect(find.text('Cá nhân · Nhiếp ảnh gia'), findsOneWidget);
 
     await _openSheet(tester);
     await tester.tap(_key('type-studio'));
@@ -197,7 +197,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Đổi sang DartHub sẽ bỏ hạng DartKing. Giải thưởng vẫn giữ.',
+        'Đổi sang Studio sẽ bỏ hạng Nhiếp ảnh gia. Giải thưởng vẫn giữ.',
       ),
       findsOneWidget,
     );

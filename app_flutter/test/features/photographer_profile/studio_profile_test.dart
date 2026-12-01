@@ -166,7 +166,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('an independent photographer not in a DartHub sees Xin gia nhập '
+  testWidgets('an independent photographer not in a studio sees Xin gia nhập '
       'and sending shows Đã xin gia nhập', (tester) async {
     final w = await _open(
       tester,
@@ -283,7 +283,7 @@ void main() {
     await tester.tap(_key('profile-join-studio'));
     await _settle(tester);
 
-    expect(find.text('Bạn vào được DartHub từ 25/10'), findsOneWidget);
+    expect(find.text('Bạn vào được studio từ 25/10'), findsOneWidget);
     expect(
       tester.widget<AppButton>(_key('profile-join-studio')).label,
       'Xin gia nhập',

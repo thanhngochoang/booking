@@ -136,7 +136,7 @@ void main() {
       ],
     );
     expect(_inCard('p1', find.text('Thoả thuận')), findsOneWidget);
-    expect(_inCard('p1', find.text('Vào DartHub')), findsOneWidget);
+    expect(_inCard('p1', find.text('Vào studio')), findsOneWidget);
   });
 
   testWidgets('choosing an area then a specialty queries the combined filter '
@@ -207,7 +207,7 @@ void main() {
 
   testWidgets('shows "Chỉ thợ ảnh và studio thấy mục này."', (tester) async {
     await _open(tester, posts: [makeRecruitPost()]);
-    expect(find.text('Chỉ Darter và DartHub thấy mục này.'), findsOneWidget);
+    expect(find.text('Chỉ thợ ảnh và studio thấy mục này.'), findsOneWidget);
   });
 
   testWidgets('a customer-mode account sees only the note and nothing is '
@@ -217,7 +217,7 @@ void main() {
       facts: makeProviderFacts(role: 'customer'),
       posts: [makeRecruitPost()],
     );
-    expect(find.text('Chỉ Darter và DartHub thấy mục này.'), findsOneWidget);
+    expect(find.text('Chỉ thợ ảnh và studio thấy mục này.'), findsOneWidget);
     expect(_key('recruit-card-p1'), findsNothing);
     expect(w.recruits.listedKeys, isEmpty);
   });
@@ -251,7 +251,7 @@ void main() {
       tester,
       facts: makeProviderFacts(providerType: ProviderType.studio),
     );
-    final action = find.byTooltip('Tin tuyển của DartHub');
+    final action = find.byTooltip('Tin tuyển của studio');
     expect(action, findsOneWidget);
     await tester.tap(action);
     await _settle(tester);
@@ -259,7 +259,7 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await _open(tester);
-    expect(find.byTooltip('Tin tuyển của DartHub'), findsNothing);
+    expect(find.byTooltip('Tin tuyển của studio'), findsNothing);
   });
 
   testWidgets('fits 320dp at 1.3x text', (tester) async {

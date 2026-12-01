@@ -411,7 +411,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Darter này chưa nhận đặt lịch.'),
+        find.text('Nhiếp ảnh gia này chưa nhận đặt lịch.'),
         findsOneWidget,
       );
       expect(find.text('Thử lại'), findsNothing);

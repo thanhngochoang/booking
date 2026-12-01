@@ -103,7 +103,7 @@ class MyQuotesTab extends ConsumerWidget {
     if (isAuto) {
       subtitle = l.myQuotesAuto as String;
     } else if (isNotChosen) {
-      subtitle = '${quote.proposal.day} · Dartor đã chọn Darter khác';
+      subtitle = '${quote.proposal.day} · Khách đã chọn thợ khác';
     }
 
     final cardContent = Container(

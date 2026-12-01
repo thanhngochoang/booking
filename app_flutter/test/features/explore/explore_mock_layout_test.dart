@@ -99,7 +99,7 @@ void main() {
       tester,
     ) async {
       await _open(tester);
-      final search = tester.getRect(find.text('Tìm dịch vụ, địa điểm, tên Darter'));
+      final search = tester.getRect(find.text('Tìm dịch vụ, địa điểm, tên thợ ảnh'));
       final tabs = tester.getRect(find.text('Dịch vụ'));
       final grid = tester.getRect(_tiles().at(0));
       final locationCard = tester.getRect(find.byKey(const Key('location-allow')));

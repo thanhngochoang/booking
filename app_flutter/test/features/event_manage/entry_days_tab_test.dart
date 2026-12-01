@@ -85,7 +85,7 @@ void main() {
 
       expect(find.text('Đóng ngày 10/11?'), findsOneWidget);
       expect(
-        find.text('5 vé · hoàn 330.000₫ cho Dartor. Dartor nhận thông báo ngay.'),
+        find.text('5 vé · hoàn 330.000₫ cho khách. Khách nhận thông báo ngay.'),
         findsOneWidget,
       );
       expectRedButton(tester, 'Đóng ngày');

@@ -219,7 +219,7 @@ void main() {
     final avatar = find.byType(AppAvatar);
     expect(tester.widget<AppAvatar>(avatar).size, AppAvatarSize.lg);
     final name = find.text('Lan Anh');
-    final role = find.text('Dartor');
+    final role = find.text('Khách hàng');
     expect(name, findsOneWidget);
     expect(role, findsOneWidget, reason: 'no area: the role alone');
     final avatarBox = tester.getRect(avatar);
@@ -231,10 +231,10 @@ void main() {
     expect(find.byKey(const Key('open-settings')), findsOneWidget);
   });
 
-  testWidgets('a photographer reads "Darter"', (tester) async {
+  testWidgets('a photographer reads "Nhiếp ảnh gia"', (tester) async {
     _usePhone(tester);
     await _open(tester, role: UserRole.photographer, name: 'Minh Trí');
-    expect(find.text('Darter'), findsOneWidget);
+    expect(find.text('Nhiếp ảnh gia'), findsOneWidget);
   });
 
   testWidgets('shows the user\'s own posts in three columns, newest first', (
@@ -688,7 +688,7 @@ void main() {
     expect(find.byKey(const Key('switch-role')), findsNothing);
     expect(find.byKey(const Key('sign-out')), findsNothing);
     expect(find.byKey(const Key('settings-sign-out')), findsNothing);
-    expect(find.text('Tôi là Darter'), findsNothing);
+    expect(find.text('Tôi là nhiếp ảnh gia'), findsNothing);
   });
 
   testWidgets('the gear opens /settings', (tester) async {
@@ -772,7 +772,7 @@ void main() {
     w.useType(ProviderType.individual);
     await tester.pumpWidget(w.app());
     await tester.pumpAndSettle();
-    expect(find.text('Có giải thưởng? Lên hạng DartKing'), findsOneWidget);
+    expect(find.text('Có giải thưởng? Lên hạng Nhiếp ảnh gia'), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(const Key('award-nudge')));
     await tester.tap(find.byKey(const Key('award-nudge')));
@@ -786,13 +786,13 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('award-nudge-later')));
     await tester.tap(find.byKey(const Key('award-nudge-later')));
     await tester.pumpAndSettle();
-    expect(find.text('Có giải thưởng? Lên hạng DartKing'), findsNothing);
+    expect(find.text('Có giải thưởng? Lên hạng Nhiếp ảnh gia'), findsNothing);
     expect(prefs.getBool('awardNudgeDismissed:${w.uid}'), isTrue);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(w.app());
     await tester.pumpAndSettle();
-    expect(find.text('Có giải thưởng? Lên hạng DartKing'), findsNothing);
+    expect(find.text('Có giải thưởng? Lên hạng Nhiếp ảnh gia'), findsNothing);
   });
 
   testWidgets('S09.01: the nudge hides when the live tier becomes artist', (
@@ -840,7 +840,7 @@ void main() {
     (tester) async {
       _usePhone(tester);
       await _open(tester, role: UserRole.photographer, setupComplete: false);
-      expect(find.text('Hoàn thiện hồ sơ Darter'), findsOneWidget);
+      expect(find.text('Hoàn thiện hồ sơ nhiếp ảnh gia'), findsOneWidget);
       await tester.ensureVisible(find.byKey(const Key('continue-setup')));
       await tester.tap(find.byKey(const Key('continue-setup')));
       await tester.pumpAndSettle();

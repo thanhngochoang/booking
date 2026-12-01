@@ -146,11 +146,11 @@ void main() {
       tester.widget<Text>(find.byKey(const Key('book-entry-t1-quantity'))).data,
       '1',
     );
-    expect(find.text('Vé cho Darter (Minh Trí)'), findsOneWidget);
+    expect(find.text('Vé cho thợ (Minh Trí)'), findsOneWidget);
     expect(find.text('Vé vào cửa × 2'), findsOneWidget);
     expect(find.text('140.000₫'), findsWidgets);
     expect(
-      find.text('Tiền buổi chụp chuyển cho Darter, tiền vé chuyển cho địa điểm.'),
+      find.text('Tiền buổi chụp chuyển cho thợ, tiền vé chuyển cho địa điểm.'),
       findsOneWidget,
     );
     expect(find.text('Thanh toán 630.000₫'), findsOneWidget);
@@ -209,7 +209,7 @@ void main() {
         ],
       ),
     );
-    expect(find.text('Darter tại điểm · miễn vé'), findsOneWidget);
+    expect(find.text('Thợ tại điểm · miễn vé'), findsOneWidget);
     expect(find.text('Vé vào cửa × 1'), findsOneWidget);
     expect(find.text('Thanh toán 560.000₫'), findsOneWidget);
   });
@@ -225,7 +225,7 @@ void main() {
         ],
       ),
     );
-    expect(find.text('Bạn và Darter được miễn vé'), findsOneWidget);
+    expect(find.text('Bạn và thợ được miễn vé'), findsOneWidget);
     expect(find.textContaining('Vé vào cửa ×'), findsNothing);
     await _tap(tester, find.text('Thanh toán 490.000₫'));
     expect(bookings.createEntries.single, isNull);
@@ -248,7 +248,7 @@ void main() {
     await _open(tester, spots: _spots(onSale: false));
     expect(find.byKey(const Key('book-entry-switch')), findsNothing);
     expect(find.text('Chi phí tại chỗ (không qua app)'), findsOneWidget);
-    expect(find.text('Vé vào cửa ≈ 70.000₫ × 2 (bạn và Darter)'), findsOneWidget);
+    expect(find.text('Vé vào cửa ≈ 70.000₫ × 2 (bạn và thợ)'), findsOneWidget);
     expect(find.text('Thanh toán 490.000₫'), findsOneWidget);
   });
 

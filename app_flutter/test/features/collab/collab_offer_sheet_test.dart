@@ -77,12 +77,12 @@ void main() {
     );
     expect(find.text('Studio Cúc'), findsOneWidget);
     expect(
-      find.text('DartHub chịu trách nhiệm với Dartor và lo bàn giao ảnh'),
+      find.text('Studio chịu trách nhiệm với khách và lo bàn giao ảnh'),
       findsOneWidget,
     );
     expect(find.text('800.000₫'), findsOneWidget);
     expect(
-      find.text('Thù lao · DartHub trả trực tiếp cho bạn sau buổi chụp'),
+      find.text('Thù lao · studio trả trực tiếp cho bạn sau buổi chụp'),
       findsOneWidget,
     );
     expect(
@@ -93,7 +93,7 @@ void main() {
     expect(
       find.text(
         'Nhận việc thì khung giờ này bị khoá trên lịch của bạn và bạn vào '
-        'hội thoại với Dartor.',
+        'hội thoại với khách.',
       ),
       findsOneWidget,
     );
@@ -124,7 +124,7 @@ void main() {
   );
 
   testWidgets('"Từ chối" asks first (red "Từ chối" in a confirm sheet) → '
-      'toast "Đã từ chối, DartHub được báo"', (tester) async {
+      'toast "Đã từ chối, studio được báo"', (tester) async {
     final w = await _open(tester, _offer());
     await tester.tap(_key('collab-offer-decline'));
     await CollabWorld.settle(tester);
@@ -145,7 +145,7 @@ void main() {
       'bookingId': 'b2',
       'accept': false,
     });
-    expect(find.text('Đã từ chối, DartHub được báo'), findsOneWidget);
+    expect(find.text('Đã từ chối, studio được báo'), findsOneWidget);
     expect(_code('S27.07'), findsNothing);
   });
 

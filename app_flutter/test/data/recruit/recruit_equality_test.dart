@@ -68,7 +68,7 @@ void main() {
       _app(applicantName: 'Hòa Nguyễn'),
       _app(applicantAvatarUrl: 'https://x/a.jpg'),
       _app(kind: RecruitKind.member),
-      _app(postTitle: 'Tuyển Darter'),
+      _app(postTitle: 'Tuyển thợ'),
       _app(expiresAt: _t0.add(const Duration(days: 8))),
       _app(createdAt: _t0.subtract(const Duration(hours: 1))),
       _app(studioId: 'other'),

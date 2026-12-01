@@ -74,7 +74,7 @@ void main() {
     expect(_code('S27.06'), findsOneWidget);
     expect(find.byType(CollabMemberView), findsOneWidget);
     expect(find.text('Việc chờ nhận'), findsOneWidget);
-    expect(find.text('DartHub cộng tác'), findsOneWidget);
+    expect(find.text('Studio cộng tác'), findsOneWidget);
     expect(find.text('2 / tối đa 5'), findsOneWidget);
     expect(findMeta('Từ 10/2026 · 1 việc đang giao'), findsOneWidget);
     expect(findMeta('Từ 10/2026 · 0 việc đang giao'), findsOneWidget);
@@ -158,14 +158,14 @@ void main() {
     });
   });
 
-  testWidgets('reported pay shows "DartHub báo đã trả {date} ({method})" with '
+  testWidgets('reported pay shows "Studio báo đã trả {date} ({method})" with '
       '"Chưa nhận" (confirm sheet) and "Đã nhận"', (tester) async {
     final c = _me();
     await c.pump(tester);
     expect(
       _inKey(
         'collab-mypay-b7_dung',
-        find.textContaining('DartHub báo đã trả 07/10 (Chuyển khoản)'),
+        find.textContaining('Studio báo đã trả 07/10 (Chuyển khoản)'),
       ),
       findsOneWidget,
     );
@@ -180,7 +180,7 @@ void main() {
     expect(find.text('Báo chưa nhận thù lao?'), findsOneWidget);
     expect(
       find.text(
-        'DartHub và bộ phận hỗ trợ được báo. Ứng dụng không bảo lãnh khoản này.',
+        'Studio và bộ phận hỗ trợ được báo. Ứng dụng không bảo lãnh khoản này.',
       ),
       findsOneWidget,
     );
@@ -216,7 +216,7 @@ void main() {
   testWidgets('empty state text', (tester) async {
     await _me(empty: true).pump(tester);
     expect(
-      find.text('Chưa có DartHub cộng tác. Xem tin ở Công việc → Tuyển Darter.'),
+      find.text('Chưa có studio cộng tác. Xem tin ở Công việc → Tuyển thợ.'),
       findsOneWidget,
     );
   });

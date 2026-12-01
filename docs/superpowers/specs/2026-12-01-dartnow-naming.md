@@ -12,20 +12,21 @@ Ngày: 2026-12-01 · Trạng thái: chủ dự án quyết định · Thay cho t
 
 Tên dưới icon chỉ là "DartNow" vì iOS và Android cắt tên dài.
 
-## 2. Thuật ngữ vai trò
+## 2. Danh hiệu sau xác thực
 
-| Thuật ngữ | Nghĩa | Thay cho chữ cũ trong giao diện | Mã |
+Chủ dự án (2026-12-01): bốn danh từ dưới đây là **danh hiệu** của tài khoản trong app **sau khi đã xác thực** (như một huy hiệu cạnh tên). Mọi chữ khác trong giao diện vẫn dùng tên tiếng Việt dễ đọc, dễ hiểu ("khách", "thợ ảnh", "nhiếp ảnh gia", "studio").
+
+| Danh hiệu | Ai được | Tên tiếng Việt trong câu chữ | Mã |
 |---|---|---|---|
-| **Dartor** | Khách đi chụp ảnh (người đặt lịch, được chụp) | "khách", "khách hàng" khi nói về người đặt chụp | role `customer` |
-| **Darter** | Thợ chụp ảnh (nhà cung cấp cá nhân) | "thợ ảnh", "thợ chụp", "nhiếp ảnh gia" khi nói chung về người nhận chụp | `providerType = photographer` |
-| **DartKing** | Nhiếp ảnh gia chuyên nghiệp (hạng đã duyệt giải thưởng, trước gọi là NAG) | "Nhiếp ảnh gia" khi là tên hạng, nhãn "Nhiếp ảnh gia · n giải" | `providerType = artist` |
-| **DartHub** | Studio chụp ảnh | "Studio", "studio" khi nói về doanh nghiệp studio | `providerType = studio` |
+| **Dartor** | Khách đi chụp ảnh đã xác thực | khách, khách hàng | role `customer` |
+| **Darter** | Thợ chụp ảnh đã xác minh danh tính | thợ ảnh, thợ chụp | `providerType = photographer` |
+| **DartKing** | Nhiếp ảnh gia chuyên nghiệp: hạng đã duyệt giải thưởng (trước gọi là NAG) | nhiếp ảnh gia | `providerType = artist` |
+| **DartHub** | Studio đã xác minh giấy phép | studio | `providerType = studio` |
 
-## 3. Luật thay chữ
+## 3. Luật dùng
 
-- Thuật ngữ là danh từ riêng: viết hoa đúng như bảng, không thêm dấu, không chia số nhiều ("các Darter").
-- Khi câu nói chung về mọi nhà cung cấp (cả Darter, DartKing, DartHub), dùng "Darter" nếu chỉ người, hoặc giữ cách nói trung tính có sẵn ("nhà cung cấp") nếu câu cần bao cả DartHub.
-- "khách" chỉ đổi thành "Dartor" khi chỉ người đặt chụp. Giữ nguyên khi là từ ghép khác nghĩa: "khách sạn", "khách quan", "khách mời" của sự kiện nếu không phải người đặt chụp.
-- "Studio" giữ nguyên khi là chữ trong tên riêng do người dùng đặt ("Studio Mây") hoặc khi nói về không gian chụp trong nhà ("chụp trong studio").
-- Không đổi mã trong code, khoá chuỗi, tên route hay dữ liệu: chỉ đổi chữ người dùng đọc.
-- Chữ trong ảnh, logo đối tác và văn bản pháp lý đã ký (điều khoản đã công bố) giữ nguyên cho tới khi có bản mới.
+- Danh hiệu chỉ hiện ở chỗ thể hiện danh hiệu của một tài khoản: nhãn cạnh tên, huy hiệu hồ sơ, thẻ hồ sơ trong danh sách. Chưa xác thực thì không có danh hiệu.
+- Câu chữ, tiêu đề màn, nút và thông báo giữ tên tiếng Việt ("Đặt thợ", "Khách đã thanh toán", "Thành viên studio").
+- Danh hiệu là danh từ riêng: viết đúng hoa thường như bảng, không dịch, không chia số nhiều.
+- Điều kiện "đã xác thực" của từng danh hiệu (khách cần xác thực gì để là Dartor; thợ là Darter khi xác minh danh tính xong hay khi đủ điều kiện nhận đơn) và vị trí hiện huy hiệu sẽ chốt trong một thay đổi riêng, kèm mock.
+- Không đổi mã, khoá chuỗi, route hay dữ liệu. Văn bản quy định đã ký (`verifyRule1`–`verifyRule4`) giữ nguyên.

@@ -53,7 +53,7 @@ void main() {
     expect(_day('15 tháng 10, đã đặt, có sự kiện'), findsOneWidget);
     expect(
       find.text(
-        'Chạm ngày trống để đánh dấu Nghỉ. Dartor sẽ không đặt được ngày đó.',
+        'Chạm ngày trống để đánh dấu Nghỉ. Khách sẽ không đặt được ngày đó.',
       ),
       findsOneWidget,
     );

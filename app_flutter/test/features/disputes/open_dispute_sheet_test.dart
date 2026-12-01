@@ -151,7 +151,7 @@ void main() {
     );
     expect(find.text('Vấn đề là gì?'), findsOneWidget);
     expect(_chipLabels(tester), [
-      'Darter không đến',
+      'Thợ không đến',
       'Không đúng thoả thuận',
       'Thiếu ảnh',
       'Khác ảnh mẫu',

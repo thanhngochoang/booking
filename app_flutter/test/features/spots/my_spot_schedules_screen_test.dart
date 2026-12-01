@@ -230,8 +230,8 @@ void main() {
 
     expect(
       find.text(
-        'Còn 2 booking ngày CN 18/10. Liên hệ Dartor hoặc huỷ từng booking '
-        '(Dartor được hoàn 100%).',
+        'Còn 2 booking ngày CN 18/10. Liên hệ khách hoặc huỷ từng booking '
+        '(khách được hoàn 100%).',
       ),
       findsOneWidget,
     );
@@ -248,8 +248,8 @@ void main() {
     expect(find.text('Huỷ lịch tại Đồi chè Cầu Đất?'), findsNothing);
     expect(
       find.text(
-        'Còn 1 booking ngày T7 10/10. Liên hệ Dartor hoặc huỷ từng booking '
-        '(Dartor được hoàn 100%).',
+        'Còn 1 booking ngày T7 10/10. Liên hệ khách hoặc huỷ từng booking '
+        '(khách được hoàn 100%).',
       ),
       findsOneWidget,
     );
@@ -293,7 +293,7 @@ void main() {
     expect(find.text('Chưa có lịch tại điểm'), findsOneWidget);
     expect(
       find.text(
-        'Chọn một điểm chụp đang hot và mở lịch cuối tuần để Dartor đặt.',
+        'Chọn một điểm chụp đang hot và mở lịch cuối tuần để khách đặt.',
       ),
       findsOneWidget,
     );

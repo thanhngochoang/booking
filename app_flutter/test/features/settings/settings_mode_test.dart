@@ -165,7 +165,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RoleModeCard), findsOneWidget);
     expect(find.text('CHẾ ĐỘ'), findsOneWidget);
-    expect(find.text('Tôi là Darter'), findsOneWidget);
+    expect(find.text('Tôi là nhiếp ảnh gia'), findsOneWidget);
     expect(
       find.text(
         'Đăng ảnh, nhận booking và quản lý lịch. Bạn vẫn đổi lại được bất '
@@ -276,7 +276,7 @@ void main() {
       (await users.watch(auth.currentUser!.uid).first)?.role,
       isNot(UserRole.photographer),
     );
-    expect(find.text('Tôi là Darter'), findsOneWidget);
+    expect(find.text('Tôi là nhiếp ảnh gia'), findsOneWidget);
   });
 
   testWidgets('while switching, the other rows do not react to taps', (

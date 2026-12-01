@@ -37,7 +37,7 @@ void main() {
     expect(_card, findsOneWidget);
     expect(find.text('Chụp ngay'), findsOneWidget);
     expect(
-      find.text('Darter tới chỗ bạn trong khoảng 30–90 phút'),
+      find.text('Nhiếp ảnh gia tới chỗ bạn trong khoảng 30–90 phút'),
       findsOneWidget,
     );
     await tester.tap(_card);

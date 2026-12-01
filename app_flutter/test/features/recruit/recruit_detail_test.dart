@@ -79,14 +79,14 @@ void main() {
     expect(find.text('800.000₫/buổi'), findsOneWidget);
     expect(
       find.text(
-        'Thù lao tham khảo · DartHub trả trực tiếp cho bạn, ngoài ứng dụng',
+        'Thù lao tham khảo · studio trả trực tiếp cho bạn, ngoài ứng dụng',
       ),
       findsOneWidget,
     );
     expect(find.text('Yêu cầu'), findsOneWidget);
     expect(find.text('Có máy full-frame và ống 70-200.'), findsOneWidget);
     expect(find.text('12 người đã ứng tuyển · còn 29 ngày'), findsOneWidget);
-    await tester.tap(find.text('Xem DartHub'));
+    await tester.tap(find.text('Xem studio'));
     await _settle(tester);
     expect(w.location, '/u/cuc');
   });
@@ -122,7 +122,7 @@ void main() {
     tester,
   ) async {
     final w = await _open(tester, application: makeRecruitApplication());
-    final applied = find.widgetWithText(AppButton, 'Đã ứng tuyển · chờ DartHub');
+    final applied = find.widgetWithText(AppButton, 'Đã ứng tuyển · chờ studio');
     expect(applied, findsOneWidget);
     expect(_enabled(tester, applied), isFalse);
     expect(find.byType(CtaSurface), findsNothing);
@@ -154,7 +154,7 @@ void main() {
       tester,
       application: makeRecruitApplication(status: ApplicationStatus.accepted),
     );
-    expect(find.text('DartHub đã nhận bạn'), findsOneWidget);
+    expect(find.text('Studio đã nhận bạn'), findsOneWidget);
     expect(find.byType(CtaSurface), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -162,7 +162,7 @@ void main() {
       tester,
       application: makeRecruitApplication(status: ApplicationStatus.declined),
     );
-    expect(find.text('DartHub chưa nhận ứng tuyển này'), findsOneWidget);
+    expect(find.text('Studio chưa nhận ứng tuyển này'), findsOneWidget);
     expect(find.byType(CtaSurface), findsNothing);
   });
 
@@ -182,7 +182,7 @@ void main() {
       facts: makeProviderFacts(providerType: ProviderType.studio),
     );
     expect(
-      find.text('DartHub xem được tin nhưng không ứng tuyển.'),
+      find.text('Studio xem được tin nhưng không ứng tuyển.'),
       findsOneWidget,
     );
     expect(find.byType(CtaSurface), findsNothing);
@@ -210,7 +210,7 @@ void main() {
     tester,
   ) async {
     final w = await _open(tester, facts: makeProviderFacts(role: 'customer'));
-    expect(find.text('Chỉ Darter và DartHub thấy mục này.'), findsOneWidget);
+    expect(find.text('Chỉ thợ ảnh và studio thấy mục này.'), findsOneWidget);
     expect(w.recruits.getCalls, isEmpty);
     expect(find.text('Tuyển CTV chụp cưới cuối tuần'), findsNothing);
   });

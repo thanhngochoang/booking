@@ -17,7 +17,7 @@
   },
   "tabHome": "Trang chủ",
   "tabExplore": "Khám phá",
-  "tabFind": "Tìm Darter",
+  "tabFind": "Tìm thợ ảnh",
   "tabCreate": "Đăng bài",
   "tabBookings": "Đặt lịch",
   "tabWork": "Công việc",
@@ -47,7 +47,7 @@
   "haveAccountPrompt": "Đã có tài khoản?",
   "registerHeadlineLead": "Tham gia",
   "registerHeadlineAccent": "cộng đồng ảnh",
-  "registerTagline": "Kết nối Darter, lưu giữ khoảnh khắc.",
+  "registerTagline": "Kết nối thợ ảnh, lưu giữ khoảnh khắc.",
   "registerWelcomeBody": "Điền vài thông tin để bắt đầu",
   "signOut": "Đăng xuất",
   "errorEmailInvalid": "Email không hợp lệ.",
@@ -61,7 +61,7 @@
   "authErrorNetwork": "Không có kết nối. Kiểm tra mạng rồi thử lại.",
   "authErrorUnknown": "Đăng nhập không thành công. Thử lại sau.",
   "roleTitle": "Bạn muốn làm gì?",
-  "roleCustomerTitle": "Thuê Darter",
+  "roleCustomerTitle": "Thuê nhiếp ảnh gia",
   "roleCustomerBody": "Khám phá ảnh đẹp, đặt lịch chụp trong vài chạm.",
   "rolePhotographerTitle": "Nhận chụp",
   "rolePhotographerBody": "Đăng ảnh, nhận yêu cầu, quản lý lịch và doanh thu.",
@@ -72,8 +72,8 @@
   "emptyBookingsBody": "Yêu cầu và lịch chụp của bạn sẽ hiện ở đây.",
   "emptyWorkTitle": "Chưa có yêu cầu nào",
   "emptyWorkBody": "Hoàn thiện hồ sơ và đăng ảnh để được tìm thấy.",
-  "profileRoleCustomer": "Dartor",
-  "profileRolePhotographer": "Darter",
+  "profileRoleCustomer": "Khách hàng",
+  "profileRolePhotographer": "Nhiếp ảnh gia",
   "settingsTitle": "Cài đặt",
   "settingsAccount": "Tài khoản",
   "settingsEditProfile": "Chỉnh sửa hồ sơ",
@@ -92,7 +92,7 @@
   "settingsSkills": "Kỹ năng",
   "settingsSkillsBody": "Thể loại, mức độ và phong cách",
   "settingsPublicProfile": "Xem hồ sơ công khai",
-  "settingsPublicProfileBody": "Hồ sơ như Dartor nhìn thấy",
+  "settingsPublicProfileBody": "Hồ sơ như khách nhìn thấy",
   "settingsAppearance": "Giao diện",
   "themeDark": "Tối",
   "themeLight": "Sáng",
@@ -104,14 +104,14 @@
   "settingsButtonPreview": "Xem trước nút",
   "settingsMode": "Chế độ",
   "settingsButtonGradientShort": "Gradient",
-  "settingsStudioAddress": "Địa chỉ DartHub",
+  "settingsStudioAddress": "Địa chỉ studio",
   "settingsStudioAddressEmpty": "Chưa có địa chỉ",
   "settingsVerify": "Xác minh & nhận đơn",
   "settingsVerifyBody": "Xác minh danh tính để bắt đầu nhận đơn",
-  "settingsMyStudio": "DartHub của tôi",
-  "settingsMyStudioBody": "DartHub đang ở, việc được giao, lời mời",
-  "settingsStudioMembers": "Thành viên DartHub",
-  "settingsStudioMembersBody": "Mời Darter, giao việc cho thành viên",
+  "settingsMyStudio": "Studio của tôi",
+  "settingsMyStudioBody": "Studio đang ở, việc được giao, lời mời",
+  "settingsStudioMembers": "Thành viên studio",
+  "settingsStudioMembersBody": "Mời thợ, giao việc cho thành viên",
   "settingsDeveloper": "Dành cho nhà phát triển",
   "settingsShowScreenCodes": "Hiện mã màn hình",
   "settingsShowScreenCodesBody": "Nhãn Sxx ở góc trên trái mỗi màn, để gọi tên màn khi cần chỉnh sửa.",
@@ -122,16 +122,16 @@
   "editProfileChangeAvatar": "Đổi ảnh đại diện",
   "editProfileAvatarSaved": "Đã đổi ảnh đại diện.",
   "editProfileAvatarError": "Không đổi được ảnh. Thử lại nhé.",
-  "profileOfferPhotographerTitle": "Tôi là Darter",
+  "profileOfferPhotographerTitle": "Tôi là nhiếp ảnh gia",
   "profileOfferPhotographerBody": "Đăng ảnh, nhận booking và quản lý lịch. Bạn vẫn đổi lại được bất cứ lúc nào.",
   "profileOfferCustomerTitle": "Tôi cần đặt lịch",
-  "profileOfferCustomerBody": "Tìm Darter, đặt lịch và nhắn tin. Bạn vẫn đổi lại được bất cứ lúc nào.",
+  "profileOfferCustomerBody": "Tìm nhiếp ảnh gia, đặt lịch và nhắn tin. Bạn vẫn đổi lại được bất cứ lúc nào.",
   "profileSwitchToCustomer": "Chuyển qua chế độ đặt lịch",
   "profileSwitchToPhotographer": "Chuyển qua chế độ nhiếp ảnh",
   "profileSwitchedToCustomer": "Đã chuyển qua chế độ đặt lịch.",
   "profileSwitchedToPhotographer": "Đã chuyển qua chế độ nhiếp ảnh.",
-  "profileSetupTitle": "Hoàn thiện hồ sơ Darter",
-  "profileSetupBody": "Còn vài bước nữa để Dartor tìm thấy và đặt lịch với bạn.",
+  "profileSetupTitle": "Hoàn thiện hồ sơ nhiếp ảnh gia",
+  "profileSetupBody": "Còn vài bước nữa để khách tìm thấy và đặt lịch với bạn.",
   "profileSetupContinue": "Tiếp tục thiết lập",
   "profileSwitchError": "Không đổi được chế độ. Kiểm tra mạng rồi thử lại.",
   "profilePostsCount": "bài đăng",
@@ -267,12 +267,12 @@
   "phoneInvalid": "Số điện thoại chưa đúng. Ví dụ: 903 123 456",
   "phoneInvalidInternational": "Nhập số có mã quốc gia, ví dụ: +1 415 555 2671",
   "addPhoneTitle": "Thêm số điện thoại để đặt lịch",
-  "addPhoneBody": "Darter sẽ gọi hoặc nhắn Zalo/WhatsApp cho bạn để chốt chi tiết.",
+  "addPhoneBody": "Nhiếp ảnh gia sẽ gọi hoặc nhắn Zalo/WhatsApp cho bạn để chốt chi tiết.",
   "addPhoneExample": "Ví dụ: 0903 123 456. Chưa cần mã xác minh; bước xác minh sẽ bổ sung sau.",
   "allowZaloLabel": "Cho phép liên hệ qua Zalo",
   "allowWhatsAppLabel": "Cho phép liên hệ qua WhatsApp",
-  "phonePrivacy": "Số của bạn chỉ hiện với Darter sau khi bạn thanh toán.",
-  "editProfilePhoneHint": "Số điện thoại chỉ hiện với Darter sau khi bạn thanh toán.",
+  "phonePrivacy": "Số của bạn chỉ hiện với nhiếp ảnh gia sau khi bạn thanh toán.",
+  "editProfilePhoneHint": "Số điện thoại chỉ hiện với nhiếp ảnh gia sau khi bạn thanh toán.",
   "addPhoneSave": "Lưu và tiếp tục",
   "phoneSaveError": "Không lưu được số điện thoại. Thử lại nhé.",
   "contactLabel": "Liên hệ",
@@ -284,7 +284,7 @@
   "contactOpening": "Đang mở liên hệ",
   "contactLockedHint": "Liên hệ qua điện thoại mở sau khi bạn đặt lịch",
   "contactOpenError": "Không mở được liên hệ. Thử lại nhé.",
-  "setupFlowTitle": "Hồ sơ Darter",
+  "setupFlowTitle": "Hồ sơ nhiếp ảnh gia",
   "setupContactTitle": "Khu vực và liên hệ",
   "setupContactArea": "Khu vực phục vụ",
   "setupContactCity": "Thành phố",
@@ -298,7 +298,7 @@
     }
   },
   "setupContactPhone": "Số điện thoại · bắt buộc",
-  "setupContactChannels": "Chọn kênh Dartor được dùng để liên hệ bạn.",
+  "setupContactChannels": "Chọn kênh khách được dùng để liên hệ bạn.",
   "setupChannelCall": "Gọi điện",
   "setupChannelCallHint": "Dùng số trên",
   "setupChannelZalo": "Zalo",
@@ -308,8 +308,8 @@
   "setupChannelWhatsAppHint": "Nhập số riêng nếu khác",
   "setupWhatsAppOwn": "Số WhatsApp có mã quốc gia (để trống nếu dùng số trên)",
   "setupInAppOnly": "Chỉ nhận tin nhắn trong app",
-  "setupInAppOnlyHint": "Dartor chỉ nhắn được trong ứng dụng. Bạn có thể bật gọi, Zalo hay WhatsApp sau.",
-  "setupContactPrivacy": "Số của bạn không hiện công khai. Dartor chỉ dùng được các kênh này sau khi đã đặt lịch.",
+  "setupInAppOnlyHint": "Khách chỉ nhắn được trong ứng dụng. Bạn có thể bật gọi, Zalo hay WhatsApp sau.",
+  "setupContactPrivacy": "Số của bạn không hiện công khai. Khách chỉ dùng được các kênh này sau khi đã đặt lịch.",
   "setupContactBack": "Quay lại",
   "setupContactFinish": "Hoàn tất",
   "setupCityRequired": "Nhập thành phố bạn nhận việc",
@@ -334,7 +334,7 @@
   "introBioRequired": "Viết vài dòng giới thiệu",
   "introBioTooLong": "Tối đa 300 ký tự",
   "setupServicesHeading": "Gói dịch vụ",
-  "setupServiceHint": "Dartor đặt theo gói. Cần ít nhất một gói để hồ sơ hiện trong Tìm Darter.",
+  "setupServiceHint": "Khách đặt theo gói. Cần ít nhất một gói để hồ sơ hiện trong Tìm thợ ảnh.",
   "setupNoPackages": "Chưa có gói nào. Thêm gói đầu tiên bên dưới.",
   "setupNeedPackage": "Thêm ít nhất một gói để tiếp tục.",
   "setupPackagesLoadError": "Không tải được danh sách gói.",
@@ -368,7 +368,7 @@
     }
   },
   "packageHideTitle": "Ẩn gói này?",
-  "packageHideBody": "Dartor sẽ không thấy và không đặt được gói này nữa. Bài đăng cũ vẫn giữ nguyên.",
+  "packageHideBody": "Khách sẽ không thấy và không đặt được gói này nữa. Bài đăng cũ vẫn giữ nguyên.",
   "packageHideConfirm": "Ẩn gói",
   "packageKeep": "Giữ lại",
   "packageAdded": "Đã thêm gói.",
@@ -441,10 +441,10 @@
   "exploreTabServices": "Dịch vụ",
   "exploreTabPlaces": "Địa điểm",
   "exploreTabStyles": "Phong cách",
-  "exploreTabPhotographers": "Darter",
-  "explorePhotographersAll": "Xem tất cả Darter",
-  "exploreSearchHint": "Tìm dịch vụ, địa điểm, tên Darter",
-  "exploreSearchIdle": "Gõ tên dịch vụ, khu vực hoặc tên Darter.",
+  "exploreTabPhotographers": "Thợ ảnh",
+  "explorePhotographersAll": "Xem tất cả nhiếp ảnh gia",
+  "exploreSearchHint": "Tìm dịch vụ, địa điểm, tên thợ ảnh",
+  "exploreSearchIdle": "Gõ tên dịch vụ, khu vực hoặc tên thợ ảnh.",
   "exploreSearchEmptyTitle": "Không tìm thấy “{query}”",
   "@exploreSearchEmptyTitle": {
     "placeholders": {
@@ -454,7 +454,7 @@
     }
   },
   "exploreSearchEmptyBody": "Thử từ ngắn hơn, hoặc gõ không dấu.",
-  "exploreSearchSeeAll": "Xem tất cả Darter",
+  "exploreSearchSeeAll": "Xem tất cả thợ ảnh",
   "exploreSearchClear": "Xoá",
   "exploreCategoryPackages": "{count} gói",
   "@exploreCategoryPackages": {
@@ -570,7 +570,7 @@
   "skillEvidenceLoadMore": "Tải thêm",
   "skillEvidenceLoadMoreRetry": "Không tải thêm được. Thử lại",
   "skillsTitle": "Kỹ năng",
-  "skillsIntro": "Chọn đúng thể loại và mức độ để được gợi ý cho Dartor cần đúng việc đó.",
+  "skillsIntro": "Chọn đúng thể loại và mức độ để được gợi ý cho khách cần đúng việc đó.",
   "skillsTypes": "Thể loại chụp",
   "skillsLevels": "Mức độ",
   "skillsMaxExpert": "Chuyên sâu tối đa 3",
@@ -591,11 +591,11 @@
   "skillsTooManyExpert": "Chỉ chọn tối đa 3 thể loại mức Chuyên sâu",
   "skillsTooManyStyles": "Tối đa 4 phong cách",
   "skillsTooManyExtras": "Tối đa 8 kỹ năng thêm",
-  "skillsTooManyAudiences": "Tối đa 4 nhóm Dartor phù hợp",
+  "skillsTooManyAudiences": "Tối đa 4 nhóm khách phù hợp",
   "skillsStyles": "Phong cách",
   "skillsExtras": "Kỹ năng thêm",
   "skillsLanguages": "Ngôn ngữ",
-  "skillsAudiences": "Dartor phù hợp",
+  "skillsAudiences": "Khách phù hợp",
   "skillsYears": "Kinh nghiệm",
   "skillsYearsSuffix": "năm",
   "skillsYearsRange": "Từ 0 đến 50 năm",
@@ -619,7 +619,7 @@
   "skillsHintEvidenceAny": "Thêm ảnh minh chứng cho thể loại Chuyên sâu",
   "skillsHintStyles": "Chọn phong cách",
   "skillsHintLanguages": "Chọn ngôn ngữ",
-  "skillsHintAudiences": "Chọn Dartor phù hợp",
+  "skillsHintAudiences": "Chọn khách phù hợp",
   "skillsHintExtras": "Chọn kỹ năng thêm",
   "skillsHintDone": "Hồ sơ kỹ năng đã đầy đủ",
   "skillsFitSaveToScore": "Lưu để tính độ khớp",
@@ -702,7 +702,7 @@
   "calendarMarkOff": "Đánh dấu nghỉ",
   "calendarClearOff": "Bỏ nghỉ",
   "calendarUndo": "Hoàn tác",
-  "calendarHint": "Chạm ngày trống để đánh dấu Nghỉ. Dartor sẽ không đặt được ngày đó.",
+  "calendarHint": "Chạm ngày trống để đánh dấu Nghỉ. Khách sẽ không đặt được ngày đó.",
   "calendarRangeHint": "Chạm ngày cuối để đánh dấu nghỉ cả khoảng.",
   "calendarHasPlan": "Ngày này đã có lịch",
   "calendarMarkedOff": "Đã đánh dấu nghỉ",
@@ -821,7 +821,7 @@
   "homeForYou": "Dành cho bạn",
   "homeFreeThisWeek": "Rảnh tuần này",
   "homeRealShoots": "Buổi chụp thật",
-  "homeFromCustomers": "Từ Dartor",
+  "homeFromCustomers": "Từ khách hàng",
   "homeRealShootBy": "Chụp bởi {name}",
   "@homeRealShootBy": {
     "placeholders": {
@@ -831,8 +831,8 @@
     }
   },
   "homeEmptyTitle": "Chưa có ảnh nào quanh bạn",
-  "homeEmptyBody": "Khám phá Darter để thấy ảnh đẹp ở đây.",
-  "homeEmptyAction": "Khám phá Darter",
+  "homeEmptyBody": "Khám phá nhiếp ảnh gia để thấy ảnh đẹp ở đây.",
+  "homeEmptyAction": "Khám phá nhiếp ảnh gia",
   "homeLoadError": "Không tải được ảnh. Kiểm tra mạng rồi thử lại.",
   "photoSave": "Lưu ảnh",
   "photoUnsave": "Bỏ lưu",
@@ -946,7 +946,7 @@
   "findPrice": "Giá",
   "findRating": "Đánh giá",
   "findNearMe": "Quanh bạn",
-  "findCount": "{count} Darter",
+  "findCount": "{count} nhiếp ảnh gia",
   "@findCount": {
     "placeholders": {
       "count": {
@@ -954,7 +954,7 @@
       }
     }
   },
-  "findCountOnDay": "{count} Darter rảnh {day}",
+  "findCountOnDay": "{count} nhiếp ảnh gia rảnh {day}",
   "@findCountOnDay": {
     "placeholders": {
       "count": {
@@ -1044,7 +1044,7 @@
       }
     }
   },
-  "profileNoServices": "Darter chưa đăng gói",
+  "profileNoServices": "Nhiếp ảnh gia chưa đăng gói",
   "profileOrdersClosedTag": "Chưa nhận đơn",
   "profileOrdersClosedNote": "{name} chưa mở nhận đơn nên chưa đặt lịch hay xin báo giá được. Bạn vẫn nhắn hỏi được.",
   "@profileOrdersClosedNote": {
@@ -1095,14 +1095,14 @@
   },
   "profileNoPortfolio": "Chưa có ảnh nào",
   "profileMorePhotos": "Xem thêm ảnh",
-  "profileSimilar": "Darter tương tự",
+  "profileSimilar": "Thợ ảnh tương tự",
   "profilePhoto": "Ảnh portfolio",
   "profileEvidenceBadge": "Ảnh minh chứng kỹ năng",
   "profileNoReviewsTitle": "Chưa có đánh giá",
   "profileNoReviewsBody": "Đánh giá hiện ở đây sau những buổi chụp đầu tiên.",
   "profileNotFound": "Không tìm thấy hồ sơ.",
   "profileNotReadyTitle": "Hồ sơ này chưa sẵn sàng",
-  "profileNotReadyBody": "Darter đang hoàn thiện hồ sơ. Quay lại sau nhé.",
+  "profileNotReadyBody": "Nhiếp ảnh gia đang hoàn thiện hồ sơ. Quay lại sau nhé.",
   "profileLoadError": "Không tải được hồ sơ.",
   "profileEdit": "Chỉnh sửa hồ sơ",
   "profileEditIntro": "Giới thiệu",
@@ -1110,7 +1110,7 @@
   "profileEditSkills": "Kỹ năng",
   "profileEditPhoto": "Ảnh đại diện và tên",
   "profileEditContact": "Khu vực và liên hệ",
-  "profileSavePhotographer": "Lưu Darter",
+  "profileSavePhotographer": "Lưu nhiếp ảnh gia",
   "profileSharePhotographer": "Chia sẻ hồ sơ",
   "profileShareCopied": "Đã sao chép liên kết hồ sơ",
   "profileMoreOptions": "Thêm tuỳ chọn",
@@ -1184,7 +1184,7 @@
       }
     }
   },
-  "bookNoPackages": "Darter chưa đăng gói",
+  "bookNoPackages": "Nhiếp ảnh gia chưa đăng gói",
   "bookPriceChanged": "Giá gói đã đổi",
   "bookDiscardTitle": "Bỏ yêu cầu đặt lịch?",
   "bookDiscard": "Bỏ",
@@ -1218,10 +1218,10 @@
   "bookPlaceHint": "Tên địa điểm hoặc khu vực (tối thiểu 3 ký tự)",
   "bookReview": "Xem lại",
   "bookNote": "Ghi chú",
-  "bookNoteHint": "Thêm ghi chú cho Darter (tuỳ chọn)",
+  "bookNoteHint": "Thêm ghi chú cho nhiếp ảnh gia (tuỳ chọn)",
   "bookYourPhone": "SĐT của bạn",
   "bookDepositToday": "Thanh toán 100%",
-  "bookPolicy": "Tiền được giữ tới khi bạn nhận ảnh, chuyển cho Darter theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.",
+  "bookPolicy": "Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.",
   "bookPay": "Thanh toán {amount}",
   "@bookPay": {
     "placeholders": {
@@ -1440,7 +1440,7 @@
       }
     }
   },
-  "timelineDeliveryReviewProvider": "Vòng {round} · chờ Dartor duyệt",
+  "timelineDeliveryReviewProvider": "Vòng {round} · chờ khách duyệt",
   "@timelineDeliveryReviewProvider": {
     "placeholders": {
       "round": {
@@ -1459,7 +1459,7 @@
       }
     }
   },
-  "timelineDeliveryRevisingProvider": "Dartor muốn chỉnh sửa vòng {round}",
+  "timelineDeliveryRevisingProvider": "Khách muốn chỉnh sửa vòng {round}",
   "@timelineDeliveryRevisingProvider": {
     "placeholders": {
       "round": {
@@ -1579,7 +1579,7 @@
     }
   },
   "detailViewDelivery": "Xem bàn giao",
-  "detailRevisionCard": "Dartor muốn chỉnh sửa vòng {round}",
+  "detailRevisionCard": "Khách muốn chỉnh sửa vòng {round}",
   "@detailRevisionCard": {
     "placeholders": {
       "round": {
@@ -1587,7 +1587,7 @@
       }
     }
   },
-  "detailWaitingApproval": "Đã gửi vòng {round} · chờ Dartor duyệt",
+  "detailWaitingApproval": "Đã gửi vòng {round} · chờ khách duyệt",
   "@detailWaitingApproval": {
     "placeholders": {
       "round": {
@@ -1595,7 +1595,7 @@
       }
     }
   },
-  "detailApprovedProvider": "Dartor đã đồng ý ảnh; tiền chuyển sau 48 giờ kiểm tra",
+  "detailApprovedProvider": "Khách đã đồng ý ảnh; tiền chuyển sau 48 giờ kiểm tra",
   "detailExtraRoundTitle": "{name} xin thêm 1 vòng sửa",
   "@detailExtraRoundTitle": {
     "placeholders": {
@@ -1624,7 +1624,7 @@
     }
   },
   "detailExtraGranted": "Đã cho thêm 1 vòng sửa",
-  "detailExtraDeclined": "Đã báo Dartor là không thêm vòng",
+  "detailExtraDeclined": "Đã báo khách là không thêm vòng",
   "detailBookAgain": "Đặt lại",
   "detailReview": "Đánh giá",
   "detailViewReview": "Xem đánh giá",
@@ -1672,7 +1672,7 @@
   "cancelRefund0": "Không hoàn",
   "cancelYouGetBack": "Bạn sẽ nhận lại",
   "cancelReasonPlans": "Đổi kế hoạch",
-  "cancelReasonFound": "Tìm được Darter khác",
+  "cancelReasonFound": "Tìm được thợ khác",
   "cancelReasonOther": "Lý do khác",
   "cancelRefundPhotographer": "{name} được hoàn 100%",
   "@cancelRefundPhotographer": {
@@ -1711,9 +1711,9 @@
   "bookingsChats": "Tin nhắn",
   "bookingsEmptyUpcoming": "Chưa có buổi chụp sắp tới",
   "bookingsEmptyUpcomingBody": "Buổi chụp đã được nhận sẽ hiện ở đây.",
-  "bookingsFindPhotographer": "Tìm Darter",
+  "bookingsFindPhotographer": "Tìm nhiếp ảnh gia",
   "bookingsEmptyPending": "Chưa có yêu cầu chờ",
-  "bookingsEmptyPendingBody": "Yêu cầu đã thanh toán, đang chờ Darter nhận sẽ hiện ở đây.",
+  "bookingsEmptyPendingBody": "Yêu cầu đã thanh toán, đang chờ nhiếp ảnh gia nhận sẽ hiện ở đây.",
   "bookingsEmptyDone": "Chưa có buổi nào xong",
   "bookingsEmptyDoneBody": "Buổi chụp đã hoàn thành, đã huỷ hoặc bị từ chối sẽ hiện ở đây.",
   "workTitle": "Công việc",
@@ -1762,7 +1762,7 @@
       }
     }
   },
-  "workToDeliverRevision": "Vòng {round} · Dartor muốn chỉnh sửa",
+  "workToDeliverRevision": "Vòng {round} · khách muốn chỉnh sửa",
   "@workToDeliverRevision": {
     "placeholders": {
       "round": {
@@ -1770,7 +1770,7 @@
       }
     }
   },
-  "workToDeliverExtra": "Dartor xin thêm 1 vòng",
+  "workToDeliverExtra": "Khách xin thêm 1 vòng",
   "workNoRequests": "Không có yêu cầu mới",
   "workRequestMeta": "{service} · {when} · {place}",
   "@workRequestMeta": {
@@ -1823,11 +1823,11 @@
     }
   },
   "workEmptyAddPhotos": "Thêm ảnh vào portfolio",
-  "workEmptyBodyPackage": "Dartor đặt lịch theo gói. Thêm một gói để nhận yêu cầu đầu tiên.",
+  "workEmptyBodyPackage": "Khách đặt lịch theo gói. Thêm một gói để nhận yêu cầu đầu tiên.",
   "workEmptyAddPackage": "Thêm gói",
-  "workEmptyBodySkills": "Kỹ năng càng đầy đủ, hồ sơ càng được gợi ý cho đúng Dartor.",
+  "workEmptyBodySkills": "Kỹ năng càng đầy đủ, hồ sơ càng được gợi ý cho đúng khách.",
   "workEmptySkills": "Hoàn thiện kỹ năng",
-  "workEmptyBodyShare": "Hồ sơ đã sẵn sàng. Chia sẻ để Dartor quen tìm và đặt bạn.",
+  "workEmptyBodyShare": "Hồ sơ đã sẵn sàng. Chia sẻ để khách quen tìm và đặt bạn.",
   "workEmptyShare": "Chia sẻ hồ sơ",
   "workAssignedBy": "Giao bởi {studio}",
   "@workAssignedBy": {
@@ -1837,8 +1837,8 @@
       }
     }
   },
-  "workClosedTitle": "Mở nhận đơn để Dartor đặt được bạn",
-  "workClosedBody": "Bạn vẫn đăng portfolio, tạo gói và trò chuyện. Dartor chỉ đặt lịch và xin báo giá sau khi bạn xác minh: số điện thoại, phí xác minh, danh tính và quy định nhận việc.",
+  "workClosedTitle": "Mở nhận đơn để khách đặt được bạn",
+  "workClosedBody": "Bạn vẫn đăng portfolio, tạo gói và trò chuyện. Khách chỉ đặt lịch và xin báo giá sau khi bạn xác minh: số điện thoại, phí xác minh, danh tính và quy định nhận việc.",
   "workClosedNote": "Staff duyệt trong 24 giờ sau khi bạn gửi",
   "workClosedStart": "Bắt đầu nhận đơn",
   "declineReasonBusy": "Kín lịch hôm đó",
@@ -1891,7 +1891,7 @@
   "chatNotFound": "Không tìm thấy cuộc trò chuyện",
   "chatMe": "Tôi",
   "chatViewProfile": "Xem hồ sơ",
-  "chatInquiriesOff": "Darter đang tạm tắt nhận tin hỏi trước.",
+  "chatInquiriesOff": "Nhiếp ảnh gia đang tạm tắt nhận tin hỏi trước.",
   "chatOffline": "Không có kết nối. Bạn vẫn xem được tin cũ.",
   "chatLocationOf": "Vị trí của {name}",
   "@chatLocationOf": {
@@ -1902,9 +1902,9 @@
     }
   },
   "chatLocationDenied": "Không thể lấy vị trí. Vui lòng cấp quyền vị trí.",
-  "chatSysRequested": "Đã thanh toán. Chờ Darter nhận trong 24 giờ.",
-  "chatSysAccepted": "Darter đã nhận buổi chụp.",
-  "chatSysDeclined": "Darter đã từ chối yêu cầu.",
+  "chatSysRequested": "Đã thanh toán. Chờ nhiếp ảnh gia nhận trong 24 giờ.",
+  "chatSysAccepted": "Nhiếp ảnh gia đã nhận buổi chụp.",
+  "chatSysDeclined": "Nhiếp ảnh gia đã từ chối yêu cầu.",
   "chatSysExpired": "Yêu cầu đã hết hạn.",
   "chatSysCancelled": "Buổi chụp đã huỷ.",
   "chatSysCompleted": "Buổi chụp đã hoàn thành.",
@@ -1934,7 +1934,7 @@
   "chatLocation": "Vị trí",
   "chatsTitle": "Tin nhắn",
   "chatsEmptyTitle": "Chưa có cuộc trò chuyện nào",
-  "chatsEmptyAction": "Tìm Darter",
+  "chatsEmptyAction": "Tìm nhiếp ảnh gia",
   "chatsYouPrefix": "Bạn: {text}",
   "@chatsYouPrefix": {
     "placeholders": {
@@ -1951,11 +1951,11 @@
       }
     }
   },
-  "providerArtist": "DartKing",
-  "providerStudio": "DartHub",
-  "providerArtistMark": "DartKing đã duyệt",
-  "providerStudioMark": "DartHub đã xác minh",
-  "providerArtistAwards": "DartKing · {n} giải",
+  "providerArtist": "Nhiếp ảnh gia",
+  "providerStudio": "Studio",
+  "providerArtistMark": "Nhiếp ảnh gia đã duyệt",
+  "providerStudioMark": "Studio đã xác minh",
+  "providerArtistAwards": "Nhiếp ảnh gia · {n} giải",
   "@providerArtistAwards": {
     "placeholders": {
       "n": {
@@ -1971,7 +1971,7 @@
       }
     }
   },
-  "providerStudioDistrict": "DartHub · {district}",
+  "providerStudioDistrict": "Studio · {district}",
   "@providerStudioDistrict": {
     "placeholders": {
       "district": {
@@ -2177,7 +2177,7 @@
     }
   },
   "reviewTextHintTomato": "Điều bạn thích nhất ở buổi chụp",
-  "reviewTextHintBrick": "Kể rõ điều chưa ổn để Darter cải thiện",
+  "reviewTextHintBrick": "Kể rõ điều chưa ổn để thợ cải thiện",
   "reviewReasonsTitle": "Điều gì chưa ổn?",
   "reviewReasonsMin": "Chọn ít nhất 1",
   "reviewReasonLate": "Đến trễ",
@@ -2191,7 +2191,7 @@
   "reviewTextTooShort": "Viết ít nhất 10 ký tự",
   "reviewShare": "Chia sẻ ảnh bạn thích",
   "reviewOptional": "Tuỳ chọn",
-  "reviewShareHint": "Ảnh hiện trong 'Buổi chụp thật' trên Trang chủ và hồ sơ {name}, có tag Darter",
+  "reviewShareHint": "Ảnh hiện trong 'Buổi chụp thật' trên Trang chủ và hồ sơ {name}, có tag nhiếp ảnh gia",
   "@reviewShareHint": {
     "placeholders": {
       "name": {
@@ -2215,7 +2215,7 @@
   "reviewsMore": "Xem thêm",
   "reviewSharedLink": "Xem ảnh đã chia sẻ",
   "reviewAlreadyDone": "Bạn đã đánh giá buổi chụp này.",
-  "reviewsAnonymousName": "Dartor",
+  "reviewsAnonymousName": "Khách hàng",
   "reviewThumbLabel": "Ảnh buổi chụp",
   "reviewErrorForbidden": "Bạn không thể đánh giá buổi chụp này.",
   "reviewPhotoUploading": "Ảnh {index} đang tải lên, {percent}%",
@@ -2231,11 +2231,11 @@
   },
   "setupTypeHeading": "Bạn nhận việc với tư cách",
   "setupTypeIndividual": "Cá nhân",
-  "setupTypeIndividualBody": "Bạn tự chụp và nhận booking. Có giải thưởng? Thêm sau để lên hạng DartKing.",
-  "setupTypeStudio": "DartHub",
+  "setupTypeIndividualBody": "Bạn tự chụp và nhận booking. Có giải thưởng? Thêm sau để lên hạng Nhiếp ảnh gia (NAG).",
+  "setupTypeStudio": "Studio",
   "setupTypeStudioBody": "Cơ sở kinh doanh chụp ảnh, có địa chỉ. Thêm thành viên: sắp có.",
-  "setupTypeNote": "Đổi Cá nhân ↔ DartHub được trong Cài đặt khi không còn booking đang chạy.",
-  "setupStudioName": "Tên DartHub",
+  "setupTypeNote": "Đổi Cá nhân ↔ Studio được trong Cài đặt khi không còn booking đang chạy.",
+  "setupStudioName": "Tên studio",
   "setupStudioAddress": "Địa chỉ cơ sở",
   "setupStudioLine": "Số nhà, đường",
   "setupStudioWard": "Phường / xã",
@@ -2245,14 +2245,14 @@
   "setupStudioWardError": "Phường / xã tối đa 60 ký tự.",
   "setupStudioDistrictError": "Nhập quận / huyện.",
   "setupStudioCityError": "Nhập tỉnh / thành phố.",
-  "setupStudioAddressNote": "Dartor chỉ thấy tới quận; địa chỉ đầy đủ hiện sau khi đã đặt.",
+  "setupStudioAddressNote": "Khách chỉ thấy tới quận; địa chỉ đầy đủ hiện sau khi đã đặt.",
   "providerNotEligible": "Còn booking chưa xong hoặc tiền đang giữ. Hoàn tất chúng trước khi đổi.",
   "settingsProviderType": "Hình thức nhận việc",
-  "settingsProviderArtist": "Cá nhân · DartKing",
+  "settingsProviderArtist": "Cá nhân · Nhiếp ảnh gia",
   "providerTypeSave": "Lưu",
   "providerTypeKeep": "Giữ nguyên",
-  "providerLoseArtistBody": "Đổi sang DartHub sẽ bỏ hạng DartKing. Giải thưởng vẫn giữ.",
-  "providerLoseArtistConfirm": "Đổi sang DartHub",
+  "providerLoseArtistBody": "Đổi sang Studio sẽ bỏ hạng Nhiếp ảnh gia. Giải thưởng vẫn giữ.",
+  "providerLoseArtistConfirm": "Đổi sang Studio",
   "createAlbumLabel": "Album · tuỳ chọn",
   "albumPickTitle": "Xếp vào album",
   "albumPickNone": "Không xếp album",
@@ -2326,7 +2326,7 @@
       }
     }
   },
-  "myAlbumsEmptyTitle": "Gom bài thành album để Dartor xem theo bộ",
+  "myAlbumsEmptyTitle": "Gom bài thành album để khách xem theo bộ",
   "myAlbumsEmptyBody": "Bài chưa xếp album vẫn hiện ở Dòng thời gian.",
   "myAlbumsOpen": "Xem album",
   "myAlbumsEdit": "Sửa",
@@ -2447,10 +2447,10 @@
   "addPostsMore": "Xem thêm bài",
   "myAlbumsUnsortedSubUnknown": "Bài chưa xếp · chỉ ở Dòng thời gian",
   "s2501Title": "Giải thưởng",
-  "s2501Info": "Về hạng DartKing",
-  "s2501InfoBody": "Khi có ít nhất 3 giải đã được duyệt, hồ sơ Cá nhân của bạn tự lên hạng DartKing và có tích vàng. Hồ sơ DartHub vẫn khai giải được nhưng không tính hạng. Nếu số giải đã duyệt xuống dưới 3, hạng quay về Cá nhân. Chỉ giải đã duyệt hiện trên hồ sơ công khai.",
+  "s2501Info": "Về hạng Nhiếp ảnh gia",
+  "s2501InfoBody": "Khi có ít nhất 3 giải đã được duyệt, hồ sơ Cá nhân của bạn tự lên hạng Nhiếp ảnh gia và có tích vàng. Hồ sơ Studio vẫn khai giải được nhưng không tính hạng. Nếu số giải đã duyệt xuống dưới 3, hạng quay về Cá nhân. Chỉ giải đã duyệt hiện trên hồ sơ công khai.",
   "s2501InfoClose": "Đã hiểu",
-  "s2501Tier": "Hạng DartKing",
+  "s2501Tier": "Hạng Nhiếp ảnh gia (NAG)",
   "s2501Remaining": "Còn {n} giải đã duyệt nữa để nhận tích vàng",
   "@s2501Remaining": {
     "placeholders": {
@@ -2459,7 +2459,7 @@
       }
     }
   },
-  "s2501IsArtist": "Bạn là DartKing · từ {date}",
+  "s2501IsArtist": "Bạn là Nhiếp ảnh gia · từ {date}",
   "@s2501IsArtist": {
     "placeholders": {
       "date": {
@@ -2467,7 +2467,7 @@
       }
     }
   },
-  "s2501IsArtistNoDate": "Bạn là DartKing",
+  "s2501IsArtistNoDate": "Bạn là Nhiếp ảnh gia",
   "s2501Progress": "{a} / {n} giải đã duyệt",
   "@s2501Progress": {
     "placeholders": {
@@ -2489,7 +2489,7 @@
     }
   },
   "s2501Add": "Thêm giải thưởng",
-  "s2501EmptyTitle": "Giải thưởng giúp Dartor tin tác phẩm của bạn",
+  "s2501EmptyTitle": "Giải thưởng giúp khách tin tác phẩm của bạn",
   "s2501EmptyBody": "Khai giải kèm minh chứng. Giải được duyệt sẽ hiện trên hồ sơ của bạn.",
   "s2501LoadError": "Không tải được giải thưởng. Thử lại sau.",
   "s2501RowTitle": "{result} · {competition} {year}",
@@ -2630,8 +2630,8 @@
   "s2502SubmitLimit": "Bạn đã khai tối đa 50 giải.",
   "s2502SubmitRejected": "Thông tin chưa hợp lệ. Kiểm tra lại các ô.",
   "settingsAwards": "Giải thưởng",
-  "settingsAwardsBody": "Khai giải để lên hạng DartKing",
-  "profileAwardNudge": "Có giải thưởng? Lên hạng DartKing",
+  "settingsAwardsBody": "Khai giải để lên hạng Nhiếp ảnh gia",
+  "profileAwardNudge": "Có giải thưởng? Lên hạng Nhiếp ảnh gia",
   "profileAwardNudgeLater": "Để sau",
   "profileStatAwards": "giải thưởng",
   "profileAwardSub": "{competition} {year}",
@@ -2687,7 +2687,7 @@
   "notifSectionEarlier": "Trước đó",
   "notifEmptyTitle": "Chưa có thông báo nào",
   "notifEmptyBody": "Lịch hẹn, tin nhắn và huy hiệu của bạn sẽ hiện ở đây.",
-  "notifEmptyCtaCustomer": "Khám phá Darter",
+  "notifEmptyCtaCustomer": "Khám phá nhiếp ảnh gia",
   "notifEmptyCtaPhotographer": "Mở Công việc",
   "notifEmptyFiltered": "Chưa có thông báo nào trong mục {tab}",
   "@notifEmptyFiltered": {
@@ -2943,11 +2943,11 @@
       }
     }
   },
-  "earningsHoldDispute": "Dartor đã báo vấn đề, đang chờ xử lý",
+  "earningsHoldDispute": "Khách đã báo vấn đề, đang chờ xử lý",
   "earningsHoldPayoutOnHold": "Lô chi trả đang tạm giữ",
-  "earningsCustomerFallback": "Dartor",
+  "earningsCustomerFallback": "Khách",
   "earningsEmptyTitle": "Chưa có khoản thu nào",
-  "earningsEmptyBody": "Khoản đầu tiên hiện ở đây khi Dartor đặt lịch và thanh toán.",
+  "earningsEmptyBody": "Khoản đầu tiên hiện ở đây khi khách đặt lịch và thanh toán.",
   "earningsMore": "Xem thêm",
   "earningsLoadError": "Không tải được thu nhập",
   "earningsBreakdownReleased": "Đã chuyển theo mốc",
@@ -3225,7 +3225,7 @@
   "createEventDesc": "Mô tả",
   "createEventHost": "Tổ chức bởi",
   "createEventHostPlatform": "Nền tảng",
-  "createEventHostLater": "Tổ chức hộ một Darter sẽ có sau.",
+  "createEventHostLater": "Tổ chức hộ một nhiếp ảnh gia sẽ có sau.",
   "createEventContinue": "Tiếp tục",
   "createEventSaveDraftAsk": "Lưu nháp?",
   "createEventDraftKeep": "Lưu",
@@ -3287,9 +3287,9 @@
   "createEventSaveFailed": "Không lưu được nháp. Kiểm tra mạng rồi thử lại.",
   "createEventCoverFailed": "Không tải được ảnh bìa. Thử lại nhé.",
   "createEventSetupTitle": "Hoàn thiện hồ sơ để tạo sự kiện",
-  "createEventSetupBody": "Bạn cần hoàn tất hồ sơ Darter trước khi tổ chức sự kiện.",
+  "createEventSetupBody": "Bạn cần hoàn tất hồ sơ nhiếp ảnh gia trước khi tổ chức sự kiện.",
   "createEventSetupCta": "Hoàn thiện hồ sơ",
-  "createEventNotAllowed": "Chỉ Darter và nhân viên mới tạo được sự kiện.",
+  "createEventNotAllowed": "Chỉ nhiếp ảnh gia và nhân viên mới tạo được sự kiện.",
   "eventStatusDraft": "Nháp",
   "eventStatusOpen": "Đang mở",
   "eventStatusFull": "Hết chỗ",
@@ -3611,7 +3611,7 @@
       }
     }
   },
-  "createEventFaqHint": "Hiện ở trang sự kiện để Dartor đọc trước khi đăng ký. Tối đa {max} câu.",
+  "createEventFaqHint": "Hiện ở trang sự kiện để khách đọc trước khi đăng ký. Tối đa {max} câu.",
   "@createEventFaqHint": {
     "placeholders": {
       "max": {
@@ -3676,7 +3676,7 @@
       }
     }
   },
-  "bookNotAcceptingOrders": "Darter này chưa nhận đặt lịch.",
+  "bookNotAcceptingOrders": "Nhiếp ảnh gia này chưa nhận đặt lịch.",
   "bookingErrBlocked": "Không đặt lịch được với người này.",
   "@bookingErrBlocked": {
     "description": "S04: createBooking/createPayment refused because the customer and the photographer blocked each other (blocked)."
@@ -3690,7 +3690,7 @@
       }
     }
   },
-  "savedTabPhotographers": "Darter · {count}",
+  "savedTabPhotographers": "Nhiếp ảnh gia · {count}",
   "@savedTabPhotographers": {
     "placeholders": {
       "count": {
@@ -3700,8 +3700,8 @@
   },
   "savedPostsEmptyTitle": "Chưa lưu bài nào",
   "savedPostsEmptyBody": "Bấm biểu tượng lưu trên ảnh để xem lại ở đây.",
-  "savedPhotographersEmptyTitle": "Chưa lưu Darter nào",
-  "savedPhotographersEmptyBody": "Bấm biểu tượng lưu trên hồ sơ Darter để so sánh và đặt lịch sau.",
+  "savedPhotographersEmptyTitle": "Chưa lưu nhiếp ảnh gia nào",
+  "savedPhotographersEmptyBody": "Bấm biểu tượng lưu trên hồ sơ nhiếp ảnh gia để so sánh và đặt lịch sau.",
   "savedUnsaved": "Đã bỏ lưu {name}",
   "@savedUnsaved": {
     "placeholders": {
@@ -3729,7 +3729,7 @@
     }
   },
   "followingTitle": "Đang theo dõi",
-  "followingCount": "{count} Darter",
+  "followingCount": "{count} nhiếp ảnh gia",
   "@followingCount": {
     "placeholders": {
       "count": {
@@ -3748,7 +3748,7 @@
     }
   },
   "followingEmptyTitle": "Bạn chưa theo dõi ai",
-  "followingEmptyBody": "Theo dõi Darter để thấy bài mới của họ trước.",
+  "followingEmptyBody": "Theo dõi nhiếp ảnh gia để thấy bài mới của họ trước.",
   "followingEmptyAction": "Khám phá",
   "followersTitle": "Người theo dõi",
   "followersCount": "{count} người theo dõi · chỉ bạn xem được danh sách này",
@@ -3770,7 +3770,7 @@
   "followersEmptyTitle": "Chưa có người theo dõi",
   "followersEmptyBody": "Đăng bài thường xuyên để có thêm người theo dõi.",
   "profileCountFollowers": "người theo dõi",
-  "profileUnsavePhotographer": "Bỏ lưu Darter",
+  "profileUnsavePhotographer": "Bỏ lưu nhiếp ảnh gia",
   "reasonFollowing": "Bạn đang theo dõi",
   "socialToggleFailed": "Chưa lưu được. Thử lại.",
   "verifyPhoneTitle": "Xác minh số điện thoại",
@@ -3836,11 +3836,11 @@
       }
     }
   },
-  "verifyStepFeeTodoIndividual": "DartHub 299.000₫ · trả bằng QR hoặc ví",
+  "verifyStepFeeTodoIndividual": "Studio 299.000₫ · trả bằng QR hoặc ví",
   "@verifyStepFeeTodoIndividual": {
     "description": "Subtitle of an individual's fee row: names the other kind's price, as the mock."
   },
-  "verifyStepFeeTodoStudio": "Darter 99.000₫ · trả bằng QR hoặc ví",
+  "verifyStepFeeTodoStudio": "Thợ ảnh cá nhân 99.000₫ · trả bằng QR hoặc ví",
   "@verifyStepFeeTodoStudio": {
     "description": "Subtitle of a studio's fee row: names the other kind's price, as the mock."
   },
@@ -3857,8 +3857,8 @@
   "verifyFeeBenefitTick": "Tích xanh cạnh tên trên hồ sơ",
   "verifyFeeBenefitOrders": "Nhận đơn đặt lịch và gửi báo giá",
   "verifyFeeBenefitReview": "Staff duyệt trong 24 giờ",
-  "verifyFeeKindIndividual": "Darter · DartHub 299.000₫",
-  "verifyFeeKindStudio": "DartHub · Darter 99.000₫",
+  "verifyFeeKindIndividual": "Thợ ảnh cá nhân · studio 299.000₫",
+  "verifyFeeKindStudio": "Studio · thợ ảnh cá nhân 99.000₫",
   "verifyFeeNoRefund": "Phí không hoàn vì chi phí kiểm tra đã phát sinh; bị từ chối được gửi lại miễn phí 1 lần.",
   "verifyFeePay": "Thanh toán {amount}",
   "@verifyFeePay": {
@@ -3976,7 +3976,7 @@
   },
   "verifyTlReview": "Staff duyệt",
   "verifyTlReviewBody": "Duyệt xong là có tích xanh và nhận đơn",
-  "verifyPendingNote": "Trong lúc chờ, bạn vẫn sửa portfolio, tạo gói và trò chuyện với Dartor.",
+  "verifyPendingNote": "Trong lúc chờ, bạn vẫn sửa portfolio, tạo gói và trò chuyện với khách.",
   "verifyViewProfile": "Xem hồ sơ",
   "verifyRejectedTitle": "Hồ sơ chưa được duyệt",
   "verifyRejectedReason": "Lý do: {reason}",
@@ -4067,7 +4067,7 @@
   "verifyIdFakeBody": "Môi trường thử: không mở app VNeID thật. Bấm Đồng ý để nhận một danh tính thử.",
   "verifyIdFakeAgree": "Đồng ý chia sẻ",
   "verifyBizTitle": "Xác minh doanh nghiệp",
-  "verifyBizIntro": "Cần cho con dấu DartHub, hơn 3 thành viên và tài khoản nhận tiền đứng tên công ty. Không cần để nhận đơn.",
+  "verifyBizIntro": "Cần cho con dấu Studio, hơn 3 thành viên và tài khoản nhận tiền đứng tên công ty. Không cần để nhận đơn.",
   "verifyBizTaxCode": "Mã số thuế",
   "verifyBizLookup": "Tra cứu",
   "verifyBizName": "Tên",
@@ -4076,7 +4076,7 @@
   "verifyBizActive": "Đang hoạt động",
   "verifyBizInactive": "Ngừng hoạt động",
   "verifyBizDocTitle": "Người đại diện: cần ảnh giấy đăng ký kinh doanh",
-  "verifyBizDocBody": "Staff đối chiếu người đại diện với chủ DartHub đã xác minh",
+  "verifyBizDocBody": "Staff đối chiếu người đại diện với chủ studio đã xác minh",
   "verifyBizHouseholdNote": "Hộ kinh doanh: mã số thuế là số định danh của chủ, tự khớp, không cần tải giấy.",
   "verifyBizSubmit": "Gửi duyệt",
   "verifyBizPending": "Đang chờ duyệt · trong 24 giờ",
@@ -4090,10 +4090,10 @@
     }
   },
   "verifyBizReject_inactive": "Doanh nghiệp không ở tình trạng đang hoạt động.",
-  "verifyBizReject_representative_mismatch": "Mã số thuế không khớp với danh tính chủ DartHub.",
+  "verifyBizReject_representative_mismatch": "Mã số thuế không khớp với danh tính chủ studio.",
   "verifyBizReject_doc_unreadable": "Ảnh giấy đăng ký không đọc được. Chụp lại rõ nét.",
   "verifyBizNotFound": "Không tìm thấy mã số thuế này.",
-  "verifyBizNeedsIdentity": "Xác minh danh tính chủ DartHub trước.",
+  "verifyBizNeedsIdentity": "Xác minh danh tính chủ studio trước.",
   "verifyBizInvalid": "Mã số thuế gồm 10 hoặc 12 chữ số.",
   "settingsVerifyStepsLeft": "Còn {n} bước",
   "@settingsVerifyStepsLeft": {
@@ -4108,7 +4108,7 @@
   "settingsVerifyRejected": "Chưa được duyệt",
   "settingsVerifyRevoked": "Đã thu hồi",
   "settingsBusiness": "Xác minh doanh nghiệp",
-  "settingsBusinessTodo": "Con dấu DartHub, tới 30 Darter",
+  "settingsBusinessTodo": "Con dấu Studio, tới 30 thợ",
   "profileOwnerStepsLeft": "Còn {n} bước để nhận đơn",
   "@profileOwnerStepsLeft": {
     "placeholders": {
@@ -4117,9 +4117,9 @@
       }
     }
   },
-  "profileOwnerStepsBody": "Dartor chưa đặt được bạn cho tới khi xác minh xong.",
+  "profileOwnerStepsBody": "Khách chưa đặt được bạn cho tới khi xác minh xong.",
   "profileOwnerPending": "Đang chờ duyệt · trong 24 giờ",
-  "profileOwnerPendingBody": "Hồ sơ vẫn hiện \"Chưa nhận đơn\" với Dartor tới khi được duyệt.",
+  "profileOwnerPendingBody": "Hồ sơ vẫn hiện \"Chưa nhận đơn\" với khách tới khi được duyệt.",
   "profileOwnerRejected": "Hồ sơ chưa được duyệt",
   "profileOwnerRejectedBody": "Xem lý do và gửi lại.",
   "profileOwnerContinue": "Tiếp tục",
@@ -4173,37 +4173,37 @@
   "helpTopicDisputes": "Khiếu nại",
   "helpTopicContact": "Liên hệ",
   "helpTopicReviews": "Đánh giá",
-  "helpTopicProviders": "Dành cho Darter và DartHub",
+  "helpTopicProviders": "Dành cho thợ ảnh",
   "helpPayFullQ": "Vì sao phải trả trước 100%?",
-  "helpPayFullA": "Tiền không đến tay Darter ngay. Ứng dụng giữ tiền và chỉ chuyển cho Darter theo 2 đợt: sau buổi chụp, và sau khi bạn đồng ý ảnh rồi kiểm tra bộ ảnh gốc trong 48 giờ. Có lỗi thì bạn được hoàn qua ứng dụng.",
+  "helpPayFullA": "Tiền không đến tay thợ ngay. Ứng dụng giữ tiền và chỉ chuyển cho thợ theo 2 đợt: sau buổi chụp, và sau khi bạn đồng ý ảnh rồi kiểm tra bộ ảnh gốc trong 48 giờ. Có lỗi thì bạn được hoàn qua ứng dụng.",
   "helpPayHeldQ": "Tiền của tôi được giữ ở đâu?",
-  "helpPayHeldA": "Tiền do một tổ chức trung gian thanh toán được cấp phép giữ, không nằm trong tài khoản của ứng dụng, và chưa chuyển cho Darter cho tới khi đủ điều kiện.",
+  "helpPayHeldA": "Tiền do một tổ chức trung gian thanh toán được cấp phép giữ, không nằm trong tài khoản của ứng dụng, và chưa chuyển cho thợ cho tới khi đủ điều kiện.",
   "helpPayQrQ": "Chuyển khoản QR sai số tiền thì sao?",
   "helpPayQrA": "Hãy chuyển đúng số tiền và nội dung trong 15 phút. Chuyển thiếu, thừa hoặc sau khi QR hết hạn sẽ được hoàn tự động về tài khoản đã chuyển.",
   "helpCancelRefundQ": "Huỷ buổi chụp được hoàn bao nhiêu?",
-  "helpCancelRefundA": "Huỷ trước giờ chụp từ 48 giờ trở lên: hoàn 100%. Từ 24 đến 48 giờ: hoàn 50%. Dưới 24 giờ: không hoàn. Tính trên toàn bộ số đã trả. Darter huỷ thì bạn được hoàn 100%.",
+  "helpCancelRefundA": "Huỷ trước giờ chụp từ 48 giờ trở lên: hoàn 100%. Từ 24 đến 48 giờ: hoàn 50%. Dưới 24 giờ: không hoàn. Tính trên toàn bộ số đã trả. Thợ huỷ thì bạn được hoàn 100%.",
   "helpCancelWhereQ": "Tiền hoàn về đâu?",
   "helpCancelWhereA": "Trả bằng ví MoMo hoặc ZaloPay thì hoàn về ví. Chuyển khoản thì hoàn về tài khoản đã chuyển, hoặc tài khoản khác bạn khai.",
-  "helpCancelLateQ": "Darter giao ảnh trễ thì sao?",
-  "helpCancelLateA": "Quá số ngày đã hẹn, bạn được huỷ phần bàn giao và hoàn 100% đợt thanh toán thứ hai; Darter giữ đợt đầu.",
+  "helpCancelLateQ": "Thợ giao ảnh trễ thì sao?",
+  "helpCancelLateA": "Quá số ngày đã hẹn, bạn được huỷ phần bàn giao và hoàn 100% đợt thanh toán thứ hai; thợ giữ đợt đầu.",
   "helpDeliverySampleQ": "Ảnh mẫu có watermark là gì?",
-  "helpDeliverySampleA": "Darter gửi ảnh mẫu có watermark trước. Link bộ ảnh gốc bị che và chỉ mở khi bạn bấm \"Đồng ý ảnh\". Không phản hồi trong 3 ngày thì hệ thống tự đồng ý.",
+  "helpDeliverySampleA": "Thợ gửi ảnh mẫu có watermark trước. Link bộ ảnh gốc bị che và chỉ mở khi bạn bấm \"Đồng ý ảnh\". Không phản hồi trong 3 ngày thì hệ thống tự đồng ý.",
   "helpDeliveryEditQ": "Muốn sửa ảnh thì làm sao?",
   "helpDeliveryEditA": "Trao đổi màu sắc, chỉnh sửa ngay trên ảnh mẫu. Số vòng sửa miễn phí theo gói. Hết lượt thì bạn đồng ý, xin thêm một vòng, hoặc mở khiếu nại.",
   "helpDisputeWhenQ": "Khi nào tôi mở khiếu nại được?",
   "helpDisputeWhenA": "Trong 24 giờ sau khi buổi chụp hoàn thành, hoặc trong 24 giờ sau khi sự kiện có vé trả tiền kết thúc. Với bộ ảnh gốc, bạn có 48 giờ kể từ khi đồng ý ảnh. Quá thời hạn thì nút \"Báo vấn đề\" không còn. Vé không thu phí không có khiếu nại vì không có tiền được giữ.",
   "helpDisputeMoneyQ": "Trong lúc khiếu nại, tiền ở đâu?",
-  "helpDisputeMoneyA": "Tiền tiếp tục được giữ, không chuyển cho Darter. Đội hỗ trợ xem bằng chứng của hai bên rồi quyết định: chuyển cho Darter, hoàn cho bạn, hoặc chia.",
+  "helpDisputeMoneyA": "Tiền tiếp tục được giữ, không chuyển cho thợ. Đội hỗ trợ xem bằng chứng của hai bên rồi quyết định: chuyển cho thợ, hoàn cho bạn, hoặc chia.",
   "helpDisputeEvidenceQ": "Ai xem được ảnh bằng chứng?",
   "helpDisputeEvidenceA": "Chỉ bạn, người bị khiếu nại và đội hỗ trợ.",
-  "helpContactQ": "Khi nào tôi gọi được cho Darter?",
+  "helpContactQ": "Khi nào tôi gọi được cho thợ?",
   "helpContactA": "Gọi, Zalo, WhatsApp chỉ mở sau khi bạn đã thanh toán. Trước đó bạn nhắn tin hỏi trong ứng dụng. Số điện thoại không hiện công khai.",
   "helpReviewQ": "Cà chua và gạch là gì?",
-  "helpReviewA": "Cà chua là hài lòng, gạch là chưa hài lòng; bấm 1 đến 10 lần để nói mức độ. Hồ sơ Darter hiện tỉ lệ cà chua. Mỗi buổi chụp đánh giá một lần, gửi rồi không sửa.",
+  "helpReviewA": "Cà chua là hài lòng, gạch là chưa hài lòng; bấm 1 đến 10 lần để nói mức độ. Hồ sơ thợ hiện tỉ lệ cà chua. Mỗi buổi chụp đánh giá một lần, gửi rồi không sửa.",
   "helpProviderStartQ": "Làm sao để bắt đầu nhận đơn?",
-  "helpProviderStartA": "Xác minh số điện thoại, đóng phí xác minh (Darter 99.000₫, DartHub 299.000₫, không hoàn), xác minh danh tính bằng VNeID hoặc chip CCCD và đồng ý quy định nhận việc. Nhân viên duyệt trong 24 giờ.",
+  "helpProviderStartA": "Xác minh số điện thoại, đóng phí xác minh (thợ ảnh 99.000₫, studio 299.000₫, không hoàn), xác minh danh tính bằng VNeID hoặc chip CCCD và đồng ý quy định nhận việc. Nhân viên duyệt trong 24 giờ.",
   "helpProviderPaidQ": "Khi nào tôi nhận được tiền?",
-  "helpProviderPaidA": "Tiền về theo 2 đợt: sau buổi chụp, và sau khi Dartor đồng ý ảnh và hết 48 giờ kiểm tra. Chi tự động mỗi ngày vào tài khoản đã xác minh; lần chi đầu do nhân viên duyệt.",
+  "helpProviderPaidA": "Tiền về theo 2 đợt: sau buổi chụp, và sau khi khách đồng ý ảnh và hết 48 giờ kiểm tra. Chi tự động mỗi ngày vào tài khoản đã xác minh; lần chi đầu do nhân viên duyệt.",
   "addonKindMakeup": "Trang điểm",
   "addonKindRetouch": "Chỉnh ảnh",
   "addonKindTransport": "Đưa đón",
@@ -4310,7 +4310,7 @@
   },
   "addonsAdd": "Thêm dịch vụ",
   "addonsEmptyTitle": "Chưa có dịch vụ đi kèm",
-  "addonsEmptyBody": "Thêm trang điểm, chỉnh ảnh hay xe đưa đón để Dartor chọn khi đặt lịch.",
+  "addonsEmptyBody": "Thêm trang điểm, chỉnh ảnh hay xe đưa đón để khách chọn khi đặt lịch.",
   "addonsLoadError": "Không tải được dịch vụ đi kèm. Thử lại.",
   "addonsLimitReached": "Bạn đã bật đủ 10 dịch vụ. Tắt bớt một dịch vụ để bật dịch vụ này.",
   "addonsSaveFailed": "Không lưu được. Thử lại",
@@ -4336,7 +4336,7 @@
   "addonAppliesPickChip": "Chọn gói",
   "addonPickPackagesTitle": "Chọn gói áp dụng",
   "addonPickPackagesDone": "Xong",
-  "addonResponsibility": "Bạn chịu trách nhiệm với Dartor về dịch vụ này, kể cả khi thuê người ngoài.",
+  "addonResponsibility": "Bạn chịu trách nhiệm với khách về dịch vụ này, kể cả khi thuê người ngoài.",
   "addonSave": "Lưu",
   "addonDelete": "Xoá dịch vụ",
   "addonDeleteTitle": "Xoá dịch vụ này?",
@@ -4397,7 +4397,7 @@
   "bookAddonsChanged": "Dịch vụ đi kèm vừa thay đổi, kiểm tra lại trước khi thanh toán",
   "bookPickupTitle": "Điểm đón",
   "bookPickupHint": "Tên điểm đón (tối thiểu 3 ký tự)",
-  "bookPickupPrivate": "Chỉ Darter của bạn thấy điểm đón.",
+  "bookPickupPrivate": "Chỉ thợ chụp cho bạn thấy điểm đón.",
   "bookPickupRequired": "Nhập điểm đón cho xe đưa đón",
   "bookPickupLine": "Điểm đón: {name}",
   "@bookPickupLine": {
@@ -4589,13 +4589,13 @@
   "deliveryCountLabel": "Số ảnh gốc",
   "deliveryCountInvalid": "Nhập số ảnh gốc",
   "deliveryNoteLabel": "Ghi chú · tuỳ chọn",
-  "deliveryLockNote": "Dartor chỉ thấy link sau khi đồng ý ảnh mẫu",
+  "deliveryLockNote": "Khách chỉ thấy link sau khi đồng ý ảnh mẫu",
   "deliverySubmit": "Nộp bàn giao",
   "deliveryNeedSamples": "Cần ít nhất 3 ảnh mẫu",
   "deliveryTooManySamples": "Tối đa 20 ảnh mẫu",
   "deliveryWaitProcessing": "Đợi ảnh mẫu đóng watermark xong",
-  "deliveryCustomerNotes": "Dartor muốn chỉnh sửa",
-  "deliveryCustomerNotesRound": "Dartor muốn chỉnh sửa vòng {round}",
+  "deliveryCustomerNotes": "Khách muốn chỉnh sửa",
+  "deliveryCustomerNotesRound": "Khách muốn chỉnh sửa vòng {round}",
   "@deliveryCustomerNotesRound": {
     "placeholders": {
       "round": {
@@ -4792,7 +4792,7 @@
   "disputeWindowLeftDelivery": "Còn {hours} giờ để kiểm tra bộ ảnh gốc. Đợt thanh toán thứ hai được giữ tới khi có kết quả.",
   "@disputeWindowLeftDelivery": {"placeholders": {"hours": {"type": "int"}}},
   "disputeReasonTitle": "Vấn đề là gì?",
-  "disputeReasonNoShow": "Darter không đến",
+  "disputeReasonNoShow": "Thợ không đến",
   "disputeReasonNotAsAgreed": "Không đúng thoả thuận",
   "disputeReasonPhotosMissing": "Thiếu ảnh",
   "disputeReasonNotAsSample": "Khác ảnh mẫu",
@@ -4841,11 +4841,11 @@
   "disputeThreadHint": "Nhắn cho hỗ trợ…",
   "disputeThreadClosed": "Khiếu nại đã đóng. Cần thêm hỗ trợ? Liên hệ ở mục Trợ giúp.",
   "disputeSenderSupport": "Hỗ trợ",
-  "disputeSenderProvider": "{name} · Darter",
+  "disputeSenderProvider": "{name} · nhiếp ảnh gia",
   "@disputeSenderProvider": {"placeholders": {"name": {"type": "String"}}},
   "disputeSenderHost": "{name} · chủ sự kiện",
   "@disputeSenderHost": {"placeholders": {"name": {"type": "String"}}},
-  "disputeSenderCustomer": "{name} · Dartor",
+  "disputeSenderCustomer": "{name} · khách",
   "@disputeSenderCustomer": {"placeholders": {"name": {"type": "String"}}},
   "disputeResolvedToast": "Đã có kết quả · {when}",
   "@disputeResolvedToast": {"placeholders": {"when": {"type": "String"}}},
@@ -4856,7 +4856,7 @@
   "disputeOutcomeSplit": "Chia: hoàn {percent}%",
   "@disputeOutcomeSplit": {"placeholders": {"percent": {"type": "int"}}},
   "disputeRefundToYou": "Hoàn cho bạn",
-  "disputeRefundToCustomer": "Hoàn cho Dartor",
+  "disputeRefundToCustomer": "Hoàn cho khách",
   "disputeReleaseTo": "Chuyển cho {name}",
   "@disputeReleaseTo": {"placeholders": {"name": {"type": "String"}}},
   "disputeReleaseToYou": "Chuyển cho bạn",
@@ -4874,7 +4874,7 @@
   "paymentsTitle": "Lịch sử thanh toán",
   "paymentsHeld": "Đang giữ",
   "paymentsRefunding": "Đang hoàn",
-  "paymentsHeldNote": "Tiền bạn trả được trung gian thanh toán giữ, chỉ chuyển cho Darter theo 2 mốc.",
+  "paymentsHeldNote": "Tiền bạn trả được trung gian thanh toán giữ, chỉ chuyển cho thợ theo 2 mốc.",
   "paymentsItems": "Các khoản",
   "paymentsMore": "Xem thêm",
   "paymentsEmptyTitle": "Chưa có khoản thanh toán nào",
@@ -4882,7 +4882,7 @@
   "paymentsLoadError": "Không tải được lịch sử thanh toán",
   "payStatusHeld": "Đang giữ",
   "payStatusDisputed": "Đang khiếu nại",
-  "payStatusReleasedBooking": "Đã chuyển cho Darter",
+  "payStatusReleasedBooking": "Đã chuyển cho thợ",
   "payStatusReleasedTicket": "Đã chuyển cho chủ sự kiện",
   "payStatusReleasedPlatform": "Đã thanh toán",
   "@payStatusReleasedPlatform": {"description": "S22.01: money paid to the platform (S21 fee, platform events); also a closed row whose status this app does not know yet."},
@@ -4892,7 +4892,7 @@
   "payStatusPartlyRefunded": "Đã hoàn một phần",
   "payMetaToday": "Hôm nay {time}",
   "@payMetaToday": {"description": "S22.01 row meta for a payment made today without a shoot day (Chụp ngay, S21 fee).", "placeholders": {"time": {"type": "String"}}},
-  "payMetaSearching": "đang tìm Darter",
+  "payMetaSearching": "đang tìm thợ",
   "payMetaCancelled": "đã huỷ",
   "payTitleBooking": "{photographer} · {service}",
   "@payTitleBooking": {"placeholders": {"photographer": {"type": "String"}, "service": {"type": "String"}}},
@@ -4927,7 +4927,7 @@
       }
     }
   },
-  "deleteBlockJob": "{count} buổi chụp Dartor đã đặt",
+  "deleteBlockJob": "{count} buổi chụp khách đã đặt",
   "@deleteBlockJob": {
     "placeholders": {
       "count": {
@@ -4935,7 +4935,7 @@
       }
     }
   },
-  "deleteBlockJobPost": "{count} tin tìm Darter đang mở",
+  "deleteBlockJobPost": "{count} tin tìm thợ đang mở",
   "@deleteBlockJobPost": {
     "placeholders": {
       "count": {
@@ -4943,8 +4943,8 @@
       }
     }
   },
-  "deleteBlockJobPostBody": "Đóng tin hoặc chọn Darter trước.",
-  "deleteBlockQuote": "{count} báo giá đang chờ Dartor",
+  "deleteBlockJobPostBody": "Đóng tin hoặc chọn thợ trước.",
+  "deleteBlockQuote": "{count} báo giá đang chờ khách",
   "@deleteBlockQuote": {
     "placeholders": {
       "count": {
@@ -4952,7 +4952,7 @@
       }
     }
   },
-  "deleteBlockQuoteBody": "Rút báo giá hoặc đợi Dartor chọn.",
+  "deleteBlockQuoteBody": "Rút báo giá hoặc đợi khách chọn.",
   "deleteBlockInstant": "{count} yêu cầu Chụp ngay chưa xong",
   "@deleteBlockInstant": {
     "placeholders": {
@@ -4961,7 +4961,7 @@
       }
     }
   },
-  "deleteBlockStudio": "{count} quan hệ DartHub đang hoạt động",
+  "deleteBlockStudio": "{count} quan hệ studio đang hoạt động",
   "@deleteBlockStudio": {
     "placeholders": {
       "count": {
@@ -4969,7 +4969,7 @@
       }
     }
   },
-  "deleteBlockStudioBody": "Rời DartHub hoặc gỡ thành viên trước.",
+  "deleteBlockStudioBody": "Rời studio hoặc gỡ thành viên trước.",
   "deleteBlockCollab": "{count} cộng tác đang mở",
   "@deleteBlockCollab": {
     "placeholders": {
@@ -5054,7 +5054,7 @@
   "privacyTitle": "Quyền riêng tư & dữ liệu",
   "privacyProfile": "Hồ sơ",
   "privacyHide": "Ẩn hồ sơ khỏi gợi ý và tìm kiếm",
-  "privacyHideBody": "Hồ sơ không hiện trong Tìm Darter và gợi ý. Dartor cũ vẫn mở được hồ sơ và đặt lại; bài đăng vẫn hiện như thường.",
+  "privacyHideBody": "Hồ sơ không hiện trong Tìm thợ và gợi ý. Khách cũ vẫn mở được hồ sơ và đặt lại; bài đăng vẫn hiện như thường.",
   "privacyData": "Dữ liệu của bạn",
   "privacyExport": "Tải bản sao dữ liệu",
   "privacyExportBody": "Hồ sơ, đặt lịch, vé, thanh toán, bài đăng, đánh giá và tin nhắn bạn đã gửi, trong một tệp JSON.",
@@ -5102,7 +5102,7 @@
   "privacyExportPending": "Tài khoản đang chờ xoá, không tạo bản sao mới được.",
   "studioMembersTitle": "Thành viên",
   "studioMembersRulesA11y": "Quy định thành viên",
-  "studioMembersQuota": "{n}/{max} Darter · còn {k} thao tác hôm nay",
+  "studioMembersQuota": "{n}/{max} thợ · còn {k} thao tác hôm nay",
   "@studioMembersQuota": {
     "placeholders": {
       "n": {
@@ -5187,11 +5187,11 @@
   "studioCancelInvite": "Huỷ",
   "studioDecline": "Từ chối",
   "studioApprove": "Duyệt",
-  "studioInviteAction": "Mời Darter",
+  "studioInviteAction": "Mời thợ",
   "studioMembersEmpty": "Chưa có thành viên",
-  "studioMembersEmptyBody": "Mời Darter bạn tin tưởng; họ nhận lời là vào DartHub.",
-  "studioRemoveMember": "Bỏ khỏi DartHub",
-  "studioRemoveTitle": "Bỏ {name} khỏi DartHub?",
+  "studioMembersEmptyBody": "Mời thợ ảnh bạn tin tưởng; họ nhận lời là vào studio.",
+  "studioRemoveMember": "Bỏ khỏi studio",
+  "studioRemoveTitle": "Bỏ {name} khỏi studio?",
   "@studioRemoveTitle": {
     "placeholders": {
       "name": {
@@ -5199,7 +5199,7 @@
       }
     }
   },
-  "studioRemoveBody": "{name} sẽ không nhận việc của DartHub nữa và 7 ngày sau mới vào được DartHub khác.",
+  "studioRemoveBody": "{name} sẽ không nhận việc của studio nữa và 7 ngày sau mới vào được studio khác.",
   "@studioRemoveBody": {
     "placeholders": {
       "name": {
@@ -5218,17 +5218,17 @@
   },
   "studioRemoveBusyBody": "Giao các buổi này cho người khác hoặc chờ chụp xong rồi bỏ.",
   "studioSheetClose": "Đóng",
-  "studioFullUnverified": "Đã đủ 3 Darter. Xác minh doanh nghiệp để nhận tới 30 Darter.",
+  "studioFullUnverified": "Đã đủ 3 thợ. Xác minh doanh nghiệp để nhận tới 30 thợ.",
   "studioFullVerifyAction": "Xác minh doanh nghiệp",
   "studioQuotaOut": "Hết thao tác hôm nay. Thử lại ngày mai.",
   "studioRulesTitle": "Quy định thành viên",
-  "studioRule1": "Vào DartHub cần hai bên đồng ý: DartHub mời và Darter nhận, hoặc Darter xin và DartHub duyệt.",
+  "studioRule1": "Vào studio cần hai bên đồng ý: studio mời và thợ nhận, hoặc thợ xin và studio duyệt.",
   "studioRule2": "Lời mời hết hạn sau 7 ngày, tối đa 5 lời mời chờ.",
-  "studioRule3": "Mỗi Darter ở tối đa một DartHub. Rời hoặc bị bỏ thì 7 ngày sau mới vào được DartHub khác.",
-  "studioRule4": "Tối đa 3 Darter khi DartHub chưa xác minh doanh nghiệp, 30 khi đã xác minh; tối đa 5 thao tác thành viên mỗi ngày.",
+  "studioRule3": "Mỗi thợ ở tối đa một studio. Rời hoặc bị bỏ thì 7 ngày sau mới vào được studio khác.",
+  "studioRule4": "Tối đa 3 thợ khi studio chưa xác minh doanh nghiệp, 30 khi đã xác minh; tối đa 5 thao tác thành viên mỗi ngày.",
   "studioRule5": "Không bỏ được thành viên còn buổi chụp được giao chưa xong.",
-  "studioInviteTitle": "Mời Darter",
-  "studioInviteSearch": "Tìm Darter theo tên",
+  "studioInviteTitle": "Mời thợ",
+  "studioInviteSearch": "Tìm thợ theo tên",
   "studioInviteRowAction": "Mời",
   "studioInviteInStudio": "Đang ở {studio}",
   "@studioInviteInStudio": {
@@ -5250,7 +5250,7 @@
   "studioInviteMember": "Đã là thành viên",
   "studioInviteFootnote": "Lời mời hết hạn sau 7 ngày · tối đa 5 lời mời chờ",
   "studioInviteFullPending": "Đã có 5 lời mời chờ",
-  "studioInviteFullMembers": "DartHub đã đủ {max} Darter",
+  "studioInviteFullMembers": "Studio đã đủ {max} thợ",
   "@studioInviteFullMembers": {
     "placeholders": {
       "max": {
@@ -5258,7 +5258,7 @@
       }
     }
   },
-  "studioInviteNoResults": "Không tìm thấy Darter tên này",
+  "studioInviteNoResults": "Không tìm thấy thợ tên này",
   "studioInviteDone": "Đã gửi lời mời tới {name}",
   "@studioInviteDone": {
     "placeholders": {
@@ -5267,7 +5267,7 @@
       }
     }
   },
-  "myStudioTitle": "DartHub của tôi",
+  "myStudioTitle": "Studio của tôi",
   "myStudioSince": "Thành viên từ {month} · {m} việc được giao",
   "@myStudioSince": {
     "placeholders": {
@@ -5287,10 +5287,10 @@
       }
     }
   },
-  "myStudioView": "Xem DartHub",
-  "myStudioJobs": "Việc DartHub giao",
+  "myStudioView": "Xem studio",
+  "myStudioJobs": "Việc studio giao",
   "myStudioAssignedBadge": "Đã giao",
-  "myStudioLeave": "Rời DartHub",
+  "myStudioLeave": "Rời studio",
   "myStudioInvites": "Lời mời",
   "myStudioAccept": "Nhận",
   "myStudioDecline": "Từ chối",
@@ -5311,9 +5311,9 @@
     }
   },
   "myStudioInviteExpiresToday": "Hết hạn trong hôm nay",
-  "myStudioCooldownNote": "Rời hoặc bị bỏ khỏi DartHub thì 7 ngày sau mới vào được DartHub khác.",
-  "myStudioNone": "Bạn chưa ở DartHub nào",
-  "myStudioNoneBody": "DartHub mời bạn, hoặc bạn xin gia nhập từ hồ sơ DartHub.",
+  "myStudioCooldownNote": "Rời hoặc bị bỏ khỏi studio thì 7 ngày sau mới vào được studio khác.",
+  "myStudioNone": "Bạn chưa ở studio nào",
+  "myStudioNoneBody": "Studio mời bạn, hoặc bạn xin gia nhập từ hồ sơ studio.",
   "myStudioRequestPending": "Đã xin gia nhập {studio} · chờ duyệt",
   "@myStudioRequestPending": {
     "placeholders": {
@@ -5350,7 +5350,7 @@
       }
     }
   },
-  "myStudioLeaveBody": "7 ngày sau bạn mới vào được DartHub khác, kể cả {studio}.",
+  "myStudioLeaveBody": "7 ngày sau bạn mới vào được studio khác, kể cả {studio}.",
   "@myStudioLeaveBody": {
     "placeholders": {
       "studio": {
@@ -5359,8 +5359,8 @@
     }
   },
   "myStudioLeaveKeep": "Ở lại",
-  "myStudioLeaveBusyBody": "Chụp xong hoặc nhờ DartHub giao người khác rồi rời.",
-  "settingsStudioMembersQuota": "{n}/{max} Darter",
+  "myStudioLeaveBusyBody": "Chụp xong hoặc nhờ studio giao người khác rồi rời.",
+  "settingsStudioMembersQuota": "{n}/{max} thợ",
   "@settingsStudioMembersQuota": {
     "placeholders": {
       "n": {
@@ -5371,14 +5371,14 @@
       }
     }
   },
-  "settingsMyStudioNone": "Chưa ở DartHub nào",
-  "studioErr_membership_conflict": "Darter này đang ở một DartHub khác.",
-  "studioErr_cooldown": "Chưa đủ 7 ngày kể từ lần rời DartHub.",
+  "settingsMyStudioNone": "Chưa ở studio nào",
+  "studioErr_membership_conflict": "Thợ này đang ở một studio khác.",
+  "studioErr_cooldown": "Chưa đủ 7 ngày kể từ lần rời studio.",
   "studioErr_member_busy": "Còn buổi chụp được giao chưa xong.",
-  "studioErr_studio_full": "DartHub đã đủ số Darter hoặc đủ 5 lời mời chờ.",
+  "studioErr_studio_full": "Studio đã đủ số thợ hoặc đủ 5 lời mời chờ.",
   "studioErr_rate_limited": "Hết thao tác hôm nay. Thử lại ngày mai.",
-  "studioErr_not_accepting_orders": "Darter này chưa xác minh nên chưa giao việc được.",
-  "studioErr_day_taken": "Darter này đã bận ngày này.",
+  "studioErr_not_accepting_orders": "Thợ này chưa xác minh nên chưa giao việc được.",
+  "studioErr_day_taken": "Thợ này đã bận ngày này.",
   "studioErr_conflict": "Yêu cầu đã được xử lý trước đó.",
   "studioErr_generic": "Chưa thực hiện được. Thử lại.",
   "profileMembersTile": "thành viên",
@@ -5410,7 +5410,7 @@
       }
     }
   },
-  "profileJoinCooldown": "Bạn vào được DartHub từ {date}",
+  "profileJoinCooldown": "Bạn vào được studio từ {date}",
   "@profileJoinCooldown": {
     "placeholders": {
       "date": {
@@ -5426,8 +5426,8 @@
       }
     }
   },
-  "workAssignAction": "Giao Darter",
-  "workAssignedTo": "Darter: {name}",
+  "workAssignAction": "Giao thợ",
+  "workAssignedTo": "Thợ: {name}",
   "@workAssignedTo": {
     "placeholders": {
       "name": {
@@ -5435,8 +5435,8 @@
       }
     }
   },
-  "workAssignOverdue": "Quá hạn giao Darter",
-  "workAssignDeadline": "Hạn giao Darter: {deadline}",
+  "workAssignOverdue": "Quá hạn giao thợ",
+  "workAssignDeadline": "Hạn giao thợ: {deadline}",
   "@workAssignDeadline": {
     "placeholders": {
       "deadline": {
@@ -5444,7 +5444,7 @@
       }
     }
   },
-  "workChangeRequested": "Dartor xin đổi Darter · trả lời trước {time}",
+  "workChangeRequested": "Khách xin đổi thợ · trả lời trước {time}",
   "@workChangeRequested": {
     "placeholders": {
       "time": {
@@ -5453,14 +5453,14 @@
     }
   },
   "workChangeDecline": "Từ chối đổi",
-  "changeDeclineTitle": "Từ chối đổi Darter?",
+  "changeDeclineTitle": "Từ chối đổi thợ?",
   "changeDeclineReason": "Lý do (bắt buộc)",
-  "changeDeclineBody": "Dartor sẽ thấy lý do và được huỷ, hoàn 100% nếu không muốn giữ Darter hiện tại.",
+  "changeDeclineBody": "Khách sẽ thấy lý do và được huỷ, hoàn 100% nếu không muốn giữ thợ hiện tại.",
   "changeDeclineConfirm": "Từ chối đổi",
   "changeDeclineKeep": "Quay lại",
   "workReturnJob": "Trả việc",
   "returnJobTitle": "Trả lại buổi chụp này?",
-  "returnJobBody": "{studio} được báo để giao người khác. Bạn vẫn là Darter của buổi này tới khi DartHub giao lại.",
+  "returnJobBody": "{studio} được báo để giao người khác. Bạn vẫn là thợ của buổi này tới khi studio giao lại.",
   "@returnJobBody": {
     "placeholders": {
       "studio": {
@@ -5471,7 +5471,7 @@
   "returnJobReason": "Lý do (tuỳ chọn)",
   "returnJobConfirm": "Trả việc",
   "returnJobKeep": "Giữ việc",
-  "workReturned": "Đã trả việc · chờ DartHub giao lại",
+  "workReturned": "Đã trả việc · chờ studio giao lại",
   "workAssigneeReturned": "{name} đã trả việc",
   "@workAssigneeReturned": {
     "placeholders": {
@@ -5480,8 +5480,8 @@
       }
     }
   },
-  "workAssigneeReturnedNoName": "Darter đã trả việc",
-  "assignTitle": "Giao Darter",
+  "workAssigneeReturnedNoName": "Thợ đã trả việc",
+  "assignTitle": "Giao thợ",
   "assignSummary": "{service} · {day} · {start}–{end}",
   "@assignSummary": {
     "placeholders": {
@@ -5499,7 +5499,7 @@
       }
     }
   },
-  "assignDeadline": "Hạn giao Darter: {deadline} (còn {left})",
+  "assignDeadline": "Hạn giao thợ: {deadline} (còn {left})",
   "@assignDeadline": {
     "placeholders": {
       "deadline": {
@@ -5510,7 +5510,7 @@
       }
     }
   },
-  "assignDeadlinePassed": "Đã quá hạn giao Darter ({deadline})",
+  "assignDeadlinePassed": "Đã quá hạn giao thợ ({deadline})",
   "@assignDeadlinePassed": {
     "placeholders": {
       "deadline": {
@@ -5549,7 +5549,7 @@
   "assignBusyAllDay": "Bận cả ngày",
   "assignUnverified": "Chưa xác minh",
   "assignCurrent": "Đang giao",
-  "assignNote": "Dartor được báo ngay; {name} vào nhóm chat của buổi chụp.",
+  "assignNote": "Khách được báo ngay; {name} vào nhóm chat của buổi chụp.",
   "@assignNote": {
     "placeholders": {
       "name": {
@@ -5557,7 +5557,7 @@
       }
     }
   },
-  "assignLateWarning": "Còn dưới 24 giờ: đổi Darter lúc này thì Dartor được huỷ và hoàn 100%.",
+  "assignLateWarning": "Còn dưới 24 giờ: đổi thợ lúc này thì khách được huỷ và hoàn 100%.",
   "assignAction": "Giao cho {name}",
   "@assignAction": {
     "placeholders": {
@@ -5566,17 +5566,17 @@
       }
     }
   },
-  "assignNoMembers": "DartHub chưa có thành viên nào để giao.",
-  "assignPickerA11y": "Chọn Darter",
-  "changeTitle": "Xin đổi Darter",
-  "changeCurrent": "Darter hiện tại",
+  "assignNoMembers": "Studio chưa có thành viên nào để giao.",
+  "assignPickerA11y": "Chọn thợ chụp",
+  "changeTitle": "Xin đổi thợ chụp",
+  "changeCurrent": "Thợ hiện tại",
   "changeReasonLabel": "Lý do (tuỳ chọn)",
-  "changeNoteRespond": "DartHub trả lời trong 6 giờ.",
-  "changeNoteRefund": "Nếu DartHub từ chối hoặc không trả lời, bạn được huỷ và hoàn 100%.",
+  "changeNoteRespond": "Studio trả lời trong 6 giờ.",
+  "changeNoteRefund": "Nếu studio từ chối hoặc không trả lời, bạn được huỷ và hoàn 100%.",
   "changeOnce": "Bạn chỉ xin đổi được 1 lần.",
   "changeSend": "Gửi yêu cầu đổi",
-  "changeSent": "Đã gửi yêu cầu đổi Darter",
-  "assigneeSection": "Darter của bạn",
+  "changeSent": "Đã gửi yêu cầu đổi thợ",
+  "assigneeSection": "Thợ chụp cho bạn",
   "assigneeAssignedOn": "Giao {date}",
   "@assigneeAssignedOn": {
     "placeholders": {
@@ -5585,7 +5585,7 @@
       }
     }
   },
-  "assigneeWaiting": "DartHub sẽ báo Darter trước {deadline}",
+  "assigneeWaiting": "Studio sẽ báo thợ chụp trước {deadline}",
   "@assigneeWaiting": {
     "placeholders": {
       "deadline": {
@@ -5593,7 +5593,7 @@
       }
     }
   },
-  "assigneeMeta": "{shoots} buổi · Darter của {studio}",
+  "assigneeMeta": "{shoots} buổi · thợ của {studio}",
   "@assigneeMeta": {
     "placeholders": {
       "shoots": {
@@ -5605,10 +5605,10 @@
     }
   },
   "assigneeViewProfile": "Xem hồ sơ",
-  "assigneeChange": "Xin đổi Darter (1 lần)",
-  "assigneeChangePending": "Đã xin đổi · chờ DartHub",
+  "assigneeChange": "Xin đổi thợ (1 lần)",
+  "assigneeChangePending": "Đã xin đổi · chờ studio",
   "assigneeOverdueLabel": "Quá hạn",
-  "assigneeOverdueTitle": "DartHub chưa báo Darter đúng hạn (trước {deadline})",
+  "assigneeOverdueTitle": "Studio chưa báo thợ chụp đúng hạn (trước {deadline})",
   "@assigneeOverdueTitle": {
     "placeholders": {
       "deadline": {
@@ -5632,8 +5632,8 @@
       }
     }
   },
-  "assigneeChangeDeclinedTitle": "DartHub không đổi Darter",
-  "assigneeChangeDeclinedBody": "Lý do: {reason}. Bạn giữ Darter hiện tại hoặc huỷ và được hoàn 100%.",
+  "assigneeChangeDeclinedTitle": "Studio không đổi thợ chụp",
+  "assigneeChangeDeclinedBody": "Lý do: {reason}. Bạn giữ thợ hiện tại hoặc huỷ và được hoàn 100%.",
   "@assigneeChangeDeclinedBody": {
     "placeholders": {
       "reason": {
@@ -5641,11 +5641,11 @@
       }
     }
   },
-  "assigneeChangeExpiredTitle": "DartHub chưa trả lời yêu cầu đổi Darter",
-  "assigneeChangeExpiredBody": "Bạn giữ Darter hiện tại hoặc huỷ và được hoàn 100%.",
-  "assigneeLateReassignTitle": "DartHub đã đổi Darter khi còn dưới 24 giờ",
+  "assigneeChangeExpiredTitle": "Studio chưa trả lời yêu cầu đổi thợ",
+  "assigneeChangeExpiredBody": "Bạn giữ thợ hiện tại hoặc huỷ và được hoàn 100%.",
+  "assigneeLateReassignTitle": "Studio đã đổi thợ khi còn dưới 24 giờ",
   "assigneeLateReassignBody": "Bạn có thể huỷ và được hoàn 100%.",
-  "timelineAssigned": "Đã giao Darter",
+  "timelineAssigned": "Đã giao thợ chụp",
   "timelineAssignedBody": "{name} đã vào nhóm chat của buổi chụp",
   "@timelineAssignedBody": {
     "placeholders": {
@@ -5654,7 +5654,7 @@
       }
     }
   },
-  "timelineAwaitAssign": "Chờ DartHub giao Darter",
+  "timelineAwaitAssign": "Chờ studio giao thợ chụp",
   "timelineAwaitAssignBody": "Quá hạn từ {deadline}",
   "@timelineAwaitAssignBody": {
     "placeholders": {
@@ -5663,13 +5663,13 @@
       }
     }
   },
-  "detailMessageStudio": "Nhắn DartHub",
+  "detailMessageStudio": "Nhắn studio",
   "cancelStudioFaultTitle": "Huỷ và hoàn 100%?",
   "cancelStudioFaultLine": "Hoàn 100% số đã trả",
-  "cancelStudioFaultBody": "DartHub chưa giữ đúng cam kết về Darter nên bạn được hoàn toàn bộ số đã trả.",
+  "cancelStudioFaultBody": "Studio chưa giữ đúng cam kết về thợ chụp nên bạn được hoàn toàn bộ số đã trả.",
   "cancelStudioFaultConfirm": "Huỷ và hoàn 100%",
   "cancelStudioFaultKeep": "Giữ lịch",
-  "reviewCardAssignee": "{day} · Darter {name}",
+  "reviewCardAssignee": "{day} · thợ {name}",
   "@reviewCardAssignee": {
     "placeholders": {
       "day": {
@@ -5680,7 +5680,7 @@
       }
     }
   },
-  "reviewBlockAssignee": "Darter {name}",
+  "reviewBlockAssignee": "Thợ {name}",
   "@reviewBlockAssignee": {
     "placeholders": {
       "name": {
@@ -5688,17 +5688,17 @@
       }
     }
   },
-  "reviewBlockAssigneeNote": "Tính cho hồ sơ Darter",
-  "reviewBlockStudioNote": "Tính cho DartHub",
-  "reviewNoteForAssignee": "Nhận xét cho Darter",
-  "reviewNoteForStudio": "Nhận xét cho DartHub",
+  "reviewBlockAssigneeNote": "Tính cho hồ sơ thợ",
+  "reviewBlockStudioNote": "Tính cho studio",
+  "reviewNoteForAssignee": "Nhận xét cho thợ",
+  "reviewNoteForStudio": "Nhận xét cho studio",
   "reviewSubmitTwo": "Gửi 2 đánh giá",
-  "reviewMissingAssignee": "Còn thiếu đánh giá cho Darter",
-  "reviewMissingStudio": "Còn thiếu đánh giá cho DartHub",
-  "reviewStudioReason_late_assignment": "Báo Darter trễ",
+  "reviewMissingAssignee": "Còn thiếu đánh giá cho thợ",
+  "reviewMissingStudio": "Còn thiếu đánh giá cho studio",
+  "reviewStudioReason_late_assignment": "Báo thợ trễ",
   "reviewStudioReason_slow_response": "Tư vấn chậm",
   "reviewStudioReason_price_changed": "Đổi giá",
-  "reviewStudioReason_poor_assignment": "Giao Darter không hợp",
+  "reviewStudioReason_poor_assignment": "Giao thợ không hợp",
   "reviewStudioReason_other": "Khác",
   "reviewA11yTomatoFor": "Ném cà chua cho {who}, {n} trên 10",
   "@reviewA11yTomatoFor": {
@@ -5738,9 +5738,9 @@
       }
     }
   },
-  "reviewWhoAssignee": "Darter",
-  "reviewWhoStudio": "DartHub",
-  "reviewGroupAssigneeA11y": "Đánh giá Darter {name}",
+  "reviewWhoAssignee": "thợ",
+  "reviewWhoStudio": "studio",
+  "reviewGroupAssigneeA11y": "Đánh giá thợ {name}",
   "@reviewGroupAssigneeA11y": {
     "placeholders": {
       "name": {
@@ -5757,11 +5757,11 @@
     }
   },
   "reviewNoAssigneeTitle": "Chưa đánh giá được",
-  "reviewNoAssigneeBody": "DartHub chưa giao Darter cho buổi này.",
+  "reviewNoAssigneeBody": "Studio chưa giao thợ chụp cho buổi này.",
   "homeHotSpotsTitle": "Điểm chụp đang hot",
   "homeHotSpots": "Điểm chụp đang hot",
   "homeHotSpotsSeeAll": "Xem tất cả",
-  "homeSpotProvidersWeek": "{count} Darter nhận chụp tuần này",
+  "homeSpotProvidersWeek": "{count} thợ nhận chụp tuần này",
   "@homeSpotProvidersWeek": {
     "placeholders": {
       "count": {
@@ -5769,7 +5769,7 @@
       }
     }
   },
-  "spotProvidersThisWeek": "{count} Darter nhận chụp tuần này",
+  "spotProvidersThisWeek": "{count} thợ nhận chụp tuần này",
   "@spotProvidersThisWeek": {
     "placeholders": {
       "count": {
@@ -5784,7 +5784,7 @@
   "spotsFilterArea": "Khu vực",
   "spotsFilterAllAreas": "Mọi khu vực",
   "spotsFilterInSeason": "Đang vào mùa",
-  "spotsFilterWeekend": "Cuối tuần này có Darter",
+  "spotsFilterWeekend": "Cuối tuần này có thợ",
   "spotsInSeasonCount": "{count} điểm đang vào mùa",
   "@spotsInSeasonCount": {
     "placeholders": {
@@ -5850,7 +5850,7 @@
   },
   "spotArchivedBand": "Điểm này không còn nhận lịch mới",
   "spotArchivedNotice": "Điểm này không còn nhận lịch mới",
-  "spotsCardStats": "{providers} Darter · {events} sự kiện sắp tới",
+  "spotsCardStats": "{providers} thợ · {events} sự kiện sắp tới",
   "@spotsCardStats": {
     "placeholders": {
       "providers": {
@@ -5861,7 +5861,7 @@
       }
     }
   },
-  "spotCardStats": "{providers} Darter · {events} sự kiện sắp tới",
+  "spotCardStats": "{providers} thợ · {events} sự kiện sắp tới",
   "@spotCardStats": {
     "placeholders": {
       "providers": {
@@ -5905,7 +5905,7 @@
   "spotCopiedLink": "Đã sao chép liên kết điểm chụp",
   "spotTipsTitle": "Mẹo chụp",
   "spotDirections": "Chỉ đường",
-  "spotProvidersTitle": "Darter nhận chụp ở đây",
+  "spotProvidersTitle": "Thợ nhận chụp ở đây",
   "spotToday": "Hôm nay",
   "spotDayToday": "Hôm nay",
   "spotPickDate": "Chọn ngày",
@@ -5955,10 +5955,10 @@
       }
     }
   },
-  "spotNoProviderDay": "Chưa có Darter nhận chụp ngày này · Xem ngày khác",
-  "spotEmptyDayTitle": "Chưa có Darter nhận chụp ngày này",
+  "spotNoProviderDay": "Chưa có thợ nhận chụp ngày này · Xem ngày khác",
+  "spotEmptyDayTitle": "Chưa có thợ nhận chụp ngày này",
   "spotEmptyDayAction": "Xem ngày khác",
-  "spotProviderHint": "Bạn là Darter? Thêm lịch chụp ở điểm này trong Công việc.",
+  "spotProviderHint": "Bạn là thợ ảnh? Thêm lịch chụp ở điểm này trong Công việc.",
   "spotNotFound": "Không tìm thấy điểm chụp.",
   "spotPriceFrom": "từ {price}",
   "@spotPriceFrom": {
@@ -6081,7 +6081,7 @@
   "spotSchedulesAdd": "Thêm lịch tại điểm",
   "spotSchedulesVerify": "Xác minh để mở lịch",
   "spotSchedulesEmptyTitle": "Chưa có lịch tại điểm",
-  "spotSchedulesEmptyBody": "Chọn một điểm chụp đang hot và mở lịch cuối tuần để Dartor đặt.",
+  "spotSchedulesEmptyBody": "Chọn một điểm chụp đang hot và mở lịch cuối tuần để khách đặt.",
   "spotSchedulesRule": "Ngày tại điểm chỉ nhận booking ở điểm đó, nhiều booking không chồng giờ. Ngày đó bạn không nhận booking ở nơi khác.",
   "spotScheduleDaysRange": "{weekdays} · {from}–{to}",
   "@spotScheduleDaysRange": {
@@ -6176,10 +6176,10 @@
       }
     }
   },
-  "spotScheduleCancelBody": "Dartor sẽ không đặt được các ngày còn lại của lịch này.",
+  "spotScheduleCancelBody": "Khách sẽ không đặt được các ngày còn lại của lịch này.",
   "spotScheduleCancelConfirm": "Huỷ lịch",
   "spotScheduleCancelKeep": "Giữ lại",
-  "spotScheduleHasBookings": "Còn {count} booking ngày {day}. Liên hệ Dartor hoặc huỷ từng booking (Dartor được hoàn 100%).",
+  "spotScheduleHasBookings": "Còn {count} booking ngày {day}. Liên hệ khách hoặc huỷ từng booking (khách được hoàn 100%).",
   "@spotScheduleHasBookings": {
     "placeholders": {
       "count": {
@@ -6207,10 +6207,10 @@
   "spotScheduleSearch": "Tìm theo tên điểm",
   "spotScheduleSpotNone": "Không có điểm nào khớp",
   "spotScheduleSpotRequired": "Chọn một điểm chụp",
-  "spotScheduleMember": "Darter",
-  "spotScheduleMemberRequired": "Chọn Darter ở điểm này",
-  "spotScheduleNoMembers": "DartHub chưa có Darter để giao lịch.",
-  "spotScheduleMemberNotAccepting": "Darter này chưa được duyệt nhận đơn. Chọn Darter khác.",
+  "spotScheduleMember": "Thợ chụp",
+  "spotScheduleMemberRequired": "Chọn thợ chụp ở điểm này",
+  "spotScheduleNoMembers": "Studio chưa có thợ để giao lịch.",
+  "spotScheduleMemberNotAccepting": "Thợ này chưa được duyệt nhận đơn. Chọn thợ khác.",
   "spotScheduleDaysLabel": "Ngày",
   "spotScheduleRepeat": "Lặp lại",
   "spotSchedulePickDays": "Chọn ngày",
@@ -6253,7 +6253,7 @@
       }
     }
   },
-  "spotScheduleConflictFull": "{day} DartHub hết chỗ.",
+  "spotScheduleConflictFull": "{day} studio hết chỗ.",
   "@spotScheduleConflictFull": {
     "placeholders": {
       "day": {
@@ -6350,7 +6350,7 @@
       }
     }
   },
-  "slotOfferCloseBody": "Dartor đã đặt vẫn giữ suất của mình.",
+  "slotOfferCloseBody": "Khách đã đặt vẫn giữ suất của mình.",
   "slotOfferKeep": "Giữ lại",
   "slotOfferLimit": "Mỗi lịch tối đa 2 gói chia suất",
   "slotOfferErrorName": "Tên 3–60 ký tự",
@@ -6441,11 +6441,11 @@
   "instantStatusEnRoute": "Đang đến",
   "instantStatusArrived": "Đã đến",
   "instantStatusInProgress": "Đang chụp",
-  "instantStatusFinished": "Chờ Dartor xác nhận",
+  "instantStatusFinished": "Chờ khách xác nhận",
   "instantErrorGeneric": "Chưa thực hiện được. Thử lại nhé.",
   "instantErrorNetwork": "Mất kết nối. Thử lại nhé.",
-  "instantSubtitle": "Darter tới trong 30–90 phút",
-  "instantCardBody": "Darter tới chỗ bạn trong khoảng 30–90 phút",
+  "instantSubtitle": "Nhiếp ảnh gia tới trong 30–90 phút",
+  "instantCardBody": "Nhiếp ảnh gia tới chỗ bạn trong khoảng 30–90 phút",
   "instantCardResumeTitle": "Yêu cầu chụp ngay đang mở",
   "instantCardResumeBody": "Chạm để xem tiếp",
   "instantFindButton": "Chụp ngay · tới trong 30–90 phút",
@@ -6454,15 +6454,15 @@
   "instantMeetPointSelf": "Vị trí của bạn",
   "instantMeetPointLabel": "Tên điểm hẹn",
   "instantMeetPointHint": "Ví dụ: Cổng Trương Định, Công viên Tao Đàn",
-  "instantMeetPointRequired": "Nhập tên điểm hẹn để Darter dễ tìm.",
+  "instantMeetPointRequired": "Nhập tên điểm hẹn để nhiếp ảnh gia dễ tìm.",
   "instantPhotosCount": "{n} ảnh",
   "@instantPhotosCount": {"placeholders": {"n": {"type": "int"}}},
-  "instantNoteLabel": "Ghi chú cho Darter",
+  "instantNoteLabel": "Ghi chú cho nhiếp ảnh gia",
   "instantNoteHint": "Mình mặc áo dài trắng, chụp ở hồ…",
   "instantEscrowNote": "Xem 5 người phù hợp miễn phí. Chỉ trả khi gửi lời mời; tiền được giữ an toàn và hoàn 100% nếu bạn huỷ khi chưa có người nhận.",
-  "instantSeeMatches": "Xem Darter phù hợp",
+  "instantSeeMatches": "Xem nhiếp ảnh gia phù hợp",
   "instantLocationTitle": "Bật vị trí để Chụp ngay",
-  "instantLocationBody": "Darter cần biết bạn đang ở đâu để tới đúng chỗ.",
+  "instantLocationBody": "Nhiếp ảnh gia cần biết bạn đang ở đâu để tới đúng chỗ.",
   "instantLocationAllow": "Cho phép vị trí",
   "instantBookNormally": "Đặt lịch thường",
   "instantOutsideArea": "Chụp ngay chưa có ở khu vực này. Bạn có thể đặt lịch thường.",
@@ -6495,7 +6495,7 @@
   "chooseMore": "Xem 5 người khác",
   "chooseEscrow": "Tiền được giữ an toàn và hoàn 100% nếu không có người nhận.",
   "chooseRoundEnded": "Chưa ai nhận. Chọn thêm người nhé.",
-  "chooseEmptyTitle": "Hiện chưa có Darter sẵn sàng gần bạn",
+  "chooseEmptyTitle": "Hiện chưa có nhiếp ảnh gia sẵn sàng gần bạn",
   "chooseEmptyBody": "Bạn chưa phải trả gì. Thử lại sau ít phút hoặc đặt lịch thường.",
   "chooseEmptyRetry": "Thử lại",
   "choosePriceChanged": "Giá vừa đổi thành {amount}. Kiểm tra lại trước khi thanh toán.",
@@ -6544,7 +6544,7 @@
   "@doneBody": {"placeholders": {"name": {"type": "String"}, "photos": {"type": "int"}}},
   "cancelInstantTitle": "Huỷ chụp ngay?",
   "cancelRowFree": "Đang chọn, đang chờ trả lời, chưa tìm được, hoặc 2 phút đầu sau khi có người nhận",
-  "cancelRowEnRoute": "Darter đang đến",
+  "cancelRowEnRoute": "Nhiếp ảnh gia đang đến",
   "cancelRowArrived": "Đã đến, bạn không có mặt sau 15 phút",
   "cancelRowNow": "{row} (bây giờ)",
   "@cancelRowNow": {"placeholders": {"row": {"type": "String"}}},
@@ -6568,7 +6568,7 @@
   "cancelledNoMoney": "Không có khoản tiền nào.",
   "abandonedTitle": "Yêu cầu đã hết hạn",
   "abandonedBody": "Bạn chưa gửi lời mời trong 30 phút nên yêu cầu đã đóng.",
-  "noShowTitle": "Darter báo bạn không có mặt",
+  "noShowTitle": "Nhiếp ảnh gia báo bạn không có mặt",
   "noShowBody": "Bạn được hoàn {amount} ({percent}%).",
   "@noShowBody": {"description": "percent is the request's refundPercent, from the server", "placeholders": {"amount": {"type": "String"}, "percent": {"type": "int"}}},
   "closedNewRequest": "Tạo yêu cầu mới",
@@ -6593,7 +6593,7 @@
   "waitingNoteUnpaid": "Chưa ai nhận thì bạn chọn tiếp trong 5 người khác.",
   "@waitingNoteUnpaid": {"description": "waitingNote without the money: nothing is paid or held before #202"},
   "waitingCancel": "Huỷ yêu cầu",
-  "noMatchTitle": "Chưa tìm được Darter",
+  "noMatchTitle": "Chưa tìm được nhiếp ảnh gia",
   "noMatchBody": "Bạn đã mời {invited} người trong {rounds} lượt; gần bạn lúc này ít người đang sẵn sàng.",
   "@noMatchBody": {"placeholders": {"invited": {"type": "int"}, "rounds": {"type": "int"}}},
   "noMatchHeld": "{amount} vẫn được giữ an toàn cho yêu cầu này. Huỷ yêu cầu thì hoàn đủ về {method}.",
@@ -6644,9 +6644,9 @@
       }
     }
   },
-  "priceListCustomerPays": "Dartor trả",
+  "priceListCustomerPays": "Khách trả",
   "priceListYouGet": "Bạn nhận",
-  "priceListTermsNote": "Giá do nền tảng đặt, giống nhau cho mọi Darter trong một lượt gợi ý. Đồng ý để bật Live Shutter.",
+  "priceListTermsNote": "Giá do nền tảng đặt, giống nhau cho mọi nhiếp ảnh gia trong một lượt gợi ý. Đồng ý để bật Live Shutter.",
   "priceListAccept": "Đồng ý bảng giá",
   "liveShutterNote": "Không mở app trong 30 phút thì tạm ngừng nhận lời mời; mở lại app là nhận tiếp. Huỷ sau khi nhận làm giảm điểm tin cậy.",
   "liveShutterOffToday": "Tắt khi xong việc hôm nay",
@@ -6693,7 +6693,7 @@
       }
     }
   },
-  "offerChosenAmong": "Dartor đã chọn bạn trong {n} người. Ai nhận trước sẽ được việc.",
+  "offerChosenAmong": "Khách đã chọn bạn trong {n} người. Ai nhận trước sẽ được việc.",
   "@offerChosenAmong": {
     "description": "n is shown bold, so it is passed as text",
     "placeholders": {
@@ -6712,7 +6712,7 @@
   },
   "offerDecline": "Từ chối",
   "offerAccept": "Nhận việc",
-  "offerAlreadyAssigned": "Dartor đã chọn được người khác",
+  "offerAlreadyAssigned": "Khách đã chọn được người khác",
   "offerExpired": "Lời mời đã hết hạn",
   "offerNotAccepting": "Bạn chưa nhận đơn được lúc này",
   "matchTitle": "Đã match với {name}",
@@ -6733,7 +6733,7 @@
   "jobTitleEnRoute": "Đang đến",
   "jobTitleArrived": "Đã đến",
   "jobTitleShooting": "Đang chụp",
-  "jobTitleFinished": "Chờ Dartor xác nhận",
+  "jobTitleFinished": "Chờ khách xác nhận",
   "jobTitleCompleted": "Đã hoàn thành",
   "jobSubtitle": "{name} · {genre} {duration}",
   "@jobSubtitle": {
@@ -6788,8 +6788,8 @@
     }
   },
   "jobStepShoot": "Bắt đầu chụp · Hoàn thành",
-  "jobLocationNote": "Vị trí của bạn chỉ chia sẻ với Dartor trong lúc đang đến. Tới nơi là dừng.",
-  "jobLocationNeeded": "Cho phép dùng vị trí để chia sẻ đường đi với Dartor.",
+  "jobLocationNote": "Vị trí của bạn chỉ chia sẻ với khách trong lúc đang đến. Tới nơi là dừng.",
+  "jobLocationNeeded": "Cho phép dùng vị trí để chia sẻ đường đi với khách.",
   "jobLocationAllow": "Cho phép",
   "jobArrive": "Đã đến",
   "jobArriveFar": "Còn cách {distance}. Tới gần hơn để bấm Đã đến.",
@@ -6824,7 +6824,7 @@
   "jobStart": "Bắt đầu chụp",
   "jobFinish": "Hoàn thành",
   "jobShootLeft": "còn lại",
-  "jobShootNote": "Hết giờ gói hoặc bấm Hoàn thành, Dartor sẽ xác nhận.",
+  "jobShootNote": "Hết giờ gói hoặc bấm Hoàn thành, khách sẽ xác nhận.",
   "jobStartedLine": "Bắt đầu {time} · {place}",
   "@jobStartedLine": {
     "placeholders": {
@@ -6847,11 +6847,11 @@
       }
     }
   },
-  "jobWaitingBadge": "Chờ Dartor",
-  "jobFinishedNote": "Dartor xác nhận hoặc tự hoàn thành sau 2 giờ. Tiền chuyển cho bạn 24 giờ sau khi hoàn thành.",
+  "jobWaitingBadge": "Chờ khách",
+  "jobFinishedNote": "Khách xác nhận hoặc tự hoàn thành sau 2 giờ. Tiền chuyển cho bạn 24 giờ sau khi hoàn thành.",
   "jobBackToWork": "Về Công việc",
-  "jobNoShow": "Dartor không có mặt",
-  "jobNoShowIn": "Dartor không có mặt (sau {time})",
+  "jobNoShow": "Khách không có mặt",
+  "jobNoShowIn": "Khách không có mặt (sau {time})",
   "@jobNoShowIn": {
     "placeholders": {
       "time": {
@@ -6859,8 +6859,8 @@
       }
     }
   },
-  "jobNoShowTitle": "Báo Dartor không có mặt?",
-  "jobNoShowBody": "Dartor được hoàn 50%, bạn nhận {amount}.",
+  "jobNoShowTitle": "Báo khách không có mặt?",
+  "jobNoShowBody": "Khách được hoàn 50%, bạn nhận {amount}.",
   "@jobNoShowBody": {
     "placeholders": {
       "amount": {
@@ -6868,10 +6868,10 @@
       }
     }
   },
-  "jobNoShowConfirm": "Báo Dartor không có mặt",
+  "jobNoShowConfirm": "Báo khách không có mặt",
   "jobNoShowKeep": "Chờ thêm",
   "jobCancel": "Huỷ việc",
-  "jobCancelledTitle": "Dartor đã huỷ yêu cầu",
+  "jobCancelledTitle": "Khách đã huỷ yêu cầu",
   "jobCancelledFee": "Bạn nhận {amount} phí đi lại.",
   "@jobCancelledFee": {
     "placeholders": {
@@ -6882,7 +6882,7 @@
   },
   "jobCancelledNoFee": "Không cần tới điểm hẹn nữa.",
   "providerCancelTitle": "Huỷ việc chụp ngay?",
-  "providerCancelBody": "Dartor được hoàn 100%. Huỷ sau khi nhận làm giảm điểm tin cậy của bạn.",
+  "providerCancelBody": "Khách được hoàn 100%. Huỷ sau khi nhận làm giảm điểm tin cậy của bạn.",
   "providerCancelConfirm": "Huỷ việc",
   "providerCancelKeep": "Giữ việc",
   "mapRecenter": "Về vị trí của tôi",
@@ -6896,13 +6896,13 @@
     }
   },
   "jobStatusOpen": "Đang nhận báo giá",
-  "jobStatusAwarded": "Đã chọn Darter",
+  "jobStatusAwarded": "Đã chọn thợ",
   "jobStatusClosed": "Đã đóng",
   "jobStatusExpired": "Hết hạn",
-  "quoteStatusPending": "đang chờ Dartor",
+  "quoteStatusPending": "đang chờ khách",
   "quoteStatusAccepted": "được chọn",
   "quoteStatusNotSelected": "không được chọn",
-  "quoteStatusDeclined": "Dartor đã từ chối",
+  "quoteStatusDeclined": "khách đã từ chối",
   "quoteStatusWithdrawn": "đã rút",
   "jobLeftDays": "còn {n} ngày",
   "@jobLeftDays": {
@@ -6931,7 +6931,7 @@
       }
     }
   },
-  "jobOpenBudget": "Để Darter báo giá",
+  "jobOpenBudget": "Để thợ báo giá",
   "jobDurationHours": "{n} giờ",
   "@jobDurationHours": {
     "placeholders": {
@@ -7024,8 +7024,8 @@
     }
   },
   "jobYouInvited": "Bạn được mời",
-  "jobArtistOnly": "Chỉ DartKing",
-  "jobArtistLock": "Chỉ DartKing báo giá được · bạn còn {k} giải đã duyệt nữa",
+  "jobArtistOnly": "Chỉ Nhiếp ảnh gia",
+  "jobArtistLock": "Chỉ NAG báo giá được · bạn còn {k} giải đã duyệt nữa",
   "@jobArtistLock": {
     "placeholders": {
       "k": {
@@ -7100,7 +7100,7 @@
   "jobPostDesc": "Mô tả",
   "jobPostRefs": "Ảnh tham khảo · tuỳ chọn · tối đa 5",
   "jobPostAddRef": "Thêm ảnh tham khảo",
-  "jobPostPrivacy": "Đừng ghi số điện thoại hay địa chỉ cụ thể. Darter chỉ thấy quận cho tới khi bạn chọn người.",
+  "jobPostPrivacy": "Đừng ghi số điện thoại hay địa chỉ cụ thể. Thợ ảnh chỉ thấy quận cho tới khi bạn chọn người.",
   "jobPostNext": "Tiếp tục",
   "jobPostFixed": "Ngày cố định",
   "jobPostFlexible": "Linh hoạt",
@@ -7144,7 +7144,7 @@
   "jobPostAreaSub": "Địa chỉ cụ thể chỉ gửi cho người được chọn",
   "jobPostBudgetFrom": "Ngân sách từ",
   "jobPostBudgetTo": "Đến",
-  "jobPostBudgetOpen": "Để Darter báo giá",
+  "jobPostBudgetOpen": "Để thợ ảnh báo giá",
   "jobPostWants": "Bàn giao mong muốn",
   "jobPostWantsValue": "≥ {n} ảnh chỉnh · trong {days} ngày",
   "@jobPostWantsValue": {
@@ -7162,8 +7162,8 @@
   "jobPostWantsAny": "Không yêu cầu",
   "jobPostWho": "Ai được báo giá",
   "jobPostWhoAll": "Tất cả",
-  "jobPostWhoArtist": "Chỉ DartKing",
-  "jobPostWhoStudio": "Chỉ DartHub",
+  "jobPostWhoArtist": "Chỉ Nhiếp ảnh gia",
+  "jobPostWhoStudio": "Chỉ Studio",
   "jobPostDeadline": "Nhận báo giá trong",
   "jobPostDeadlineValue": "{n} ngày · tới {date}",
   "@jobPostDeadlineValue": {
@@ -7178,7 +7178,7 @@
   },
   "jobPostSubmit": "Đăng việc",
   "jobPostSave": "Lưu thay đổi",
-  "jobPostPosted": "Đã đăng · đang gợi ý cho {n} Darter phù hợp",
+  "jobPostPosted": "Đã đăng · đang gợi ý cho {n} thợ ảnh phù hợp",
   "@jobPostPosted": {
     "placeholders": {
       "n": {
@@ -7186,7 +7186,7 @@
       }
     }
   },
-  "jobPostPostedNone": "Đã đăng · Darter trong khu vực sẽ thấy việc của bạn",
+  "jobPostPostedNone": "Đã đăng · thợ ảnh trong khu vực sẽ thấy việc của bạn",
   "jobPostSavedToast": "Đã lưu thay đổi",
   "jobPostSaveDraftTitle": "Lưu nháp?",
   "jobPostSaveDraftBody": "Lần sau mở Đăng việc, bạn tiếp tục từ chỗ này.",
@@ -7205,7 +7205,7 @@
   "jobErrRefUpload": "Chưa tải được ảnh. Thử lại.",
   "jobsTab": "Việc đăng",
   "jobNewPost": "Đăng việc mới",
-  "jobEmptyTitle": "Chưa tìm được Darter ưng ý? Đăng việc để Darter báo giá cho bạn",
+  "jobEmptyTitle": "Chưa tìm được thợ ưng ý? Đăng việc để thợ ảnh báo giá cho bạn",
   "jobEmptyAction": "Đăng việc",
   "jobPostedOn": "Đăng {date} · còn {n} ngày nhận báo giá",
   "@jobPostedOn": {
@@ -7223,7 +7223,7 @@
   "jobInvitedCount": "Đã mời",
   "jobLatest": "Báo giá mới",
   "jobSeeAll": "Xem tất cả",
-  "jobInvite": "Mời Darter báo giá",
+  "jobInvite": "Mời thợ ảnh báo giá",
   "jobCompare": "So sánh {n} báo giá",
   "@jobCompare": {
     "placeholders": {
@@ -7237,7 +7237,7 @@
   "jobExtend": "Gia hạn 7 ngày",
   "jobClose": "Đóng việc",
   "jobCloseTitle": "Đóng việc này?",
-  "jobCloseBody": "{n} Darter đã báo giá sẽ được báo là việc đã đóng.",
+  "jobCloseBody": "{n} thợ ảnh đã báo giá sẽ được báo là việc đã đóng.",
   "@jobCloseBody": {
     "placeholders": {
       "n": {
@@ -7256,7 +7256,7 @@
   },
   "jobExtendNotEligible": "Việc này không gia hạn thêm được",
   "jobInCheckout": "Bạn đang thanh toán một báo giá của việc này.",
-  "jobInviteTitle": "Mời Darter báo giá",
+  "jobInviteTitle": "Mời thợ ảnh báo giá",
   "jobInviteLeft": "Còn mời được {n} người",
   "@jobInviteLeft": {
     "placeholders": {
@@ -7274,7 +7274,7 @@
     }
   },
   "jobInvitedTag": "Đã mời",
-  "jobInvitedToast": "Đã mời {n} Darter",
+  "jobInvitedToast": "Đã mời {n} thợ ảnh",
   "@jobInvitedToast": {
     "placeholders": {
       "n": {
@@ -7282,9 +7282,9 @@
       }
     }
   },
-  "jobInviteEmpty": "Chưa có Darter phù hợp trong khu vực",
+  "jobInviteEmpty": "Chưa có thợ ảnh phù hợp trong khu vực",
   "jobInviteFull": "Việc này đã mời đủ 5 người",
-  "findPostJob": "Không tìm thấy? Đăng việc để Darter báo giá",
+  "findPostJob": "Không tìm thấy? Đăng việc để thợ ảnh báo giá",
   "quotesTitle": "{n} báo giá",
   "@quotesTitle": {
     "placeholders": {
@@ -7312,7 +7312,7 @@
   },
   "quoteProfile": "Hồ sơ",
   "quoteM1": "Sau buổi chụp",
-  "quoteM1Sub": "thả cho Darter",
+  "quoteM1Sub": "thả cho thợ ảnh",
   "quoteM2": "Khi bạn đồng ý ảnh + 48 giờ kiểm tra",
   "quoteM2Sub": "hoặc tự đồng ý sau {days} ngày",
   "@quoteM2Sub": {
@@ -7342,7 +7342,7 @@
       }
     }
   },
-  "quoteEscrow": "Bạn trả {amount} ngay, app giữ toàn bộ và chỉ chuyển cho Darter theo từng mốc.",
+  "quoteEscrow": "Bạn trả {amount} ngay, app giữ toàn bộ và chỉ chuyển cho thợ ảnh theo từng mốc.",
   "@quoteEscrow": {
     "placeholders": {
       "amount": {
@@ -7364,14 +7364,14 @@
   "quoteDeclineReason": "Lý do · tuỳ chọn",
   "quoteDeclineConfirm": "Từ chối",
   "quoteDeclinedToast": "Đã từ chối báo giá",
-  "quoteUnavailableWithdrawn": "Darter đã rút báo giá này",
+  "quoteUnavailableWithdrawn": "Thợ ảnh đã rút báo giá này",
   "quoteUnavailableClosed": "Việc không còn nhận báo giá",
-  "quoteDayTaken": "Darter này đã kín lịch ngày đó",
-  "quoteNotAccepting": "Darter này tạm thời chưa nhận đơn",
+  "quoteDayTaken": "Thợ ảnh này đã kín lịch ngày đó",
+  "quoteNotAccepting": "Thợ ảnh này tạm thời chưa nhận đơn",
   "quotePayTitle": "Xem lại",
   "quotePayAddress": "Địa chỉ cụ thể · bắt buộc",
   "quotePayAddressHint": "Số nhà, đường, phường",
-  "quotePayAddressNote": "Chỉ Darter bạn chọn thấy địa chỉ này.",
+  "quotePayAddressNote": "Chỉ thợ ảnh bạn chọn thấy địa chỉ này.",
   "quotePayNote": "Ghi chú · tuỳ chọn",
   "quotePayLine": "Báo giá của {name}",
   "@quotePayLine": {
@@ -7382,7 +7382,7 @@
     }
   },
   "quotePayTotal": "Thanh toán 100%",
-  "quotePayPolicy": "Tiền được giữ tới khi bạn nhận ảnh, chuyển cho Darter theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.",
+  "quotePayPolicy": "Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.",
   "quotePayButton": "Thanh toán {amount}",
   "@quotePayButton": {
     "placeholders": {
@@ -7460,7 +7460,7 @@
       }
     }
   },
-  "jobCompetition": "{n} Darter đã báo giá · còn {m} ngày",
+  "jobCompetition": "{n} thợ ảnh đã báo giá · còn {m} ngày",
   "@jobCompetition": {
     "placeholders": {
       "n": {
@@ -7471,12 +7471,12 @@
       }
     }
   },
-  "jobAsk": "Hỏi Dartor",
+  "jobAsk": "Hỏi khách",
   "jobQuote": "Gửi báo giá",
   "jobEditQuote": "Sửa báo giá",
   "jobWithdraw": "Rút báo giá",
   "jobWithdrawTitle": "Rút báo giá?",
-  "jobWithdrawBody": "Dartor sẽ không thấy báo giá này nữa. Bạn có thể gửi lại khi việc còn mở.",
+  "jobWithdrawBody": "Khách sẽ không thấy báo giá này nữa. Bạn có thể gửi lại khi việc còn mở.",
   "jobWithdrawnToast": "Đã rút báo giá",
   "jobMine": "Báo giá của bạn · {amount} · {status}",
   "@jobMine": {
@@ -7489,14 +7489,14 @@
       }
     }
   },
-  "jobChosen": "Dartor đã chọn bạn",
+  "jobChosen": "Khách đã chọn bạn",
   "jobOpenShoot": "Mở buổi chụp",
   "jobClosedNotice": "Việc đã đóng",
   "jobDayBusy": "Ngày này bạn đã có lịch",
-  "jobArtistLockButton": "Chỉ DartKing báo giá được",
+  "jobArtistLockButton": "Chỉ Nhiếp ảnh gia báo giá được",
   "jobNotFound": "Không tìm thấy việc này",
   "quoteSheetTitle": "Gửi báo giá",
-  "quoteSheetBudget": "Ngân sách của Dartor {range}",
+  "quoteSheetBudget": "Ngân sách khách {range}",
   "@quoteSheetBudget": {
     "placeholders": {
       "range": {
@@ -7519,7 +7519,7 @@
     }
   },
   "quotePrice": "Giá báo · bắt buộc",
-  "quoteMilestones": "Mốc 1 sau buổi chụp {a} · Mốc 2 khi Dartor duyệt ảnh {b}",
+  "quoteMilestones": "Mốc 1 sau buổi chụp {a} · Mốc 2 khi khách duyệt ảnh {b}",
   "@quoteMilestones": {
     "placeholders": {
       "a": {
@@ -7571,7 +7571,7 @@
     }
   },
   "quoteAlbumNone": "Không đính kèm",
-  "quoteNote": "Dartor chọn và trả tiền thì buổi chụp được xác nhận luôn. Sửa hoặc rút báo giá được tới lúc đó.",
+  "quoteNote": "Khách chọn và trả tiền thì buổi chụp được xác nhận luôn. Sửa hoặc rút báo giá được tới lúc đó.",
   "quoteSend": "Gửi báo giá",
   "quoteSaveEdit": "Lưu báo giá",
   "quoteSentToast": "Đã gửi báo giá",
@@ -7582,23 +7582,23 @@
   "quoteErrPrice": "Nhập giá lớn hơn 0",
   "quoteErrMessage": "Lời nhắn cần 20–500 ký tự",
   "quoteErrContact": "Bỏ số điện thoại hoặc link khỏi lời nhắn",
-  "quoteErrLimit": "Bạn đang có 20 báo giá chờ Dartor. Rút bớt để gửi thêm.",
+  "quoteErrLimit": "Bạn đang có 20 báo giá chờ khách. Rút bớt để gửi thêm.",
   "quoteErrDayTaken": "Ngày này bạn đã có lịch",
   "quoteErrNotEligible": "Bạn chưa đủ điều kiện báo giá việc này",
   "quoteErrClosed": "Việc đã đóng, không gửi được báo giá",
-  "quoteErrInCheckout": "Dartor đang thanh toán báo giá này, chưa sửa hay rút được.",
-  "quoteErrProposal": "Chọn ngày trong khoảng của Dartor",
+  "quoteErrInCheckout": "Khách đang thanh toán báo giá này, chưa sửa hay rút được.",
+  "quoteErrProposal": "Chọn ngày trong khoảng của khách",
   "chatKindCollab": "Cộng tác",
   "recruitErrorGeneric": "Chưa thực hiện được. Thử lại sau.",
   "recruitErrorRateLimited": "Bạn đã dùng hết lượt hôm nay. Thử lại ngày mai.",
-  "recruitErrorApplyLimit": "Bạn đang có 10 ứng tuyển chờ trả lời. Chờ DartHub trả lời hoặc rút bớt.",
-  "recruitErrorPostLimit": "DartHub đã có 3 tin mở.",
+  "recruitErrorApplyLimit": "Bạn đang có 10 ứng tuyển chờ trả lời. Chờ studio trả lời hoặc rút bớt.",
+  "recruitErrorPostLimit": "Studio đã có 3 tin mở.",
   "recruitErrorClosed": "Tin đã đóng hoặc hết hạn.",
   "recruitErrorDuplicate": "Bạn đã ứng tuyển tin này.",
   "collabErrorFull": "Đã đủ số cộng tác cho phép.",
   "collabErrorCooldown": "Chưa mời lại được, chờ đủ 3 ngày.",
   "collabErrorBusy": "Còn việc được giao chưa xong.",
-  "collabErrorConflict": "Darter này đang là thành viên DartHub của bạn.",
+  "collabErrorConflict": "Thợ này đang là thành viên của studio bạn.",
   "collabErrorDayTaken": "Bạn đã có lịch trong ngày này.",
   "collabPayDue": "Cần trả",
   "collabPayDisputed": "Chưa nhận",
@@ -7609,14 +7609,14 @@
   "collabMethodOther": "Khác",
   "collabCsvHeader": "Ngày chụp,Dịch vụ,Cộng tác viên,Thù lao,Trạng thái,Ngày trả,Cách trả",
   "@collabCsvHeader": {"description": "S27.06 CSV header (Decision 19): the seven columns, comma-separated, no commas inside a name."},
-  "recruitTab": "Tuyển Darter",
-  "recruitTitle": "Tuyển Darter",
-  "recruitStudioPostsTooltip": "Tin tuyển của DartHub",
+  "recruitTab": "Tuyển thợ",
+  "recruitTitle": "Tuyển thợ",
+  "recruitStudioPostsTooltip": "Tin tuyển của studio",
   "recruitFilterArea": "Khu vực",
   "recruitFilterSpecialty": "Thể loại",
   "recruitFilterAll": "Tất cả",
   "recruitKindCollaborator": "Cộng tác theo việc",
-  "recruitKindMember": "Vào DartHub",
+  "recruitKindMember": "Vào studio",
   "recruitMatch": "Hợp với bạn",
   "recruitFeePerShoot": "{amount}/buổi",
   "@recruitFeePerShoot": {"placeholders": {"amount": {"type": "String"}}},
@@ -7632,38 +7632,38 @@
   "recruitAgoYesterday": "hôm qua",
   "recruitAgoWeeks": "{n} tuần trước",
   "@recruitAgoWeeks": {"placeholders": {"n": {"type": "int"}}},
-  "recruitOnlyProvidersNote": "Chỉ Darter và DartHub thấy mục này.",
+  "recruitOnlyProvidersNote": "Chỉ thợ ảnh và studio thấy mục này.",
   "recruitEmpty": "Chưa có tin tuyển nào hợp bộ lọc.",
   "recruitLoadMore": "Xem thêm",
   "recruitSpecialtiesLabel": "Thể loại",
   "recruitAreasLabel": "Khu vực làm việc",
   "recruitFrequencyLabel": "Tần suất",
-  "recruitFeeLabel": "Thù lao tham khảo · DartHub trả trực tiếp cho bạn, ngoài ứng dụng",
+  "recruitFeeLabel": "Thù lao tham khảo · studio trả trực tiếp cho bạn, ngoài ứng dụng",
   "recruitRequirements": "Yêu cầu",
   "recruitStats": "{count} người đã ứng tuyển · còn {days} ngày",
   "@recruitStats": {"placeholders": {"count": {"type": "int"}, "days": {"type": "int"}}},
   "recruitStudioShoots": "{n} buổi chụp",
   "@recruitStudioShoots": {"placeholders": {"n": {"type": "int"}}},
-  "recruitViewStudio": "Xem DartHub",
+  "recruitViewStudio": "Xem studio",
   "recruitApply": "Ứng tuyển",
   "recruitVerifyToApply": "Xác minh để ứng tuyển",
   "recruitVerifyNote": "Bạn cần xác minh danh tính trước khi ứng tuyển.",
-  "recruitApplied": "Đã ứng tuyển · chờ DartHub",
+  "recruitApplied": "Đã ứng tuyển · chờ studio",
   "recruitWithdraw": "Rút ứng tuyển",
   "recruitWithdrawConfirmTitle": "Rút ứng tuyển?",
   "recruitWithdrawConfirmBody": "Mỗi tin chỉ ứng tuyển một lần, rút rồi không gửi lại được.",
   "recruitWithdrawKeep": "Giữ lại",
   "recruitAlreadyMember": "Bạn đang là thành viên của {studio}.",
   "@recruitAlreadyMember": {"placeholders": {"studio": {"type": "String"}}},
-  "recruitStudioViewerNote": "DartHub xem được tin nhưng không ứng tuyển.",
+  "recruitStudioViewerNote": "Studio xem được tin nhưng không ứng tuyển.",
   "recruitClosedNote": "Tin đã đóng hoặc hết hạn.",
-  "recruitResultAccepted": "DartHub đã nhận bạn",
-  "recruitResultDeclined": "DartHub chưa nhận ứng tuyển này",
+  "recruitResultAccepted": "Studio đã nhận bạn",
+  "recruitResultDeclined": "Studio chưa nhận ứng tuyển này",
   "recruitApplyTitle": "Ứng tuyển",
   "recruitApplySubtitle": "{title} · {studio}",
   "@recruitApplySubtitle": {"placeholders": {"title": {"type": "String"}, "studio": {"type": "String"}}},
   "recruitSheetClose": "Đóng",
-  "recruitMessageLabel": "Lời nhắn cho DartHub",
+  "recruitMessageLabel": "Lời nhắn cho studio",
   "recruitMessageHint": "Giới thiệu ngắn về kinh nghiệm và thiết bị của bạn",
   "recruitSamplesLabel": "Ảnh tiêu biểu",
   "recruitSamplesHint": "Chọn tối đa 3 bài từ portfolio",
@@ -7672,11 +7672,11 @@
   "recruitSamplesEmpty": "Chưa có bài nào trong portfolio.",
   "collabTermsTitle": "Điều khoản cộng tác",
   "collabTerm1": "Hợp đồng dịch vụ theo từng buổi chụp: bạn tự quyết cách làm, không có giờ làm cố định, không độc quyền.",
-  "collabTerm2": "Thù lao do hai bên thoả thuận từng việc. DartHub trả trực tiếp cho bạn ngoài ứng dụng; ứng dụng không bảo lãnh khoản này.",
-  "collabTerm3": "Bạn không chào trực tiếp Dartor mà DartHub giao cho bạn trong 6 tháng.",
+  "collabTerm2": "Thù lao do hai bên thoả thuận từng việc. Studio trả trực tiếp cho bạn ngoài ứng dụng; ứng dụng không bảo lãnh khoản này.",
+  "collabTerm3": "Bạn không chào trực tiếp khách mà studio giao cho bạn trong 6 tháng.",
   "collabTermsAgree": "Tôi đồng ý điều khoản cộng tác",
   "recruitNoContactNote": "Không ghi số điện thoại, Zalo hay link trong lời nhắn.",
-  "recruitMemberNote": "Được nhận thì bạn vào {studio} như thành viên (mỗi Darter ở một DartHub).",
+  "recruitMemberNote": "Được nhận thì bạn vào {studio} như thành viên (mỗi thợ ở một studio).",
   "@recruitMemberNote": {"placeholders": {"studio": {"type": "String"}}},
   "recruitSend": "Gửi ứng tuyển",
   "recruitSentToast": "Đã gửi ứng tuyển",
@@ -7688,9 +7688,9 @@
   "recruitOpenSlots": "Còn {left}/3 tin mở",
   "@recruitOpenSlots": {"placeholders": {"left": {"type": "int"}}},
   "recruitKindLabel": "Loại tin",
-  "recruitKindCollaboratorHint": "Darter làm từng buổi, không vào DartHub",
-  "recruitKindMemberLabel": "Thành viên DartHub",
-  "recruitKindMemberHint": "Darter vào DartHub của bạn",
+  "recruitKindCollaboratorHint": "Thợ làm từng buổi, không vào studio",
+  "recruitKindMemberLabel": "Thành viên studio",
+  "recruitKindMemberHint": "Thợ vào studio của bạn",
   "recruitTitleLabel": "Tiêu đề",
   "recruitSpecialtiesPick": "Thể loại (tối đa 4)",
   "recruitAreasPick": "Khu vực (tối đa 5)",
@@ -7700,7 +7700,7 @@
   "recruitFeeAmountHint": "Số tiền mỗi buổi",
   "recruitFeeAmountSuffix": "₫ / buổi",
   "recruitRequirementsHint": "Thiết bị, kinh nghiệm, cách làm việc",
-  "recruitFormNote": "Không ghi số điện thoại, Zalo hay link. Tin hiện 30 ngày, chỉ Darter và DartHub thấy.",
+  "recruitFormNote": "Không ghi số điện thoại, Zalo hay link. Tin hiện 30 ngày, chỉ thợ ảnh và studio thấy.",
   "recruitPublish": "Đăng tin",
   "recruitSave": "Lưu thay đổi",
   "recruitPostedToast": "Đã đăng tin",
@@ -7710,8 +7710,8 @@
   "recruitAreasError": "Chọn 1–5 khu vực",
   "recruitFeeError": "Nhập số tiền mỗi buổi",
   "recruitRequirementsError": "Yêu cầu tối đa 600 ký tự",
-  "recruitVerifyToPostNote": "DartHub cần xác minh trước khi đăng tin.",
-  "recruitStudioTitle": "Tin tuyển của DartHub",
+  "recruitVerifyToPostNote": "Studio cần xác minh trước khi đăng tin.",
+  "recruitStudioTitle": "Tin tuyển của studio",
   "recruitStudioMeta": "{open}/3 tin mở · còn {left} lượt đăng/đóng hôm nay",
   "@recruitStudioMeta": {"placeholders": {"open": {"type": "int"}, "left": {"type": "int"}}},
   "recruitStatusOpen": "Đang mở",
@@ -7739,7 +7739,7 @@
   "@recruitAcceptedToast": {"placeholders": {"name": {"type": "String"}}},
   "recruitDeclineConfirmTitle": "Từ chối {name}?",
   "@recruitDeclineConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
-  "recruitDeclineConfirmBody": "{name} được báo là DartHub chưa nhận ứng tuyển này.",
+  "recruitDeclineConfirmBody": "{name} được báo là studio chưa nhận ứng tuyển này.",
   "@recruitDeclineConfirmBody": {"placeholders": {"name": {"type": "String"}}},
   "recruitDeclineKeep": "Quay lại",
   "recruitNewPost": "Đăng tin mới",
@@ -7748,12 +7748,12 @@
   "recruitBlocked": "Bạn tạm không đăng tin và mời cộng tác viên tới {date} vì chưa trả thù lao cho cộng tác viên.",
   "@recruitBlocked": {"placeholders": {"date": {"type": "String"}}},
   "recruitNoApplicants": "Chưa có ai ứng tuyển.",
-  "recruitNoPosts": "Chưa có tin tuyển. Đăng tin để Darter khu vực của bạn thấy.",
-  "recruitAcceptConflict": "{name} đang ở DartHub khác hoặc đang cộng tác với DartHub của bạn.",
+  "recruitNoPosts": "Chưa có tin tuyển. Đăng tin để thợ ảnh khu vực của bạn thấy.",
+  "recruitAcceptConflict": "{name} đang ở studio khác hoặc đang cộng tác với studio bạn.",
   "@recruitAcceptConflict": {"placeholders": {"name": {"type": "String"}}},
-  "recruitAcceptCooldown": "{name} mới rời DartHub, chưa vào được DartHub mới.",
+  "recruitAcceptCooldown": "{name} mới rời studio, chưa vào được studio mới.",
   "@recruitAcceptCooldown": {"placeholders": {"name": {"type": "String"}}},
-  "recruitAcceptStudioFull": "DartHub đã đủ thành viên.",
+  "recruitAcceptStudioFull": "Studio đã đủ thành viên.",
   "recruitAcceptCollabFull": "Đã đủ số cộng tác viên.",
   "recruitAcceptNotAccepting": "{name} hiện chưa nhận đơn được.",
   "@recruitAcceptNotAccepting": {"placeholders": {"name": {"type": "String"}}},
@@ -7792,7 +7792,7 @@
   "collabExportEmpty": "Tháng {month} chưa có khoản thù lao nào.",
   "@collabExportEmpty": {"placeholders": {"month": {"type": "int"}}},
   "collabInvite": "Mời cộng tác viên",
-  "collabStudioEmpty": "Chưa có cộng tác viên. Mời Darter hoặc đăng tin tuyển ở Tin tuyển.",
+  "collabStudioEmpty": "Chưa có cộng tác viên. Mời thợ hoặc đăng tin tuyển ở Tin tuyển.",
   "collabPaidSheetTitle": "Đã trả thù lao",
   "collabPaidDate": "Ngày trả",
   "collabPaidToday": "Hôm nay",
@@ -7806,8 +7806,8 @@
   "collabFeeInvalid": "Từ 1.000₫ tới 100.000.000₫, bội số của 1.000₫",
   "collabFeeSave": "Lưu",
   "collabFeeSaved": "Đã lưu thù lao gợi ý",
-  "collabInviteSearch": "Tìm Darter theo tên",
-  "collabInviteRowMember": "Thành viên DartHub của bạn",
+  "collabInviteSearch": "Tìm thợ theo tên",
+  "collabInviteRowMember": "Thành viên của studio bạn",
   "collabInviteRowMemberInvited": "Đã mời làm thành viên",
   "@collabInviteRowMemberInvited": {"description": "S26.02-collab: the studio already sent this photographer an S26 member invite that is still pending, so no collaborator invite."},
   "collabInviteRowActive": "Đang cộng tác",
@@ -7821,7 +7821,7 @@
   "@collabOfferLeft": {"placeholders": {"time": {"type": "String"}}},
   "collabLeftHoursMinutes": "{h} giờ {m} phút",
   "@collabLeftHoursMinutes": {"placeholders": {"h": {"type": "int"}, "m": {"type": "int"}}},
-  "collabStudiosHeader": "DartHub cộng tác",
+  "collabStudiosHeader": "Studio cộng tác",
   "collabStudiosCount": "{n} / tối đa 5",
   "@collabStudiosCount": {"placeholders": {"n": {"type": "int"}}},
   "collabStudioRowMeta": "Từ {month} · {jobs} việc đang giao",
@@ -7839,26 +7839,26 @@
   "collabInviteDeclinedToast": "Đã từ chối lời mời của {studio}",
   "@collabInviteDeclinedToast": {"placeholders": {"studio": {"type": "String"}}},
   "collabPayHeader": "Thù lao",
-  "collabPayReportedMeta": "DartHub báo đã trả {date} ({method})",
+  "collabPayReportedMeta": "Studio báo đã trả {date} ({method})",
   "@collabPayReportedMeta": {"placeholders": {"date": {"type": "String"}, "method": {"type": "String"}}},
   "collabConfirmReceived": "Đã nhận",
   "collabReportNotReceived": "Chưa nhận",
   "collabNotReceivedConfirmTitle": "Báo chưa nhận thù lao?",
-  "collabNotReceivedConfirmBody": "DartHub và bộ phận hỗ trợ được báo. Ứng dụng không bảo lãnh khoản này.",
-  "collabEmpty": "Chưa có DartHub cộng tác. Xem tin ở Công việc → Tuyển Darter.",
+  "collabNotReceivedConfirmBody": "Studio và bộ phận hỗ trợ được báo. Ứng dụng không bảo lãnh khoản này.",
+  "collabEmpty": "Chưa có studio cộng tác. Xem tin ở Công việc → Tuyển thợ.",
   "collabOfferTitle": "Nhận việc cộng tác",
-  "collabOfferStudioNote": "DartHub chịu trách nhiệm với Dartor và lo bàn giao ảnh",
-  "collabOfferFeeNote": "Thù lao · DartHub trả trực tiếp cho bạn sau buổi chụp",
+  "collabOfferStudioNote": "Studio chịu trách nhiệm với khách và lo bàn giao ảnh",
+  "collabOfferFeeNote": "Thù lao · studio trả trực tiếp cho bạn sau buổi chụp",
   "collabOfferDeadline": "Trả lời trước {time} (còn {left})",
   "@collabOfferDeadline": {"placeholders": {"time": {"type": "String"}, "left": {"type": "String"}}},
   "collabOfferTimeToday": "{time} hôm nay",
   "@collabOfferTimeToday": {"placeholders": {"time": {"type": "String"}}},
   "collabOfferDeadlineNote": "Không trả lời coi như từ chối",
-  "collabOfferLockNote": "Nhận việc thì khung giờ này bị khoá trên lịch của bạn và bạn vào hội thoại với Dartor.",
+  "collabOfferLockNote": "Nhận việc thì khung giờ này bị khoá trên lịch của bạn và bạn vào hội thoại với khách.",
   "collabOfferAccept": "Nhận việc",
   "collabOfferDecline": "Từ chối",
   "collabOfferAcceptedToast": "Đã nhận việc",
-  "collabOfferDeclinedToast": "Đã từ chối, DartHub được báo",
+  "collabOfferDeclinedToast": "Đã từ chối, studio được báo",
   "collabOfferExpired": "Việc này đã hết hạn trả lời",
   "collabOfferGone": "Việc này không còn chờ bạn nhận.",
   "assignGroupMembers": "Thành viên",
@@ -7871,7 +7871,7 @@
   "@assignCollabErrBlocked": {"description": "S26.04-collab: assignBooking refused blocked (the studio and the collaborator blocked each other)."},
   "assignCollabErrEnded": "Cộng tác với {name} đã kết thúc.",
   "@assignCollabErrEnded": {"description": "S26.04-collab: assignBooking refused not_found (the collaboration ended).", "placeholders": {"name": {"type": "String"}}},
-  "assignCollabNote": "{name} có 6 giờ để nhận việc; Dartor chỉ thấy {name} sau khi nhận.",
+  "assignCollabNote": "{name} có 6 giờ để nhận việc; khách chỉ thấy thợ khi {name} đã nhận.",
   "@assignCollabNote": {"placeholders": {"name": {"type": "String"}}},
   "assignSendTo": "Gửi việc cho {name}",
   "@assignSendTo": {"placeholders": {"name": {"type": "String"}}},
@@ -7884,7 +7884,7 @@
   "workCollabLabel": "Cộng tác · {studio}",
   "@workCollabLabel": {"placeholders": {"studio": {"type": "String"}}},
   "settingsCollab": "Cộng tác",
-  "settingsCollabProviderMeta": "{studios} DartHub · {offers} việc chờ nhận",
+  "settingsCollabProviderMeta": "{studios} studio · {offers} việc chờ nhận",
   "@settingsCollabProviderMeta": {"placeholders": {"studios": {"type": "int"}, "offers": {"type": "int"}}},
   "settingsCollabStudioMeta": "{n} cộng tác viên",
   "@settingsCollabStudioMeta": {"placeholders": {"n": {"type": "int"}}},
@@ -7893,7 +7893,7 @@
   "@settingsRecruitMeta": {"placeholders": {"n": {"type": "int"}}},
   "collabOfferAcceptedState": "Bạn đã nhận việc này.",
   "collabDeclineConfirmTitle": "Từ chối việc này?",
-  "collabDeclineConfirmBody": "Từ chối không bị tính là vi phạm. DartHub được báo để giao người khác.",
+  "collabDeclineConfirmBody": "Từ chối không bị tính là vi phạm. Studio được báo để giao người khác.",
   "refundAccountTitle": "Tài khoản nhận hoàn",
   "@refundAccountTitle": {"description": "S22.04 (mock): sheet title."},
   "refundAccountYouGet": "Bạn được hoàn",
@@ -7937,7 +7937,7 @@
   "@s3001_title": {"description": "S30 (#223) S30.01 app bar title."},
   "s3001_headline": "Bán vé và quản lý địa điểm",
   "@s3001_headline": {"description": "S30 (#223) S30.01 headline."},
-  "s3001_intro": "Dành cho địa điểm, câu lạc bộ, ban tổ chức. Darter vẫn tạo sự kiện bằng tài khoản Darter như cũ.",
+  "s3001_intro": "Dành cho địa điểm, câu lạc bộ, ban tổ chức. Thợ ảnh vẫn tạo sự kiện bằng tài khoản thợ như cũ.",
   "@s3001_intro": {"description": "S30 (#223) S30.01 line under the headline (mock)."},
   "s3001_avatar": "Ảnh đại diện",
   "@s3001_avatar": {"description": "S30 (#223) S30.01 avatar picker label."},
@@ -7985,7 +7985,7 @@
   "@s3002_fileMeta": {"description": "S30 (#223) S30.02 proof row second line with its size.", "placeholders": {"size": {"type": "String"}}},
   "s3002_removeFile": "Bỏ tệp",
   "@s3002_removeFile": {"description": "S30 (#223) S30.02 remove a proof (tooltip)."},
-  "s3002_review": "Staff duyệt trong 2 ngày làm việc. Được duyệt, bạn sửa được giá vé, giờ mở cửa, Darter tại điểm và đồng ý cho sự kiện của người khác ở đây.",
+  "s3002_review": "Staff duyệt trong 2 ngày làm việc. Được duyệt, bạn sửa được giá vé, giờ mở cửa, thợ tại điểm và đồng ý cho sự kiện của người khác ở đây.",
   "@s3002_review": {"description": "S30 (#223) S30.02 review note (mock text; the spec abbreviates it)."},
   "s3002_propose": "Không thấy địa điểm của bạn? Gửi đề xuất điểm mới",
   "@s3002_propose": {"description": "S30 (#223) S30.02 proposal link."},
@@ -8025,7 +8025,7 @@
   "@s3002_sent": {"description": "S30 (#223) S30.02 sent."},
   "s3003_tabEntry": "Vào cửa",
   "@s3003_tabEntry": {"description": "S30 (#223) S30.03 tab."},
-  "s3003_tabResidents": "Darter tại điểm · {n}",
+  "s3003_tabResidents": "Thợ tại điểm · {n}",
   "@s3003_tabResidents": {"description": "S30 (#223) S30.03 tab.", "placeholders": {"n": {"type": "int"}}},
   "s3003_tabInfo": "Thông tin",
   "@s3003_tabInfo": {"description": "S30 (#223) S30.03 tab."},
@@ -8041,7 +8041,7 @@
   "@s3003_typeLine": {"description": "S30 (#223) S30.03 ticket type line.", "placeholders": {"name": {"type": "String"}, "price": {"type": "String"}}},
   "s3003_moreTypes": "+{n} loại",
   "@s3003_moreTypes": {"description": "S30 (#223) S30.03 more ticket types.", "placeholders": {"n": {"type": "int"}}},
-  "s3003_noTickets": "Chưa bán vé qua app · Dartor đang thấy giá tham khảo",
+  "s3003_noTickets": "Chưa bán vé qua app · Khách đang thấy giá tham khảo",
   "@s3003_noTickets": {"description": "S30 (#223) S30.03 empty ticket card."},
   "s3003_kpiToday": "Hôm nay: bán {sold} · vào {entered} · giữ {held}",
   "@s3003_kpiToday": {"description": "S30 (#223) S30.03 KPI line (spec {in} is {entered}: `in` is a Dart keyword).", "placeholders": {"sold": {"type": "int"}, "entered": {"type": "int"}, "held": {"type": "int"}}},
@@ -8055,19 +8055,19 @@
   "@s3003_payout": {"description": "S30 (#223) S30.03 payout account row and primary (→ S06.06, Task 1b)."},
   "s3003_payoutBody": "Đứng tên doanh nghiệp đã xác minh",
   "@s3003_payoutBody": {"description": "S30 (#223) S30.03 payout account row second line."},
-  "s3003_addResident": "Thêm Darter",
+  "s3003_addResident": "Thêm thợ",
   "@s3003_addResident": {"description": "S30 (#223) S30.03 residents first row."},
-  "s3003_residentsEmpty": "Thêm Darter chụp thường xuyên ở đây để Dartor biết họ được miễn vé",
+  "s3003_residentsEmpty": "Thêm thợ chụp thường xuyên ở đây để khách biết họ được miễn vé",
   "@s3003_residentsEmpty": {"description": "S30 (#223) S30.03 residents empty."},
-  "s3003_residentBoth": "Miễn vé Darter và Dartor",
+  "s3003_residentBoth": "Miễn vé thợ và khách",
   "@s3003_residentBoth": {"description": "S30 (#223) S30.03 resident row."},
-  "s3003_residentProviderOnly": "Miễn vé Darter",
+  "s3003_residentProviderOnly": "Miễn vé thợ",
   "@s3003_residentProviderOnly": {"description": "S30 (#223) S30.03 resident row."},
-  "s3003_residentGuestsOnly": "Miễn vé Dartor của Darter",
+  "s3003_residentGuestsOnly": "Miễn vé khách của thợ",
   "@s3003_residentGuestsOnly": {"description": "S30 (#223) S30.03 resident row."},
   "s3003_residentNone": "Không miễn vé",
   "@s3003_residentNone": {"description": "S30 (#223) S30.03 resident row without waivers."},
-  "s3003_residentMax": "tối đa {n} Dartor",
+  "s3003_residentMax": "tối đa {n} khách",
   "@s3003_residentMax": {"description": "S30 (#223) S30.03 resident row guests cap.", "placeholders": {"n": {"type": "int"}}},
   "s3003_residentUntil": "tới {date}",
   "@s3003_residentUntil": {"description": "S30 (#223) S30.03 resident row end day.", "placeholders": {"date": {"type": "String"}}},
@@ -8075,25 +8075,25 @@
   "@s3003_residentNoEnd": {"description": "S30 (#223) S30.03 resident row without an end."},
   "s3003_residentExpired": "đã hết hạn",
   "@s3003_residentExpired": {"description": "S30 (#223) S30.03 resident row after its end day."},
-  "s3003_residentAddTitle": "Thêm Darter tại điểm",
+  "s3003_residentAddTitle": "Thêm thợ tại điểm",
   "@s3003_residentAddTitle": {"description": "S30 (#223) S30.03-residents sheet title."},
-  "s3003_residentEditTitle": "Sửa Darter tại điểm",
+  "s3003_residentEditTitle": "Sửa thợ tại điểm",
   "@s3003_residentEditTitle": {"description": "S30 (#223) S30.03-residents sheet title when editing."},
   "s3003_residentSearch": "Tên, @username hoặc link hồ sơ",
   "@s3003_residentSearch": {"description": "S30 (#223) S30.03-residents search."},
   "s3003_residentAccepting": "đang nhận đơn",
   "@s3003_residentAccepting": {"description": "S30 (#223) S30.03-residents candidate line."},
-  "s3003_residentNoMatch": "Không tìm thấy Darter đang nhận đơn",
+  "s3003_residentNoMatch": "Không tìm thấy thợ đang nhận đơn",
   "@s3003_residentNoMatch": {"description": "S30 (#223) S30.03-residents no candidate."},
-  "s3003_waiveProvider": "Miễn vé cho Darter",
+  "s3003_waiveProvider": "Miễn vé cho thợ",
   "@s3003_waiveProvider": {"description": "S30 (#223) S30.03-residents switch."},
-  "s3003_waiveProviderSub": "Darter vào không cần vé",
+  "s3003_waiveProviderSub": "Thợ vào không cần vé",
   "@s3003_waiveProviderSub": {"description": "S30 (#223) S30.03-residents switch line."},
-  "s3003_waiveGuests": "Miễn vé cho Dartor của Darter",
+  "s3003_waiveGuests": "Miễn vé cho khách của thợ",
   "@s3003_waiveGuests": {"description": "S30 (#223) S30.03-residents switch."},
-  "s3003_maxGuests": "Tối đa {n} Dartor mỗi buổi",
+  "s3003_maxGuests": "Tối đa {n} khách mỗi buổi",
   "@s3003_maxGuests": {"description": "S30 (#223) S30.03-residents guests switch line.", "placeholders": {"n": {"type": "int"}}},
-  "s3003_maxGuestsField": "Số Dartor tối đa mỗi buổi",
+  "s3003_maxGuestsField": "Số khách tối đa mỗi buổi",
   "@s3003_maxGuestsField": {"description": "S30 (#223) S30.03-residents guests cap field."},
   "s3003_maxGuestsHint": "Để trống = không giới hạn",
   "@s3003_maxGuestsHint": {"description": "S30 (#223) S30.03-residents guests cap hint."},
@@ -8103,7 +8103,7 @@
   "@s3003_validUntil": {"description": "S30 (#223) S30.03-residents end day."},
   "s3003_noEnd": "Không hết hạn",
   "@s3003_noEnd": {"description": "S30 (#223) S30.03-residents no end day."},
-  "s3003_offApp": "Thoả thuận giữa bạn và Darter (phí, hợp đồng) nằm ngoài app. Dartor thấy nhãn \"Darter tại điểm · miễn vé\".",
+  "s3003_offApp": "Thoả thuận giữa bạn và thợ (phí, hợp đồng) nằm ngoài app. Khách thấy nhãn \"Thợ tại điểm · miễn vé\".",
   "@s3003_offApp": {"description": "S30 (#223) S30.03-residents note (mock text)."},
   "s3003_addConfirm": "Thêm",
   "@s3003_addConfirm": {"description": "S30 (#223) S30.03-residents add button."},
@@ -8111,13 +8111,13 @@
   "@s3003_saveResident": {"description": "S30 (#223) S30.03-residents save button when editing."},
   "s3003_removeResidentLink": "Gỡ khỏi danh sách",
   "@s3003_removeResidentLink": {"description": "S30 (#223) S30.03-residents red text when editing."},
-  "s3003_removeResident": "Gỡ Darter",
+  "s3003_removeResident": "Gỡ thợ",
   "@s3003_removeResident": {"description": "S30 (#223) S30.03 remove confirm button."},
-  "s3003_removeResidentTitle": "Gỡ {name} khỏi Darter tại điểm?",
+  "s3003_removeResidentTitle": "Gỡ {name} khỏi thợ tại điểm?",
   "@s3003_removeResidentTitle": {"description": "S30 (#223) S30.03 remove confirm title.", "placeholders": {"name": {"type": "String"}}},
-  "s3003_residentLimit": "Tối đa 50 Darter tại điểm",
+  "s3003_residentLimit": "Tối đa 50 thợ tại điểm",
   "@s3003_residentLimit": {"description": "S30 (#223) S30.03 limit_exceeded."},
-  "s3003_notAccepting": "Darter này đang không nhận đơn",
+  "s3003_notAccepting": "Thợ này đang không nhận đơn",
   "@s3003_notAccepting": {"description": "S30 (#223) S30.03 not_accepting_orders."},
   "s3003_description": "Mô tả",
   "@s3003_description": {"description": "S30 (#223) S30.03 info field."},
@@ -8217,7 +8217,7 @@
   "@s3004_deleteType": {"description": "S30 (#223) S30.04 delete an unsold type."},
   "s3004_note": "Khung giờ chỉ là tên loại vé, app không kiểm giờ vào.",
   "@s3004_note": {"description": "S30 (#223) S30.04 note (mock text; the spec abbreviates it)."},
-  "s3004_refundNote": "Dartor huỷ trước 48 giờ hoàn 100%. Tiền vé chuyển cho bạn sau ngày tham quan 1 ngày + 48 giờ.",
+  "s3004_refundNote": "Khách huỷ trước 48 giờ hoàn 100%. Tiền vé chuyển cho bạn sau ngày tham quan 1 ngày + 48 giờ.",
   "@s3004_refundNote": {"description": "S30 (#223) S30.04 refund and payout note."},
   "s3004_submit": "Mở bán",
   "@s3004_submit": {"description": "S30 (#223) S30.04 primary when creating."},
@@ -8261,7 +8261,7 @@
   "@s3006_inviteSend": {"description": "S30 (#223) S30.06 invite sheet button."},
   "s3006_inviteSent": "Đã gửi lời mời",
   "@s3006_inviteSent": {"description": "S30 (#223) S30.06 invite sent."},
-  "s3006_scope": "Nhân viên chỉ mở được màn quét mã và số người đã vào hôm nay. Không thấy doanh thu, số điện thoại Dartor, không sửa được gì.",
+  "s3006_scope": "Nhân viên chỉ mở được màn quét mã và số người đã vào hôm nay. Không thấy doanh thu, số điện thoại khách, không sửa được gì.",
   "@s3006_scope": {"description": "S30 (#223) S30.06 scope note (mock text; the spec abbreviates it)."},
   "s3006_empty": "Chưa có nhân viên soát vé",
   "@s3006_empty": {"description": "S30 (#223) S30.06 empty list."},
@@ -8315,7 +8315,7 @@
   "@s1203_closeDay": {"description": "S30 (#223) S12.03-entry red text."},
   "s1203_closeDayTitle": "Đóng ngày {day}?",
   "@s1203_closeDayTitle": {"description": "S30 (#223) S12.03-entry confirm title.", "placeholders": {"day": {"type": "String"}}},
-  "s1203_closeDayBody": "{n} vé · hoàn {amount} cho Dartor. Dartor nhận thông báo ngay.",
+  "s1203_closeDayBody": "{n} vé · hoàn {amount} cho khách. Khách nhận thông báo ngay.",
   "@s1203_closeDayBody": {"description": "S30 (#223) S12.03-entry confirm body.", "placeholders": {"n": {"type": "int"}, "amount": {"type": "String"}}},
   "s1203_closeDayConfirm": "Đóng ngày",
   "@s1203_closeDayConfirm": {"description": "S30 (#223) S12.03-entry confirm button (red)."},
@@ -8393,7 +8393,7 @@
   "@s3007_gate": {"description": "S30 (#223) S30.07 venue gate success.", "placeholders": {"n": {"type": "int"}}},
   "s3007_wrongDay": "Vé ngày {day}",
   "@s3007_wrongDay": {"description": "S30 (#223) S30.07 wrong_day.", "placeholders": {"day": {"type": "String"}}},
-  "s3007_wrongDayNote": "Dartor đổi ngày bằng cách huỷ vé (trước 48 giờ) và mua lại. Không cho vào bằng vé này hôm nay.",
+  "s3007_wrongDayNote": "Khách đổi ngày bằng cách huỷ vé (trước 48 giờ) và mua lại. Không cho vào bằng vé này hôm nay.",
   "@s3007_wrongDayNote": {"description": "S30 (#223) S30.07 wrong_day note."},
   "s3007_already": "Đã vào lúc {time}",
   "@s3007_already": {"description": "S30 (#223) S30.07 already_checked_in.", "placeholders": {"time": {"type": "String"}}},
@@ -8437,11 +8437,11 @@
   "@s3007_manualSubmit": {"description": "S30 (#223) S30.07 manual submit."},
   "s3007_manualInvalid": "Mã gồm 8 ký tự chữ và số",
   "@s3007_manualInvalid": {"description": "S30 (#223) S30.07 manual invalid."},
-  "s3007_ticketBought": "Dartor đã mua vé vào cửa cho bạn qua app. Nhân viên cổng quét cùng mã này.",
+  "s3007_ticketBought": "Khách đã mua vé vào cửa cho bạn qua app. Nhân viên cổng quét cùng mã này.",
   "@s3007_ticketBought": {"description": "S30 (#223) S30.07-booking ticket line."},
-  "s3007_ticketWaived": "Bạn được miễn vé (Darter tại điểm).",
+  "s3007_ticketWaived": "Bạn được miễn vé (thợ tại điểm).",
   "@s3007_ticketWaived": {"description": "S30 (#223) S30.07-booking ticket line."},
-  "s3007_ticketOnSite": "Dartor tự mua vé tại cổng.",
+  "s3007_ticketOnSite": "Khách tự mua vé tại cổng.",
   "@s3007_ticketOnSite": {"description": "S30 (#223) S30.07-booking ticket line."},
   "s2902_entry": "Vào cửa",
   "@s2902_entry": {"description": "S30 (#223) S29.02-entry block title."},
@@ -8451,15 +8451,15 @@
   "@s2902_soldBy": {"description": "S30 (#223) S29.02-entry seller.", "placeholders": {"org": {"type": "String"}}},
   "s2902_refPrice": "Giá tham khảo · cập nhật {date}",
   "@s2902_refPrice": {"description": "S30 (#223) S29.02-entry reference.", "placeholders": {"date": {"type": "String"}}},
-  "s2902_resident": "Darter tại điểm · miễn vé",
+  "s2902_resident": "Thợ tại điểm · miễn vé",
   "@s2902_resident": {"description": "S30 (#223) S29.02-entry tag."},
-  "s2902_residentProvider": "Darter tại điểm · miễn vé Darter",
+  "s2902_residentProvider": "Thợ tại điểm · miễn vé thợ",
   "@s2902_residentProvider": {"description": "S30 (#223) S29.02-entry tag (provider only)."},
-  "s2902_needTickets": "Cần vé cho bạn và Darter ≈ {amount}",
+  "s2902_needTickets": "Cần vé cho bạn và thợ ≈ {amount}",
   "@s2902_needTickets": {"description": "S30 (#223) S29.02-entry line.", "placeholders": {"amount": {"type": "String"}}},
   "s2902_typePrice": "{name} · {price}",
   "@s2902_typePrice": {"description": "S30 (#223) S29.02-entry price row.", "placeholders": {"name": {"type": "String"}, "price": {"type": "String"}}},
-  "s2904_entryNote": "Điểm này thu vé ≈ {amount}/người. Bạn chưa thuộc Darter tại điểm, Dartor sẽ mua vé cho bạn.",
+  "s2904_entryNote": "Điểm này thu vé ≈ {amount}/người. Bạn chưa thuộc thợ tại điểm, khách sẽ mua vé cho bạn.",
   "@s2904_entryNote": {"description": "S30 (#223) S29.04 note at a ticketed spot.", "placeholders": {"amount": {"type": "String"}}},
   "s0403_entryCard": "Vé vào cửa · {day}",
   "@s0403_entryCard": {"description": "S30 (#223) S04.03-entry card.", "placeholders": {"day": {"type": "String"}}},
@@ -8467,31 +8467,31 @@
   "@s0403_entrySwitch": {"description": "S30 (#223) S04.03-entry switch label."},
   "s0403_entryCustomer": "{type} · bạn",
   "@s0403_entryCustomer": {"description": "S30 (#223) S04.03-entry customer row.", "placeholders": {"type": {"type": "String"}}},
-  "s0403_entryProvider": "Vé cho Darter",
+  "s0403_entryProvider": "Vé cho thợ",
   "@s0403_entryProvider": {"description": "S30 (#223) S04.03-entry provider row."},
-  "s0403_entryProviderName": "Vé cho Darter ({name})",
+  "s0403_entryProviderName": "Vé cho thợ ({name})",
   "@s0403_entryProviderName": {"description": "S30 (#223) S04.03-entry provider row with name.", "placeholders": {"name": {"type": "String"}}},
-  "s0403_entryWaivedProvider": "Darter tại điểm · miễn vé",
+  "s0403_entryWaivedProvider": "Thợ tại điểm · miễn vé",
   "@s0403_entryWaivedProvider": {"description": "S30 (#223) S04.03-entry waived provider."},
-  "s0403_entryWaivedAll": "Bạn và Darter được miễn vé",
+  "s0403_entryWaivedAll": "Bạn và thợ được miễn vé",
   "@s0403_entryWaivedAll": {"description": "S30 (#223) S04.03-entry all waived."},
   "s0403_entryOff": "Tự mua vé tại cổng ≈ {amount}",
   "@s0403_entryOff": {"description": "S30 (#223) S04.03-entry switched off.", "placeholders": {"amount": {"type": "String"}}},
   "s0403_entryLine": "Vé vào cửa × {n}",
   "@s0403_entryLine": {"description": "S30 (#223) S04.03-entry money line.", "placeholders": {"n": {"type": "int"}}},
-  "s0403_twoPayees": "Tiền buổi chụp chuyển cho Darter, tiền vé chuyển cho địa điểm.",
+  "s0403_twoPayees": "Tiền buổi chụp chuyển cho thợ, tiền vé chuyển cho địa điểm.",
   "@s0403_twoPayees": {"description": "S30 (#223) S04.03-entry note."},
   "s0403_onSite": "Chi phí tại chỗ (không qua app)",
   "@s0403_onSite": {"description": "S30 (#223) S04.03-entry reference-only section."},
-  "s0403_onSiteTickets": "Vé vào cửa ≈ {amount} × 2 (bạn và Darter)",
+  "s0403_onSiteTickets": "Vé vào cửa ≈ {amount} × 2 (bạn và thợ)",
   "@s0403_onSiteTickets": {"description": "S30 (#223) S04.03-entry reference-only line.", "placeholders": {"amount": {"type": "String"}}},
   "s0403_soldOutDay": "Ngày này vừa hết vé vào cửa. Tắt vé hoặc chọn ngày khác.",
   "@s0403_soldOutDay": {"description": "S30 (#223) S04.03-entry sold_out_day."},
   "s0403_dayClosed": "Điểm đóng cửa ngày này. Chọn ngày khác.",
   "@s0403_dayClosed": {"description": "S30 (#223) S04.03-entry day_closed."},
-  "s0502_passTitle": "Mã gặp Darter",
+  "s0502_passTitle": "Mã gặp thợ",
   "@s0502_passTitle": {"description": "S30 (#223) S05.02-pass title."},
-  "s0502_passHint": "Darter quét mã này khi gặp bạn",
+  "s0502_passHint": "Thợ quét mã này khi gặp bạn",
   "@s0502_passHint": {"description": "S30 (#223) S05.02-pass hint."},
   "s0502_passShow": "Đưa mã cho {name} khi gặp",
   "@s0502_passShow": {"description": "S30 (#223) S05.02-pass without tickets.", "placeholders": {"name": {"type": "String"}}},
@@ -8503,7 +8503,7 @@
   "@s0502_passWhen": {"description": "S30 (#223) S05.02-pass meta.", "placeholders": {"day": {"type": "String"}, "time": {"type": "String"}, "place": {"type": "String"}}},
   "s0502_passOpen": "Mở mã toàn màn hình",
   "@s0502_passOpen": {"description": "S30 (#223) S05.02-pass semantics."},
-  "s0502_entryIncluded": "Đã gồm vé vào cửa cho bạn và Darter",
+  "s0502_entryIncluded": "Đã gồm vé vào cửa cho bạn và thợ",
   "@s0502_entryIncluded": {"description": "S30 (#223) S05.02 entry line."},
   "s0502_entryOnSite": "Tự mua tại cổng ≈ {amount}",
   "@s0502_entryOnSite": {"description": "S30 (#223) S05.02 entry line.", "placeholders": {"amount": {"type": "String"}}},
@@ -8513,7 +8513,7 @@
   "@s0502_askBody": {"description": "S30 (#223) S05.02-askshot body.", "placeholders": {"name": {"type": "String"}, "day": {"type": "String"}}},
   "s0502_askYes": "Có, đã chụp",
   "@s0502_askYes": {"description": "S30 (#223) S05.02-askshot option."},
-  "s0502_askYesSub": "Darter quên quét mã",
+  "s0502_askYesSub": "Thợ quên quét mã",
   "@s0502_askYesSub": {"description": "S30 (#223) S05.02-askshot option."},
   "s0502_askNo": "Không diễn ra",
   "@s0502_askNo": {"description": "S30 (#223) S05.02-askshot option."},
@@ -8533,15 +8533,15 @@
   "@s0503_keepTickets": {"description": "S30 (#223) S05.03 switch."},
   "s0503_keepTicketsSub": "Vé vẫn dùng được ngày {day}",
   "@s0503_keepTicketsSub": {"description": "S30 (#223) S05.03 switch subtitle.", "placeholders": {"day": {"type": "String"}}},
-  "s0601_scan": "Quét mã Dartor",
+  "s0601_scan": "Quét mã khách",
   "@s0601_scan": {"description": "S30 (#223) S06.01-scan button / S30.07 title."},
   "s0601_scanOpensAt": "Mở lúc {time}",
   "@s0601_scanOpensAt": {"description": "S30 (#223) S06.01-scan before start − 2 h.", "placeholders": {"time": {"type": "String"}}},
-  "s0601_ticketBought": "Dartor đã mua vé cho bạn",
+  "s0601_ticketBought": "khách đã mua vé cho bạn",
   "@s0601_ticketBought": {"description": "S30 (#223) S06.01-scan ticket line."},
   "s0601_ticketWaived": "bạn được miễn vé",
   "@s0601_ticketWaived": {"description": "S30 (#223) S06.01-scan ticket line."},
-  "s0601_ticketOnSite": "Dartor tự mua vé tại cổng ≈ {amount}",
+  "s0601_ticketOnSite": "khách tự mua vé tại cổng ≈ {amount}",
   "@s0601_ticketOnSite": {"description": "S30 (#223) S06.01-scan ticket line.", "placeholders": {"amount": {"type": "String"}}},
   "s0601_shooting": "Đang chụp",
   "@s0601_shooting": {"description": "S30 (#223) S06.01-scan badge."},
@@ -8617,13 +8617,13 @@
   "@s1102_priceWithVenueFee": {"description": "S30 (#223) Task 10. S11.02 price line: '{price} · gồm phí quản lý địa điểm {y}' (mock caption).", "placeholders": {"price": {"type": "String"}, "fee": {"type": "String"}}},
   "s1102_consentTitle": "Tổ chức tại {spot}?",
   "@s1102_consentTitle": {"description": "S30 (#223) Task 10. S11.02-venue-consent title. Mock #S11.02-venue-consent wins over organizer.md 'Sự kiện xin tổ chức tại {spot}' (Decision 20, ledgered).", "placeholders": {"spot": {"type": "String"}}},
-  "s1102_consentMeta": "{host} · {when} · tối đa {n} Dartor · {price}",
+  "s1102_consentMeta": "{host} · {when} · tối đa {n} khách · {price}",
   "@s1102_consentMeta": {"description": "S30 (#223) Task 10. S11.02-venue-consent event line (mock).", "placeholders": {"host": {"type": "String"}, "when": {"type": "String"}, "n": {"type": "int"}, "price": {"type": "String"}}},
   "s1102_pricePerTicket": "{price}/vé",
   "@s1102_pricePerTicket": {"description": "S30 (#223) Task 10. S11.02-venue-consent price per ticket (mock).", "placeholders": {"price": {"type": "String"}}},
-  "s1102_consentFee": "Phí quản lý mỗi Dartor",
+  "s1102_consentFee": "Phí quản lý mỗi khách",
   "@s1102_consentFee": {"description": "S30 (#223) Task 10. S11.02-venue-consent fee field."},
-  "s1102_consentBody": "Phí nằm trong giá vé của Dartor và gồm cả vào cổng: nhân viên của bạn quét vé sự kiện ở cổng. Tiền chuyển cho bạn sau khi sự kiện kết thúc.",
+  "s1102_consentBody": "Phí nằm trong giá vé của khách và gồm cả vào cổng: nhân viên của bạn quét vé sự kiện ở cổng. Tiền chuyển cho bạn sau khi sự kiện kết thúc.",
   "@s1102_consentBody": {"description": "S30 (#223) Task 10. S11.02-venue-consent note. The mock says the fee is added to the price; Decision 16 (fee inside the price) wins (ledgered)."},
   "s1102_consentLeft": "Còn {left} để trả lời.",
   "@s1102_consentLeft": {"description": "S30 (#223) Task 10. S11.02-venue-consent deadline (mock).", "placeholders": {"left": {"type": "String"}}},
@@ -8657,7 +8657,7 @@
   "@s1203_venueStatusNoFee": {"description": "S30 (#223) Task 10. S12.03 venue line without a fee (never '0₫').", "placeholders": {"status": {"type": "String"}}},
   "s1203_venueConsent": "{state, select, pending{chờ đồng ý} accepted{đã đồng ý} declined{đã từ chối} expired{hết hạn trả lời} other{chưa hỏi}}",
   "@s1203_venueConsent": {"description": "S30 (#223) Task 10. S12.03 venue consent state words.", "placeholders": {"state": {"type": "String"}}},
-  "s3003_pendingMeta": "{host} · {n} Dartor · hết hạn sau {left}",
+  "s3003_pendingMeta": "{host} · {n} khách · hết hạn sau {left}",
   "@s3003_pendingMeta": {"description": "S30 (#223) Task 10. S30.03 pending venue request line (mock).", "placeholders": {"host": {"type": "String"}, "n": {"type": "int"}, "left": {"type": "String"}}},
   "detailDeliveryDue": "Hạn bàn giao {date}",
   "@detailDeliveryDue": {"placeholders": {"date": {"type": "String"}}},
@@ -8683,16 +8683,16 @@
   "lateCancelDisputed": "Booking đang khiếu nại, không huỷ được.",
   "lateCancelAlreadyDelivered": "{name} vừa nộp bàn giao. Xem bàn giao trước khi quyết định.",
   "@lateCancelAlreadyDelivered": {"placeholders": {"name": {"type": "String"}}},
-  "detailLateCancelledProvider": "Dartor đã huỷ phần bàn giao vì quá hạn (hạn {date}). Bạn giữ mốc 1, mốc 2 đã hoàn cho Dartor.",
+  "detailLateCancelledProvider": "Khách đã huỷ phần bàn giao vì quá hạn (hạn {date}). Bạn giữ mốc 1, mốc 2 đã hoàn cho khách.",
   "@detailLateCancelledProvider": {"placeholders": {"date": {"type": "String"}}},
   "timelineLateCancelled": "Đã huỷ phần bàn giao · hoàn {amount}",
   "@timelineLateCancelled": {"placeholders": {"amount": {"type": "String"}}},
-  "earningsMilestoneRefundedSuffix": " · mốc {n} đã hoàn cho Dartor",
+  "earningsMilestoneRefundedSuffix": " · mốc {n} đã hoàn cho khách",
   "@earningsMilestoneRefundedSuffix": {"placeholders": {"n": {"type": "int"}}},
   "s0808_title": "Gói dịch vụ",
   "s0808_add": "Thêm gói",
-  "s0808_empty": "Thêm gói đầu tiên để Dartor đặt được bạn",
-  "s0808_lastOff": "Dartor sẽ không đặt được bạn cho tới khi bật lại một gói",
+  "s0808_empty": "Thêm gói đầu tiên để khách đặt được bạn",
+  "s0808_lastOff": "Khách sẽ không đặt được bạn cho tới khi bật lại một gói",
   "s0808_lastOffTitle": "Tắt gói cuối cùng?",
   "s0808_lastOffConfirm": "Tắt gói",
   "s0808_lastOffKeep": "Giữ bật",
@@ -8705,7 +8705,7 @@
   "s0808_sort": "Sắp xếp",
   "s0808_sortTitle": "Sắp xếp gói",
   "s0808_done": "Xong",
-  "s0808_sortHint": "Kéo, hoặc dùng nút Lên / Xuống. Thứ tự này hiện ở hồ sơ và khi Dartor chọn gói.",
+  "s0808_sortHint": "Kéo, hoặc dùng nút Lên / Xuống. Thứ tự này hiện ở hồ sơ và khi khách chọn gói.",
   "s0808_dragHandle": "Kéo để sắp xếp",
   "s0808_moveUp": "Chuyển lên",
   "s0808_moveDown": "Chuyển xuống",

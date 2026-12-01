@@ -229,7 +229,7 @@ void main() {
     expect(find.text('Chưa có dịch vụ đi kèm'), findsOneWidget);
     expect(
       find.text(
-        'Thêm trang điểm, chỉnh ảnh hay xe đưa đón để Dartor chọn khi đặt lịch.',
+        'Thêm trang điểm, chỉnh ảnh hay xe đưa đón để khách chọn khi đặt lịch.',
       ),
       findsOneWidget,
     );

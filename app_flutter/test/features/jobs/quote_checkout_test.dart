@@ -384,7 +384,7 @@ void main() {
     await tester.tap(find.byKey(const Key('quote-pay-submit-button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Darter này đã kín lịch ngày đó'), findsOneWidget);
+    expect(find.text('Thợ ảnh này đã kín lịch ngày đó'), findsOneWidget);
     // Returns to S15.04 (QuoteDetailScreen)
     expect(find.byType(QuoteCheckoutScreen), findsNothing);
     expect(find.byType(QuoteDetailScreen), findsOneWidget);
@@ -406,7 +406,7 @@ void main() {
     await tester.tap(find.byKey(const Key('quote-pay-submit-button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Darter này tạm thời chưa nhận đơn'), findsOneWidget);
+    expect(find.text('Thợ ảnh này tạm thời chưa nhận đơn'), findsOneWidget);
   });
 
   testWidgets('blocked shows the generic blocked text', (tester) async {

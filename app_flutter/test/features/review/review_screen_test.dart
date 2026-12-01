@@ -551,7 +551,7 @@ void main() {
       expect(find.text('Điều bạn thích nhất ở buổi chụp'), findsOneWidget);
       await tester.tap(find.byKey(const Key('verdict-brick')));
       await tester.pump();
-      expect(find.text('Kể rõ điều chưa ổn để Darter cải thiện'), findsOneWidget);
+      expect(find.text('Kể rõ điều chưa ổn để thợ cải thiện'), findsOneWidget);
     });
 
     testWidgets('a brick review sends hits and the ticked reasons', (

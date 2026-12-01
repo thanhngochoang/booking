@@ -452,9 +452,9 @@ void main() {
       await tester.tap(find.text('Phong cách'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('category-styles-film')), findsOneWidget);
-      await tester.tap(find.text('Darter'));
+      await tester.tap(find.text('Thợ ảnh'));
       await tester.pumpAndSettle();
-      expect(find.text('Xem tất cả Darter'), findsOneWidget);
+      expect(find.text('Xem tất cả nhiếp ảnh gia'), findsOneWidget);
     });
 
     testWidgets('the search row opens /explore/search', (tester) async {
@@ -478,7 +478,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tìm dịch vụ, địa điểm, tên Darter'));
+      await tester.tap(find.text('Tìm dịch vụ, địa điểm, tên thợ ảnh'));
       await tester.pumpAndSettle();
       expect(routedTo, '/explore/search');
     });

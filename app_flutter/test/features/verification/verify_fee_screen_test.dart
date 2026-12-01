@@ -97,7 +97,7 @@ void main() {
     expect(find.text('Nhận đơn đặt lịch và gửi báo giá'), findsOneWidget);
     expect(find.text('Staff duyệt trong 24 giờ'), findsOneWidget);
     expect(find.text('99.000₫'), findsOneWidget);
-    expect(find.text('Darter · DartHub 299.000₫'), findsOneWidget);
+    expect(find.text('Thợ ảnh cá nhân · studio 299.000₫'), findsOneWidget);
     expect(
       find.text(
         'Phí không hoàn vì chi phí kiểm tra đã phát sinh; bị từ chối được gửi '
@@ -116,7 +116,7 @@ void main() {
       for (final t in [
         'Bạn nhận được',
         '99.000₫',
-        'Darter · DartHub 299.000₫',
+        'Thợ ảnh cá nhân · studio 299.000₫',
         'Chuyển khoản QR',
       ])
         tester.getTopLeft(find.text(t)).dy,
@@ -131,7 +131,7 @@ void main() {
     await _open(tester, w);
 
     expect(find.text('299.000₫'), findsOneWidget);
-    expect(find.text('DartHub · Darter 99.000₫'), findsOneWidget);
+    expect(find.text('Studio · thợ ảnh cá nhân 99.000₫'), findsOneWidget);
     expect(_primaryLabels(tester), ['Thanh toán 299.000₫']);
   });
 

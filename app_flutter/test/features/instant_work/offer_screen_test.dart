@@ -9,7 +9,7 @@ import 'package:photobooking/data/instant/instant_models.dart';
 import '../../support/fake_instant_repository.dart';
 import '../../support/instant_work_world.dart';
 
-const _chosen = 'Dartor đã chọn bạn trong 3 người. Ai nhận trước sẽ được việc.';
+const _chosen = 'Khách đã chọn bạn trong 3 người. Ai nhận trước sẽ được việc.';
 
 /// Three offers from three customers; the routed one is not the soonest.
 List<InstantOfferFixture> _three() => [
@@ -179,7 +179,7 @@ void main() {
   });
 
   testWidgets(
-    'already_assigned shows "Dartor đã chọn được người khác" and drops the card',
+    'already_assigned shows "Khách đã chọn được người khác" and drops the card',
     (tester) async {
       final repo = _repo(_three())..failNext('answerOffer', 'already_assigned');
       await _open(tester, repo);
@@ -187,7 +187,7 @@ void main() {
       await tester.tap(_accept);
       await settleInstant(tester);
 
-      expect(find.text('Dartor đã chọn được người khác'), findsOneWidget);
+      expect(find.text('Khách đã chọn được người khác'), findsOneWidget);
       expect(find.text('Phường Bến Thành, Quận 1'), findsNothing);
       // The next card is the soonest of the others.
       expect(find.text('Phường 6, Quận 3'), findsOneWidget);

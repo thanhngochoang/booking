@@ -114,29 +114,29 @@ void _expectLast(StudioWorld w, String name, Map<String, Object?> payload) {
 }
 
 void main() {
-  testWidgets('a member sees the DartHub card, jobs and Rời DartHub', (
+  testWidgets('a member sees the studio card, jobs and Rời studio', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
     await _open(tester, seed: _member);
-    expect(find.text('DartHub của tôi'), findsOneWidget);
+    expect(find.text('Studio của tôi'), findsOneWidget);
     expect(find.text('Studio Mây'), findsWidgets);
     expect(
-      find.bySemanticsLabel(RegExp('^Studio Mây, DartHub đã xác minh')),
+      find.bySemanticsLabel(RegExp('^Studio Mây, Studio đã xác minh')),
       findsOne,
     );
     expect(
       findMeta('Thành viên từ 02/2026 · 2 việc được giao'),
       findsOneWidget,
     );
-    expect(find.text('Việc DartHub giao'), findsOneWidget);
+    expect(find.text('Việc studio giao'), findsOneWidget);
     expect(find.text('ĐÃ GIAO'), findsNWidgets(2));
     expect(find.text('T7 24/10 · 15:00–17:00'), findsNWidgets(2));
-    expect(find.text('Rời DartHub'), findsOneWidget);
+    expect(find.text('Rời studio'), findsOneWidget);
     expect(find.byType(CtaSurface), findsNothing);
     expect(
       find.text(
-        'Rời hoặc bị bỏ khỏi DartHub thì 7 ngày sau mới vào được DartHub khác.',
+        'Rời hoặc bị bỏ khỏi studio thì 7 ngày sau mới vào được studio khác.',
       ),
       findsOneWidget,
     );
@@ -204,20 +204,20 @@ void main() {
     expect(find.text('stub /b/job0'), findsOneWidget);
   });
 
-  testWidgets('Rời DartHub confirms in a red sheet and leaves', (tester) async {
+  testWidgets('Rời studio confirms in a red sheet and leaves', (tester) async {
     final w = await _open(tester, seed: (w) => _member(w, jobs: 0));
     await tester.tap(_key('my-studio-leave'));
     await _settle(tester);
     expect(find.text('Rời Studio Mây?'), findsOneWidget);
     expect(
-      find.text('7 ngày sau bạn mới vào được DartHub khác, kể cả Studio Mây.'),
+      find.text('7 ngày sau bạn mới vào được studio khác, kể cả Studio Mây.'),
       findsOneWidget,
     );
     expect(find.text('Ở lại'), findsOneWidget);
     final confirm = find.descendant(
       of: find.byKey(const Key('app-sheet')),
       matching: find.byWidgetPredicate(
-        (w) => w is AppButton && w.label == 'Rời DartHub',
+        (w) => w is AppButton && w.label == 'Rời studio',
       ),
     );
     final filled = tester.widget<FilledButton>(
@@ -227,7 +227,7 @@ void main() {
     await tester.tap(confirm);
     await _settle(tester);
     _expectLast(w, 'leaveStudio', <String, Object?>{});
-    expect(find.text('Bạn chưa ở DartHub nào'), findsOneWidget);
+    expect(find.text('Bạn chưa ở studio nào'), findsOneWidget);
   });
 
   testWidgets(
@@ -238,13 +238,13 @@ void main() {
       await _settle(tester);
       expect(find.text('Còn 2 buổi chụp được giao'), findsOneWidget);
       expect(
-        find.text('Chụp xong hoặc nhờ DartHub giao người khác rồi rời.'),
+        find.text('Chụp xong hoặc nhờ studio giao người khác rồi rời.'),
         findsOneWidget,
       );
       expect(
         find.descendant(
           of: find.byKey(const Key('app-sheet')),
-          matching: find.text('Rời DartHub'),
+          matching: find.text('Rời studio'),
         ),
         findsNothing,
       );
@@ -252,7 +252,7 @@ void main() {
     },
   );
 
-  testWidgets('invites while in a DartHub are dimmed with Bạn đang ở {studio}', (
+  testWidgets('invites while in a studio are dimmed with Bạn đang ở {studio}', (
     tester,
   ) async {
     await _open(tester, seed: _member);
@@ -294,7 +294,7 @@ void main() {
     await tester.tap(_key('my-studio-accept-inv_nang'));
     await _settle(tester);
     _expectLast(w, 'respondInvite', {'relationId': 'inv_nang', 'accept': true});
-    expect(find.text('Rời DartHub'), findsOneWidget);
+    expect(find.text('Rời studio'), findsOneWidget);
   });
 
   testWidgets('not in a studio shows the empty state and a pending own '
@@ -308,14 +308,14 @@ void main() {
           ..seedRelation(_invite);
       },
     );
-    expect(find.text('Bạn chưa ở DartHub nào'), findsOneWidget);
+    expect(find.text('Bạn chưa ở studio nào'), findsOneWidget);
     expect(
-      find.text('DartHub mời bạn, hoặc bạn xin gia nhập từ hồ sơ DartHub.'),
+      find.text('Studio mời bạn, hoặc bạn xin gia nhập từ hồ sơ studio.'),
       findsOneWidget,
     );
     expect(find.text('Đã xin gia nhập Studio Mây · chờ duyệt'), findsOneWidget);
     expect(findMeta('Gửi 2 giờ trước · hết hạn sau 7 ngày'), findsOneWidget);
-    expect(find.text('Rời DartHub'), findsNothing);
+    expect(find.text('Rời studio'), findsNothing);
     expect(_button(tester, 'my-studio-accept-inv_nang').onPressed, isNotNull);
     await tester.tap(_key('my-studio-cancel-req_may'));
     await _settle(tester);
@@ -334,7 +334,7 @@ void main() {
     w.studios.nextError = 'cooldown';
     await tester.tap(_key('my-studio-accept-inv_nang'));
     await _settle(tester);
-    expect(find.text('Chưa đủ 7 ngày kể từ lần rời DartHub.'), findsOneWidget);
+    expect(find.text('Chưa đủ 7 ngày kể từ lần rời studio.'), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {

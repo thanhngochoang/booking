@@ -34,7 +34,7 @@ void main() {
       id: id,
       customerId: 'c1',
       customer: const JobCustomer(
-        name: 'Trần Dartor',
+        name: 'Trần Khách',
         hireCount: 3,
         phoneVerified: true,
       ),
@@ -79,7 +79,7 @@ void main() {
       photographerId: 'p1',
       customerId: 'c1',
       jobTitle: 'Chụp kỷ yếu Đại học Quốc gia',
-      photographer: const QuoteProvider(name: 'Darter Ảnh p1', providerType: ProviderType.individual),
+      photographer: const QuoteProvider(name: 'Thợ Ảnh p1', providerType: ProviderType.individual),
       terms: QuoteTerms(
         price: price,
         durationMinutes: 120,
@@ -166,7 +166,7 @@ void main() {
     await tester.pumpWidget(buildTestWidget(repo: repo, job: job));
     await tester.pumpAndSettle();
 
-    expect(find.text('Trần Dartor'), findsOneWidget);
+    expect(find.text('Trần Khách'), findsOneWidget);
     expect(find.text('Bạn rảnh ngày này'), findsOneWidget);
     expect(find.textContaining('Cầu Giấy, Hà Nội'), findsOneWidget);
     expect(find.text('Địa chỉ cụ thể gửi khi bạn được chọn'), findsOneWidget);
@@ -229,12 +229,12 @@ void main() {
     await tester.pumpWidget(buildTestWidget(repo: repo, job: job, profile: profile));
     await tester.pumpAndSettle();
 
-    expect(find.text('Chỉ DartKing báo giá được'), findsOneWidget);
-    final btn = tester.widget<AppButton>(find.widgetWithText(AppButton, 'Chỉ DartKing báo giá được'));
+    expect(find.text('Chỉ Nhiếp ảnh gia báo giá được'), findsOneWidget);
+    final btn = tester.widget<AppButton>(find.widgetWithText(AppButton, 'Chỉ Nhiếp ảnh gia báo giá được'));
     expect(btn.onPressed, isNull);
 
     // Tap link to awards
-    await tester.tap(find.text('Chỉ DartKing báo giá được · bạn còn 2 giải đã duyệt nữa'));
+    await tester.tap(find.text('Chỉ NAG báo giá được · bạn còn 2 giải đã duyệt nữa'));
     await tester.pumpAndSettle();
     expect(find.text('AwardsScreen'), findsOneWidget);
   });
@@ -265,7 +265,7 @@ void main() {
     expect(repo.withdrawCalls, contains(job.id));
   });
 
-  testWidgets('a chosen quote shows Dartor đã chọn bạn and Mở buổi chụp', (tester) async {
+  testWidgets('a chosen quote shows Khách đã chọn bạn and Mở buổi chụp', (tester) async {
     final repo = FakeJobRepository(currentUid: 'p1', clock: () => now);
     final job = makeTestJob(status: JobStatus.awarded);
     repo.jobs[job.id] = job;
@@ -276,7 +276,7 @@ void main() {
     await tester.pumpWidget(buildTestWidget(repo: repo, job: job));
     await tester.pumpAndSettle();
 
-    expect(find.text('Dartor đã chọn bạn'), findsOneWidget);
+    expect(find.text('Khách đã chọn bạn'), findsOneWidget);
     expect(find.text('Mở buổi chụp'), findsOneWidget);
 
     await tester.tap(find.text('Mở buổi chụp'));
@@ -296,7 +296,7 @@ void main() {
     expect(find.text('Việc đã đóng'), findsWidgets);
   });
 
-  testWidgets('Hỏi Dartor opens the job inquiry chat', (tester) async {
+  testWidgets('Hỏi khách opens the job inquiry chat', (tester) async {
     final repo = FakeJobRepository(currentUid: 'p1', clock: () => now);
     final job = makeTestJob();
     repo.jobs[job.id] = job;

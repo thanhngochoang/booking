@@ -47,7 +47,7 @@ void main() {
     return Job(
       id: id,
       customerId: 'c1',
-      customer: const JobCustomer(name: 'Dartor Hàng'),
+      customer: const JobCustomer(name: 'Khách Hàng'),
       specialtyId: specialtyId,
       title: title,
       description: 'Mô tả công việc',
@@ -218,8 +218,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Job Artist Only'), findsOneWidget);
-    expect(find.text('Chỉ DartKing'), findsOneWidget);
-    expect(find.text('Chỉ DartKing báo giá được · bạn còn 2 giải đã duyệt nữa'), findsOneWidget);
+    expect(find.text('Chỉ Nhiếp ảnh gia'), findsOneWidget);
+    expect(find.text('Chỉ NAG báo giá được · bạn còn 2 giải đã duyệt nữa'), findsOneWidget);
 
     await tester.tap(find.text('Job Artist Only'));
     await tester.pumpAndSettle();

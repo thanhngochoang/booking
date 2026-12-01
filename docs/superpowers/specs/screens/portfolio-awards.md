@@ -22,7 +22,7 @@ Màn của phần A–C trong [`../2026-10-05-provider-types-portfolio-jobs-desi
 - Thêm câu hỏi "Bạn nhận việc với tư cách" với hai `AppOptionTile` (ô biểu tượng bo tròn bên trái, nút radio bên phải): **Cá nhân** ("Bạn tự chụp và nhận booking. Có giải thưởng? Thêm sau để lên hạng Nhiếp ảnh gia (NAG).") và **Studio** ("Cơ sở kinh doanh chụp ảnh, có địa chỉ. Thêm thành viên: sắp có."). Mặc định Cá nhân.
 - Studio: nhãn ô tên thành "Tên studio"; S08.05 thêm ô "Địa chỉ cơ sở" (bắt buộc).
 - Dòng ghi chú: "Đổi Cá nhân ↔ Studio được trong Cài đặt khi không còn booking đang chạy."
-- **Chuỗi**: `s0801_typeTitle` "Bạn nhận việc với tư cách", `s0801_typeIndividual` "Cá nhân", `s0801_typeStudio` "DartHub", `s0801_studioName` "Tên DartHub".
+- **Chuỗi**: `s0801_typeTitle` "Bạn nhận việc với tư cách", `s0801_typeIndividual` "Cá nhân", `s0801_typeStudio` "Studio", `s0801_studioName` "Tên studio".
 
 ### S10.01 · Đăng bài: ô Album
 - Công tắc "Thêm vào portfolio" bỏ; thay bằng ô **Album · tuỳ chọn** (giá trị: album dùng gần nhất, hoặc "Không xếp album") mở S24.05. Ảnh trong lưới mock đổi về tỉ lệ 16:10 để vừa một màn; Flutter vẫn dùng ô vuông khi đủ chỗ.
@@ -97,7 +97,7 @@ Màn của phần A–C trong [`../2026-10-05-provider-types-portfolio-jobs-desi
 - **Bố cục**: thanh trên Back · "Giải thưởng" · nút (i) (giải thích hạng NAG, sheet chỉ đọc); thẻ `GlassCard` viền nổi bật (trung tính): biểu tượng giải vàng, "Hạng Nhiếp ảnh gia (NAG)", "Còn {n} giải đã duyệt nữa để nhận tích vàng", số "{a} / 3", `CapacityBar`; `SectionHeader` "Đã khai" bên trái và "{n} giải" bên phải (chữ phụ, không phải liên kết; theo mock); danh sách `AwardRow` (biểu tượng, "{kết quả} · {cuộc thi} {năm}", `StatusBadge` + hạng mục hoặc lý do); nút chính "Thêm giải thưởng".
 - **Trạng thái**: chưa có giải → `EmptyState` "Giải thưởng giúp khách tin tác phẩm của bạn" + nút chính; đã là NAG → thẻ thành "Bạn là Nhiếp ảnh gia · từ {ngày}"; hồ sơ Studio → không có thẻ hạng, chỉ danh sách.
 - **Tương tác**: chạm giải `needs_info` / `rejected` / `pending` / `approved` mở S25.02 để sửa (sửa giải đã duyệt hỏi xác nhận "Giải sẽ được duyệt lại"); nhấn giữ → Xoá (`ConfirmSheet`).
-- **Chuỗi**: `s2501_title` "Giải thưởng", `s2501_tier` "Hạng DartKing", `s2501_remaining` "Còn {n} giải đã duyệt nữa để nhận tích vàng", `s2501_isArtist` "Bạn là Nhiếp ảnh gia · từ {date}", `s2501ListedTitle` "Đã khai", `s2501ListedCount` "{n} giải", `s2501_add` "Thêm giải thưởng", trạng thái `awardPending` "Chờ duyệt", `awardApproved` "Đã duyệt", `awardNeedsInfo` "Bổ sung", `awardRejected` "Từ chối", `awardRevoked` "Đã thu hồi".
+- **Chuỗi**: `s2501_title` "Giải thưởng", `s2501_tier` "Hạng Nhiếp ảnh gia (NAG)", `s2501_remaining` "Còn {n} giải đã duyệt nữa để nhận tích vàng", `s2501_isArtist` "Bạn là Nhiếp ảnh gia · từ {date}", `s2501ListedTitle` "Đã khai", `s2501ListedCount` "{n} giải", `s2501_add` "Thêm giải thưởng", trạng thái `awardPending` "Chờ duyệt", `awardApproved` "Đã duyệt", `awardNeedsInfo` "Bổ sung", `awardRejected` "Từ chối", `awardRevoked` "Đã thu hồi".
 - **Phân tích**: `award_view_list{approved, pending}`.
 - **Duyệt**: CLI `scripts/awards-local.sh` tới khi có S23.07 (#83).
 - **Chấp nhận**: trạng thái luôn có chữ; lý do của staff hiện nguyên văn; khi giải thứ 3 được duyệt, thẻ đổi sang "Bạn là Nhiếp ảnh gia" không cần tải lại (nghe `photographers/{uid}`).

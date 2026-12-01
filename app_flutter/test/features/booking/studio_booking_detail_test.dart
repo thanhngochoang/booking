@@ -145,34 +145,34 @@ AppButton _button(WidgetTester tester, Key key) =>
     tester.widget<AppButton>(find.byKey(key));
 
 void main() {
-  testWidgets('an unassigned DartHub booking shows DartHub sẽ báo Darter '
+  testWidgets('an unassigned studio booking shows Studio sẽ báo thợ chụp '
       'trước {deadline}', (tester) async {
     await _pump(tester, _booking());
 
-    expect(find.text('Darter của bạn'), findsOneWidget);
+    expect(find.text('Thợ chụp cho bạn'), findsOneWidget);
     expect(
-      find.text('DartHub sẽ báo Darter trước 15:30 CN 11/10'),
+      find.text('Studio sẽ báo thợ chụp trước 15:30 CN 11/10'),
       findsOneWidget,
     );
     expect(find.byType(AssigneeCard), findsNothing);
     expect(_cancelFull, findsNothing);
     // The timeline waits for the assignment.
-    expect(find.text('Chờ DartHub giao Darter'), findsOneWidget);
+    expect(find.text('Chờ studio giao thợ chụp'), findsOneWidget);
   });
 
   testWidgets('an assigned one shows the member card with %, shoots and '
-      'DartHub, Xem hồ sơ opens /u/{assignee}', (tester) async {
+      'studio, Xem hồ sơ opens /u/{assignee}', (tester) async {
     final h = await _pump(tester, _booking(assignee: 'minh'));
 
     expect(find.text('Giao 08/10'), findsOneWidget);
     expect(find.text('Minh Trí'), findsOneWidget);
     expect(find.textContaining('97%'), findsOneWidget);
     expect(
-      find.textContaining('112 buổi · Darter của Studio Mây'),
+      find.textContaining('112 buổi · thợ của Studio Mây'),
       findsOneWidget,
     );
-    expect(find.text('Xin đổi Darter (1 lần)'), findsOneWidget);
-    expect(find.text('Đã giao Darter'), findsOneWidget);
+    expect(find.text('Xin đổi thợ (1 lần)'), findsOneWidget);
+    expect(find.text('Đã giao thợ chụp'), findsOneWidget);
     expect(
       find.text('Minh Trí đã vào nhóm chat của buổi chụp'),
       findsOneWidget,
@@ -183,20 +183,20 @@ void main() {
     expect(h.location, '/u/minh');
   });
 
-  testWidgets('Xin đổi Darter (1 lần) opens S26.05; after sending it reads Đã '
-      'xin đổi · chờ DartHub and is disabled', (tester) async {
+  testWidgets('Xin đổi thợ (1 lần) opens S26.05; after sending it reads Đã '
+      'xin đổi · chờ studio and is disabled', (tester) async {
     final h = await _pump(tester, _booking(assignee: 'minh'));
 
     await tester.tap(find.byKey(const Key('assignee-change')));
     await _settle(tester);
-    expect(find.text('Xin đổi Darter'), findsOneWidget);
+    expect(find.text('Xin đổi thợ chụp'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('change-send')));
     await _settle(tester);
 
     expect(h.bookings.studioCalls.single.$1, 'requestAssigneeChange');
-    expect(find.text('Đã gửi yêu cầu đổi Darter'), findsOneWidget);
-    expect(find.text('Đã xin đổi · chờ DartHub'), findsOneWidget);
+    expect(find.text('Đã gửi yêu cầu đổi thợ'), findsOneWidget);
+    expect(find.text('Đã xin đổi · chờ studio'), findsOneWidget);
     expect(_button(tester, const Key('assignee-change')).onPressed, isNull);
   });
 
@@ -212,7 +212,7 @@ void main() {
 
     expect(find.text('Quá hạn'), findsOneWidget);
     expect(
-      find.text('DartHub chưa báo Darter đúng hạn (trước 15:30 CN 11/10)'),
+      find.text('Studio chưa báo thợ chụp đúng hạn (trước 15:30 CN 11/10)'),
       findsOneWidget,
     );
     expect(
@@ -238,7 +238,7 @@ void main() {
         assignee: 'minh',
         change: _change(
           ChangeRequestStatus.declined,
-          declineReason: 'Darter nữ đã kín lịch ngày này',
+          declineReason: 'Thợ nữ đã kín lịch ngày này',
         ),
         fault: StudioFault(
           kind: StudioFaultKind.changeDeclined,
@@ -248,10 +248,10 @@ void main() {
     );
 
     expect(find.text('Minh Trí'), findsOneWidget);
-    expect(find.text('DartHub không đổi Darter'), findsOneWidget);
+    expect(find.text('Studio không đổi thợ chụp'), findsOneWidget);
     expect(
       find.text(
-        'Lý do: Darter nữ đã kín lịch ngày này. Bạn giữ Darter hiện tại hoặc huỷ '
+        'Lý do: Thợ nữ đã kín lịch ngày này. Bạn giữ thợ hiện tại hoặc huỷ '
         'và được hoàn 100%.',
       ),
       findsOneWidget,
@@ -274,9 +274,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text('DartHub chưa trả lời yêu cầu đổi Darter'), findsOneWidget);
+    expect(find.text('Studio chưa trả lời yêu cầu đổi thợ'), findsOneWidget);
     expect(
-      find.text('Bạn giữ Darter hiện tại hoặc huỷ và được hoàn 100%.'),
+      find.text('Bạn giữ thợ hiện tại hoặc huỷ và được hoàn 100%.'),
       findsOneWidget,
     );
     expect(_cancelFull, findsOneWidget);
@@ -292,7 +292,7 @@ void main() {
       ),
       now: _afterDeadline,
     );
-    expect(find.text('DartHub đã đổi Darter khi còn dưới 24 giờ'), findsOneWidget);
+    expect(find.text('Studio đã đổi thợ khi còn dưới 24 giờ'), findsOneWidget);
     expect(find.text('Bạn có thể huỷ và được hoàn 100%.'), findsOneWidget);
     expect(_cancelFull, findsOneWidget);
   });
@@ -339,7 +339,7 @@ void main() {
 
     expect(find.text('Quá hạn'), findsOneWidget);
     expect(
-      find.text('DartHub chưa báo Darter đúng hạn (trước 15:30 CN 11/10)'),
+      find.text('Studio chưa báo thợ chụp đúng hạn (trước 15:30 CN 11/10)'),
       findsOneWidget,
     );
     expect(
@@ -366,7 +366,7 @@ void main() {
     expect(find.byKey(const Key('assignee-reminded')), findsNothing);
   });
 
-  testWidgets('Nhắn DartHub turns outline when another primary is on screen; '
+  testWidgets('Nhắn studio turns outline when another primary is on screen; '
       'an unassigned studio booking offers no review', (tester) async {
     const withReview = BookingFeatures(
       chat: true,
@@ -388,7 +388,7 @@ void main() {
         b.label,
     ];
     expect(primaries, ['Đánh giá']);
-    expect(find.text('Nhắn DartHub'), findsOneWidget);
+    expect(find.text('Nhắn studio'), findsOneWidget);
 
     await _pump(
       tester,
@@ -398,12 +398,12 @@ void main() {
     expect(find.text('Đánh giá'), findsNothing);
   });
 
-  testWidgets('the footer reads Nhắn DartHub for DartHub bookings', (
+  testWidgets('the footer reads Nhắn studio for studio bookings', (
     tester,
   ) async {
     await _pump(tester, _booking(assignee: 'minh'));
 
-    expect(find.text('Nhắn DartHub'), findsOneWidget);
+    expect(find.text('Nhắn studio'), findsOneWidget);
     expect(find.text('Nhắn tin'), findsNothing);
     // It is the screen's one primary.
     final primaries = tester.widgetList<AppButton>(
@@ -412,7 +412,7 @@ void main() {
         matching: find.byType(AppButton),
       ),
     );
-    expect([for (final b in primaries) b.label], ['Nhắn DartHub']);
+    expect([for (final b in primaries) b.label], ['Nhắn studio']);
   });
 
   testWidgets('individual bookings are unchanged', (tester) async {
@@ -436,8 +436,8 @@ void main() {
 
     expect(find.byKey(const Key('studio-assignee-block')), findsNothing);
     expect(find.text('Nhắn tin'), findsOneWidget);
-    expect(find.text('Nhắn DartHub'), findsNothing);
-    expect(find.text('Chờ DartHub giao Darter'), findsNothing);
+    expect(find.text('Nhắn studio'), findsNothing);
+    expect(find.text('Chờ studio giao thợ chụp'), findsNothing);
     expect(find.textContaining('Huỷ yêu cầu'), findsOneWidget);
   });
 
@@ -473,7 +473,7 @@ void main() {
         assignee: 'minh',
         change: _change(
           ChangeRequestStatus.declined,
-          declineReason: 'Darter nữ đã kín lịch ngày này',
+          declineReason: 'Thợ nữ đã kín lịch ngày này',
         ),
         fault: StudioFault(
           kind: StudioFaultKind.changeDeclined,
@@ -587,14 +587,14 @@ void main() {
       expect(find.byType(AssigneeCard), findsOneWidget);
       expect(find.text('Lan Phương'), findsOneWidget);
       expect(find.text('Cộng tác với Studio Mây'), findsOneWidget);
-      expect(find.textContaining('Darter của Studio Mây'), findsNothing);
+      expect(find.textContaining('thợ của Studio Mây'), findsNothing);
       // Decision 3: the fee lives in collab_jobs, which the customer's
       // screen never reads, so the amount can never show.
       expect(collabs.reads, 0);
       expect(find.textContaining('1.750.000'), findsNothing);
     });
 
-    testWidgets('DartHub side: pending shows "Chờ {name} nhận · còn {left}"', (
+    testWidgets('studio side: pending shows "Chờ {name} nhận · còn {left}"', (
       tester,
     ) async {
       await pumpAs(tester, collab(), uid: 'cuc');
@@ -604,7 +604,7 @@ void main() {
       );
     });
 
-    testWidgets('DartHub side: declined shows "{name} đã từ chối. Giao người '
+    testWidgets('studio side: declined shows "{name} đã từ chối. Giao người '
         'khác trước {deadline}."', (tester) async {
       await pumpAs(tester, collab(declined: true), uid: 'cuc');
       expect(

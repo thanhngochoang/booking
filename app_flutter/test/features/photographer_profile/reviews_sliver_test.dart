@@ -597,7 +597,7 @@ void main() {
         text:
             'Dòng 1: Quá tuyệt vời\n'
             'Dòng 2: Rất hài lòng\n'
-            'Dòng 3: Darter có tâm\n'
+            'Dòng 3: Thợ chụp có tâm\n'
             'Dòng 4: Giá cả hợp lý\n'
             'Dòng 5: Sẽ quay lại ủng hộ lần sau!',
         createdAt: DateTime(2026, 10, 2),
@@ -720,7 +720,7 @@ void main() {
         buildApp(sliver: const ReviewsSliver(photographerId: 'p1')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Dartor'), findsOneWidget);
+      expect(find.text('Khách hàng'), findsOneWidget);
     });
 
     testWidgets('photo thumbnails open the real-shoot post', (tester) async {
@@ -921,7 +921,7 @@ void main() {
           ),
         );
 
-    testWidgets("a DartHub's review shows Chụp bởi {name}; a member's review "
+    testWidgets("a studio's review shows Chụp bởi {name}; a member's review "
         'from a studio booking shows Qua {studio}', (tester) async {
       await pumpTile(
         tester,
@@ -933,14 +933,14 @@ void main() {
           serviceId: 's1',
           verdict: Verdict.brick,
           studioReasons: const [StudioReviewReason.lateAssignment],
-          text: 'Báo Darter trễ, phải nhắn hỏi nhiều lần.',
+          text: 'Báo thợ trễ, phải nhắn hỏi nhiều lần.',
           createdAt: DateTime(2026, 10, 14),
           assigneeId: 'minh',
           assigneeName: 'Minh Trí',
         ),
       );
       expect(find.text('Chụp bởi Minh Trí'), findsOneWidget);
-      expect(find.text('Báo Darter trễ'), findsOneWidget);
+      expect(find.text('Báo thợ trễ'), findsOneWidget);
 
       await pumpTile(
         tester,
@@ -972,7 +972,7 @@ void main() {
           photographerId: 'cuc',
           serviceId: 's1',
           verdict: Verdict.tomato,
-          text: 'DartHub tư vấn rất nhanh.',
+          text: 'Studio tư vấn rất nhanh.',
           createdAt: DateTime(2026, 10, 14),
           assigneeId: 'minh',
         ),

@@ -190,7 +190,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('Dartor sẽ không đặt được bạn cho tới khi bật lại một gói'),
+      find.text('Khách sẽ không đặt được bạn cho tới khi bật lại một gói'),
       findsNothing,
     );
   });
@@ -201,14 +201,14 @@ void main() {
     await tester.tap(_key('package-switch-p2'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Dartor sẽ không đặt được bạn cho tới khi bật lại một gói'),
+      find.text('Khách sẽ không đặt được bạn cho tới khi bật lại một gói'),
       findsNothing,
     );
 
     await tester.tap(_key('package-switch-p1'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Dartor sẽ không đặt được bạn cho tới khi bật lại một gói'),
+      find.text('Khách sẽ không đặt được bạn cho tới khi bật lại một gói'),
       findsOneWidget,
     );
     expect(w.packages.stored(w.w.uid).first.active, isTrue);
@@ -263,7 +263,7 @@ void main() {
     await w.init();
     await _open(tester, w);
     expect(
-      find.text('Thêm gói đầu tiên để Dartor đặt được bạn'),
+      find.text('Thêm gói đầu tiên để khách đặt được bạn'),
       findsOneWidget,
     );
     expect(find.widgetWithText(AppButton, 'Thêm gói'), findsOneWidget);
@@ -328,7 +328,7 @@ void main() {
       expect(
         find.text(
           'Kéo, hoặc dùng nút Lên / Xuống. Thứ tự này hiện ở hồ sơ và khi '
-          'Dartor chọn gói.',
+          'khách chọn gói.',
         ),
         findsOneWidget,
       );

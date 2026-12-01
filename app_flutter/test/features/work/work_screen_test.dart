@@ -863,7 +863,7 @@ void main() {
     });
   });
 
-  group('S27.01 "Tuyển Darter" segment (Decision 20)', () {
+  group('S27.01 "Tuyển thợ" segment (Decision 20)', () {
     FakeRecruitRepository recruits() {
       final r = FakeRecruitRepository(uid: detailPhotographerUid)
         ..setFacts(detailPhotographerUid, makeProviderFacts())
@@ -876,7 +876,7 @@ void main() {
       matching: find.text(label),
     );
 
-    testWidgets('a photographer sees the "Tuyển Darter" segment last and it '
+    testWidgets('a photographer sees the "Tuyển thợ" segment last and it '
         'shows the list', (tester) async {
       final r = recruits();
       await pumpBookingsTab(
@@ -895,14 +895,14 @@ void main() {
         'Hôm nay',
         'Việc đang tuyển · 0',
         'Báo giá của tôi',
-        'Tuyển Darter',
+        'Tuyển thợ',
       ]);
-      await tester.tap(segment('Tuyển Darter'));
+      await tester.tap(segment('Tuyển thợ'));
       await _settle(tester);
       expect(_codeFinder(ScreenCodes.recruitList), findsOneWidget);
       expect(find.text('Tuyển CTV chụp cưới cuối tuần'), findsOneWidget);
       expect(r.listedKeys, ['']);
-      // Mock S27.01: "Công việc" over "Tuyển Darter" in the bar.
+      // Mock S27.01: "Công việc" over "Tuyển thợ" in the bar.
       expect(find.text('Công việc'), findsWidgets);
       expect(find.byKey(const Key('open-calendar')), findsNothing);
       await tester.tap(segment('Hôm nay'));
@@ -942,7 +942,7 @@ void main() {
         extraOverrides: [recruitRepositoryProvider.overrideWithValue(r)],
       );
       await _settle(tester);
-      await tester.tap(segment('Tuyển Darter'));
+      await tester.tap(segment('Tuyển thợ'));
       await _settle(tester);
       final member = find.byKey(const Key('recruit-filter-kind-member'));
       await tester.ensureVisible(member);
@@ -951,7 +951,7 @@ void main() {
       expect(r.listedKeys, ['', 'k=member']);
       await tester.tap(segment('Hôm nay'));
       await _settle(tester);
-      await tester.tap(segment('Tuyển Darter'));
+      await tester.tap(segment('Tuyển thợ'));
       await _settle(tester);
       final chip = tester.widget<AppChip>(
         find.byKey(const Key('recruit-filter-kind-member')),

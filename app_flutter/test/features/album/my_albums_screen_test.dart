@@ -255,7 +255,7 @@ void main() {
   ) async {
     final w = await _world(tester, albums: 0);
     expect(
-      find.text('Gom bài thành album để Dartor xem theo bộ'),
+      find.text('Gom bài thành album để khách xem theo bộ'),
       findsOneWidget,
     );
     expect(_key('my-albums-new'), findsNothing);

@@ -45,7 +45,7 @@ void main() {
       const PhotographerIntro(onboardingComplete: true),
     );
 
-    expect(find.text('Mở nhận đơn để Dartor đặt được bạn'), findsOneWidget);
+    expect(find.text('Mở nhận đơn để khách đặt được bạn'), findsOneWidget);
     expect(
       find.text('Staff duyệt trong 24 giờ sau khi bạn gửi'),
       findsOneWidget,
@@ -69,7 +69,7 @@ void main() {
     );
 
     expect(find.text('Buổi chụp tiếp theo bắt đầu từ đây'), findsOneWidget);
-    expect(find.text('Mở nhận đơn để Dartor đặt được bạn'), findsNothing);
+    expect(find.text('Mở nhận đơn để khách đặt được bạn'), findsNothing);
     expect(find.text('Bắt đầu nhận đơn'), findsNothing);
     expect(_primaryLabels(tester), ['Chia sẻ hồ sơ']);
   });

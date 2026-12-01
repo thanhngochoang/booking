@@ -14,7 +14,7 @@ const _title = 'Huỷ chụp ngay?';
 const _rowFree =
     'Đang chọn, đang chờ trả lời, chưa tìm được, hoặc 2 phút đầu sau khi có '
     'người nhận';
-const _rowEnRoute = 'Darter đang đến';
+const _rowEnRoute = 'Nhiếp ảnh gia đang đến';
 const _rowArrived = 'Đã đến, bạn không có mặt sau 15 phút';
 const _generic = 'Chưa thực hiện được. Thử lại nhé.';
 

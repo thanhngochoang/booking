@@ -713,7 +713,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('Darter đang tạm tắt nhận tin hỏi trước.'),
+          find.text('Nhiếp ảnh gia đang tạm tắt nhận tin hỏi trước.'),
           findsOneWidget,
         );
         expect(find.text('Gửi lại'), findsOneWidget);

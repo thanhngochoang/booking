@@ -175,7 +175,7 @@ void main() {
     );
     expect(find.text('ĐANG KHIẾU NẠI'), findsOneWidget);
     expect(
-      find.text('Lý do: Dartor đã báo vấn đề, đang chờ xử lý'),
+      find.text('Lý do: Khách đã báo vấn đề, đang chờ xử lý'),
       findsOneWidget,
     );
     expect(find.text('Lý do: Lô chi trả đang tạm giữ'), findsOneWidget);
@@ -185,11 +185,11 @@ void main() {
     await _open(
       tester,
       seed: (w) => w.repo.emitItems([
-        w.item('a', state: EarningState.released, holdReason: 'Dartor chê xấu'),
+        w.item('a', state: EarningState.released, holdReason: 'Khách chê xấu'),
       ]),
     );
     expect(find.textContaining('Lý do'), findsNothing);
-    expect(find.textContaining('Dartor chê'), findsNothing);
+    expect(find.textContaining('Khách chê'), findsNothing);
   });
 
   testWidgets('without an account the add-account card opens S06.06', (
@@ -381,9 +381,9 @@ void main() {
     },
   );
 
-  testWidgets('a row without a customer name says Dartor', (tester) async {
+  testWidgets('a row without a customer name says Khách', (tester) async {
     await _open(tester, seed: (w) => w.repo.emitItems([w.item('a', name: '')]));
-    expect(find.text('Dartor · Chân dung 2h'), findsOneWidget);
+    expect(find.text('Khách · Chân dung 2h'), findsOneWidget);
   });
 
   testWidgets('no rows shows the empty state and zero totals', (tester) async {
@@ -594,7 +594,7 @@ void main() {
     });
 
     testWidgets('meta shows "mốc 1/2" and "đủ 2 mốc"; nothing without '
-        'milestones; refunded delivery milestone reads "mốc 1/1 · mốc 2 đã hoàn cho Dartor"', (tester) async {
+        'milestones; refunded delivery milestone reads "mốc 1/1 · mốc 2 đã hoàn cho khách"', (tester) async {
       await _open(
         tester,
         seed: (w) => w.repo.emitItems([
@@ -614,7 +614,7 @@ void main() {
       expect(find.text('T5 01/10 · đủ 2 mốc'), findsOneWidget);
       expect(find.text('T6 02/10'), findsOneWidget);
       expect(
-        find.text('T7 03/10 · mốc 1/1 · mốc 2 đã hoàn cho Dartor'),
+        find.text('T7 03/10 · mốc 1/1 · mốc 2 đã hoàn cho khách'),
         findsOneWidget,
       );
     });

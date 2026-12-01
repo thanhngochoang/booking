@@ -1414,7 +1414,7 @@ void main() {
         l,
         photographerName: 'Minh Trí',
       );
-      final up = steps.indexWhere((s) => s.subtitle == 'Darter quét mã này khi gặp bạn');
+      final up = steps.indexWhere((s) => s.subtitle == 'Thợ quét mã này khi gặp bạn');
       expect(up, greaterThan(0));
       expect(steps[up].state, TimelineStepState.current);
       expect(steps[up + 1].title, 'Đang chụp');

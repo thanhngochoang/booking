@@ -30,7 +30,7 @@ void main() {
     fakeAuth = FakeAuthRepository();
 
     await fakeUsers.ensureProfile(
-      const AuthUser(uid: 'c1', displayName: 'Dartor A'),
+      const AuthUser(uid: 'c1', displayName: 'Khách A'),
     );
     await fakeUsers.setRole('c1', UserRole.customer);
 
@@ -214,14 +214,14 @@ void main() {
   });
 
   testWidgets('empty state differs by role', (tester) async {
-    // 1. Customer: shows "Chưa có cuộc trò chuyện nào" + "Tìm Darter"
+    // 1. Customer: shows "Chưa có cuộc trò chuyện nào" + "Tìm nhiếp ảnh gia"
     await pumpChatList(tester, currentUid: 'c1');
     await settle(tester);
 
     expect(find.text('Chưa có cuộc trò chuyện nào'), findsOneWidget);
-    expect(find.text('Tìm Darter'), findsOneWidget);
+    expect(find.text('Tìm nhiếp ảnh gia'), findsOneWidget);
 
-    await tester.tap(find.text('Tìm Darter'));
+    await tester.tap(find.text('Tìm nhiếp ảnh gia'));
     await settle(tester);
     expect(find.text('action screen'), findsOneWidget);
 
@@ -230,7 +230,7 @@ void main() {
     await settle(tester);
 
     expect(find.text('Chưa có cuộc trò chuyện nào'), findsOneWidget);
-    expect(find.text('Tìm Darter'), findsNothing);
+    expect(find.text('Tìm nhiếp ảnh gia'), findsNothing);
   });
 
   testWidgets('a new message reorders the list live', (tester) async {
@@ -312,7 +312,7 @@ void main() {
     await fakeUsers.ensureProfile(
       const AuthUser(
         uid: 'p3',
-        displayName: 'Nguyễn Thị Hồng Nhung Anh Thư Phương Trinh DartHub',
+        displayName: 'Nguyễn Thị Hồng Nhung Anh Thư Phương Trinh Studio',
       ),
     );
     fakeChat.seedThread(
@@ -514,12 +514,12 @@ void main() {
     );
 
     testWidgets(
-      'counterpart names fall back to "Darter"/"Dartor" from l10n',
+      'counterpart names fall back to "Nhiếp ảnh gia"/"Khách hàng" from l10n',
       (tester) async {
         fakeChat.seedThread(thread(photographerId: 'p-unknown', preview: 'x'));
         await pumpChatList(tester);
         await settle(tester);
-        expect(find.text('Darter'), findsOneWidget);
+        expect(find.text('Nhiếp ảnh gia'), findsOneWidget);
 
         fakeChat.seedThread(
           ChatThread(
@@ -533,7 +533,7 @@ void main() {
         );
         await pumpChatList(tester, currentUid: 'p1');
         await settle(tester);
-        expect(find.text('Dartor'), findsOneWidget);
+        expect(find.text('Khách hàng'), findsOneWidget);
       },
     );
 
@@ -560,7 +560,7 @@ void main() {
         );
         await pumpChatList(tester);
         await settle(tester);
-        expect(find.text('Darter đã nhận buổi chụp.'), findsOneWidget);
+        expect(find.text('Nhiếp ảnh gia đã nhận buổi chụp.'), findsOneWidget);
         expect(find.text('Buổi chụp đã hoàn thành.'), findsOneWidget);
       },
     );
@@ -578,7 +578,7 @@ void main() {
         );
         await pumpChatList(tester);
         await settle(tester);
-        expect(find.text('Darter đã nhận buổi chụp.'), findsOneWidget);
+        expect(find.text('Nhiếp ảnh gia đã nhận buổi chụp.'), findsOneWidget);
       },
     );
 
@@ -619,7 +619,7 @@ void main() {
       await pumpChatList(tester);
       await settle(tester);
       expect(find.textContaining('Bạn:'), findsNothing);
-      expect(find.text('Darter đã nhận buổi chụp.'), findsOneWidget);
+      expect(find.text('Nhiếp ảnh gia đã nhận buổi chụp.'), findsOneWidget);
     });
 
     testWidgets('reading a chat clears its unread number', (tester) async {

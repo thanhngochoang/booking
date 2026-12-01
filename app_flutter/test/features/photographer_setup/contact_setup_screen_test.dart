@@ -159,7 +159,7 @@ void main() {
       await _open(tester);
       final bar = find.byType(AppBar);
       expect(
-        find.descendant(of: bar, matching: find.text('Hồ sơ Darter')),
+        find.descendant(of: bar, matching: find.text('Hồ sơ nhiếp ảnh gia')),
         findsOneWidget,
       );
       expect(
@@ -181,7 +181,7 @@ void main() {
         findsNothing,
       );
       expect(
-        find.text('Chọn kênh Dartor được dùng để liên hệ bạn.'),
+        find.text('Chọn kênh khách được dùng để liên hệ bạn.'),
         findsOneWidget,
       );
     },

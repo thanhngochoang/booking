@@ -277,7 +277,7 @@ void main() {
     final card = find.byKey(const Key('free-p2'));
     expect(
       tester.getSemantics(card).label,
-      startsWith('Hồng Nhung, DartKing đã duyệt'),
+      startsWith('Hồng Nhung, Nhiếp ảnh gia đã duyệt'),
     );
     expect(
       find.descendant(of: card, matching: find.byType(ProviderMark)),
@@ -296,7 +296,7 @@ void main() {
         scrollable: _feed,
       );
       expect(find.text('Buổi chụp thật'), findsOneWidget);
-      expect(find.text('Từ Dartor'), findsOneWidget);
+      expect(find.text('Từ khách hàng'), findsOneWidget);
       expect(find.text('Chụp bởi Minh Trí'), findsOneWidget);
     },
   );
@@ -402,7 +402,7 @@ void main() {
     await tester.pumpWidget(await _app(w, router: router));
     await tester.pumpAndSettle();
     expect(find.text('Chưa có ảnh nào quanh bạn'), findsOneWidget);
-    await tester.tap(find.text('Khám phá Darter'));
+    await tester.tap(find.text('Khám phá nhiếp ảnh gia'));
     await tester.pumpAndSettle();
     expect(find.text('explore'), findsOneWidget);
   });

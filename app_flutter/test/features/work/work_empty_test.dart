@@ -153,13 +153,13 @@ void main() {
     const closed = PhotographerIntro(onboardingComplete: true);
 
     testWidgets('a photographer not accepting orders sees "Mở nhận đơn để '
-        'Dartor đặt được bạn", the body and the note', (tester) async {
+        'khách đặt được bạn", the body and the note', (tester) async {
       await _pump(tester, photos: 8, intro: closed);
 
-      expect(find.text('Mở nhận đơn để Dartor đặt được bạn'), findsOneWidget);
+      expect(find.text('Mở nhận đơn để khách đặt được bạn'), findsOneWidget);
       expect(
         find.text(
-          'Bạn vẫn đăng portfolio, tạo gói và trò chuyện. Dartor chỉ đặt lịch '
+          'Bạn vẫn đăng portfolio, tạo gói và trò chuyện. Khách chỉ đặt lịch '
           'và xin báo giá sau khi bạn xác minh: số điện thoại, phí xác minh, '
           'danh tính và quy định nhận việc.',
         ),
@@ -183,7 +183,7 @@ void main() {
       );
 
       expect(find.text('Bắt đầu nhận đơn'), findsNothing);
-      expect(find.text('Mở nhận đơn để Dartor đặt được bạn'), findsOneWidget);
+      expect(find.text('Mở nhận đơn để khách đặt được bạn'), findsOneWidget);
       expect(_primaryLabels(tester), isEmpty);
     });
 

@@ -85,7 +85,7 @@ void main() {
     expect(c.label(SkillGroup.audience, 'shy_subjects'), 'Người ngại ống kính');
     expect(extraLabel('low_light'), 'Thiếu sáng');
     expect(languageLabel('en'), 'English');
-    expect(audienceLabel('foreigner'), 'Dartor nước ngoài');
+    expect(audienceLabel('foreigner'), 'Khách nước ngoài');
   });
 
   test('unknown codes render as themselves', () {

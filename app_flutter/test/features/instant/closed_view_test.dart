@@ -107,13 +107,13 @@ void main() {
       ),
     );
     await settleInstant(tester);
-    expect(find.text('Darter báo bạn không có mặt'), findsOneWidget);
+    expect(find.text('Nhiếp ảnh gia báo bạn không có mặt'), findsOneWidget);
     expect(find.text('Bạn được hoàn 344.999₫ (50%).'), findsOneWidget);
 
     // Unpaid (every #140 request): no money line with 0₫.
     w.repo.emitRequest('req1', _closed(InstantStatus.noShowCustomer));
     await settleInstant(tester);
-    expect(find.text('Darter báo bạn không có mặt'), findsOneWidget);
+    expect(find.text('Nhiếp ảnh gia báo bạn không có mặt'), findsOneWidget);
     expect(find.text('Không có khoản tiền nào.'), findsOneWidget);
     await _end(tester, w);
   });

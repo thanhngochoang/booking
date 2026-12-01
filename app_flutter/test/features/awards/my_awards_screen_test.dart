@@ -33,7 +33,7 @@ void main() {
         w.awardRepo.add(w.award('a3', status: AwardStatus.pending));
       },
     );
-    expect(find.text('Hạng DartKing'), findsOneWidget);
+    expect(find.text('Hạng Nhiếp ảnh gia (NAG)'), findsOneWidget);
     expect(_key('awards-tier-count'), findsOneWidget);
     expect(tester.widget<Text>(_key('awards-tier-count')).data, '2 / 3');
     expect(
@@ -86,7 +86,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('an artist sees Bạn là DartKing', (tester) async {
+  testWidgets('an artist sees Bạn là Nhiếp ảnh gia', (tester) async {
     await _open(
       tester,
       seed: (w) {
@@ -103,7 +103,7 @@ void main() {
         );
       },
     );
-    expect(find.text('Bạn là DartKing · từ 05/10/2026'), findsOneWidget);
+    expect(find.text('Bạn là Nhiếp ảnh gia · từ 05/10/2026'), findsOneWidget);
     expect(_key('awards-tier-count'), findsNothing);
   });
 
@@ -118,7 +118,7 @@ void main() {
       },
     );
     expect(_key('awards-tier-card'), findsNothing);
-    expect(find.text('Hạng DartKing'), findsNothing);
+    expect(find.text('Hạng Nhiếp ảnh gia (NAG)'), findsNothing);
     expect(find.text('Đã khai'), findsOneWidget);
     expect(find.text('1 giải'), findsOneWidget);
   });
@@ -141,7 +141,7 @@ void main() {
     expect(find.text('Phong cảnh'), findsNothing);
   });
 
-  testWidgets('S25.01 switches to Bạn là DartKing when the third award '
+  testWidgets('S25.01 switches to Bạn là Nhiếp ảnh gia when the third award '
       'is approved', (tester) async {
     final w = await _open(
       tester,
@@ -151,7 +151,7 @@ void main() {
         w.awardRepo.add(w.award('a3', status: AwardStatus.pending));
       },
     );
-    expect(find.textContaining('Bạn là DartKing'), findsNothing);
+    expect(find.textContaining('Bạn là Nhiếp ảnh gia'), findsNothing);
     w.awardRepo.setTier(
       AwardTier(
         providerType: ProviderType.artist,
@@ -160,7 +160,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Bạn là DartKing · từ 05/10/2026'), findsOneWidget);
+    expect(find.text('Bạn là Nhiếp ảnh gia · từ 05/10/2026'), findsOneWidget);
     expect(find.textContaining('Còn '), findsNothing);
   });
 
@@ -226,7 +226,7 @@ void main() {
     tester,
   ) async {
     await _open(tester);
-    expect(find.text('Giải thưởng giúp Dartor tin tác phẩm của bạn'), findsOne);
+    expect(find.text('Giải thưởng giúp khách tin tác phẩm của bạn'), findsOne);
     expect(find.text('Thêm giải thưởng'), findsOneWidget);
     expect(_key('awards-add'), findsNothing);
     await tester.tap(find.text('Thêm giải thưởng'));

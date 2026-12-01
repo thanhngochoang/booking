@@ -8,7 +8,7 @@ import 'package:photobooking/core/widgets/reason_picker.dart';
 import 'widget_host.dart';
 
 void main() {
-  const reasons = ['Đổi kế hoạch', 'Tìm được Darter khác', 'Lý do khác'];
+  const reasons = ['Đổi kế hoạch', 'Tìm được thợ khác', 'Lý do khác'];
 
   testWidgets('chips style renders AppChips and selects on tap', (
     tester,
@@ -32,7 +32,7 @@ void main() {
 
     expect(find.byType(AppChip), findsNWidgets(3));
     expect(find.text('Đổi kế hoạch'), findsOneWidget);
-    expect(find.text('Tìm được Darter khác'), findsOneWidget);
+    expect(find.text('Tìm được thợ khác'), findsOneWidget);
     expect(find.text('Lý do khác'), findsOneWidget);
 
     // Other field not visible initially
@@ -42,7 +42,7 @@ void main() {
     );
 
     // Tap on second chip
-    await tester.tap(find.text('Tìm được Darter khác'));
+    await tester.tap(find.text('Tìm được thợ khác'));
     await tester.pumpAndSettle();
     expect(selected, 1);
   });

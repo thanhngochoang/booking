@@ -100,7 +100,7 @@ void main() {
       expect((step.current, step.total), (3, 4));
       expect(
         find.text(
-          'Chọn đúng thể loại và mức độ để được gợi ý cho Dartor cần đúng việc đó.',
+          'Chọn đúng thể loại và mức độ để được gợi ý cho khách cần đúng việc đó.',
         ),
         findsOneWidget,
       );

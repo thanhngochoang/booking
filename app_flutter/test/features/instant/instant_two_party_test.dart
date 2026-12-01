@@ -42,7 +42,7 @@ class _Duo {
             UserProfile(
               uid: photographerId,
               role: UserRole.photographer,
-              displayName: 'Darter',
+              displayName: 'Thợ',
             ),
           ),
         ),
@@ -466,7 +466,7 @@ void main() {
       await _cancel(
         tester,
         openKey: 'tracking-cancel',
-        row: 'Darter đang đến (bây giờ)',
+        row: 'Nhiếp ảnh gia đang đến (bây giờ)',
         outcome: 'Hoàn 80%',
         line:
             'Bạn sẽ được hoàn 552.000₫; 138.000₫ là phí đi lại trả cho Hồng '
@@ -482,7 +482,7 @@ void main() {
       );
 
       await _show(tester, d, _Side.photographer);
-      expect(find.text('Dartor đã huỷ yêu cầu'), findsWidgets);
+      expect(find.text('Khách đã huỷ yêu cầu'), findsWidgets);
       expect(find.text('Bạn nhận 138.000₫ phí đi lại.'), findsOneWidget);
       await _end(tester, d);
     });
@@ -583,7 +583,7 @@ void main() {
       await d.wait(tester, const Duration(minutes: 30));
       await _show(tester, d, _Side.photographer);
       await _tapKey(tester, 'job-finish');
-      expect(find.text('Chờ Dartor xác nhận'), findsWidgets);
+      expect(find.text('Chờ khách xác nhận'), findsWidgets);
 
       await _show(tester, d, _Side.customer);
       expect(find.text('Chờ bạn xác nhận'), findsWidgets);

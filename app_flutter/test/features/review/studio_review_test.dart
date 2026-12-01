@@ -141,25 +141,25 @@ void main() {
     await _pump(tester);
 
     expect(find.text('Studio Mây · Cưới 4 giờ'), findsOneWidget);
-    expect(find.text('T2 12/10 · Darter Minh Trí'), findsOneWidget);
-    expect(find.text('Darter Minh Trí'), findsOneWidget);
-    expect(find.text('Tính cho hồ sơ Darter'), findsOneWidget);
+    expect(find.text('T2 12/10 · thợ Minh Trí'), findsOneWidget);
+    expect(find.text('Thợ Minh Trí'), findsOneWidget);
+    expect(find.text('Tính cho hồ sơ thợ'), findsOneWidget);
     expect(find.text('Studio Mây'), findsOneWidget);
-    expect(find.text('Tính cho DartHub'), findsOneWidget);
+    expect(find.text('Tính cho studio'), findsOneWidget);
     expect(find.byType(VerdictPad), findsNWidgets(2));
     for (final pad in tester.widgetList<VerdictPad>(find.byType(VerdictPad))) {
       expect(pad.compact, isTrue);
     }
-    expect(_in('assignee', find.text('Nhận xét cho Darter')), findsOneWidget);
-    expect(_in('studio', find.text('Nhận xét cho DartHub')), findsOneWidget);
+    expect(_in('assignee', find.text('Nhận xét cho thợ')), findsOneWidget);
+    expect(_in('studio', find.text('Nhận xét cho studio')), findsOneWidget);
     expect(_submit(tester).label, 'Gửi 2 đánh giá');
   });
 
   testWidgets('the pads say whom they rate', (tester) async {
     final handle = tester.ensureSemantics();
     await _pump(tester);
-    expect(find.bySemanticsLabel('Ném cà chua cho Darter, 0 trên 10'), findsOne);
-    expect(find.bySemanticsLabel('Ném gạch cho DartHub, 0 trên 10'), findsOne);
+    expect(find.bySemanticsLabel('Ném cà chua cho thợ, 0 trên 10'), findsOne);
+    expect(find.bySemanticsLabel('Ném gạch cho studio, 0 trên 10'), findsOne);
     handle.dispose();
   });
 
@@ -169,23 +169,23 @@ void main() {
   ) async {
     await _pump(tester);
     expect(_submit(tester).onPressed, isNull);
-    expect(_missing(tester), 'Còn thiếu đánh giá cho Darter');
+    expect(_missing(tester), 'Còn thiếu đánh giá cho thợ');
 
     await _fill(tester, 'assignee');
     expect(_submit(tester).onPressed, isNull);
-    expect(_missing(tester), 'Còn thiếu đánh giá cho DartHub');
+    expect(_missing(tester), 'Còn thiếu đánh giá cho studio');
 
     await _fill(tester, 'studio', text: 'Ngắn');
     expect(_submit(tester).onPressed, isNull);
-    expect(_missing(tester), 'Còn thiếu đánh giá cho DartHub');
+    expect(_missing(tester), 'Còn thiếu đánh giá cho studio');
 
     await _fill(
       tester,
       'studio',
       side: 'brick',
-      text: 'Báo Darter trễ, phải nhắn hỏi.',
+      text: 'Báo thợ trễ, phải nhắn hỏi.',
     );
-    await tester.tap(_in('studio', find.text('Báo Darter trễ')));
+    await tester.tap(_in('studio', find.text('Báo thợ trễ')));
     await tester.pump();
     expect(_submit(tester).onPressed, isNotNull);
     expect(_missing(tester), isNull);
@@ -200,14 +200,14 @@ void main() {
       tester,
       'studio',
       side: 'brick',
-      text: 'Báo Darter trễ, phải nhắn hỏi nhiều lần.',
+      text: 'Báo thợ trễ, phải nhắn hỏi nhiều lần.',
     );
 
     for (final label in [
-      'Báo Darter trễ',
+      'Báo thợ trễ',
       'Tư vấn chậm',
       'Đổi giá',
-      'Giao Darter không hợp',
+      'Giao thợ không hợp',
       'Khác',
     ]) {
       expect(_in('studio', find.text(label)), findsOneWidget, reason: label);
@@ -215,7 +215,7 @@ void main() {
     // The member's own reasons are not offered to the studio.
     expect(_in('studio', find.text('Đến trễ')), findsNothing);
     expect(_submit(tester).onPressed, isNull);
-    expect(_missing(tester), 'Còn thiếu đánh giá cho DartHub');
+    expect(_missing(tester), 'Còn thiếu đánh giá cho studio');
 
     await tester.tap(_in('studio', find.text('Tư vấn chậm')));
     await tester.pump();
@@ -231,10 +231,10 @@ void main() {
       tester,
       'studio',
       side: 'brick',
-      text: '  Báo Darter trễ, phải nhắn hỏi nhiều lần.  ',
+      text: '  Báo thợ trễ, phải nhắn hỏi nhiều lần.  ',
     );
     await tester.tap(_in('studio', find.text('Đổi giá')));
-    await tester.tap(_in('studio', find.text('Báo Darter trễ')));
+    await tester.tap(_in('studio', find.text('Báo thợ trễ')));
     await tester.pump();
 
     await tester.tap(find.byKey(const Key('submit_review_button')));
@@ -255,7 +255,7 @@ void main() {
           StudioReviewReason.lateAssignment,
           StudioReviewReason.priceChanged,
         ],
-        text: 'Báo Darter trễ, phải nhắn hỏi nhiều lần.',
+        text: 'Báo thợ trễ, phải nhắn hỏi nhiều lần.',
       ),
     );
     expect(w.reviews.reviews.keys, containsAll(['b1', 'b1_studio']));
@@ -290,7 +290,7 @@ void main() {
             verdict: Verdict.brick,
             hits: 2,
             studioReasons: const [StudioReviewReason.lateAssignment],
-            text: 'Báo Darter trễ, phải nhắn hỏi nhiều lần.',
+            text: 'Báo thợ trễ, phải nhắn hỏi nhiều lần.',
             createdAt: DateTime.utc(2026, 10, 14),
             assigneeId: 'minh',
           ),
@@ -302,7 +302,7 @@ void main() {
     final member = find.byKey(const Key('review-readonly-assignee'));
     final studio = find.byKey(const Key('review-readonly-studio'));
     expect(
-      find.descendant(of: member, matching: find.text('Darter Minh Trí')),
+      find.descendant(of: member, matching: find.text('Thợ Minh Trí')),
       findsOneWidget,
     );
     expect(
@@ -313,13 +313,13 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: studio, matching: find.text('Báo Darter trễ')),
+      find.descendant(of: studio, matching: find.text('Báo thợ trễ')),
       findsOneWidget,
     );
     expect(
       find.descendant(
         of: studio,
-        matching: find.text('Báo Darter trễ, phải nhắn hỏi nhiều lần.'),
+        matching: find.text('Báo thợ trễ, phải nhắn hỏi nhiều lần.'),
       ),
       findsOneWidget,
     );
@@ -341,7 +341,7 @@ void main() {
     expect(find.byKey(const Key('review-no-assignee')), findsOneWidget);
     expect(find.text('Chưa đánh giá được'), findsOneWidget);
     expect(
-      find.text('DartHub chưa giao Darter cho buổi này.'),
+      find.text('Studio chưa giao thợ chụp cho buổi này.'),
       findsOneWidget,
     );
     expect(find.byType(VerdictPad), findsNothing);
@@ -352,7 +352,7 @@ void main() {
 
     expect(find.byType(VerdictPad), findsOneWidget);
     expect(find.byKey(const Key('review-block-studio')), findsNothing);
-    expect(find.text('Tính cho DartHub'), findsNothing);
+    expect(find.text('Tính cho studio'), findsNothing);
     expect(_submit(tester).label, 'Gửi đánh giá');
   });
 

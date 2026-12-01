@@ -84,7 +84,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
       if (mounted) {
         setState(() => _submitting = false);
         final msg = err.code == 'not_accepting_orders'
-            ? 'Darter này tạm thời chưa nhận đơn'
+            ? 'Thợ ảnh này tạm thời chưa nhận đơn'
             : err.code;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(msg)),

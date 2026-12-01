@@ -11,8 +11,8 @@ import 'package:photobooking/features/instant/instant_flow_screen.dart';
 import '../../support/fake_instant_repository.dart';
 import '../../support/instant_customer_world.dart';
 
-const _required = 'Nhập tên điểm hẹn để Darter dễ tìm.';
-const _seeMatches = 'Xem Darter phù hợp';
+const _required = 'Nhập tên điểm hẹn để nhiếp ảnh gia dễ tìm.';
+const _seeMatches = 'Xem nhiếp ảnh gia phù hợp';
 const _place = 'Cổng Trương Định, Công viên Tao Đàn';
 
 final _name = find.byKey(const Key('instant-meet-point'));
@@ -52,7 +52,7 @@ void main() {
     (tester) async {
       await pumpInstantCustomer(tester, InstantCustomerWorld());
       expect(find.text('Chụp ngay'), findsOneWidget);
-      expect(find.text('Darter tới trong 30–90 phút'), findsOneWidget);
+      expect(find.text('Nhiếp ảnh gia tới trong 30–90 phút'), findsOneWidget);
       for (final t in [
         '30 phút',
         '1 giờ',
@@ -344,7 +344,7 @@ void main() {
       expect(location.requestCalls, 0, reason: 'refused once: not re-asked');
       expect(find.text('Bật vị trí để Chụp ngay'), findsOneWidget);
       expect(
-        find.text('Darter cần biết bạn đang ở đâu để tới đúng chỗ.'),
+        find.text('Nhiếp ảnh gia cần biết bạn đang ở đâu để tới đúng chỗ.'),
         findsOneWidget,
       );
       expect(find.byType(MapPreview), findsNothing);

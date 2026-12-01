@@ -93,15 +93,15 @@ void main() {
     await _open(tester);
 
     expect(find.byType(ScreenCode), findsWidgets);
-    expect(find.text('Xin đổi Darter'), findsOneWidget);
+    expect(find.text('Xin đổi thợ chụp'), findsOneWidget);
     expect(find.text('Minh Trí'), findsOneWidget);
-    expect(find.textContaining('Darter hiện tại'), findsOneWidget);
+    expect(find.textContaining('Thợ hiện tại'), findsOneWidget);
     expect(find.textContaining('97%'), findsOneWidget);
     expect(find.text('Lý do (tuỳ chọn)'), findsOneWidget);
     expect(
       find.text(
-        'DartHub trả lời trong 6 giờ.\n'
-        'Nếu DartHub từ chối hoặc không trả lời, bạn được huỷ và hoàn 100%.',
+        'Studio trả lời trong 6 giờ.\n'
+        'Nếu studio từ chối hoặc không trả lời, bạn được huỷ và hoàn 100%.',
       ),
       findsOneWidget,
     );
@@ -119,7 +119,7 @@ void main() {
 
     await tester.enterText(
       _key('change-reason'),
-      '  Mình muốn Darter nữ cho bộ ảnh cưới  ',
+      '  Mình muốn thợ nữ cho bộ ảnh cưới  ',
     );
     await tester.tap(_key('change-send'));
     await _settle(tester);
@@ -128,11 +128,11 @@ void main() {
     expect(call.$1, 'requestAssigneeChange');
     expect(call.$2, {
       'bookingId': 'sb1',
-      'note': 'Mình muốn Darter nữ cho bộ ảnh cưới',
+      'note': 'Mình muốn thợ nữ cho bộ ảnh cưới',
     });
     expect(h.result, isTrue);
-    expect(find.text('Xin đổi Darter'), findsNothing);
-    expect(find.text('Đã gửi yêu cầu đổi Darter'), findsOneWidget);
+    expect(find.text('Xin đổi thợ chụp'), findsNothing);
+    expect(find.text('Đã gửi yêu cầu đổi thợ'), findsOneWidget);
   });
 
   testWidgets('an empty reason sends no note', (tester) async {
@@ -153,7 +153,7 @@ void main() {
 
     expect(find.text('Yêu cầu đã được xử lý trước đó.'), findsOneWidget);
     // The sheet stays open, the button usable again.
-    expect(find.text('Xin đổi Darter'), findsOneWidget);
+    expect(find.text('Xin đổi thợ chụp'), findsOneWidget);
     expect(tester.widget<AppButton>(_key('change-send')).onPressed, isNotNull);
     expect(h.result, isNull);
   });

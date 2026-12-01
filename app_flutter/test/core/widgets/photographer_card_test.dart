@@ -407,10 +407,10 @@ void main() {
         availability: null,
       ),
     );
-    expect(find.text('DartKing · 7 giải'), findsOneWidget);
+    expect(find.text('Nhiếp ảnh gia · 7 giải'), findsOneWidget);
     expect(
       find.bySemanticsLabel(
-        RegExp(r'^Lê Hoàng Vũ, DartKing đã duyệt, 7 giải'),
+        RegExp(r'^Lê Hoàng Vũ, Nhiếp ảnh gia đã duyệt, 7 giải'),
       ),
       findsOneWidget,
     );
@@ -428,7 +428,7 @@ void main() {
         district: 'Hoàn Kiếm',
       ),
     );
-    expect(find.text('DartHub · Hoàn Kiếm'), findsOneWidget);
+    expect(find.text('Studio · Hoàn Kiếm'), findsOneWidget);
     expect(
       tester.widget<ProviderMark>(find.byType(ProviderMark)).kind,
       ProviderMarkKind.studio,
@@ -449,7 +449,7 @@ void main() {
     );
     expect(find.byType(ProviderMark), findsNothing);
     expect(
-      find.bySemanticsLabel(RegExp(r'^Studio Mây, DartHub · Hoàn Kiếm(, |$)')),
+      find.bySemanticsLabel(RegExp(r'^Studio Mây, Studio · Hoàn Kiếm(, |$)')),
       findsOneWidget,
     );
 
@@ -464,7 +464,7 @@ void main() {
       ),
     );
     expect(
-      find.bySemanticsLabel(RegExp(r'^Studio Mây, DartHub(, |$)')),
+      find.bySemanticsLabel(RegExp(r'^Studio Mây, Studio(, |$)')),
       findsOneWidget,
     );
     handle.dispose();
@@ -489,7 +489,7 @@ void main() {
     );
     expect(
       find.bySemanticsLabel(
-        RegExp(r'^Studio Mây, Đã xác minh, DartHub · Hoàn Kiếm(, |$)'),
+        RegExp(r'^Studio Mây, Đã xác minh, Studio · Hoàn Kiếm(, |$)'),
       ),
       findsOneWidget,
     );
@@ -513,7 +513,7 @@ void main() {
     );
     expect(
       find.bySemanticsLabel(
-        RegExp(r'^Studio Mây, DartHub đã xác minh, Hoàn Kiếm(, |$)'),
+        RegExp(r'^Studio Mây, Studio đã xác minh, Hoàn Kiếm(, |$)'),
       ),
       findsOneWidget,
     );
@@ -532,7 +532,7 @@ void main() {
     );
     expect(
       find.bySemanticsLabel(
-        RegExp(r'^Lê Hoàng Vũ, DartKing đã duyệt, 7 giải(, |$)'),
+        RegExp(r'^Lê Hoàng Vũ, Nhiếp ảnh gia đã duyệt, 7 giải(, |$)'),
       ),
       findsOneWidget,
     );

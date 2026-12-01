@@ -86,7 +86,7 @@ void main() {
       );
       final sysContent = bubbleContentOf(sysMsg, l: l10n, senderName: 'System');
       expect(sysContent, isA<SystemContent>());
-      expect((sysContent as SystemContent).text, 'Darter đã nhận buổi chụp.');
+      expect((sysContent as SystemContent).text, 'Nhiếp ảnh gia đã nhận buổi chụp.');
 
       // System reschedule proposal unanswered with action
       final propMsg = ChatMessage(
