@@ -249,12 +249,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              const SizedBox(height: AppSpace.s4),
-                              const Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: AppLogo(size: 64),
-                              ),
-                              const SizedBox(height: AppSpace.s5),
+                              const SizedBox(height: AppSpace.s8),
                               AuroraHero(
                                 lead: l.loginHeadlineLead,
                                 accent: l.loginHeadlineAccent,
