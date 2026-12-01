@@ -1,6 +1,6 @@
 # S20 · Báo cáo & chặn
 
-Màn: S20.01 (Báo cáo sheet), S20.02 (Người đã chặn), các trạng thái đã chặn (S03.01, S02.02, S07.01, S05.02) và menu "…" chia sẻ / báo cáo / chặn. Quy ước chung ở [README.md](README.md). Widget ở [../components/shared-components.md](../components/shared-components.md).
+Màn: S20.01 (Báo cáo sheet), S20.02 (Người đã chặn), S20.03 (Vi phạm của tôi, be#84), các trạng thái đã chặn (S03.01, S02.02, S07.01, S05.02) và menu "…" chia sẻ / báo cáo / chặn. Quy ước chung ở [README.md](README.md). Widget ở [../components/shared-components.md](../components/shared-components.md).
 
 ---
 
@@ -64,6 +64,27 @@ Màn: S20.01 (Báo cáo sheet), S20.02 (Người đã chặn), các trạng thá
   - `blockedTitle`, `blockedNote`, `blockedSince`, `blockedUnblock`, `blockedEmptyTitle`, `blockedEmptyBody`, `settingsBlocked`, `settingsBlockedBody`, `unblockConfirmTitle`, `unblockConfirmBody`, `unblockConfirm`, `unblockKeep`, `unblockDone`.
 - **Phân tích**: `screen_view{code: "s20_02"}`.
 - **Chấp nhận**: Danh sách hiển thị người mới chặn lên trước; bỏ chặn cập nhật danh sách ngay lập tức; không tràn màn hình 320dp cỡ chữ 1.3x.
+
+---
+
+## S20.03 · Vi phạm của tôi
+
+- **Thông tin**: `/settings/violations` · cả hai vai trò · spec [`../2026-12-01-image-contact-scan-design.md`](../2026-12-01-image-contact-scan-design.md) · **Chưa làm** (plan ở booking-be#84, Task 8b).
+- **Mục đích**: Biết ảnh nào bị chặn vì thông tin liên hệ, đang bị phạt gì, còn bao lâu, và khiếu nại khi máy đọc nhầm.
+- **Điểm vào → ra**: Cài đặt (S09.02, Tài khoản → "Vi phạm của tôi", chỉ hiện khi đã có vi phạm; phụ đề là hình phạt đang có) và thông báo `contact_violation` / `violation_voided`. "Ảnh không có thông tin liên hệ?" → sheet khiếu nại (`#S20.03-appeal`). "Xem quy định" → S18.03.
+- **Bố cục** (theo mock `#S20.03`):
+  - Thanh tiêu đề: Back, "Vi phạm của tôi".
+  - Thẻ cảnh báo (chỉ khi đang bị phạt): "Bạn tạm không tải được ảnh tới {giờ}" hoặc, với thợ, studio, chủ sự kiện, "Bạn tạm không nhận đơn mới tới {ngày}. Booking đã nhận vẫn chạy."
+  - Dòng quy định: loại bị chặn, cửa sổ 90 ngày, hình phạt của lần kế tiếp.
+  - Danh sách, mới nhất trước: nơi · loại, ngày, đoạn đã che (không bao giờ hiện đầy đủ), mức phạt hoặc trạng thái khiếu nại; nhãn bên phải (Nhắc nhở, Cảnh cáo, Đang xem khiếu nại, Đã huỷ). Vi phạm đã huỷ mờ đi và không tính.
+- **Dữ liệu**: `GET /v1/me/violations` (danh sách và `penalties`), `POST /v1/me/violations/{id}/appeal`; realtime topic `user:<uid>:violations`.
+- **Trạng thái**: Loading: skeleton danh sách. Lỗi: thông báo lỗi kèm "Thử lại". Không có trạng thái trống (dòng Cài đặt ẩn khi chưa có vi phạm).
+- **Tương tác**:
+  - Khiếu nại: một lần mỗi vi phạm, trong 14 ngày; ghi chú tuỳ chọn ≤ 300 ký tự. Gửi xong: "Đã gửi khiếu nại. Bạn sẽ nhận kết quả trong 24 giờ." và nhãn đổi sang "Đang xem khiếu nại".
+  - Quá 14 ngày: dòng ghi "hết hạn khiếu nại", không có link.
+- **Lỗi tải ảnh dùng chung** (mock `#S10.01-contact`, `#S10.01-suspended`): mọi chỗ tải ảnh hiện "Ảnh có thông tin liên hệ" (ô ảnh tối lại, nút gỡ, "Xem quy định") hoặc "Bạn tạm không tải được ảnh tới {giờ}" (khoá ô thêm ảnh, "Xem chi tiết" → S20.03).
+- **Phân tích**: `screen_view{code: "s20_03"}`.
+- **Chấp nhận**: Hình phạt và thời điểm hết khớp server; khiếu nại sau 14 ngày bị khoá; không tràn màn hình 320dp cỡ chữ 1.3x.
 
 ---
 
