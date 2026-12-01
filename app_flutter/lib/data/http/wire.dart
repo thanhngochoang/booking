@@ -26,12 +26,48 @@ abstract final class ApiPaths {
   static const files = '/v1/files';
   static String file(String id) => '/v1/files/${Uri.encodeComponent(id)}';
   static String fileComplete(String id) => '${file(id)}/complete';
+  static const account = '/v1/me/account';
+  static const deletionBlockers = '/v1/me/account/blockers';
+  static const accountDeletion = '/v1/me/account/deletion';
+  static const accountRestore = '/v1/me/account/restore';
+  static const dataExports = '/v1/me/data-exports';
+  static const latestDataExport = '/v1/me/data-exports/latest';
+  static String dataExportDownload(String id) =>
+      '/v1/me/data-exports/${Uri.encodeComponent(id)}/download';
+  static const blockIndex = '/v1/me/blocks/index';
+  static const blocks = '/v1/me/blocks';
+  static String block(String userId) =>
+      '/v1/me/blocks/${Uri.encodeComponent(userId)}';
+  static const reports = '/v1/reports';
+  static const providerType = '/v1/me/provider-type';
+  static const studioAddress = '/v1/me/studio-address';
+  static const discoveryVisibility = '/v1/me/discovery-visibility';
+  static const myIntro = '/v1/me/photographer/intro';
+  static const mySkills = '/v1/me/photographer/skills';
+  static String photographerSkills(String id) =>
+      '/v1/photographers/${Uri.encodeComponent(id)}/skills';
+  static String photographerServices(String id) =>
+      '/v1/photographers/${Uri.encodeComponent(id)}/services';
+  static const myServices = '/v1/me/photographer/services';
+  static String myService(String serviceId) =>
+      '/v1/me/photographer/services/${Uri.encodeComponent(serviceId)}';
+  static const myServiceOrder = '/v1/me/photographer/services/order';
+  static String follow(String id) =>
+      '/v1/photographers/${Uri.encodeComponent(id)}/follow';
+  static const following = '/v1/me/following';
+  static const followingIds = '/v1/me/following/ids';
+  static String followers(String id) =>
+      '/v1/photographers/${Uri.encodeComponent(id)}/followers';
+  static const savedPhotographers = '/v1/me/saved-photographers';
+  static String savedPhotographer(String id) =>
+      '/v1/me/saved-photographers/${Uri.encodeComponent(id)}';
+  static const socialCounts = '/v1/me/social-counts';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
 /// checks each against openapi.yaml.
 const apiOperations = <(String, String)>[
-  ('POST', '/v1/me'),
+  ('PUT', '/v1/me'),
   ('GET', '/v1/users/{userId}'),
   ('PATCH', '/v1/users/{userId}'),
   ('PUT', '/v1/users/{userId}/role'),
@@ -49,6 +85,41 @@ const apiOperations = <(String, String)>[
   ('POST', '/v1/files/{fileId}/complete'),
   ('GET', '/v1/files/{fileId}'),
   ('DELETE', '/v1/files/{fileId}'),
+  ('GET', '/v1/me/account'),
+  ('GET', '/v1/me/account/blockers'),
+  ('POST', '/v1/me/account/deletion'),
+  ('POST', '/v1/me/account/restore'),
+  ('POST', '/v1/me/data-exports'),
+  ('GET', '/v1/me/data-exports/latest'),
+  ('GET', '/v1/me/data-exports/{exportId}/download'),
+  ('GET', '/v1/me/blocks/index'),
+  ('GET', '/v1/me/blocks'),
+  ('PUT', '/v1/me/blocks/{userId}'),
+  ('DELETE', '/v1/me/blocks/{userId}'),
+  ('POST', '/v1/reports'),
+  ('GET', '/v1/photographers/{photographerId}'),
+  ('PUT', '/v1/me/photographer/intro'),
+  ('GET', '/v1/photographers/{photographerId}/skills'),
+  ('PUT', '/v1/me/photographer/skills'),
+  ('GET', '/v1/photographers/{photographerId}/services'),
+  ('POST', '/v1/me/photographer/services'),
+  ('PATCH', '/v1/me/photographer/services/{serviceId}'),
+  ('PUT', '/v1/me/photographer/services/order'),
+  ('PUT', '/v1/me/provider-type'),
+  ('PUT', '/v1/me/studio-address'),
+  ('GET', '/v1/me/studio-address'),
+  ('PUT', '/v1/me/discovery-visibility'),
+  ('PUT', '/v1/photographers/{photographerId}/follow'),
+  ('DELETE', '/v1/photographers/{photographerId}/follow'),
+  ('GET', '/v1/photographers/{photographerId}/follow'),
+  ('GET', '/v1/me/following'),
+  ('GET', '/v1/me/following/ids'),
+  ('GET', '/v1/photographers/{photographerId}/followers'),
+  ('PUT', '/v1/me/saved-photographers/{photographerId}'),
+  ('DELETE', '/v1/me/saved-photographers/{photographerId}'),
+  ('GET', '/v1/me/saved-photographers/{photographerId}'),
+  ('GET', '/v1/me/saved-photographers'),
+  ('GET', '/v1/me/social-counts'),
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);

@@ -2,16 +2,58 @@
   "comment": "Shared fixture world: booking-be tests, the app's Flutter contract tests (snapshot in app_flutter/test/data/contracts/) and k6. Bookings belong to `customer`; `unlocked` states the expected rule of domain-model.md §5 at seed time; completedDaysAgo is relative to the seed time.",
   "customer": "ctr_customer",
   "otherCustomer": "ctr_other",
+  "deletionPendingUser": "ctr_deletion_pending",
   "photographers": {
     "ctr_photographer": {
       "numbers": { "phone": "+84903123456", "zaloPhone": "+84912345678", "whatsappPhone": "+14155552671" },
-      "channels": { "call": true, "zalo": true, "whatsapp": true, "acceptInquiries": true }
+      "channels": { "call": true, "zalo": true, "whatsapp": true, "acceptInquiries": true },
+      "intro": {
+        "bio": "Nhiếp ảnh gia chuyên nghiệp tại Hà Nội với 5 năm kinh nghiệm chụp ảnh chân dung và sự kiện.",
+        "equipment": ["Sony A7IV", "24-70mm GM II", "Flash Godox V1"]
+      },
+      "skills": {
+        "specialties": ["portrait", "event"],
+        "tags": ["natural_light", "film"]
+      },
+      "services": [
+        {
+          "id": "ctr_photographer_service",
+          "name": "Gói hợp đồng",
+          "durationMinutes": 120,
+          "price": 1000000,
+          "description": "Chụp 120 phút cơ bản"
+        },
+        {
+          "id": "ctr_photographer_service_2",
+          "name": "Gói nâng cao",
+          "durationMinutes": 180,
+          "price": 2000000,
+          "description": "Chụp 180 phút ngoại cảnh"
+        }
+      ]
     },
     "ctr_photographer_zalo": {
       "numbers": { "phone": "+84987654321" },
       "channels": { "call": false, "zalo": true, "whatsapp": false, "acceptInquiries": true }
     }
   },
+  "follows": [
+    { "followerId": "ctr_customer", "photographerId": "ctr_photographer" }
+  ],
+  "savedPhotographers": [
+    { "userId": "ctr_customer", "photographerId": "ctr_photographer" }
+  ],
+  "blocks": [
+    { "blockerId": "ctr_customer", "blockedId": "ctr_other" }
+  ],
+  "dataExports": [
+    {
+      "id": "ctr_export_01",
+      "userId": "ctr_customer",
+      "storageKey": "exports/ctr_customer/ctr_export_01.json",
+      "sizeBytes": 1024
+    }
+  ],
   "bookings": [
     { "id": "ctr_b_requested", "photographerId": "ctr_photographer", "status": "requested", "day": "2026-11-02", "completedDaysAgo": null, "unlocked": true },
     { "id": "ctr_b_accepted", "photographerId": "ctr_photographer", "status": "accepted", "day": "2026-11-03", "completedDaysAgo": null, "unlocked": true },

@@ -1,11 +1,19 @@
 // test/data/contracts/fake_contracts_test.dart
+import 'package:photobooking/data/account/account_repository.dart';
 import 'package:photobooking/data/contact/contact_link_repository.dart';
 import 'package:photobooking/data/photographer/photographer_contact_repository.dart';
+import 'package:photobooking/data/photographer/provider_repository.dart';
+import 'package:photobooking/data/safety/safety.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
 import 'package:photobooking/data/user/user_repository.dart';
 
+import '../../support/fake_account_repository.dart';
+import '../../support/fake_safety_repository.dart';
+import 'account_repository_contract.dart';
 import 'contact_link_contract.dart';
 import 'photographer_contact_contract.dart';
+import 'provider_repository_contract.dart';
+import 'safety_repository_contract.dart';
 import 'user_contact_contract.dart';
 import 'user_repository_contract.dart';
 
@@ -34,5 +42,30 @@ void main() {
       );
     }
     return fake;
+  });
+
+  accountRepositoryContract('Fake', ({
+    bool deadlinePassedOnRestore = false,
+    bool limitExceededOnExport = false,
+    List<DeletionBlocker>? blockers,
+  }) async {
+    final fake = FakeAccountRepository(
+      blockers: blockers,
+      deadlinePassedOnRestore: deadlinePassedOnRestore,
+      limitExceededOnExport: limitExceededOnExport,
+    );
+    return (repo: fake, uid: 'u1');
+  });
+
+  providerRepositoryContract('Fake', ({ProviderError? failWith}) async {
+    final fake = FakeProviderRepository();
+    fake.failWith = failWith;
+    return (repo: fake, uid: 'p1');
+  });
+
+  safetyRepositoryContract('Fake', ({SafetyError? nextError}) async {
+    final fake = FakeSafetyRepository();
+    fake.nextError = nextError;
+    return (repo: fake, uid: 'u1');
   });
 }

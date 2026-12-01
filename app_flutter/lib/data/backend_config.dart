@@ -10,7 +10,8 @@ enum SelfhostedRepo {
   userContact('userContact'),
   photographerContact('photographerContact'),
   contactLink('contactLink'),
-  platform('platform');
+  platform('platform'),
+  accounts('accounts');
 
   const SelfhostedRepo(this.code);
   final String code;

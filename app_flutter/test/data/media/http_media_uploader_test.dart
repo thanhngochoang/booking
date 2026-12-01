@@ -353,12 +353,17 @@ void main() {
           )
           .listen((_) {});
 
-      // Wait until upload is in flight and temp file exists
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      // Wait until upload is in flight and temp file exists (a slow CI runner
+      // needs more than a fixed 20 ms).
+      for (var i = 0; i < 200 && compressor.tempFile == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
       expect(compressor.tempFile, isNotNull);
 
       await sub.cancel();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      for (var i = 0; i < 200 && compressor.tempFile!.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
       expect(compressor.tempFile!.existsSync(), isFalse);
     });
   });
