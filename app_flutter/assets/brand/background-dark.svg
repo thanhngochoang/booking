@@ -48,7 +48,7 @@
     <clipPath id="ballClip"><circle cx="226" cy="66" r="32"/></clipPath>
   </defs>
 
-<g id="discoBall">
+<g id="discoBall" opacity=".3">
   <!-- disco ball, top right: a lit sphere with a few facet lines, one sparkle -->
   <circle cx="226" cy="66" r="110" fill="url(#glow)"/>
   <line x1="226" y1="0" x2="226" y2="34" stroke="#00CC99" stroke-opacity=".5" stroke-width="1"/>
