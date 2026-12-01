@@ -125,12 +125,17 @@ subagent viết plan song song và đăng vào issue. Hai cách bị bỏ:
 
 ## 5. Kiến trúc đích
 
+> **Đổi 2026-12-01:** Cloudflare đứng trước VPS, R2 phát ảnh công khai (`2026-12-01-cloudflare-edge-r2-design.md`, be#75).
+
 ```
-App Flutter ──HTTPS──► API (Fastify) ──► PostgreSQL 16 + PostGIS
-     │   ▲                 │   ▲            ▲
-     │   └──── SSE ────────┘   └ LISTEN ────┤ NOTIFY (trong transaction)
-     │                                      │
-     └─ PUT/POST ảnh ──► S3-compatible ◄── Worker (pg-boss: job, lịch; sharp; FCM)
+App Flutter · Dashboard ──HTTPS──► Cloudflare (DNS, proxy, TLS, WAF, cache)
+     │                                   │                 └─ media.<miền> ◄── R2 (bản sao ảnh công khai)
+     │                                   ▼                                        ▲
+     │                     Caddy ─► API (Fastify) ──► PostgreSQL 16 + PostGIS      │
+     │                     ▲          │   ▲            ▲                           │
+     │                     └── SSE ───┘   └ LISTEN ────┤ NOTIFY (trong transaction)│
+     │                                                 │                           │
+     └─ POST ảnh (s3.<miền>, không proxy) ──► S3 trong nước ◄── Worker (pg-boss; sharp; FCM) ─┘
 Dashboard Next.js (BFF) ──► API /v1/staff/…
 Firebase Auth: chỉ đăng nhập và ID token.   FCM: chỉ push.
 ```
@@ -331,7 +336,12 @@ migrations/<timestamp>_<cụm>_<việc>.sql
 
 ### 6.8 Ảnh và tệp
 
-- **Lưu trữ:** kho S3-compatible. Local dùng MinIO trong Docker Compose. Nhà cung cấp thật do be#47 chọn.
+- **Lưu trữ:** kho S3-compatible **trong nước** là kho chính. Local dùng MinIO trong Docker Compose; nhà cung cấp
+  thật do be#47 chọn.
+  - **Đổi 2026-12-01** (`2026-12-01-cloudflare-edge-r2-design.md` §4.3): bản đã xử lý của purpose công khai
+    (`avatar`, `share`, `portfolio`) được chép thêm sang **R2** khi worker ghi, và được phát từ `PUBLIC_MEDIA_BASE`
+    (tên miền R2 qua Cloudflare). Ảnh gốc và mọi ảnh riêng tư chỉ nằm ở kho trong nước. Không có R2 (local, dev
+    chưa cấu hình) thì chạy như cũ.
 - **Tải lên bằng presigned POST:**
   1. `POST /v1/files { purpose, contentType: "image/jpeg", size }` → `{ fileId, upload: { url, fields } }`.
      - Chính sách đã ký ép `Content-Type` và `content-length-range` theo bảng `ImagePurpose` của
@@ -345,6 +355,7 @@ migrations/<timestamp>_<cụm>_<việc>.sql
   - Thực thể tham chiếu `file_id`, không lưu URL.
   - API trả URL do `MediaUrlResolver` dựng: purpose công khai dùng `PUBLIC_MEDIA_BASE/<khoá>`; purpose riêng
     tư dùng presigned GET 1 giờ, sau khi đã kiểm quyền xem.
+- **Không đổi khi có R2:** app vẫn presigned POST lên kho trong nước (R2 không hỗ trợ POST, và ảnh gốc không được rời Việt Nam).
 - **App:** `MediaUploader` và `MediaUrlResolver` có bản HTTP. 11 đường dẫn Storage và các test
   `storage_rules_limits_sync_test` được thay bằng test đồng bộ bảng `ImagePurpose` với chính sách POST của API.
 
@@ -524,6 +535,7 @@ Mỗi dòng là một issue, plan đăng vào chính issue đó. Một cụm ch�
 - SSE chỉ báo thay đổi, không phát lại;
 - pg-boss, đẩy job trong transaction;
 - presigned POST và MinIO;
+- (2026-12-01, chủ sở hữu) Cloudflare phía trước VPS; R2 chỉ giữ bản sao ảnh công khai đã xử lý; ảnh gốc và ảnh riêng tư ở trong nước (`2026-12-01-cloudflare-edge-r2-design.md`);
 - không có RLS;
 - `checkOrder: false`;
 - tách OpenAPI theo cụm;
