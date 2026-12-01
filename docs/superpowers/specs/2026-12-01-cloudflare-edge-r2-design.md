@@ -83,7 +83,7 @@ Chủ dự án đã cân nhắc dời backend sang hệ sinh thái Cloudflare, v
 
 Ảnh công khai là nội dung người dùng tự chọn công khai. Vẫn cần luật sư xác nhận việc đặt bản sao ở R2 so với Nghị định 53/2022 và Luật dữ liệu cá nhân 91/2025 (xem §7).
 
-### 4.3 Kho ảnh hai tầng (thay đổi code duy nhất)
+### 4.3 Kho ảnh hai tầng
 
 `TieredMediaStore` cài interface `MediaStore` hiện có (`src/platform/media/s3.ts`). Nó bọc `primary` (kho trong nước) và `published` (R2, tuỳ chọn):
 
@@ -116,7 +116,7 @@ Chủ dự án đã cân nhắc dời backend sang hệ sinh thái Cloudflare, v
   - danh sách dải IP Cloudflare (cho `trusted_proxies`) được một script làm mới hằng tuần.
 - **SSE:** heartbeat 25 giây nhỏ hơn giới hạn 100 giây im lặng của Cloudflare. `text/event-stream` không bị đệm. Caddy đã có `flush_interval -1`.
 - **Cache:**
-  - quy tắc bỏ qua cache cho `api` và `admin`;
+  - quy tắc bỏ qua cache cho `api` và `admin`, trừ đúng một nhóm đường dẫn công khai `/v1/public/spots/*` (§4.6);
   - cache theo `Cache-Control` của đối tượng cho `media` (ảnh công khai là `public, max-age=31536000`).
 
 ### 4.5 Sao lưu và giám sát
@@ -124,6 +124,30 @@ Chủ dự án đã cân nhắc dời backend sang hệ sinh thái Cloudflare, v
 - `backup-media.sh` chỉ nhân bản kho trong nước, đủ để khôi phục mọi thứ. R2 dựng lại bằng `media:republish`.
 - Thăm dò `api.<miền>/v1/health` qua Cloudflare (đường người dùng đi) và thẳng vào origin (phân biệt lỗi Cloudflare với lỗi VPS).
 - Cảnh báo hạn chứng chỉ origin (Origin CA dài hạn, nhưng vẫn theo dõi).
+
+### 4.6 Cache bản đồ điểm chụp (chủ dự án chốt ngày 2026-12-01)
+
+Trong dữ liệu của mình, **chỉ lớp bản đồ điểm chụp** được cache ở Cloudflare.
+
+| Được cache | Không cache (kể cả khi hiện trên cùng màn) |
+|---|---|
+| Ghim điểm chụp theo ô bản đồ: id, tên, thành phố, toạ độ tâm điểm, ảnh bìa nhỏ (đã nằm trên R2), nhãn "Đang vào mùa" | Thợ nhận chụp ở điểm, lịch tại điểm, suất còn trống, giá, sự kiện |
+| Nền bản đồ nếu sau này tự host (PMTiles trên R2, qua `media.<miền>`) | Mọi thứ có vị trí người dùng: thợ online quanh đây, Chụp ngay, check-in |
+| Ảnh bản đồ tĩnh của một điểm, nếu server tạo | Bản đồ mật độ check-in (#213, Phase 2): để sau, chỉ khi đã ẩn ô dưới 5 lượt |
+
+- **Endpoint:** `GET /v1/public/spots/tiles/{z}/{x}/{y}`, với `z` từ 5 tới 14.
+  - Không cần đăng nhập. Đây là nhóm `public` duy nhất ngoài `/v1/health`.
+  - Chỉ trả điểm `active`, không ẩn, nằm trong ô; tối đa 200 điểm mỗi ô; chỉ các trường ở cột trái.
+  - Trả `Cache-Control: public, max-age=300, s-maxage=900, stale-while-revalidate=3600`, không `Set-Cookie`, không `Vary` theo người dùng.
+  - Staff sửa điểm thì hiện ra trong vòng 15 phút; tham số `v` (tuỳ chọn) dùng để ép lấy bản mới.
+- **Cloudflare:**
+  - quy tắc cache cho đúng `api.<miền>/v1/public/spots/*`, khoá cache bỏ mọi tham số trừ `v`;
+  - một quy tắc giới hạn tần suất của WAF cho cùng đường dẫn (gói miễn phí có một quy tắc).
+- **Đánh đổi đã chấp nhận:**
+  - phần này đọc được mà không cần đăng nhập, vì Cloudflare trả thẳng từ cache, nên app khác lấy danh sách điểm chụp dễ hơn;
+  - chấp nhận được vì điểm chụp là nơi công khai, và trang điểm vốn đã mở công khai;
+  - giảm thiểu bằng cách: chỉ có các trường công khai, không có số liệu hoạt động (độ hot, số booking), giới hạn tần suất ở biên.
+- **Phụ thuộc:** bảng điểm chụp trên PostgreSQL do be#52 (cụm nội dung và khám phá, PostGIS) tạo.
 
 ## 5. Chi phí ước tính
 
@@ -149,7 +173,10 @@ Băng thông ảnh công khai (phần lớn lưu lượng) do R2 và cache biên
    - `media`: tên miền riêng của bucket R2 production.
 3. Tạo bucket R2 cho `dev` và `production`, và một API token chỉ có quyền ghi vào đúng các bucket đó.
 4. Tạo chứng chỉ Origin CA cho `api` và `admin`; bật SSL Full (strict) và Authenticated Origin Pulls (mức zone).
-5. Bật quy tắc cache: bỏ qua cache cho `api` và `admin`.
+5. Bật quy tắc cache:
+   - bỏ qua cache cho `api` và `admin`;
+   - riêng `api.<miền>/v1/public/spots/*` được cache theo `Cache-Control` của origin, khoá cache chỉ giữ tham số `v`;
+   - một quy tắc giới hạn tần suất cho cùng đường dẫn (ví dụ 120 request/phút mỗi IP, chặn 10 phút).
 6. Đưa token R2 và chứng chỉ Origin CA vào `.env` hoặc secret của từng máy (không commit).
 
 ## 7. Cần xác nhận
@@ -158,6 +185,7 @@ Băng thông ảnh công khai (phần lớn lưu lượng) do R2 và cache biên
 |---|---|---|
 | Bản sao ảnh công khai trên R2 so với Nghị định 53/2022 và Luật 91/2025 | Chấp nhận cho ảnh người dùng tự công khai; ảnh gốc và ảnh riêng tư ở trong nước | luật sư |
 | Phản hồi API đi qua proxy Cloudflare (không lưu, đã mã hoá) có tính là chuyển dữ liệu ra nước ngoài không | Không coi là lưu trữ | luật sư |
+| Có cài điểm chụp bẫy (để có bằng chứng khi bị sao chép) không | Chưa; quyết định sau khi có dữ liệu thật | chủ dự án |
 
 ## 8. Để lại cho người viết plan
 
