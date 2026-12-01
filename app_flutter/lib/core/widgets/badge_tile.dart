@@ -44,7 +44,7 @@ class BadgeTile extends StatelessWidget {
                   badgeIconOf(badge.code),
                   selected: true,
                   size: 20,
-                  color: Colors.white,
+                  color: AppColors.ctaForeground,
                 ),
               ),
             ),

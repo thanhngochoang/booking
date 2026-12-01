@@ -19,7 +19,7 @@ Ký hiệu: **Đã có** (đã trong code), **Mới**.
 ## 1. Nền tảng và khung
 
 ### AuroraBackground · Đã có
-Nền tối/sáng có một vầng tím nhạt và hai vầng trung tính; sáng giảm còn 50%. `AuroraBackground({Widget? child})`. Mọi màn bọc trong nó với `Scaffold(backgroundColor: transparent)`. Test: hiển thị `child` trên cả hai theme.
+Nền là ảnh vector trong suốt `assets/brand/background-dark.svg` / `background-light.svg` (chủ dự án duyệt 2026-12-01) vẽ trên màu nền của theme: quả cầu disco góc trên phải (ban ngày chỉ còn mờ), cặp cánh nhỏ mép trái, cánh cam và xanh ngọc lớn ở đáy, hai đường sóng nhạc; ẩn với trình đọc màn hình. `AuroraBackground({Widget? child})`. Mọi màn bọc trong nó với `Scaffold(backgroundColor: transparent)`. Test: hiển thị `child` trên cả hai theme.
 
 ### GlassCard · Đã có
 Thẻ kính mờ (blur 24, radius 28, bóng mềm). `GlassCard({required Widget child, bool highlight = true})`. `highlight: true` vẽ viền nổi bật (trung tính) (`HighlightBorder`); **chỉ một thẻ chính mỗi màn** dùng. Thẻ list dùng `highlight: false` (viền mảnh). Dùng ở S01.03, S06.01 (thẻ hôm nay), S09.02, S11.04 (thẻ vé).
@@ -28,7 +28,7 @@ Thẻ kính mờ (blur 24, radius 28, bóng mềm). `GlassCard({required Widget 
 Tiêu đề hai dòng, dòng hai tô gradient; có đệm dọc quanh dòng gradient để không cắt dấu tiếng Việt (`height 1.2`). `AuroraHero({lead, accent, tagline})`. Dùng ở S01.03.
 
 ### AppLogo · Đã có
-Logo khẩu độ. Dùng ở S01.03, S01.05, splash.
+Logo chuồn chuồn thân ống kính (4 màu thương hiệu, `design-system/brand/logo.svg`; từ 2026-12-01). Dùng ở S01.03, S01.05, splash.
 
 ### TabShell và thanh tab dưới · Đã có (cập nhật)
 Năm tab theo vai trò (`tabsFor(role)`). Thanh `NavigationBar` **cao 64dp** (mặc định Material 3 là 80dp) để nội dung có thêm chỗ; nhãn luôn hiện. Đĩa tab giữa 36dp tô `CtaSurface`. Mỗi icon bọc `TabBadge` lấy số từ `tabBadgesProvider`. Thanh có `SafeArea` dưới. Tuỳ chọn sau (chưa làm): tự ẩn khi cuộn xuống ở màn dài và hiện lại khi cuộn lên; nếu làm, tắt khi bật giảm chuyển động.
@@ -41,7 +41,7 @@ Nhãn mã màn ở góc trên trái, chỉ ở chế độ debug. `ScreenCode(St
 ## 2. Nút, chip, điều khiển
 
 ### CtaSurface và CtaAvatarScope · Đã có
-`CtaSurface({required Widget child, required BorderRadius borderRadius})` tô nền nút chính: gradient theo theme (tối đủ dải, sáng cùng tông tím `8338F5 → 702BDB`) hoặc, khi `CtaAvatarScope.avatar != null`, ảnh avatar nâng sáng 55–100%, blur σ12, nhân với gradient (`BlendMode.modulate`) đặt trên nền gradient dự phòng. `CtaAvatarScope(avatar: ImageProvider?, child)` đặt một lần trên `MaterialApp.builder`. `ctaGradientFor(Brightness)`. Dùng bởi `AppButton.primary` và đĩa tab giữa. Test: gradient 2/3 màu theo theme, có `ShaderMask`+`ImageFiltered` khi có avatar, gradient nằm dưới.
+`CtaSurface({required Widget child, required BorderRadius borderRadius})` tô nền nút chính: gradient cam `FFAD33 → FF9900` ở cả hai theme, chữ và biểu tượng trên nó dùng `AppColors.ctaForeground` (xanh rừng `003300`, 6,6:1) hoặc, khi `CtaAvatarScope.avatar != null`, ảnh avatar nâng sáng 85–100% (để chữ xanh rừng vẫn ≥ 4,8:1), blur σ12, nhân với gradient (`BlendMode.modulate`) đặt trên nền gradient dự phòng. `CtaAvatarScope(avatar: ImageProvider?, child)` đặt một lần trên `MaterialApp.builder`. `ctaGradientFor(Brightness)`. Dùng bởi `AppButton.primary` và đĩa tab giữa. Test: gradient 2/3 màu theo theme, có `ShaderMask`+`ImageFiltered` khi có avatar, gradient nằm dưới.
 
 ### AppButton · Đã có
 `AppButton.primary / .outline / .text(label, {onPressed, loading, icon, style})`. Cao 52, radius 16. `primary` là nút chính duy nhất của màn (qua `CtaSurface`, bóng theo theme). `loading` khoá nút (không mờ) và thay nhãn bằng **vòng chấm bi xoay tròn** (`DotRingLoader`, xem dưới; sửa 2026-10-04, người dùng: lá khẩu `inline` trong nút rối và quá nhỏ): nhãn vẫn dựng với độ mờ 0 để giữ bề rộng và tên đọc; vòng nằm giữa nút, cao bằng lòng nút (đường kính 36/28/22, chấm 5/4/3 theo cỡ regular/small/xsmall), màu = màu chữ của nút (trắng trên gradient và nút danger); `Semantics` đọc nhãn kèm trạng thái bận; `onPressed: null` làm mờ 50%. Nút huỷ/từ chối không dùng `primary`.
@@ -100,7 +100,7 @@ Thẻ xin vị trí đúng lúc. `LocationPromptCard({required LocationPromptSta
 Dấu tích xanh Verified. `VerifiedMark({double size = 14})`: vòng tròn nền `ctaStart` (`3D63FF`), dấu ✓ trắng, không chữ, không viền. `Semantics(label: 'Đã xác minh')` + tooltip khi nhấn giữ. Đặt ngay sau tên và **nâng cao hơn tên một chút** (khoảng 3dp trên đường cơ sở, ngang chiều cao chữ hoa), cách tên 2dp; trong `Text.rich` dùng `WidgetSpan(alignment: PlaceholderAlignment.aboveBaseline)` kèm `Transform.translate(Offset(0, -2))`, trong `Row` bọc `Padding(bottom: 3)` hoặc `Align(alignment: Alignment.topCenter)` để không nằm giữa dòng. Chỉ cho `photographers.verified`. Dùng ở S02.02, S03.01, S02.06, S11.02, S12.03.
 
 ### BadgeChip · Đã có
-Huy hiệu dạng chip. `BadgeChip({required BadgeView badge, VoidCallback? onTap})`. Biểu tượng tròn 16dp tô `CtaSurface` (hoặc vòng tròn xám khi chưa đạt) + tên, nền kính, viền mảnh; một dòng, rộng theo nội dung. Có biến thể `BadgeChip.skeleton()`. Hàng huy hiệu dùng `BadgeRow({required List<BadgeView> badges, int max = 3, VoidCallback? onSeeAll})` và `BadgeRow.skeleton({int count = 3})`: tối đa `max` chip (thường là 3) + "Tất cả" (`Wrap`, cuộn không cần). `Semantics(label: 'Huy hiệu {tên}')`. Khác `VerifiedMark` về màu (tím/gradient, không xanh dương). Dùng ở S03.01, S09.01, thẻ nhiếp ảnh gia (≤ 2).  
+Huy hiệu dạng chip. `BadgeChip({required BadgeView badge, VoidCallback? onTap})`. Biểu tượng tròn 16dp tô `CtaSurface` (hoặc vòng tròn xám khi chưa đạt) + tên, nền kính, viền mảnh; một dòng, rộng theo nội dung. Có biến thể `BadgeChip.skeleton()`. Hàng huy hiệu dùng `BadgeRow({required List<BadgeView> badges, int max = 3, VoidCallback? onSeeAll})` và `BadgeRow.skeleton({int count = 3})`: tối đa `max` chip (thường là 3) + "Tất cả" (`Wrap`, cuộn không cần). `Semantics(label: 'Huy hiệu {tên}')`. Khác `VerifiedMark` về màu (gradient cam, không xanh dương). Dùng ở S03.01, S09.01, thẻ nhiếp ảnh gia (≤ 2).  
 Lớp view-data: `BadgeView(code, name, condition, earned)`.
 
 ### BadgeTile · Đã có

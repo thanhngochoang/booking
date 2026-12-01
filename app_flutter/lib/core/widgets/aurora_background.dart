@@ -1,68 +1,35 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:photobooking/core/theme/tokens.g.dart';
-
-/// Soft glows behind the hero: one faint violet (the accent) and one neutral.
+/// The app backdrop behind every screen: the brand's dragonfly wings, a disco ball and a
+/// sound wave (design-system/brand/background-*.svg, owner-approved 2026-12-01). The canvas
+/// colour comes from the theme; the artwork is transparent and has a dark and a light version
+/// (by day the disco ball is only a faint hint). Decorative: hidden from screen readers.
 class AuroraBackground extends StatelessWidget {
   const AuroraBackground({super.key, this.child});
 
-  /// Content painted above the glows.
+  /// Content painted above the artwork.
   final Widget? child;
+
+  static const darkAsset = 'assets/brand/background-dark.svg';
+  static const lightAsset = 'assets/brand/background-light.svg';
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // Pastel on the light canvas, so text over it keeps its contrast.
-    final strength = theme.brightness == Brightness.dark ? 1.0 : 0.5;
-    Widget glow(Color c, double size, double alpha) => Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [
-            c.withValues(alpha: alpha * strength),
-            c.withValues(alpha: 0),
-          ],
+    final dark = theme.brightness == Brightness.dark;
+    final art = IgnorePointer(
+      child: ExcludeSemantics(
+        child: SvgPicture.asset(
+          dark ? darkAsset : lightAsset,
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
         ),
-      ),
-    );
-    final glows = IgnorePointer(
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final w = box.maxWidth;
-          return Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              Positioned(
-                left: -w * 0.45,
-                top: -w * 0.35,
-                child: glow(
-                  theme.brightness == Brightness.dark
-                      ? AppColors.ctaStart
-                      : AppColors.accent,
-                  w * 1.1,
-                  0.22,
-                ),
-              ),
-              Positioned(
-                right: -w * 0.5,
-                top: -w * 0.1,
-                child: glow(Colors.white, w * 1.2, 0.05),
-              ),
-              Positioned(
-                left: -w * 0.1,
-                top: w * 0.45,
-                child: glow(Colors.white, w, 0.04),
-              ),
-            ],
-          );
-        },
       ),
     );
     return ColoredBox(
       color: theme.scaffoldBackgroundColor,
-      child: Stack(fit: StackFit.expand, children: [glows, ?child]),
+      child: Stack(fit: StackFit.expand, children: [art, ?child]),
     );
   }
 }

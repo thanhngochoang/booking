@@ -239,13 +239,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         minHeight:
                             viewport.maxHeight - AppSpace.s3 - AppSpace.s1,
                       ),
-                      child: Center(
+                      // Top-aligned: the backdrop's disco ball (top right) and big
+                      // wings (bottom) stay visible around the content.
+                      child: Align(
+                        alignment: Alignment.topCenter,
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 440),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              const SizedBox(height: AppSpace.s4),
+                              const Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: AppLogo(size: 64),
+                              ),
+                              const SizedBox(height: AppSpace.s5),
                               AuroraHero(
                                 lead: l.loginHeadlineLead,
                                 accent: l.loginHeadlineAccent,

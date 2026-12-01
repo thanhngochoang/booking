@@ -122,7 +122,7 @@ void main() {
           .widgetList<DotRingLoader>(find.byType(DotRingLoader))
           .toList();
       expect(rings.map((r) => r.dimension), [36, 28, 22]);
-      expect(rings.every((r) => r.color == Colors.white), isTrue);
+      expect(rings.every((r) => r.color == AppColors.ctaForeground), isTrue);
       expect(find.byType(SignatureLoader), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.bySemanticsLabel('Đặt'), findsNWidgets(3));
