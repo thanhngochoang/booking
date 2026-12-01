@@ -110,7 +110,10 @@ Chủ dự án đã cân nhắc dời backend sang hệ sinh thái Cloudflare, v
   - Caddy dùng chứng chỉ Cloudflare Origin CA cho `api` và `admin`;
   - `s3` giữ chứng chỉ ACME như hiện nay (không proxy).
 - **IP thật của người dùng:** Caddy đặt `trusted_proxies` là dải IP của Cloudflare và `client_ip_headers CF-Connecting-IP`. API thấy đúng IP, cần cho giới hạn tần suất (be#28).
-- **Tường lửa:** cổng 80/443 chỉ nhận từ dải IP Cloudflare, trừ `s3` (bootstrap thêm luật; script làm mới dải IP chạy hằng tuần).
+- **Chặn đi vòng qua Cloudflare:** không khoá cổng 443 theo IP được, vì `s3` dùng chung IP và cổng mà không đi qua proxy. Thay vào đó:
+  - `api` và `admin` bật **Authenticated Origin Pulls**: Caddy chỉ nhận kết nối mang chứng chỉ client của Cloudflare (`client_auth require_and_verify` với CA origin-pull của Cloudflare);
+  - gọi thẳng vào IP với tên `api` hay `admin` thì bị từ chối ở bước TLS;
+  - danh sách dải IP Cloudflare (cho `trusted_proxies`) được một script làm mới hằng tuần.
 - **SSE:** heartbeat 25 giây nhỏ hơn giới hạn 100 giây im lặng của Cloudflare. `text/event-stream` không bị đệm. Caddy đã có `flush_interval -1`.
 - **Cache:**
   - quy tắc bỏ qua cache cho `api` và `admin`;
@@ -145,7 +148,7 @@ Băng thông ảnh công khai (phần lớn lưu lượng) do R2 và cache biên
    - `s3`: chỉ DNS;
    - `media`: tên miền riêng của bucket R2 production.
 3. Tạo bucket R2 cho `dev` và `production`, và một API token chỉ có quyền ghi vào đúng các bucket đó.
-4. Tạo chứng chỉ Origin CA cho `api` và `admin`; bật SSL Full (strict).
+4. Tạo chứng chỉ Origin CA cho `api` và `admin`; bật SSL Full (strict) và Authenticated Origin Pulls (mức zone).
 5. Bật quy tắc cache: bỏ qua cache cho `api` và `admin`.
 6. Đưa token R2 và chứng chỉ Origin CA vào `.env` hoặc secret của từng máy (không commit).
 
