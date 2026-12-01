@@ -94,11 +94,23 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('vi')];
 
-  /// No description provided for @appName.
+  /// App name (owner, 2026-12-01). The full line is DartNow: bắt, chụp ngay; the home-screen label is the name alone.
   ///
   /// In vi, this message translates to:
-  /// **'Cộng đồng nhiếp ảnh gia'**
+  /// **'DartNow'**
   String get appName;
+
+  /// Short line that goes with the app name.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt, chụp ngay'**
+  String get appTagline;
+
+  /// Brand slogan: DartNow — đặt nhanh, chụp ngay, trả ảnh cấp tốc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt nhanh, chụp ngay, trả ảnh cấp tốc.'**
+  String get appSlogan;
 
   /// No description provided for @loadingLabel.
   ///
@@ -199,19 +211,19 @@ abstract class AppLocalizations {
   /// No description provided for @loginHeadlineLead.
   ///
   /// In vi, this message translates to:
-  /// **'Bắt trọn'**
+  /// **'DartNow'**
   String get loginHeadlineLead;
 
   /// No description provided for @loginHeadlineAccent.
   ///
   /// In vi, this message translates to:
-  /// **'mọi khoảnh khắc'**
+  /// **'bắt, chụp ngay'**
   String get loginHeadlineAccent;
 
   /// No description provided for @loginTagline.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm thợ ảnh hợp gu, đặt lịch chỉ vài chạm.'**
+  /// **'Đặt nhanh, chụp ngay, trả ảnh cấp tốc.'**
   String get loginTagline;
 
   /// No description provided for @loginWelcome.

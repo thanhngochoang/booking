@@ -10,7 +10,13 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appName => 'Cộng đồng nhiếp ảnh gia';
+  String get appName => 'DartNow';
+
+  @override
+  String get appTagline => 'Bắt, chụp ngay';
+
+  @override
+  String get appSlogan => 'Đặt nhanh, chụp ngay, trả ảnh cấp tốc.';
 
   @override
   String get loadingLabel => 'Đang tải';
@@ -63,13 +69,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get loginButton => 'Đăng nhập';
 
   @override
-  String get loginHeadlineLead => 'Bắt trọn';
+  String get loginHeadlineLead => 'DartNow';
 
   @override
-  String get loginHeadlineAccent => 'mọi khoảnh khắc';
+  String get loginHeadlineAccent => 'bắt, chụp ngay';
 
   @override
-  String get loginTagline => 'Tìm thợ ảnh hợp gu, đặt lịch chỉ vài chạm.';
+  String get loginTagline => 'Đặt nhanh, chụp ngay, trả ảnh cấp tốc.';
 
   @override
   String get loginWelcome => 'Chào bạn!';
