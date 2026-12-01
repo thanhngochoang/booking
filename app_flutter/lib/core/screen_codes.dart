@@ -118,6 +118,7 @@ abstract final class ScreenCodes {
   // S20 Báo cáo & chặn.
   static const report = 'S20.01';
   static const blockedUsers = 'S20.02';
+  static const myViolations = 'S20.03';
   // S21 Xác minh.
   static const verifyPhone = 'S21.01';
   static const verifyPhotographer = 'S21.02';
@@ -267,6 +268,7 @@ abstract final class ScreenCodes {
     followers,
     report,
     blockedUsers,
+    myViolations,
     verifyPhone,
     verifyPhotographer,
     verifyIdentity,
