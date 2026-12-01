@@ -10,7 +10,7 @@ class SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenCode(
       ScreenCodes.splash,
-      child: AuroraBackground(
+      child: BrandBackdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(

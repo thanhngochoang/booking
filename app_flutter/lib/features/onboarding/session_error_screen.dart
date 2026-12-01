@@ -15,7 +15,7 @@ class SessionErrorScreen extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     return ScreenCode(
       ScreenCodes.sessionError,
-      child: AuroraBackground(
+      child: BrandBackdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(

@@ -191,8 +191,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 _OrDivider(label: l.loginOrDivider),
                 const SizedBox(height: AppSpace.s3),
                 LayoutBuilder(
-                  // Side by side when both labels fit, stacked otherwise.
-                  builder: (context, box) => box.maxWidth >= 280
+                  // Side by side when both labels fit, stacked otherwise (at 280 the
+                  // "Facebook" label was cut on a 375dp phone).
+                  builder: (context, box) => box.maxWidth >= 320
                       ? Row(
                           children: [
                             Expanded(child: google),
@@ -221,75 +222,71 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: overlayStyleFor(theme),
         child: Scaffold(
-          body: Stack(
-            children: [
-              const Positioned.fill(child: AuroraBackground()),
-              SafeArea(
-                child: LayoutBuilder(
-                  builder: (context, viewport) => SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpace.s5,
-                      AppSpace.s3,
-                      AppSpace.s5,
-                      AppSpace.s1,
+          // The S01 art; GlassCard below frosts only inside it.
+          body: BrandBackdrop(
+            child: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, viewport) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.s5,
+                    AppSpace.s3,
+                    AppSpace.s5,
+                    AppSpace.s1,
+                  ),
+                  child: ConstrainedBox(
+                    // Centre vertically on tall screens, scroll on short ones.
+                    constraints: BoxConstraints(
+                      minHeight: viewport.maxHeight - AppSpace.s3 - AppSpace.s1,
                     ),
-                    child: ConstrainedBox(
-                      // Centre vertically on tall screens, scroll on short ones.
-                      constraints: BoxConstraints(
-                        minHeight:
-                            viewport.maxHeight - AppSpace.s3 - AppSpace.s1,
-                      ),
-                      // Top-aligned: the backdrop's disco ball (top right) and big
-                      // wings (bottom) stay visible around the content.
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 440),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const SizedBox(height: AppSpace.s8),
-                              AuroraHero(
-                                lead: l.loginHeadlineLead,
-                                accent: l.loginHeadlineAccent,
-                                tagline: l.loginTagline,
-                              ),
-                              const SizedBox(height: AppSpace.s5),
-                              card,
-                              const SizedBox(height: AppSpace.s2),
-                              Wrap(
-                                alignment: WrapAlignment.center,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  Text(
-                                    l.noAccountPrompt,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: secondary,
-                                    ),
+                    // Top-aligned: the backdrop's disco ball (top right) and big
+                    // wings (bottom) stay visible around the content.
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SizedBox(height: AppSpace.s8),
+                            AuroraHero(
+                              lead: l.loginHeadlineLead,
+                              accent: l.loginHeadlineAccent,
+                              tagline: l.loginTagline,
+                            ),
+                            const SizedBox(height: AppSpace.s5),
+                            card,
+                            const SizedBox(height: AppSpace.s2),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  l.noAccountPrompt,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: secondary,
                                   ),
-                                  TextButton(
-                                    key: const Key('register'),
-                                    style: TextButton.styleFrom(
-                                      foregroundColor:
-                                          theme.colorScheme.primary,
-                                    ),
-                                    onPressed: loading
-                                        ? null
-                                        : () => context.push('/register'),
-                                    child: Text(l.registerLink),
+                                ),
+                                TextButton(
+                                  key: const Key('register'),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: theme.colorScheme.primary,
                                   ),
-                                ],
-                              ),
-                            ],
-                          ),
+                                  onPressed: loading
+                                      ? null
+                                      : () => context.push('/register'),
+                                  child: Text(l.registerLink),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

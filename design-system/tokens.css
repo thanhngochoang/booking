@@ -107,20 +107,23 @@
 :root {
   --color-background: #F7F6F2;
   --color-background-subtle: #EDE9E3;
+  --color-canvas-top: #FBFAF7;
+  --color-canvas-bottom: #F2F1EC;
   --color-surface: #FFFFFF;
   --color-surface-muted: #EDE9E3;
   --color-foreground: #313131;
   --color-foreground-secondary: #67625B;
-  --color-foreground-muted: #898888;
+  --color-foreground-muted: #6E6B66;
   --color-foreground-disabled: #AEAEAE;
   --color-foreground-inverse: #FFFFFF;
-  --color-primary: #597931;
-  --color-primary-pressed: #3E5522;
+  --color-primary: #3E5522;
+  --color-primary-pressed: #1F2B11;
   --color-primary-subtle: #F4F7EF;
   --color-primary-foreground: #FFFFFF;
   --color-accent: #597931;
   --color-accent-foreground: #FFFFFF;
   --color-accent-soft: #F4F7EF;
+  --color-accent-text: #3E5522;
   --color-verified: #3D63FF;
   --color-tomato: #D93A2B;
   --color-brick: #A65A35;
@@ -201,11 +204,11 @@
   --button-padding-x: 20dp;
   --button-radius: 8dp;
   --button-font-size: 14sp;
-  --button-primary-bg: #597931;
-  --button-primary-bg-pressed: #3E5522;
+  --button-primary-bg: #3E5522;
+  --button-primary-bg-pressed: #1F2B11;
   --button-primary-fg: #FFFFFF;
-  --button-outline-border: #597931;
-  --button-outline-fg: #597931;
+  --button-outline-border: #3E5522;
+  --button-outline-fg: #3E5522;
   --button-danger-bg: #E91E11;
   --button-danger-fg: #FFFFFF;
   --button-disabled-bg: #EDE9E3;
@@ -218,7 +221,7 @@
   --input-border-focus: #597931;
   --input-border-error: #E91E11;
   --input-fg: #313131;
-  --input-placeholder: #898888;
+  --input-placeholder: #6E6B66;
   --card-bg: #FFFFFF;
   --card-border: #E3DFD8;
   --card-radius: 8dp;
@@ -234,7 +237,7 @@
   --chip-padding-x: 12dp;
   --chip-radius: 999dp;
   --chip-bg: #EDE9E3;
-  --chip-bg-selected: #597931;
+  --chip-bg-selected: #3E5522;
   --chip-fg: #67625B;
   --chip-fg-selected: #FFFFFF;
   --avatar-size-xs: 32dp;
@@ -253,7 +256,7 @@
   --dialog-padding: 20dp;
   --dialog-min-width: 280dp;
   --dialog-scrim: #6A000000;
-  --chat-bubble-me-bg: #597931;
+  --chat-bubble-me-bg: #3E5522;
   --chat-bubble-me-fg: #FFFFFF;
   --chat-bubble-you-bg: #EDE9E3;
   --chat-bubble-you-fg: #313131;
@@ -268,6 +271,8 @@
 .dark {
   --color-background: #031A0D;
   --color-background-subtle: #06200F;
+  --color-canvas-top: #06200F;
+  --color-canvas-bottom: #031A0D;
   --color-surface: #0A2414;
   --color-surface-muted: #14FFFFFF;
   --color-foreground: #F7F7F7;
@@ -281,6 +286,7 @@
   --color-accent: #00CC99;
   --color-accent-foreground: #003300;
   --color-accent-soft: #003D2E;
+  --color-accent-text: #00CC99;
   --color-verified: #3D63FF;
   --color-tomato: #FF5A47;
   --color-brick: #D2875E;

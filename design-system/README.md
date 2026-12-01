@@ -50,6 +50,13 @@ Bốn màu thương hiệu (2026-12-01) lấy từ logo chuồn chuồn thân �
 | red | | FCE4E2 | | | | E91E11 | | B21D14 | | |
 | yellow | | FBF6DA | | | | E6C617 | | A88F0A | | |
 
+### Quy tắc màu (chủ dự án, 2026-12-01)
+
+- **Primary chỉ một màu: cam `#FF9900`.** Nút vẫn theo các rule sẵn có (kính mờ, gradient, kiểu ảnh avatar), nhưng gradient và blur chỉ được dùng sắc độ của chính màu đó (nút chính `#FFAD33 → #FF9900`, chữ xanh rừng `#003300`, 6,6:1).
+- **Nền:** các màn S01 dùng `BrandBackdrop` (hoạ tiết cánh rất nhạt, kính mờ trên đó); mọi màn sau đăng nhập dùng nền một màu chuyển nhẹ `canvas-top → canvas-bottom`, thẻ đặc có viền, không hoạ tiết.
+- **Chữ nhấn cỡ nhỏ** (link, nút chữ, tab đang chọn) dùng `accent-text` (sáng olive đậm `#3E5522`, 7,3:1; tối xanh ngọc `#00CC99`). Olive thương hiệu `#597931` chỉ cho mảng màu, chữ lớn và viền focus.
+- **Chữ mờ** theme sáng là `#6E6B66` (4,7:1 trên `canvas-bottom`): mọi chữ cần đọc đều đạt 4,5:1.
+
 ### Semantic
 
 | Token | Giá trị | Dùng cho |

@@ -6,7 +6,8 @@ import 'package:photobooking/core/theme/tokens.g.dart';
 
 void main() {
   test('semantic colors resolve primitive references', () {
-    expect(AppColors.primary, const Color(0xFF597931));
+    // Light primary is the dark olive: small accent text stays >= 4.5:1.
+    expect(AppColors.primary, const Color(0xFF3E5522));
     expect(AppColors.background, const Color(0xFFF7F6F2));
     expect(AppColors.overlay, const Color(0x6A000000));
   });
@@ -21,8 +22,9 @@ void main() {
     expect(AppColors.ctaLightEnd, AppColors.ctaEnd);
     expect(AppColors.ctaForeground, const Color(0xFF003300));
   });
-  test('accent aliases primary in both themes', () {
-    expect(AppColors.accent, AppColors.primary);
+  test('small accent text is primary; brand olive stays for fills and large text', () {
+    expect(AppColors.accentText, AppColors.primary);
+    expect(AppColorsDark.accentText, AppColorsDark.primary);
     expect(AppColorsDark.accent, AppColorsDark.primary);
     expect(AppColorsDark.accent, const Color(0xFF00CC99));
     expect(AppColorsDark.accentForeground, const Color(0xFF003300));
@@ -30,6 +32,11 @@ void main() {
     expect(AppColors.accent, const Color(0xFF597931));
     expect(AppColors.accentForeground, const Color(0xFFFFFFFF));
     expect(AppColors.accentSoft, const Color(0xFFF4F7EF));
+    expect(AppColors.foregroundMuted, const Color(0xFF6E6B66));
+    expect(AppColors.canvasTop, const Color(0xFFFBFAF7));
+    expect(AppColors.canvasBottom, const Color(0xFFF2F1EC));
+    expect(AppColorsDark.canvasTop, const Color(0xFF06200F));
+    expect(AppColorsDark.canvasBottom, const Color(0xFF031A0D));
   });
   test('accent meets 4.5:1 on surface in both themes', () {
     double lum(Color c) {
