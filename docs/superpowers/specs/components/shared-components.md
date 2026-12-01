@@ -19,7 +19,7 @@ Ký hiệu: **Đã có** (đã trong code), **Mới**.
 ## 1. Nền tảng và khung
 
 ### AuroraBackground · Đã có
-Nền là ảnh vector trong suốt `assets/brand/background-dark.svg` / `background-light.svg` (chủ dự án duyệt 2026-12-01) vẽ trên màu nền của theme: quả cầu disco góc trên phải (ban ngày chỉ còn mờ), cặp cánh nhỏ mép trái, cánh cam và xanh ngọc lớn ở đáy, hai đường sóng nhạc; ẩn với trình đọc màn hình. `AuroraBackground({Widget? child})`. Mọi màn bọc trong nó với `Scaffold(backgroundColor: transparent)`. Test: hiển thị `child` trên cả hai theme.
+Nền gồm 4 lớp vector trong suốt (`assets/brand/backdrop_*.svg`, chủ dự án duyệt 2026-12-01) vẽ trên màu nền của theme, mỗi lớp neo vào một cạnh và co giãn theo kích thước màn (điện thoại, máy tính bảng, màn ngang): quả cầu disco treo ở mép trên bên phải (cạnh ngắn × 0,2, 56–120dp); chuồn chuồn bốn cánh trong suốt ở mép trái (min(rộng × 0,62, cao × 0,6), 160–420dp); đôi cánh lớn ở góc dưới phải giữ tỉ lệ (rộng hết màn trên điện thoại, tối đa 62% chiều cao trên màn rộng); sóng nhạc trải hết chiều ngang. Các lớp cố tình mờ (tối 0,22 / 0,45 / 0,38 / 0,45; sáng 0,12 / 0,40 / 0,32 / 0,40) để nội dung đè lên vẫn đủ tương phản; ẩn với trình đọc màn hình. `AuroraBackground({Widget? child})`. Mọi màn bọc trong nó với `Scaffold(backgroundColor: transparent)`. Test: hiển thị `child` trên cả hai theme.
 
 ### GlassCard · Đã có
 Thẻ kính mờ (blur 24, radius 28, bóng mềm). `GlassCard({required Widget child, bool highlight = true})`. `highlight: true` vẽ viền nổi bật (trung tính) (`HighlightBorder`); **chỉ một thẻ chính mỗi màn** dùng. Thẻ list dùng `highlight: false` (viền mảnh). Dùng ở S01.03, S06.01 (thẻ hôm nay), S09.02, S11.04 (thẻ vé).
