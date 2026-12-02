@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
 
@@ -80,7 +79,6 @@ class SystemPayload {
 
   factory SystemPayload.fromMap(Map<String, dynamic> map) {
     DateTime? toDate(dynamic v) {
-      if (v is Timestamp) return v.toDate();
       if (v is DateTime) return v;
       if (v is String) return DateTime.tryParse(v);
       return null;
@@ -198,48 +196,6 @@ class ChatThread {
   /// the studio's assignee), as the server's `roleInChat`.
   bool isProviderSide(String uid) =>
       uid.isNotEmpty && (uid == photographerId || uid == assigneeId);
-
-  factory ChatThread.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = doc.data() ?? {};
-    DateTime? toDate(dynamic v) {
-      if (v is Timestamp) return v.toDate();
-      if (v is DateTime) return v;
-      if (v is String) return DateTime.tryParse(v);
-      return null;
-    }
-
-    final kindStr = data['kind'] as String? ?? 'inquiry';
-    return ChatThread(
-      id: doc.id,
-      kind: switch (kindStr) {
-        'booking' => ChatKind.booking,
-        'collab' => ChatKind.collab,
-        _ => ChatKind.inquiry,
-      },
-      customerId: data['customerId'] as String? ?? '',
-      photographerId: data['photographerId'] as String? ?? '',
-      bookingId: data['bookingId'] as String?,
-      photographerRepliedAt: toDate(data['photographerRepliedAt']),
-      customerMessagesBeforeReply:
-          (data['customerMessagesBeforeReply'] as num?)?.toInt() ?? 0,
-      lastMessageAt: toDate(data['lastMessageAt']),
-      lastMessagePreview: data['lastMessagePreview'] as String?,
-      lastSenderId: data['lastSenderId'] as String?,
-      readOnlyAt: toDate(data['readOnlyAt']),
-      rescheduleUsed: data['rescheduleUsed'] as bool? ?? false,
-      blockedAt: toDate(data['blockedAt']),
-      createdAt: toDate(data['createdAt']),
-      updatedAt: toDate(data['updatedAt']),
-      bookingStatus: data['bookingStatus'] is String
-          ? data['bookingStatus'] as String
-          : null,
-      assigneeId:
-          data['assigneeId'] is String && (data['assigneeId'] as String) != ''
-          ? data['assigneeId'] as String
-          : null,
-      jobId: data['jobId'] as String?,
-    );
-  }
 
   ChatThread copyWith({
     String? id,
@@ -359,6 +315,7 @@ class ChatMessage {
     required this.type,
     this.body,
     this.imagePath,
+    this.imageUrl,
     this.point,
     this.system,
     required this.createdAt,
@@ -378,62 +335,15 @@ class ChatMessage {
   final MessageType type;
   final String? body;
   final String? imagePath;
+
+  /// Ready-to-show URL of the photo when the server sent one (HTTP messages:
+  /// `image.url`, with [imagePath] holding the file id); null for Firestore
+  /// messages, whose [imagePath] is resolved through `chatImageUrlProvider`.
+  final String? imageUrl;
   final ({double lat, double lng})? point;
   final SystemPayload? system;
   final DateTime createdAt;
   final MessageSendState sendState;
-
-  factory ChatMessage.fromFirestore(
-    DocumentSnapshot<Map<String, dynamic>> doc,
-  ) {
-    final data = doc.data() ?? {};
-    DateTime toDate(dynamic v) {
-      if (v is Timestamp) return v.toDate();
-      if (v is DateTime) return v;
-      if (v is String) return DateTime.tryParse(v) ?? DateTime.now();
-      return DateTime.now();
-    }
-
-    final typeStr = data['type'] as String? ?? 'text';
-    final type = switch (typeStr) {
-      'image' => MessageType.image,
-      'location' => MessageType.location,
-      'system' => MessageType.system,
-      _ => MessageType.text,
-    };
-
-    ({double lat, double lng})? point;
-    final rawPoint = data['point'];
-    if (rawPoint is GeoPoint) {
-      point = (lat: rawPoint.latitude, lng: rawPoint.longitude);
-    } else if (rawPoint is Map<String, dynamic>) {
-      final lat = (rawPoint['lat'] ?? rawPoint['latitude'] as num?)?.toDouble();
-      final lng = (rawPoint['lng'] ?? rawPoint['longitude'] as num?)
-          ?.toDouble();
-      if (lat != null && lng != null) {
-        point = (lat: lat, lng: lng);
-      }
-    }
-
-    final sysMap = data['system'];
-    return ChatMessage(
-      id: doc.id,
-      senderId: data['senderId'] as String?,
-      type: type,
-      body: data['body'] as String?,
-      imagePath: data['imagePath'] as String?,
-      point: point,
-      system: sysMap is Map<String, dynamic>
-          ? SystemPayload.fromMap(sysMap)
-          : null,
-      createdAt: toDate(data['createdAt']),
-      sendState: MessageSendState.sent,
-      senderName: data['senderName'] as String?,
-      deletedAt: data['deletedAt'] is Timestamp
-          ? (data['deletedAt'] as Timestamp).toDate()
-          : null,
-    );
-  }
 
   @override
   bool operator ==(Object other) =>
@@ -444,6 +354,7 @@ class ChatMessage {
           type == other.type &&
           body == other.body &&
           imagePath == other.imagePath &&
+          imageUrl == other.imageUrl &&
           point == other.point &&
           system == other.system &&
           createdAt == other.createdAt &&
@@ -458,6 +369,7 @@ class ChatMessage {
     type,
     body,
     imagePath,
+    imageUrl,
     point,
     system,
     createdAt,

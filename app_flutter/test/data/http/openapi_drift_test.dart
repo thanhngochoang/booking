@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
+import 'package:photobooking/data/chat/chat_wire.dart';
 import 'package:photobooking/data/contact/contact_link_repository.dart';
 import 'package:photobooking/data/content/post_publisher.dart';
 import 'package:photobooking/data/content/post_summary.dart';
@@ -118,6 +119,18 @@ void main() {
         ApiPaths.photographerSummaries,
         ApiPaths.freeThisWeek,
         ApiPaths.candidates,
+        ApiPaths.chats,
+        ApiPaths.chatInquiries,
+        ApiPaths.chat('id1'),
+        ApiPaths.chatMessages('id1'),
+        ApiPaths.chatPins('id1'),
+        ApiPaths.chatRead('id1'),
+        ApiPaths.notifications,
+        ApiPaths.unreadNotificationCount,
+        ApiPaths.notificationsRead,
+        ApiPaths.notificationsReadAll,
+        ApiPaths.notificationTargetExists,
+        ApiPaths.notificationPrefs,
       },
       {for (final (_, p) in apiOperations) fill(p)},
     );
@@ -202,6 +215,12 @@ void main() {
       check(
         'RegisterDeviceRequest',
         registerDeviceBody(token: 't', platform: 'android'),
+      );
+      check('SendMessageRequest', sendMessageBody('text', 'k1', body: 'hi'));
+      check('SendMessageRequest', sendMessageBody('image', 'k1', fileId: 'f1'));
+      check(
+        'SendMessageRequest',
+        sendMessageBody('location', 'k1', point: (lat: 10.5, lng: 106.5)),
       );
       check('CreateFileRequest', {
         'purpose': 'avatar',
@@ -369,6 +388,35 @@ void main() {
         ApiPaths.verification(step),
     ]) {
       expect(known.contains(template(built)), isTrue, reason: built);
+    }
+  });
+
+  test('snapshot contains the chat and notification operations (#58)', () {
+    const ops = [
+      'listChats',
+      'openInquiry',
+      'getChat',
+      'listChatMessages',
+      'sendMessage',
+      'listChatPins',
+      'markChatRead',
+      'listNotifications',
+      'getUnreadNotificationCount',
+      'markNotificationsRead',
+      'markAllNotificationsRead',
+      'notificationTargetExists',
+      'getNotificationPrefs',
+      'saveNotificationPrefs',
+    ];
+    final operationIds = <String>{
+      for (final pathItem in paths.values)
+        if (pathItem is YamlMap)
+          for (final op in pathItem.values)
+            if (op is YamlMap && op.containsKey('operationId'))
+              op['operationId'] as String,
+    };
+    for (final op in ops) {
+      expect(operationIds.contains(op), isTrue, reason: 'missing $op');
     }
   });
 }

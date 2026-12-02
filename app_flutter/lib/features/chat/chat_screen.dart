@@ -354,22 +354,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             // A photo of mine sent from this screen keeps its
                             // local file, so it does not flash empty while the
                             // download URL resolves; any other photo shows its
-                            // resolved URL (the stored value is only a path).
+                            // resolved URL (the stored value is only a path), unless
+                            // the message already carries it (HTTP).
                             final isImage = msg.type == MessageType.image;
                             final localPath = !isImage
                                 ? null
                                 : msg.sendState != MessageSendState.sent
                                 ? msg.imagePath
                                 : controller.localFileFor(msg.id);
-                            final imageUrl =
-                                isImage &&
-                                    localPath == null &&
-                                    msg.imagePath != null
-                                ? ref
-                                      .watch(
-                                        chatImageUrlProvider(msg.imagePath!),
-                                      )
-                                      .value
+                            final imageUrl = isImage && localPath == null
+                                ? (msg.imageUrl ??
+                                      (msg.imagePath == null
+                                          ? null
+                                          : ref
+                                                .watch(
+                                                  chatImageUrlProvider(
+                                                    msg.imagePath!,
+                                                  ),
+                                                )
+                                                .value))
                                 : null;
 
                             final content = bubbleContentOf(
