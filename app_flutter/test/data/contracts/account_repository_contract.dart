@@ -8,7 +8,8 @@ void accountRepositoryContract(
     bool deadlinePassedOnRestore,
     bool limitExceededOnExport,
     List<DeletionBlocker>? blockers,
-  }) create,
+  })
+  create,
 ) {
   group('$label AccountRepository contract', () {
     test('deletion blockers parse kinds and counts', () async {
@@ -26,18 +27,23 @@ void accountRepositoryContract(
       expect(blockers, isA<List<DeletionBlocker>>());
     });
 
-    test('watchLock emits AccountLock on deletion then null after restore', () async {
-      final h = await create();
-      final restoreUntil = await h.repo.requestDeletion();
-      expect(restoreUntil, isA<DateTime>());
+    test(
+      'watchLock emits AccountLock on deletion then null after restore',
+      () async {
+        final h = await create();
+        final restoreUntil = await h.repo.requestDeletion();
+        expect(restoreUntil, isA<DateTime>());
 
-      final lock = await h.repo.watchLock(h.uid).firstWhere((l) => l != null);
-      expect(lock?.restoreUntil, isNotNull);
+        final lock = await h.repo.watchLock(h.uid).firstWhere((l) => l != null);
+        expect(lock?.restoreUntil, isNotNull);
 
-      await h.repo.restore();
-      final afterRestore = await h.repo.watchLock(h.uid).firstWhere((l) => l == null);
-      expect(afterRestore, isNull);
-    });
+        await h.repo.restore();
+        final afterRestore = await h.repo
+            .watchLock(h.uid)
+            .firstWhere((l) => l == null);
+        expect(afterRestore, isNull);
+      },
+    );
 
     test('restore after the window maps deadline_passed', () async {
       final h = await create(deadlinePassedOnRestore: true);

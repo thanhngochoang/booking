@@ -7,7 +7,8 @@ void providerRepositoryContract(
   String label,
   Future<({ProviderRepository repo, String uid})> Function({
     ProviderError? failWith,
-  }) create,
+  })
+  create,
 ) {
   group('$label ProviderRepository contract', () {
     test('setType sets individual and studio', () async {

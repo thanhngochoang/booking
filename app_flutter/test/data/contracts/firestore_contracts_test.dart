@@ -128,7 +128,9 @@ void main() {
           'path': 'exports/$uid/exp_1.json',
           'sizeBytes': 1024,
           'createdAt': DateTime.now().toIso8601String(),
-          'expiresAt': DateTime.now().add(const Duration(days: 7)).toIso8601String(),
+          'expiresAt': DateTime.now()
+              .add(const Duration(days: 7))
+              .toIso8601String(),
         };
       }
       throw UnimplementedError(name);
@@ -159,9 +161,9 @@ void main() {
         return {'providerType': data['type']};
       }
       if (name == 'setStudioAddress') {
-        await db.doc('photographers/$uid/private/studioAddress').set(
-          Map<String, dynamic>.from(data),
-        );
+        await db
+            .doc('photographers/$uid/private/studioAddress')
+            .set(Map<String, dynamic>.from(data));
         return <String, dynamic>{};
       }
       throw UnimplementedError(name);
@@ -180,28 +182,50 @@ void main() {
       if (nextError != null) {
         throw FirebaseFunctionsException(
           message: nextError.code,
-          code: nextError.code == 'limit_exceeded' ? 'resource-exhausted' : 'unknown',
+          code: nextError.code == 'limit_exceeded'
+              ? 'resource-exhausted'
+              : 'unknown',
           details: {'code': nextError.code},
         );
       }
       if (name == 'blockUser') {
         final target = data['userId'] as String;
-        final doc = await db.collection('users').doc(uid).collection('private').doc('blocks').get();
-        final blocked = List<String>.from((doc.data()?['blockedIds'] as List?) ?? []);
+        final doc = await db
+            .collection('users')
+            .doc(uid)
+            .collection('private')
+            .doc('blocks')
+            .get();
+        final blocked = List<String>.from(
+          (doc.data()?['blockedIds'] as List?) ?? [],
+        );
         if (!blocked.contains(target)) blocked.add(target);
-        await db.collection('users').doc(uid).collection('private').doc('blocks').set({
-          'blockedIds': blocked,
-        }, SetOptions(merge: true));
+        await db
+            .collection('users')
+            .doc(uid)
+            .collection('private')
+            .doc('blocks')
+            .set({'blockedIds': blocked}, SetOptions(merge: true));
         return <String, dynamic>{};
       }
       if (name == 'unblockUser') {
         final target = data['userId'] as String;
-        final doc = await db.collection('users').doc(uid).collection('private').doc('blocks').get();
-        final blocked = List<String>.from((doc.data()?['blockedIds'] as List?) ?? []);
+        final doc = await db
+            .collection('users')
+            .doc(uid)
+            .collection('private')
+            .doc('blocks')
+            .get();
+        final blocked = List<String>.from(
+          (doc.data()?['blockedIds'] as List?) ?? [],
+        );
         blocked.remove(target);
-        await db.collection('users').doc(uid).collection('private').doc('blocks').set({
-          'blockedIds': blocked,
-        }, SetOptions(merge: true));
+        await db
+            .collection('users')
+            .doc(uid)
+            .collection('private')
+            .doc('blocks')
+            .set({'blockedIds': blocked}, SetOptions(merge: true));
         return <String, dynamic>{};
       }
       if (name == 'submitReport') {

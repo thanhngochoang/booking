@@ -7,7 +7,8 @@ void safetyRepositoryContract(
   String label,
   Future<({SafetyRepository repo, String uid})> Function({
     SafetyError? nextError,
-  }) create,
+  })
+  create,
 ) {
   group('$label SafetyRepository contract', () {
     test('block adds user to watchIndex', () async {
@@ -15,9 +16,9 @@ void safetyRepositoryContract(
       final target = 'target_${DateTime.now().microsecondsSinceEpoch}';
       await h.repo.block(target);
 
-      final index = await h.repo
-          .watchIndex()
-          .firstWhere((i) => i.blockedIds.contains(target));
+      final index = await h.repo.watchIndex().firstWhere(
+        (i) => i.blockedIds.contains(target),
+      );
       expect(index.blockedIds, contains(target));
     });
 
@@ -27,9 +28,9 @@ void safetyRepositoryContract(
       await h.repo.block(target);
       await h.repo.unblock(target);
 
-      final index = await h.repo
-          .watchIndex()
-          .firstWhere((i) => !i.blockedIds.contains(target));
+      final index = await h.repo.watchIndex().firstWhere(
+        (i) => !i.blockedIds.contains(target),
+      );
       expect(index.blockedIds, isNot(contains(target)));
     });
 
@@ -49,7 +50,10 @@ void safetyRepositoryContract(
       final h = await create();
       final res = await h.repo.report(
         ReportDraft(
-          target: ReportTarget.user(uid: 'target_u_block', name: 'Target Block'),
+          target: ReportTarget.user(
+            uid: 'target_u_block',
+            name: 'Target Block',
+          ),
           reason: ReportReason.harassment,
           block: true,
         ),

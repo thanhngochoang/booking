@@ -10,6 +10,7 @@ import 'package:photobooking/data/user/user_repository.dart';
 import '../../support/fake_account_repository.dart';
 import '../../support/fake_safety_repository.dart';
 import 'account_repository_contract.dart';
+import 'content_world_contract.dart';
 import 'contact_link_contract.dart';
 import 'photographer_contact_contract.dart';
 import 'provider_repository_contract.dart';
@@ -68,4 +69,7 @@ void main() {
     fake.nextError = nextError;
     return (repo: fake, uid: 'u1');
   });
+
+  // #52: the content cluster on the contract world's content block.
+  allContentContracts('Fake', fakeContentRepos);
 }
