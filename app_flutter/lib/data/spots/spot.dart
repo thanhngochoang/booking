@@ -1,5 +1,4 @@
 // lib/data/spots/spot.dart
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:photobooking/data/organizer/organizer.dart';
@@ -440,7 +439,8 @@ class SpotDay {
   int get hashCode => Object.hash(scheduleId, day, Object.hashAll(taken));
 }
 
-/// Converts Firestore document to [Spot]. Returns null if document is null or status is unknown.
+/// Converts a spot document (Firestore, with `point` as `{lat, lng}`) or the API's
+/// `Spot` to [Spot]. Returns null if the map is null or the status is unknown.
 Spot? spotFromMap(String id, Map<String, dynamic>? d) {
   if (d == null) return null;
 
@@ -452,11 +452,9 @@ Spot? spotFromMap(String id, Map<String, dynamic>? d) {
 
   double lat = 0;
   double lng = 0;
+  // `{lat, lng}`: the API's shape; the Firestore adapter turns its GeoPoint into it.
   final point = d['point'];
-  if (point is GeoPoint) {
-    lat = point.latitude;
-    lng = point.longitude;
-  } else if (point is Map) {
+  if (point is Map) {
     lat = (point['lat'] as num?)?.toDouble() ?? 0;
     lng = (point['lng'] as num?)?.toDouble() ?? 0;
   }
@@ -470,9 +468,13 @@ Spot? spotFromMap(String id, Map<String, dynamic>? d) {
     );
   }
 
-  final tipsList = (d['tips'] as List?)?.whereType<String>().toList() ?? const [];
+  final tipsList =
+      (d['tips'] as List?)?.whereType<String>().toList() ?? const [];
   final seasonList =
-      (d['seasonMonths'] as List?)?.whereType<num>().map((n) => n.toInt()).toList() ??
+      (d['seasonMonths'] as List?)
+          ?.whereType<num>()
+          .map((n) => n.toInt())
+          .toList() ??
       const [];
 
   final st = d['stats'];
@@ -525,7 +527,10 @@ SpotEntry? spotEntryFromMap(Map<String, dynamic> d) {
   if (spotId == null || name == null) return null;
 
   final seasonList =
-      (d['seasonMonths'] as List?)?.whereType<num>().map((n) => n.toInt()).toList() ??
+      (d['seasonMonths'] as List?)
+          ?.whereType<num>()
+          .map((n) => n.toInt())
+          .toList() ??
       const [];
 
   return SpotEntry(
@@ -593,7 +598,10 @@ SlotOffer? slotOfferFromMap(String id, Map<String, dynamic>? d) {
   final scheduleId = d['scheduleId'] as String?;
   final spotId = d['spotId'] as String?;
   final name = d['name'] as String?;
-  if (providerId == null || scheduleId == null || spotId == null || name == null) {
+  if (providerId == null ||
+      scheduleId == null ||
+      spotId == null ||
+      name == null) {
     return null;
   }
 
@@ -641,9 +649,5 @@ SpotDay? spotDayFromMap(Map<String, dynamic>? d) {
     }
   }
 
-  return SpotDay(
-    scheduleId: scheduleId,
-    day: day,
-    taken: taken,
-  );
+  return SpotDay(scheduleId: scheduleId, day: day, taken: taken);
 }

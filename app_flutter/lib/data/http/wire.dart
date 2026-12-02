@@ -86,6 +86,14 @@ abstract final class ApiPaths {
   static const badges = '/v1/badges';
   static String userBadges(String id) => '${user(id)}/badges';
   static const myBadgeProgress = '/v1/me/badge-progress';
+  static const hotSpots = '/v1/spots/hot';
+  static const spotDirectory = '/v1/spots/directory';
+  static String spot(String id) => '/v1/spots/${Uri.encodeComponent(id)}';
+  static String spotPosts(String id) => '${spot(id)}/posts';
+  static const exploreCatalog = '/v1/discovery/explore';
+  static const photographerSummaries = '/v1/discovery/photographers';
+  static const freeThisWeek = '/v1/discovery/free-this-week';
+  static const candidates = '/v1/discovery/candidates';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
@@ -173,6 +181,14 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/badges'),
   ('GET', '/v1/users/{userId}/badges'),
   ('GET', '/v1/me/badge-progress'),
+  ('GET', '/v1/spots/hot'),
+  ('GET', '/v1/spots/directory'),
+  ('GET', '/v1/spots/{spotId}'),
+  ('GET', '/v1/spots/{spotId}/posts'),
+  ('GET', '/v1/discovery/explore'),
+  ('GET', '/v1/discovery/photographers'),
+  ('GET', '/v1/discovery/free-this-week'),
+  ('GET', '/v1/discovery/candidates'),
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);

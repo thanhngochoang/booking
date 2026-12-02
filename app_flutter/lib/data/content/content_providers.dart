@@ -7,11 +7,13 @@ import 'package:photobooking/data/content/content_repositories.dart';
 import 'package:photobooking/data/content/firestore_photographer_repository.dart';
 import 'package:photobooking/data/content/firestore_post_publisher.dart';
 import 'package:photobooking/data/content/firestore_post_repository.dart';
+import 'package:photobooking/data/content/http_photographer_repository.dart';
 import 'package:photobooking/data/content/http_post_engagement_repository.dart';
 import 'package:photobooking/data/content/http_post_publisher.dart';
 import 'package:photobooking/data/content/http_post_repository.dart';
 import 'package:photobooking/data/content/post_publisher.dart';
 import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
 
 /// True when posts, likes and saves go through the self-hosted API (#52).
 bool _content(Ref ref) =>
@@ -32,7 +34,14 @@ final postEngagementRepositoryProvider = Provider<PostEngagementRepository>(
 final cachedPhotographerRepositoryProvider =
     Provider<CachedPhotographerRepository>(
       (ref) => CachedPhotographerRepository(
-        FirestorePhotographerRepository(),
+        _content(ref)
+            ? HttpPhotographerRepository(
+                ref.watch(apiClientProvider),
+                // The search cell only (privacy rule), read when candidates are asked for.
+                geohash6: () =>
+                    ref.read(exploreResolutionProvider).origin?.geohash6,
+              )
+            : FirestorePhotographerRepository(),
         clock: ref.watch(clockProvider),
       ),
     );
