@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
+import 'package:photobooking/data/payments/firestore_values.dart';
 import 'package:photobooking/core/payments.dart';
 import 'package:photobooking/core/ulid.dart';
 import 'package:photobooking/data/backend/backend_config.dart';
@@ -441,7 +442,7 @@ class FirestoreEventRepository implements EventRepository {
       registrationId: id,
       status: RegistrationStatus.fromCode(data['status'] as String?),
       paymentId: data['paymentId'] as String?,
-      instructions: paymentInstructionsFrom(data['instructions']),
+      instructions: paymentInstructionsFrom(firestorePlain(data['instructions'])),
       holdExpiresAt: hold is String ? DateTime.tryParse(hold)?.toUtc() : null,
     );
   }
@@ -472,7 +473,7 @@ class FirestoreEventRepository implements EventRepository {
       registrationId: id,
       status: RegistrationStatus.fromCode(data['status'] as String?),
       paymentId: data['paymentId'] as String?,
-      instructions: paymentInstructionsFrom(data['instructions']),
+      instructions: paymentInstructionsFrom(firestorePlain(data['instructions'])),
       holdExpiresAt: hold is String ? DateTime.tryParse(hold)?.toUtc() : null,
     );
   }

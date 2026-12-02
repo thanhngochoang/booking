@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:photobooking/core/core.dart';
 
@@ -173,7 +172,6 @@ int _int(Object? v) => v is num ? v.toInt() : 0;
 String? _strOrNull(Object? v) => v is String && v.isNotEmpty ? v : null;
 
 DateTime? _time(Object? v) => switch (v) {
-  Timestamp t => t.toDate().toUtc(),
   DateTime d => d.toUtc(),
   String s => DateTime.tryParse(s)?.toUtc(),
   _ => null,

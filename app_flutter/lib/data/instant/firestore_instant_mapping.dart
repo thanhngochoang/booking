@@ -7,6 +7,7 @@
 // with an unknown outcome reads as expired, Timestamps become UTC.
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'package:photobooking/data/payments/firestore_values.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/payments/payment_instructions.dart';
@@ -332,7 +333,7 @@ InstantInviteResult instantInviteResultFromJson(Object? data) {
   return switch (d['kind']) {
     'payment' => InstantPaymentNeeded(
       instructions:
-          paymentInstructionsFrom(d['instructions']) ??
+          paymentInstructionsFrom(firestorePlain(d['instructions'])) ??
           (throw const InstantError('unknown')),
       amountVnd: _int(d['amountVnd']),
     ),

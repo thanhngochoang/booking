@@ -14,7 +14,10 @@ enum SelfhostedRepo {
   accounts('accounts'),
 
   /// #52: posts, likes and saves (later albums, awards, badges, spots, discovery).
-  content('content');
+  content('content'),
+
+  /// #53: payments, refunds, earnings, payout account and verification.
+  money('money');
 
   const SelfhostedRepo(this.code);
   final String code;

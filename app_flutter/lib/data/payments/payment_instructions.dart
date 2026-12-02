@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:photobooking/core/core.dart';
 
 /// Client representation of payment instructions returned by callables
@@ -89,7 +88,6 @@ PaymentInstructions? paymentInstructionsFrom(Object? raw) {
   final attempt = raw['attempt'];
   final expiresRaw = raw['expiresAt'];
   final expiresAt = switch (expiresRaw) {
-    Timestamp() => expiresRaw.toDate().toUtc(),
     DateTime() => expiresRaw.toUtc(),
     String() => DateTime.tryParse(expiresRaw)?.toUtc(),
     _ => null,

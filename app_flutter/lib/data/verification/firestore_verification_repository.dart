@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
+import 'package:photobooking/data/payments/firestore_values.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/backend/backend_config.dart';
 import 'package:photobooking/data/payments/payment_instructions.dart';
@@ -86,7 +87,7 @@ class FirestoreVerificationRepository implements VerificationRepository {
       'method': method.code,
       if (renew) 'renew': true,
     });
-    final inst = paymentInstructionsFrom(d);
+    final inst = paymentInstructionsFrom(firestorePlain(d));
     if (inst == null) {
       throw const VerificationError('bad_response:instructions');
     }
@@ -98,7 +99,7 @@ class FirestoreVerificationRepository implements VerificationRepository {
     final d = await _call('checkVerificationFee');
     return PaymentCheck(
       paid: d['paid'] == true,
-      instructions: paymentInstructionsFrom(d['instructions']),
+      instructions: paymentInstructionsFrom(firestorePlain(d['instructions'])),
     );
   }
 
