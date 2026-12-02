@@ -183,6 +183,41 @@ void main() {
     await sub.cancel();
   });
 
+  test('a photo keeps its first signed URL across refetches (no reload on every message)', () async {
+    var round = 0;
+    Map<String, Object?> photo(String url) => {
+      ..._msg('i1', '2026-11-02T00:01:00.000Z'),
+      'type': 'image',
+      'body': null,
+      'image': {'fileId': 'f1', 'url': url},
+    };
+    final mock = MockApi({
+      'GET /v1/chats/c1/messages': (_) {
+        round++;
+        return (
+          200,
+          {
+            'items': [
+              if (round > 1) _msg('m2', '2026-11-02T00:02:00.000Z'),
+              photo('https://s3.test/f1.jpg?sig=$round'),
+            ],
+            'next': null,
+          },
+        );
+      },
+    });
+    final seen = <List<String?>>[];
+    final sub = make(mock)
+        .watchMessages('c1')
+        .listen((l) => seen.add([for (final m in l) m.imageUrl]));
+    await settle();
+    channel.emit(const ChangeEvent(topic: 'chat:c1', kind: 'changed'));
+    await settle();
+    expect(seen.first, ['https://s3.test/f1.jpg?sig=1']);
+    expect(seen.last, ['https://s3.test/f1.jpg?sig=1', null]);
+    await sub.cancel();
+  });
+
   test('olderMessages pages back with the server cursor of the oldest known message', () async {
     final mock = MockApi({
       'GET /v1/chats/c1/messages': (r) {

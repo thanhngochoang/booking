@@ -40,6 +40,39 @@ class HttpChatRepository implements ChatRepository {
   /// opaque cursors back.
   final Map<String, Map<DateTime, String?>> _older = {};
 
+  /// The first signed URL seen per file id. The server signs a new URL on
+  /// every read (an hour long) and every message refetches the page, so
+  /// without this each photo bubble would reload on every new message.
+  final Map<String, ({String url, DateTime at})> _imageUrls = {};
+  static const _imageUrlReuse = Duration(minutes: 50);
+
+  ChatMessage _stableImage(ChatMessage m) {
+    final fileId = m.imagePath;
+    final url = m.imageUrl;
+    if (fileId == null || url == null) return m;
+    final now = DateTime.now();
+    final kept = _imageUrls[fileId];
+    if (kept != null && now.difference(kept.at) < _imageUrlReuse) {
+      if (kept.url == url) return m;
+      return ChatMessage(
+        id: m.id,
+        senderId: m.senderId,
+        type: m.type,
+        body: m.body,
+        imagePath: m.imagePath,
+        imageUrl: kept.url,
+        point: m.point,
+        system: m.system,
+        createdAt: m.createdAt,
+        sendState: m.sendState,
+        senderName: m.senderName,
+        deletedAt: m.deletedAt,
+      );
+    }
+    _imageUrls[fileId] = (url: url, at: now);
+    return m;
+  }
+
   Future<T> _guard<T>(Future<T> Function() run) async {
     try {
       return await run();
@@ -72,7 +105,10 @@ class HttpChatRepository implements ChatRepository {
         query: {'limit': '$limit', 'after': ?after},
       ),
     );
-    final items = listFromJson(page['items'], chatMessageFromJson);
+    final items = [
+      for (final m in listFromJson(page['items'], chatMessageFromJson))
+        _stableImage(m),
+    ];
     if (items.isNotEmpty) {
       final next = page['next'];
       (_older[chatId] ??= {})[items.last.createdAt] = next is String
