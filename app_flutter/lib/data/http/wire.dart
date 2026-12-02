@@ -95,6 +95,25 @@ abstract final class ApiPaths {
   static const photographerSummaries = '/v1/discovery/photographers';
   static const freeThisWeek = '/v1/discovery/free-this-week';
   static const candidates = '/v1/discovery/candidates';
+
+  // ── money (#53) ──
+  static String payment(String id) => '/v1/payments/${Uri.encodeComponent(id)}';
+  static String paymentInstructions(String id) => '${payment(id)}/instructions';
+  static String paymentFakeConfirm(String id) => '${payment(id)}/fake-confirm';
+  static const myPayments = '/v1/me/payments';
+  static const myPaymentTotals = '/v1/me/payments/totals';
+  static const pendingRefund = '/v1/refunds/pending';
+  static String refund(String id) => '/v1/refunds/${Uri.encodeComponent(id)}';
+  static String refundAccountLookup(String id) => '${refund(id)}/account-lookup';
+  static String refundAccount(String id) => '${refund(id)}/account';
+  static const myEarnings = '/v1/me/earnings';
+  static const myEarningItems = '/v1/me/earnings/items';
+  static const myPayoutAccount = '/v1/me/payout-account';
+  static const payoutNameLookup = '/v1/me/payout-account/name-lookup';
+  static const payoutOtp = '/v1/me/payout-account/otp';
+  static const myVerification = '/v1/me/verification';
+  static String verification(String step) => '/v1/me/verification/$step';
+  static String taxCode(String code) => '/v1/tax-codes/${Uri.encodeComponent(code)}';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart

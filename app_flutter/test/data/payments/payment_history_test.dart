@@ -7,10 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
-import 'package:photobooking/data/payments/payment_history.dart';
+import 'package:photobooking/data/payments/firestore_values.dart';
+import 'package:photobooking/data/payments/payment_history.dart' hide payerRowFrom;
+import 'package:photobooking/data/payments/payment_history.dart' as model show payerRowFrom;
 import 'package:photobooking/data/payments/payments_repository.dart';
 
 import '../../support/fake_payments_repository.dart';
+
+/// The rows below are Firestore documents: the Firestore adapter turns their Timestamps into DateTimes first (#53).
+PayerPaymentRow? payerRowFrom(String id, Map<String, dynamic>? data) => model.payerRowFrom(id, firestorePlainMap(data));
 
 Timestamp _ts(int day, [int hour = 0]) =>
     Timestamp.fromDate(DateTime.utc(2026, 10, day, hour));

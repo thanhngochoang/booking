@@ -2,7 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking_checkout.dart';
-import 'package:photobooking/data/payments/payment_instructions.dart';
+import 'package:photobooking/data/payments/firestore_values.dart';
+import 'package:photobooking/data/payments/payment_instructions.dart' hide paymentInstructionsFrom;
+import 'package:photobooking/data/payments/payment_instructions.dart' as model show paymentInstructionsFrom;
+
+/// Firestore values reach the model through the adapter's converter (#53).
+PaymentInstructions? paymentInstructionsFrom(Object? raw) => model.paymentInstructionsFrom(firestorePlain(raw));
 
 void main() {
   final at = DateTime.utc(2026, 10, 10, 3, 0);

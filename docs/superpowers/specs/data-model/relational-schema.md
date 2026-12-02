@@ -283,6 +283,15 @@ create table follows             (follower_id text not null references users(id)
 
 ### 2.4 Đặt lịch, thanh toán, tiền treo
 
+> **Chỉnh theo be#53 (API tự host, migration `1795500000001_money_payments` / `…002_money_payouts_verification`).** DDL bên dưới giữ bản gốc; khi lệch, migration là nguồn đúng:
+> - `payments.subject_type` thêm `verification_fee`, `payment_group`; `status` thêm `awaiting_group`; `provider` thêm `fake` (chỉ khi `FAKE_PAYMENTS=1` ngoài production). Cột mới: `paid_at`, `payout_id` (FK `payouts`), `payable_amount`, `fee_bp`, `line_kind`, `group_id` (FK `payments`), `payee_kind`. `payee_id` null = nền tảng (hoặc Chụp ngay chưa có thợ).
+> - `ux_payments_transfer_code` chỉ duy nhất trong các khoản đang mở (`status = 'created'`); khoản đã đóng được dùng lại mã.
+> - Mốc tiền là bảng `payment_milestones` (khoá `payment_id, kind`); `booking_milestones` thành **view** trên bảng đó (thêm cột `payment_id`).
+> - `ledger_entries` thêm `platform_account` (`platform_escrow` / `platform_revenue`), `subject_type`/`subject_id`, loại `tax_withheld`, `deposit_received` (tên cũ).
+> - `refunds`: đúng một trong `payment_id` / `transfer_record_id` (`ck_refunds_target`).
+> - Bỏ view `payer_payment_rows`: lịch sử S22.01 là truy vấn (quy tắc trạng thái của domain `payerRowOf`, không lặp trong SQL).
+> - `payout_accounts.account_number_enc` là `text` (chuỗi AccountCipher `v1:<iv>:<tag>:<data>`); `payouts` thêm `updated_at`; `payout_items` khoá `(payout_id, position)` để một đợt trả cả hai mốc của một khoản.
+
 ```sql
 create table bookings (
   id               text primary key,
@@ -1079,7 +1088,7 @@ Tiền của chụp ngay đi qua `payments` và sổ cái (mục 2.4) với `sub
 
 ### 2.9 Loại nhà cung cấp, album, giải thưởng, hợp đồng và Đăng việc (2026-10-05)
 
-Theo `domain-model.md` mục 2.8. Bảng của phần hợp đồng (`booking_milestones`, `booking_deliveries`, cột mới của `bookings`) là đề xuất, chỉ tạo khi chốt.
+Theo `domain-model.md` mục 2.8. Bảng của phần hợp đồng (`booking_milestones`, `booking_deliveries`, cột mới của `bookings`) là đề xuất, chỉ tạo khi chốt. Từ be#53 `booking_milestones` là view trên `payment_milestones` (§2.4), không phải bảng.
 
 ```sql
 alter table photographers
@@ -2127,8 +2136,8 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `bookings/{id}` + `bookings/{id}/private/contact` | `bookings` + `booking_events` + `booking_contacts` | `service.*`→`service_*`; `deposit.*`→`deposit_*`; `cancel.*`→`cancelled_*`; `timeline[]`→`booking_events`; `bookings/{id}/private/contact`→`booking_contacts` |
 | `payments/{id}` | `payments`, `refunds`, `ledger_entries` | `raw`→`jsonb`; thêm cột escrow; bút toán sinh từ lịch sử; `deposit_received` cũ đổi thành `payment_received`; (đề xuất) tài khoản nền tảng của Firestore (`platform_escrow`, `platform_revenue` ở `accountOwnerId`) thành `account_owner_id` null, phân biệt bằng `type` (`fee_charged` là doanh thu) |
 | `refunds/{id}` | `refunds` | #342: `transferRecordId` → `transfer_record_id`, `manualBy`/`manualPaidAt`/`manualNote` → `manual_by`/`manual_paid_at`/`manual_note`; `paymentId` `''` → cột `payment_id` giữ `''` (khoản hoàn chuyển khoản chưa khớp); `destination.*` → `destination_*`; `candidate.*` → `candidate_*` (#141); `accountLookups.{day,count}` → `account_lookups_day`, `account_lookups_count` (#141); `confirmBy` → `confirm_by` |
-| `users/{uid}/payments/{paymentId}` | view `payer_payment_rows` | #141. Hình chiếu S22.01 do `onPaymentWritten`, `onRefundWritten` và `onBookingWrite` ghi; không nhập (dựng lại từ `payments`/`refunds`); `refunds[]` → các dòng `refunds` của khoản; phần tiêu đề join từ chủ thể |
-| `users/{uid}/private/paymentTotals` | (không có bảng) | #141. `{held, refunding}` = tổng trên `payer_payment_rows` còn mở của người trả |
+| `users/{uid}/payments/{paymentId}` | truy vấn (be#53: `GET /v1/me/payments`; view `payer_payment_rows` đã bỏ) | #141. Hình chiếu S22.01 do `onPaymentWritten`, `onRefundWritten` và `onBookingWrite` ghi; không nhập (dựng lại từ `payments`/`refunds`); `refunds[]` → các dòng `refunds` của khoản; phần tiêu đề join từ chủ thể |
+| `users/{uid}/private/paymentTotals` | (không có bảng) | #141. `{held, refunding}` = tổng trên các dòng còn mở của người trả; be#53: truy vấn `GET /v1/me/payments/totals` |
 | `bookings/{id}.refundAccountNeeded` | (không có cột) | #141. Bản sao cho app (thẻ S05.02): có lệnh hoàn `awaiting_account` của một khoản của booking (`refunds` join `payments` theo `subject_id`) |
 | `payment_notifications/{provider}_{txnId}` | `payment_notifications` | Giữ nguyên id; `raw` là chuỗi gốc của webhook; #342: `payer.{bankName,accountLast4,name}` → `payer_*`, `review.{status,resolution,refundId,decidedBy,decidedAt,note}` → `review_*` (`review.paymentId` dùng cột `payment_id`); bản ghi cũ để null |
 | `studio_members/{studioId}_{memberId}_{createdAtMs}` | `studio_members` | Id ghép không thành cột: khoá `(studio_id, member_id, created_at)`; `createdAt` là phần mili giây của id |
@@ -2165,7 +2174,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `taxonomy/skills/items/{id}`, `taxonomy/areas/…` | `taxonomy_items` | |
 | `payoutAccounts/{uid}` + `accounts/{id}`, `payouts/{id}` | `payout_accounts`, `payouts`, `payout_items` | Số tài khoản mã hoá; `payoutAccounts/{uid}` là bản che (`account_last4`, `name_status`, `active_from`), không có bảng riêng. `payouts` cũ đọc phí 0, thuế 0, `amount_net = amount`; `payout_accounts` cũ đọc `name_status = 'matched'`, `active_from = created_at` |
 | `otp_challenges/{uid}_payout_account`, `payout_lookups/{uid}` | `otp_challenges`, `payout_lookups` | Chỉ máy chủ; id Firestore ghép `uid` và `purpose` thành khoá `(user_id, purpose)` |
-| `earnings/{uid}` + `items` | (không có bảng) | Hình chiếu tính bởi `earningsOf` (SQL tổng và join `payments`/`refunds`/`payouts`) |
+| `earnings/{uid}` + `items` | (không có bảng) | Truy vấn: `earningsOf` trên `payments`/`refunds`/`payouts` (be#53: `GET /v1/me/earnings`, `/items`) |
 | `recommendation_logs/{id}` | `recommendation_logs` | |
 | `contact_access_log/{id}` | `contact_access_log` | Ghi bởi `getContactLink` (Admin SDK), id ULID; client không đọc/ghi; không chứa số điện thoại |
 | `spots/{id}` | `spots` (+ `spot_access_fees`) | Điểm chụp; S30: `managedBy` → `managed_by`, `access.{type,note,source,updatedAt}` → `access_*`, `access.fees[]` → `spot_access_fees` (thứ tự → `position`), `openHours.{start,end}` → `open_time`, `close_time` |
@@ -2217,7 +2226,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `events.registered_count`, `held_count` | `event_registrations` | `register_event` trong giao dịch; đối soát khi `release_expired_holds` |
 | `chats.last_message_*`, `chat_members.unread_count` | `messages` | Trigger tin mới |
 | Số dư treo/chờ chi trả | `ledger_entries` | Truy vấn tổng; không lưu cột số dư riêng |
-| Lịch sử thanh toán của khách và tổng "Đang giữ / Đang hoàn" (S22.01, #141) | `payments`, `refunds` | View `payer_payment_rows`; Firestore giữ hình chiếu do trigger ghi |
+| Lịch sử thanh toán của khách và tổng "Đang giữ / Đang hoàn" (S22.01, #141) | `payments`, `refunds` | Truy vấn với `payerRowOf`/`payerTotals` của domain (be#53); Firestore giữ hình chiếu do trigger ghi |
 | `recruit_posts.application_count`, `recruit_counters.*_count` | `recruit_applications`, `recruit_posts`, `studio_collaborations` | Use case S27 cập nhật trong cùng giao dịch với đổi trạng thái (kể cả job); đếm lại được bằng truy vấn |
 | `organizers.managedSpotIds` (Firestore) | `spots.managed_by` | Ghi cùng giao dịch duyệt `spot_claims` (S30); bảng không lưu cột riêng |
 | `entry_days.sold`, `held`, `checked_in` | `event_registrations` (`visit_day`, `status`) | S30; ghi trong cùng giao dịch với vé (giữ, trả, hết hạn, hoàn, soát); đối soát được bằng tổng `quantity` theo ngày |

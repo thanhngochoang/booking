@@ -292,4 +292,83 @@ void main() {
     final errorProps = errorSchema['properties'] as YamlMap;
     expect(errorProps.containsKey('details'), isTrue);
   });
+
+  test('snapshot contains the money operations the adapters use (#53)', () {
+    const moneyOps = [
+      'getPaymentInstructions',
+      'confirmFakePayment',
+      'listMyPayments',
+      'getMyPaymentTotals',
+      'pendingRefund',
+      'lookupRefundAccount',
+      'chooseRefundAccount',
+      'getMyEarnings',
+      'listMyEarningItems',
+      'getMyPayoutAccount',
+      'lookupPayoutAccountName',
+      'requestPayoutOtp',
+      'savePayoutAccount',
+      'getMyVerification',
+      'confirmPhoneVerified',
+      'startVerificationFee',
+      'checkVerificationFee',
+      'startIdentityVerification',
+      'completeIdentityVerification',
+      'acceptVerificationRules',
+      'submitVerification',
+      'resubmitVerification',
+      'lookupTaxCode',
+      'submitBusinessVerification',
+    ];
+    final operationIds = <String>{
+      for (final pathItem in paths.values)
+        if (pathItem is YamlMap)
+          for (final op in pathItem.values)
+            if (op is YamlMap && op.containsKey('operationId'))
+              op['operationId'] as String,
+    };
+    for (final op in moneyOps) {
+      expect(
+        operationIds.contains(op),
+        isTrue,
+        reason: 'missing operation: $op',
+      );
+    }
+    String template(String built) =>
+        built.replaceAll(RegExp(r'/(id1|PB1)(?=/|$)'), '/{x}');
+    final known = {
+      for (final p in paths.keys)
+        (p as String).replaceAll(RegExp(r'\{\w+\}'), '{x}'),
+    };
+    for (final built in [
+      ApiPaths.paymentInstructions('id1'),
+      ApiPaths.paymentFakeConfirm('id1'),
+      ApiPaths.myPayments,
+      ApiPaths.myPaymentTotals,
+      ApiPaths.pendingRefund,
+      ApiPaths.refundAccountLookup('id1'),
+      ApiPaths.refundAccount('id1'),
+      ApiPaths.myEarnings,
+      ApiPaths.myEarningItems,
+      ApiPaths.myPayoutAccount,
+      ApiPaths.payoutNameLookup,
+      ApiPaths.payoutOtp,
+      ApiPaths.myVerification,
+      ApiPaths.taxCode('id1'),
+      for (final step in [
+        'phone/confirm',
+        'fee',
+        'fee/check',
+        'identity',
+        'identity/complete',
+        'rules',
+        'submit',
+        'resubmit',
+        'business',
+      ])
+        ApiPaths.verification(step),
+    ]) {
+      expect(known.contains(template(built)), isTrue, reason: built);
+    }
+  });
 }
