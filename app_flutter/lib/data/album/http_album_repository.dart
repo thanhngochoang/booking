@@ -58,10 +58,9 @@ class HttpAlbumRepository implements AlbumRepository {
       return page.posts.isEmpty
           ? a
           : a.withCoverUrl(page.posts.first.cover.url);
-    } on ApiException catch (e) {
-      // The album went empty or away meanwhile: show it without a cover.
-      if (e.code == 'not_found') return a;
-      rethrow;
+    } catch (_) {
+      // As the Firestore adapter: a cover that cannot be read leaves the album without one.
+      return a;
     }
   }
 
@@ -80,7 +79,7 @@ class HttpAlbumRepository implements AlbumRepository {
       final items = json is Map && json['items'] is List
           ? json['items'] as List
           : const [];
-      return [for (final i in items) await _withCover(_album(i))];
+      return Future.wait([for (final i in items) _withCover(_album(i))]);
     },
   );
 

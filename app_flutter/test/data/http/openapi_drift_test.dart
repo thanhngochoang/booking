@@ -96,6 +96,7 @@ void main() {
         ApiPaths.userPostsCount('id1'),
         ApiPaths.albumPosts('id1'),
         ApiPaths.myEngagement,
+        ApiPaths.savedPosts,
         ApiPaths.albums,
         ApiPaths.album('id1'),
         ApiPaths.albumsReorder,

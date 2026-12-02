@@ -17,11 +17,31 @@ class HttpPostPublisher implements PostPublisher {
   @override
   Future<PostSummary> publish(PostDraft draft) async {
     final body = createPostBody(draft);
-    final json = await _api.post(
-      ApiPaths.posts,
-      body,
-      idempotencyKey: draft.id,
-    );
-    return postFromJson(json);
+    try {
+      final json = await _api.post(
+        ApiPaths.posts,
+        body,
+        idempotencyKey: draft.id,
+      );
+      return postFromJson(json);
+    } on ApiException catch (e) {
+      // A retry whose body changed (the composer drops a refused spot tag, the
+      // user edits the caption) reuses the key and is refused; if the first
+      // attempt did land, the post is there: return it instead of failing forever.
+      if (e.code == 'invalid_argument' || e.code == 'conflict') {
+        final landed = await _landed(draft);
+        if (landed != null) return landed;
+      }
+      rethrow;
+    }
+  }
+
+  Future<PostSummary?> _landed(PostDraft draft) async {
+    try {
+      final post = postFromJson(await _api.get(ApiPaths.post(draft.id)));
+      return post.authorId == draft.photographerId ? post : null;
+    } on ApiException {
+      return null;
+    }
   }
 }

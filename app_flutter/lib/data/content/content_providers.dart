@@ -43,6 +43,10 @@ final cachedPhotographerRepositoryProvider =
               )
             : FirestorePhotographerRepository(),
         clock: ref.watch(clockProvider),
+        // Over HTTP the pool is "nearest to the cell": a new area is a new pool.
+        poolKey: _content(ref)
+            ? () => ref.read(exploreResolutionProvider).origin?.geohash6
+            : null,
       ),
     );
 

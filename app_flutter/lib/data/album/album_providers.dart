@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/album/http_album_repository.dart';
 
 import 'package:photobooking/data/album/album.dart';
@@ -11,7 +12,10 @@ import 'package:photobooking/data/auth/auth_providers.dart';
 
 final albumRepositoryProvider = Provider<AlbumRepository>(
   (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.content)
-      ? HttpAlbumRepository(ref.watch(apiClientProvider))
+      ? HttpAlbumRepository(
+          ref.watch(apiClientProvider),
+          channel: ref.watch(realtimeChannelProvider),
+        )
       : FirestoreAlbumRepository(),
 );
 

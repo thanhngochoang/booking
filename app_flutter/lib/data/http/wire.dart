@@ -73,6 +73,7 @@ abstract final class ApiPaths {
   static String albumPosts(String id) =>
       '/v1/albums/${Uri.encodeComponent(id)}/posts';
   static const myEngagement = '/v1/me/engagement';
+  static const savedPosts = '/v1/me/saved-posts';
   static const albums = '/v1/albums';
   static String album(String id) => '/v1/albums/${Uri.encodeComponent(id)}';
   static const albumsReorder = '/v1/albums/reorder';
@@ -164,6 +165,7 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/users/{userId}/posts/count'),
   ('GET', '/v1/albums/{albumId}/posts'),
   ('GET', '/v1/me/engagement'),
+  ('GET', '/v1/me/saved-posts'),
   ('POST', '/v1/albums'),
   ('GET', '/v1/albums/{albumId}'),
   ('PATCH', '/v1/albums/{albumId}'),

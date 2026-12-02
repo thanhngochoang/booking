@@ -73,7 +73,11 @@ typedef ContentRepos = ({
   String viewer,
 });
 
-typedef ContentReposFactory = Future<ContentRepos> Function(ContentWorld world);
+/// [as] reads as that user (default: the world customer); owner paths pass the photographer.
+typedef ContentReposFactory = Future<ContentRepos> Function(
+  ContentWorld world, {
+  String? as,
+});
 
 void postContract(String name, ContentReposFactory make) {
   group('Post contract (world): $name', () {
@@ -138,6 +142,21 @@ void postContract(String name, ContentReposFactory make) {
       final off = await r.engagement.engagementFor(r.viewer, id);
       expect((off.liked, off.saved), (false, false));
     });
+
+    test(
+      'liking twice and unliking without a marker are both harmless',
+      () async {
+        final r = await make(w);
+        final id = w.postIdsNewestFirst.last;
+        await r.engagement.setLiked(r.viewer, id, false);
+        await r.engagement.setLiked(r.viewer, id, true);
+        await r.engagement.setLiked(r.viewer, id, true);
+        expect((await r.engagement.engagementFor(r.viewer, id)).liked, isTrue);
+        await r.engagement.setLiked(r.viewer, id, false);
+        await r.engagement.setLiked(r.viewer, id, false);
+        expect((await r.engagement.engagementFor(r.viewer, id)).liked, isFalse);
+      },
+    );
   });
 }
 
@@ -162,28 +181,49 @@ void albumContract(String name, ContentReposFactory make) {
         );
       },
     );
+
+    test('the owner sees the album with includeEmpty too', () async {
+      final r = await make(w, as: w.photographerId);
+      final mine = await r.albums
+          .watchAlbums(w.photographerId, includeEmpty: true)
+          .first;
+      expect(mine.map((a) => a.id), contains(w.albumId));
+    });
   });
 }
 
 void awardContract(String name, ContentReposFactory make) {
   group('Award contract (world): $name', () {
     final w = ContentWorld.load();
-    test(
-      'others see the approved award only, and the tier counts it',
-      () async {
-        final r = await make(w);
-        expect(
-          (await r.awards.watchApproved(w.photographerId).first).map(
-            (a) => a.id,
-          ),
-          [w.approvedAwardId],
-        );
-        expect(
-          (await r.awards.watchTier(w.photographerId).first)?.approvedCount,
-          1,
-        );
-      },
-    );
+    String pendingId() =>
+        w.awards.firstWhere((a) => a['status'] == 'pending')['id'] as String;
+
+    test('others see the approved award only, the tier counts it, and drafts are not theirs', () async {
+      final r = await make(w);
+      expect(
+        (await r.awards.watchApproved(w.photographerId).first).map((a) => a.id),
+        [w.approvedAwardId],
+      );
+      expect(
+        (await r.awards.watchTier(w.photographerId).first)?.approvedCount,
+        1,
+      );
+      expect(await r.awards.loadDraft(pendingId()), isNull);
+    });
+
+    test('the owner lists every award and loads one for editing', () async {
+      final r = await make(w, as: w.photographerId);
+      expect(
+        (await r.awards.watchMine(w.photographerId).first)
+            .map((a) => a.id)
+            .toSet(),
+        {for (final a in w.awards) a['id'] as String},
+      );
+      expect(
+        (await r.awards.loadDraft(w.approvedAwardId))?.awardId,
+        w.approvedAwardId,
+      );
+    });
   });
 }
 
@@ -243,7 +283,7 @@ void allContentContracts(String name, ContentReposFactory make) {
 }
 
 /// The Fake adapters seeded with the world's content block.
-Future<ContentRepos> fakeContentRepos(ContentWorld w) async {
+Future<ContentRepos> fakeContentRepos(ContentWorld w, {String? as}) async {
   final now = DateTime.utc(2026, 12, 2, 3);
   final p = w.photographerId;
   final posts = <PostSummary>[];
@@ -343,7 +383,7 @@ Future<ContentRepos> fakeContentRepos(ContentWorld w) async {
       ),
     ]),
     awards: FakeAwardRepository(
-      uid: p,
+      uid: as ?? 'ctr_customer',
       awards: [
         for (final a in w.awards)
           Award(
@@ -387,6 +427,6 @@ Future<ContentRepos> fakeContentRepos(ContentWorld w) async {
     photographers: FakePhotographerRepository([
       PhotographerSummary(id: p, displayName: 'Thợ ảnh $p'),
     ]),
-    viewer: 'ctr_customer',
+    viewer: as ?? 'ctr_customer',
   );
 }

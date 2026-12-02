@@ -63,13 +63,27 @@ PostSummary postFromJson(Object? json) {
 }
 
 /// `{items, next}` → a page; `next` becomes the cursor for the following page.
+/// A post that cannot be read (for instance every image unreadable, so the
+/// server sent none) is left out, as the Firestore adapter skips a bad
+/// document, instead of failing the whole page.
 PostPage postPageFromJson(Object? json) {
   final m = _map(json);
   final items = m['items'] is List ? m['items'] as List : _malformed();
   return PostPage(
-    posts: [for (final i in items) postFromJson(i)],
+    posts: [for (final i in items) ?tryPostFromJson(i)],
     nextCursor: _optStr(m['next']),
   );
+}
+
+/// [postFromJson], or null when the item is malformed.
+PostSummary? tryPostFromJson(Object? json) {
+  try {
+    return postFromJson(json);
+  } on ApiException {
+    return null;
+  } on TypeError {
+    return null;
+  }
 }
 
 /// `CreatePostRequest` for [d]. Every image must carry the file id the API

@@ -132,8 +132,8 @@ void main() {
 
     // #52: the content block of the seeded world, read by the world customer.
     // Lists are fetched once (watchQuery's first value), so a quiet channel is enough.
-    allContentContracts('HTTP', (world) async {
-      final viewer = ContactWorld.load().customer;
+    allContentContracts('HTTP', (world, {String? as}) async {
+      final viewer = as ?? ContactWorld.load().customer;
       final api = _api(viewer);
       final channel = FakeRealtimeChannel();
       return (
