@@ -154,22 +154,9 @@ void main() {
       );
     });
 
-    // #58: the chats and the inbox of the seeded world. Each case reads the
+    // #58: the inbox and the chats of the seeded world. Each case reads the
     // server again (nothing is cached), so a quiet channel is enough. The
-    // chat and notification cases change the world: seed it again to re-run.
-    chatRepositoryContract(
-      'HTTP',
-      () async => ChatHarness(
-        multiUser: true,
-        as: (uid) => HttpChatRepository(
-          api: _api(uid),
-          uid: uid,
-          mediaUploader: FakeMediaUploader(),
-          channel: FakeRealtimeChannel(),
-        ),
-      ),
-    );
-
+    // notification and chat cases change the world: seed it again to re-run.
     final chatWorld = ChatWorld.load();
     notificationRepositoryContract(
       'HTTP',
@@ -185,6 +172,21 @@ void main() {
       chatIds: [
         for (final c in chatWorld.of(chatWorld.booking.customerId)) c.id,
       ],
+    );
+
+    // The chat cases mark the booking chat read, which reads its grouped
+    // inbox row too: they run after the inbox cases.
+    chatRepositoryContract(
+      'HTTP',
+      () async => ChatHarness(
+        multiUser: true,
+        as: (uid) => HttpChatRepository(
+          api: _api(uid),
+          uid: uid,
+          mediaUploader: FakeMediaUploader(),
+          channel: FakeRealtimeChannel(),
+        ),
+      ),
     );
   });
 }
