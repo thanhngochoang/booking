@@ -278,5 +278,26 @@
         "status": "archived"
       }
     ]
+  },
+  "money": {
+    "verifiedPhotographer": "ctr_photographer",
+    "identity": {
+      "legalName": "NGUYEN VAN AN",
+      "dob": "1990-05-12",
+      "idNumber": "079012344821"
+    },
+    "payoutAccount": {
+      "bankCode": "VCB",
+      "accountNumber": "0123456789",
+      "holderName": "NGUYEN VAN AN"
+    },
+    "paidBookings": [
+      "ctr_b_completed_old",
+      "ctr_b_completed_recent",
+      "ctr_b_upcoming",
+      "ctr_b_accepted"
+    ],
+    "submittedPhotographer": "ctr_photographer_zalo",
+    "amount": 1500000
   }
 }

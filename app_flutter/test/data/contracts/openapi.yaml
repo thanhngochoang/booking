@@ -300,6 +300,69 @@ paths:
                 $ref: "#/components/schemas/BadgeCatalog"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/bookings/{bookingId}/payments:
+    post:
+      operationId: createPayment
+      summary: Open a payment for the caller's booking (S04.03 "Thanh toán", S04.04 "Tạo QR mới")
+      description: |
+        Runs on the booking deps #54 registers; `not_eligible` until then, and before any read wherever no real gateway is wired and fake payments are off. Takes `Idempotency-Key`.
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentRequest"
+      responses:
+        "201":
+          description: The payment and how to pay it
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatePaymentResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/payments/check:
+    post:
+      operationId: checkPayment
+      summary: Ask the provider about the booking's current payment ("Kiểm tra lại")
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Whether it is paid, and the booking as
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckPaymentResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/contact-links:
     post:
       operationId: getContactLink
@@ -898,6 +961,38 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/me/earnings:
+    get:
+      operationId: getMyEarnings
+      summary: The caller's earnings totals (S06.05) — held, soon and received, and the last payout
+      description: Computed from the caller's payments, refunds and payouts. Topic `user:<uid>:earnings`.
+      responses:
+        "200":
+          description: The totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EarningsSummary"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/earnings/items:
+    get:
+      operationId: listMyEarningItems
+      summary: The caller's earning rows (S06.05), newest first
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page of rows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EarningItemPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/me/engagement:
     get:
       operationId: getMyPostEngagement
@@ -952,6 +1047,144 @@ paths:
                 $ref: "#/components/schemas/FollowingIds"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/me/payments:
+    get:
+      operationId: listMyPayments
+      summary: The caller's payment history (S22.01), newest first
+      description: Changes are announced on topic `user:<uid>:payments`.
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page of rows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayerPaymentPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/payments/totals:
+    get:
+      operationId: getMyPaymentTotals
+      summary: '"Đang giữ" and "Đang hoàn" of the caller (S22.01): sums over the open rows'
+      responses:
+        "200":
+          description: The totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayerTotals"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/payout-account:
+    get:
+      operationId: getMyPayoutAccount
+      summary: The caller's payout account, masked (S06.06)
+      description: Bank, last 4 digits, holder, name status and when it pays from; never the number. Topic `user:<uid>:payout_account`.
+      responses:
+        "200":
+          description: The account, or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutAccountResult"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    put:
+      operationId: savePayoutAccount
+      summary: Register or change the payout account (S06.06); a change needs the OTP sent for that account
+      description: |
+        The holder name comes from the bank and must match the verified name. The first account pays at once; a change pays from 72 hours later. Takes `Idempotency-Key`. A wrong OTP try always counts.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavePayoutAccountRequest"
+      responses:
+        "200":
+          description: The saved account, masked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedPayoutAccount"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/payout-account/name-lookup:
+    post:
+      operationId: lookupPayoutAccountName
+      summary: The holder name the bank returns, compared with the verified name; 20 lookups per Vietnam day
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayoutAccountTarget"
+      responses:
+        "200":
+          description: The decision and the names
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutNameLookupResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/me/payout-account/otp:
+    post:
+      operationId: requestPayoutOtp
+      summary: Send the code that allows changing to this account (resend after 60 s, 5 per Vietnam day)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayoutAccountTarget"
+      responses:
+        "200":
+          description: Where it went (last 4 digits) and its timings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutOtpResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/me/photographer/intro:
     put:
       operationId: savePhotographerIntro
@@ -1227,6 +1460,315 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/me/verification:
+    get:
+      operationId: getMyVerification
+      summary: The caller's verification record (S21); topic user:<uid>:verification
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/verification/business:
+    post:
+      operationId: submitBusinessVerification
+      summary: Submit the business verification with an uploaded document (file id); takes Idempotency-Key
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessVerificationRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/verification/fee:
+    post:
+      operationId: startVerificationFee
+      summary: Open the verification fee payment (99 000 / 299 000 VND); takes Idempotency-Key
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerificationFeeRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentInstructions"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/verification/fee/check:
+    post:
+      operationId: checkVerificationFee
+      summary: Ask the provider about the fee payment ("Kiểm tra")
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationFeeCheck"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/verification/identity:
+    post:
+      operationId: startIdentityVerification
+      summary: Open an identity session with the vendor (3 starts per Vietnam day); takes Idempotency-Key
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdentityStartRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IdentitySession"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/verification/identity/complete:
+    post:
+      operationId: completeIdentityVerification
+      summary: Read the vendor result of the session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdentityCompleteRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IdentityResultView"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/verification/phone/confirm:
+    post:
+      operationId: confirmPhoneVerified
+      summary: Mark the phone step done when Firebase Auth verified the contact phone
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/verification/resubmit:
+    post:
+      operationId: resubmitVerification
+      summary: Send a rejected record back to staff review
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/verification/rules:
+    post:
+      operationId: acceptVerificationRules
+      summary: Accept the provider rules of this version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerificationRulesRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/verification/submit:
+    post:
+      operationId: submitVerification
+      summary: Send the record to staff review
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/payments/{paymentId}/fake-confirm:
+    post:
+      operationId: confirmFakePayment
+      summary: Simulate a bank transfer to the caller's own payment (fake provider only)
+      description: |
+        Only where FAKE_PAYMENTS=1 outside production (`fake_payments_disabled` elsewhere). A group's line confirms its group payment. Takes `Idempotency-Key`.
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmFakePaymentRequest"
+      responses:
+        "200":
+          description: What the transfer did
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfirmFakePaymentResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/payments/{paymentId}/instructions:
+    get:
+      operationId: getPaymentInstructions
+      summary: How to pay an open payment (payer only); null once it is no longer open
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The instructions, or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentInstructionsResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/photographers/{photographerId}:
     parameters:
       - $ref: "#/components/parameters/PhotographerId"
@@ -1635,6 +2177,115 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/refunds/pending:
+    get:
+      operationId: pendingRefund
+      summary: The refund waiting for the caller's account choice (S22.04), by booking, ticket or dispute
+      description: Exactly one of `bookingId`, `eventId` + `registrationId`, or `disputeId`. Only the subject's customer.
+      parameters:
+        - name: bookingId
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: eventId
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: registrationId
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: disputeId
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The waiting refund, or null when none waits
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PendingRefundResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/refunds/{refundId}/account:
+    post:
+      operationId: chooseRefundAccount
+      summary: Send the waiting refund to the paying account or to the looked-up one (S22.04)
+      description: Takes `Idempotency-Key`. A candidate must be the account the lookup showed (`conflict` otherwise).
+      parameters:
+        - name: refundId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChooseRefundAccountRequest"
+      responses:
+        "200":
+          description: The refund's status after the choice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChooseRefundAccountResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/refunds/{refundId}/account-lookup:
+    post:
+      operationId: lookupRefundAccount
+      summary: The holder name the bank returns for another account (S22.04); 20 lookups per Vietnam day
+      parameters:
+        - name: refundId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefundAccountLookupRequest"
+      responses:
+        "200":
+          description: The holder name and the account masked; the number is stored encrypted, never returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundAccountLookupResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/reports:
     post:
       operationId: submitReport
@@ -2203,6 +2854,68 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/staff/verifications/{uid}/review:
+    post:
+      operationId: reviewVerification
+      summary: Staff decide a submitted verification (approve, reject, revoke; identity or business)
+      description: Needs a staff session with TOTP (`staffGate('verification.review')`); only admins decide.
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewVerificationRequest"
+      responses:
+        "200":
+          description: The record after the decision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/tax-codes/{taxCode}:
+    get:
+      operationId: lookupTaxCode
+      summary: The business registry entry of a tax code (S21.04)
+      parameters:
+        - name: taxCode
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9-]{10,14}$
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxCodeInfo"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/users/{userId}:
     parameters:
       - $ref: "#/components/parameters/UserId"
@@ -2377,6 +3090,57 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/webhooks/{provider}:
+    post:
+      operationId: paymentWebhook
+      summary: The payment provider reports a transfer or a refund outcome
+      description: |
+        Signed by the provider over the raw body (`x-pb-signature: sha256=<hex HMAC-SHA256>` for the fake provider); no bearer token. Answers in the provider's own shape `{ ok, outcome | error }`, not the API error envelope: the provider retries on the status code. Only `fake` exists, and only where FAKE_PAYMENTS=1 outside production (404 elsewhere). Any other method answers 405 with `Allow: POST`.
+      security: []
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z]{1,32}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentWebhookBody"
+      responses:
+        "200":
+          description: Processed, or a repeat of a processed notification (`duplicate`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentWebhookAnswer"
+        "400":
+          description: Bad body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentWebhookAnswer"
+        "401":
+          description: Bad or missing signature
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentWebhookAnswer"
+        "404":
+          description: Unknown provider
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentWebhookAnswer"
+        "500":
+          description: Not configured or transient failure; the provider retries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentWebhookAnswer"
 components:
   securitySchemes:
     firebaseIdToken:
@@ -2955,6 +3719,52 @@ components:
         next:
           type: string
           nullable: true
+    BookingCheckout:
+      type: object
+      additionalProperties: false
+      required:
+        - paymentId
+        - method
+        - amount
+        - expiresAt
+        - transferCode
+        - attempt
+      properties:
+        paymentId:
+          $ref: "#/components/schemas/Id"
+        method:
+          $ref: "#/components/schemas/PaymentMethod"
+        amount:
+          type: integer
+        expiresAt:
+          type: string
+          format: date-time
+        transferCode:
+          type: string
+        attempt:
+          type: integer
+        qrPayload:
+          type: string
+        bankName:
+          type: string
+        accountMasked:
+          type: string
+        payUrl:
+          type: string
+        bankAppsUrl:
+          type: string
+    BusinessVerificationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - taxCode
+        - docFileId
+      properties:
+        taxCode:
+          type: string
+          maxLength: 14
+        docFileId:
+          $ref: "#/components/schemas/Id"
     ChangeEvent:
       type: object
       required:
@@ -2965,6 +3775,50 @@ components:
           type: string
         kind:
           type: string
+    CheckPaymentResult:
+      type: object
+      additionalProperties: false
+      required:
+        - paid
+        - booking
+      properties:
+        paid:
+          type: boolean
+        booking:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: "The booking as #54 defines it"
+    ChooseRefundAccountRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - use
+      properties:
+        use:
+          type: string
+          enum:
+            - payer
+            - candidate
+        bankCode:
+          type: string
+          maxLength: 32
+        accountLast4:
+          type: string
+          pattern: ^[0-9]{4}$
+    ChooseRefundAccountResult:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - awaiting_account
+            - pending
+            - done
+            - failed
     CompleteFileResponse:
       type: object
       required:
@@ -2984,6 +3838,29 @@ components:
             - unreadable
             - processing_error
             - null
+    ConfirmFakePaymentRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+          maxLength: 32
+          description: exact (default), under, over or wrong_content
+    ConfirmFakePaymentResult:
+      type: object
+      additionalProperties: false
+      required:
+        - outcome
+      properties:
+        outcome:
+          type: string
+          enum:
+            - paid
+            - paid_with_refund
+            - partial
+            - refunded
+            - needs_review
+            - duplicate
     ContactChannels:
       type: object
       additionalProperties: false
@@ -3141,6 +4018,33 @@ components:
               type: object
               additionalProperties:
                 type: string
+    CreatePaymentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - method
+      properties:
+        method:
+          type: string
+          maxLength: 32
+          description: bank_qr, momo or zalopay; anything else is invalid_argument
+    CreatePaymentResult:
+      type: object
+      additionalProperties: false
+      required:
+        - paymentId
+        - checkout
+      properties:
+        paymentId:
+          $ref: "#/components/schemas/Id"
+        checkout:
+          $ref: "#/components/schemas/BookingCheckout"
+        groupId:
+          $ref: "#/components/schemas/Id"
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/GroupLine"
     CreatePostRequest:
       type: object
       additionalProperties: false
@@ -3360,6 +4264,154 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/EarnedBadge"
+    EarningItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - payeeId
+        - subjectType
+        - subjectId
+        - counterpartName
+        - subjectLabel
+        - day
+        - amount
+        - platformFee
+        - taxWithheld
+        - netAmount
+        - feeRateBp
+        - taxRateBp
+        - estimated
+        - milestonesDone
+        - milestonesTotal
+        - state
+        - holdReason
+        - paidOutAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        payeeId:
+          type: string
+        subjectType:
+          $ref: "#/components/schemas/PaymentSubject"
+        subjectId:
+          type: string
+        counterpartName:
+          type: string
+        subjectLabel:
+          type: string
+        day:
+          type: string
+        amount:
+          type: integer
+        heldAmount:
+          type: integer
+        soonAmount:
+          type: integer
+        receivedAmount:
+          type: integer
+        platformFee:
+          type: integer
+        taxWithheld:
+          type: integer
+        netAmount:
+          type: integer
+        feeRateBp:
+          type: integer
+        taxRateBp:
+          type: integer
+        estimated:
+          type: boolean
+        milestonesDone:
+          type: integer
+          nullable: true
+        milestonesTotal:
+          type: integer
+          nullable: true
+        milestonesRefunded:
+          type: array
+          items:
+            type: string
+            enum:
+              - shoot
+              - delivery
+        state:
+          type: string
+          enum:
+            - held
+            - disputed
+            - released
+            - paid_out
+        holdReason:
+          type: string
+          nullable: true
+        paidOutAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+    EarningItemPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/EarningItem"
+        next:
+          type: string
+          nullable: true
+    EarningsSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - payeeId
+        - heldAmount
+        - soonAmount
+        - receivedAmount
+        - lastPayout
+        - updatedAt
+      properties:
+        payeeId:
+          type: string
+        heldAmount:
+          type: integer
+        soonAmount:
+          type: integer
+        receivedAmount:
+          type: integer
+        lastPayout:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - id
+            - status
+            - at
+          properties:
+            id:
+              $ref: "#/components/schemas/Id"
+            status:
+              type: string
+              enum:
+                - pending
+                - needs_approval
+                - on_hold
+                - processing
+                - paid
+                - failed
+            at:
+              type: string
+              format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     EnsureProfileRequest:
       type: object
       additionalProperties: false
@@ -3458,6 +4510,7 @@ components:
         - approval_pending
         - same_person
         - already_paid
+        - fake_payments_disabled
         - internal
     ExploreCatalog:
       type: object
@@ -3720,6 +4773,34 @@ components:
         expiresAt:
           type: string
           format: date-time
+    GroupLine:
+      type: object
+      additionalProperties: false
+      required:
+        - paymentId
+        - kind
+        - subjectType
+        - subjectId
+        - payeeId
+        - amount
+      properties:
+        paymentId:
+          $ref: "#/components/schemas/Id"
+        kind:
+          type: string
+          enum:
+            - booking
+            - entry_ticket
+            - event_ticket
+            - venue_fee
+        subjectType:
+          $ref: "#/components/schemas/PaymentSubject"
+        subjectId:
+          type: string
+        payeeId:
+          type: string
+        amount:
+          type: integer
     Health:
       type: object
       required:
@@ -3739,6 +4820,49 @@ components:
     Id:
       type: string
       pattern: ^[A-Za-z0-9_-]{1,64}$
+    IdentityCompleteRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - sessionId
+      properties:
+        sessionId:
+          type: string
+          maxLength: 128
+    IdentityResultView:
+      type: object
+      additionalProperties: false
+      required:
+        - result
+        - maskedName
+      properties:
+        result:
+          type: string
+          enum:
+            - passed
+        maskedName:
+          type: string
+    IdentitySession:
+      type: object
+      additionalProperties: false
+      required:
+        - sessionId
+        - redirectUrl
+      properties:
+        sessionId:
+          type: string
+        redirectUrl:
+          type: string
+          nullable: true
+    IdentityStartRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - method
+      properties:
+        method:
+          type: string
+          maxLength: 16
     ImagePurpose:
       type: string
       enum:
@@ -3792,6 +4916,444 @@ components:
           items: {}
         next:
           type: string
+          nullable: true
+    PayerPaymentPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayerPaymentRow"
+        next:
+          type: string
+          nullable: true
+    PayerPaymentRow:
+      type: object
+      additionalProperties: false
+      required:
+        - paymentId
+        - payerId
+        - subjectType
+        - subjectId
+        - eventId
+        - photographerName
+        - serviceName
+        - eventTitle
+        - quantity
+        - areaLabel
+        - day
+        - method
+        - amount
+        - status
+        - open
+        - toPlatform
+        - heldAmount
+        - refundingAmount
+        - refundedAmount
+        - searching
+        - cancelled
+        - refunds
+        - createdAt
+        - paidAt
+        - updatedAt
+      properties:
+        paymentId:
+          $ref: "#/components/schemas/Id"
+        payerId:
+          type: string
+        subjectType:
+          $ref: "#/components/schemas/PaymentSubject"
+        subjectId:
+          type: string
+        eventId:
+          type: string
+          nullable: true
+        photographerName:
+          type: string
+          nullable: true
+        serviceName:
+          type: string
+          nullable: true
+        eventTitle:
+          type: string
+          nullable: true
+        quantity:
+          type: integer
+          nullable: true
+        areaLabel:
+          type: string
+          nullable: true
+        day:
+          type: string
+          nullable: true
+        method:
+          type: string
+          nullable: true
+          enum:
+            - bank_qr
+            - momo
+            - zalopay
+            - null
+        amount:
+          type: integer
+        status:
+          type: string
+          enum:
+            - held
+            - disputed
+            - released
+            - refund_account_needed
+            - refunding
+            - refunded
+            - partially_refunded
+        open:
+          type: boolean
+        toPlatform:
+          type: boolean
+        heldAmount:
+          type: integer
+        refundingAmount:
+          type: integer
+        refundedAmount:
+          type: integer
+        searching:
+          type: boolean
+        cancelled:
+          type: boolean
+        refunds:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayerRefundView"
+        createdAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+    PayerRefundView:
+      type: object
+      additionalProperties: false
+      required:
+        - refundId
+        - amount
+        - status
+        - method
+        - kind
+        - destinationLabel
+        - createdAt
+        - doneAt
+      properties:
+        refundId:
+          $ref: "#/components/schemas/Id"
+        amount:
+          type: integer
+        status:
+          type: string
+          enum:
+            - awaiting_account
+            - pending
+            - done
+            - failed
+        method:
+          type: string
+          enum:
+            - gateway
+            - bank_transfer
+        kind:
+          type: string
+          enum:
+            - policy
+            - excess
+        destinationLabel:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        doneAt:
+          type: string
+          format: date-time
+          nullable: true
+    PayerTotals:
+      type: object
+      additionalProperties: false
+      required:
+        - held
+        - refunding
+      properties:
+        held:
+          type: integer
+        refunding:
+          type: integer
+    PaymentInstructions:
+      type: object
+      additionalProperties: false
+      required:
+        - paymentId
+        - subjectType
+        - subjectId
+        - method
+        - amount
+        - expiresAt
+        - transferCode
+      properties:
+        paymentId:
+          $ref: "#/components/schemas/Id"
+        subjectType:
+          $ref: "#/components/schemas/PaymentSubject"
+        subjectId:
+          type: string
+        method:
+          $ref: "#/components/schemas/PaymentMethod"
+        amount:
+          type: integer
+        expiresAt:
+          type: string
+          format: date-time
+        transferCode:
+          type: string
+        qrPayload:
+          type: string
+        bankName:
+          type: string
+        accountMasked:
+          type: string
+        payUrl:
+          type: string
+        bankAppsUrl:
+          type: string
+    PaymentInstructionsResult:
+      type: object
+      additionalProperties: false
+      required:
+        - instructions
+      properties:
+        instructions:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/PaymentInstructions"
+    PaymentMethod:
+      type: string
+      enum:
+        - bank_qr
+        - momo
+        - zalopay
+    PaymentSubject:
+      type: string
+      enum:
+        - booking
+        - event_registration
+        - verification_fee
+        - instant_request
+        - payment_group
+    PaymentWebhookAnswer:
+      type: object
+      additionalProperties: false
+      required:
+        - ok
+      properties:
+        ok:
+          type: boolean
+        outcome:
+          type: string
+          enum:
+            - paid
+            - paid_with_refund
+            - partial
+            - refunded
+            - needs_review
+            - duplicate
+            - refund_applied
+            - refund_unchanged
+            - refund_unknown
+        error:
+          type: string
+    PaymentWebhookBody:
+      description: A transfer (`type` absent or `transfer`) or a refund outcome (`type` = `refund`).
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - transfer
+            - refund
+        txnId:
+          type: string
+          maxLength: 128
+        amount:
+          type: integer
+          minimum: 1
+        content:
+          type: string
+          maxLength: 512
+        receivedAt:
+          type: string
+          format: date-time
+        payer:
+          type: object
+          properties:
+            bankCode:
+              type: string
+              maxLength: 128
+            accountMasked:
+              type: string
+              maxLength: 128
+            accountNumber:
+              type: string
+              maxLength: 32
+            name:
+              type: string
+              maxLength: 128
+        refundId:
+          type: string
+          maxLength: 128
+        status:
+          type: string
+          enum:
+            - done
+            - failed
+        providerRef:
+          type: string
+          maxLength: 128
+        failureReason:
+          type: string
+          maxLength: 512
+    PayoutAccountResult:
+      type: object
+      additionalProperties: false
+      required:
+        - account
+      properties:
+        account:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/PayoutAccountView"
+    PayoutAccountTarget:
+      type: object
+      additionalProperties: false
+      required:
+        - bankCode
+        - accountNumber
+      properties:
+        bankCode:
+          type: string
+          maxLength: 32
+        accountNumber:
+          type: string
+          maxLength: 32
+    PayoutAccountView:
+      type: object
+      additionalProperties: false
+      required:
+        - accountId
+        - bankCode
+        - accountLast4
+        - holderName
+        - nameStatus
+        - activeFrom
+      properties:
+        accountId:
+          $ref: "#/components/schemas/Id"
+        bankCode:
+          type: string
+        accountLast4:
+          type: string
+        holderName:
+          type: string
+        nameStatus:
+          type: string
+          enum:
+            - matched
+            - pending_review
+            - staff_confirmed
+        activeFrom:
+          type: string
+          format: date-time
+    PayoutNameLookupResult:
+      type: object
+      additionalProperties: false
+      required:
+        - decision
+        - holderName
+        - verifiedName
+      properties:
+        decision:
+          type: string
+          enum:
+            - matched
+            - review
+            - mismatch
+            - not_found
+            - unverifiable
+        holderName:
+          type: string
+          nullable: true
+        verifiedName:
+          type: string
+          nullable: true
+    PayoutOtpResult:
+      type: object
+      additionalProperties: false
+      required:
+        - phoneLast4
+        - expiresInSeconds
+        - resendInSeconds
+      properties:
+        phoneLast4:
+          type: string
+        expiresInSeconds:
+          type: integer
+        resendInSeconds:
+          type: integer
+    PendingRefundResult:
+      type: object
+      additionalProperties: false
+      required:
+        - refund
+      properties:
+        refund:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/PendingRefundView"
+    PendingRefundView:
+      type: object
+      additionalProperties: false
+      required:
+        - refundId
+        - amount
+        - payer
+        - confirmBy
+      properties:
+        refundId:
+          $ref: "#/components/schemas/Id"
+        amount:
+          type: integer
+        payer:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - bankName
+            - accountLast4
+            - holderName
+          properties:
+            bankName:
+              type: string
+            accountLast4:
+              type: string
+            holderName:
+              type: string
+        confirmBy:
+          type: string
+          format: date-time
           nullable: true
     PhotographerAwards:
       type: object
@@ -4242,6 +5804,33 @@ components:
           type: integer
         pinned:
           type: boolean
+    RefundAccountLookupRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - bankCode
+        - accountNumber
+      properties:
+        bankCode:
+          type: string
+          maxLength: 32
+        accountNumber:
+          type: string
+          maxLength: 32
+    RefundAccountLookupResult:
+      type: object
+      additionalProperties: false
+      required:
+        - holderName
+        - bankName
+        - accountLast4
+      properties:
+        holderName:
+          type: string
+        bankName:
+          type: string
+        accountLast4:
+          type: string
     RegisterDeviceRequest:
       type: object
       required:
@@ -4366,6 +5955,42 @@ components:
       properties:
         status:
           $ref: "#/components/schemas/AwardStatus"
+    ReviewVerificationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - action
+      properties:
+        target:
+          type: string
+          enum:
+            - identity
+            - business
+        action:
+          type: string
+          maxLength: 16
+        reason:
+          type: string
+          maxLength: 64
+        note:
+          type: string
+          maxLength: 500
+    SavePayoutAccountRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - bankCode
+        - accountNumber
+      properties:
+        bankCode:
+          type: string
+          maxLength: 32
+        accountNumber:
+          type: string
+          maxLength: 32
+        otpCode:
+          type: string
+          maxLength: 16
     SavePhotographerIntroRequest:
       type: object
       additionalProperties: false
@@ -4395,6 +6020,28 @@ components:
           type: boolean
         allowWhatsApp:
           type: boolean
+    SavedPayoutAccount:
+      type: object
+      additionalProperties: false
+      required:
+        - accountId
+        - accountLast4
+        - activeFrom
+        - nameStatus
+      properties:
+        accountId:
+          $ref: "#/components/schemas/Id"
+        accountLast4:
+          type: string
+        activeFrom:
+          type: string
+          format: date-time
+        nameStatus:
+          type: string
+          enum:
+            - matched
+            - pending_review
+            - staff_confirmed
     SavedPhotographerItem:
       type: object
       additionalProperties: false
@@ -5029,6 +6676,29 @@ components:
           type: boolean
         blocked:
           type: boolean
+    TaxCodeInfo:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - address
+        - status
+        - kind
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        kind:
+          type: string
+          enum:
+            - company
+            - household
     TeamPage:
       description: A `Page` of `TeamRow`; the team is small, so `next` is always null.
       type: object
@@ -5231,6 +6901,329 @@ components:
         avatarUrl:
           type: string
           nullable: true
+    VerificationBusinessView:
+      type: object
+      additionalProperties: false
+      required:
+        - subject
+        - status
+        - kind
+        - taxCode
+        - name
+        - address
+        - registryStatus
+        - docFileId
+        - representativeMatched
+        - submittedAt
+        - decidedAt
+        - decidedBy
+        - rejectReason
+        - purgeAfter
+      properties:
+        subject:
+          type: string
+          enum:
+            - studio
+            - organizer
+        status:
+          type: string
+          enum:
+            - submitted
+            - approved
+            - rejected
+        kind:
+          type: string
+          enum:
+            - company
+            - household
+        taxCode:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        registryStatus:
+          type: string
+          enum:
+            - active
+            - inactive
+        docFileId:
+          type: string
+          nullable: true
+        representativeMatched:
+          type: boolean
+        submittedAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+        decidedBy:
+          type: string
+          nullable: true
+        rejectReason:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/VerificationReject"
+        purgeAfter:
+          type: string
+          format: date-time
+          nullable: true
+    VerificationFeeCheck:
+      type: object
+      additionalProperties: false
+      required:
+        - paid
+        - instructions
+      properties:
+        paid:
+          type: boolean
+        instructions:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/PaymentInstructions"
+    VerificationFeeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - method
+      properties:
+        method:
+          type: string
+          maxLength: 32
+        renew:
+          type: boolean
+          description: Expire the open fee payment and issue a new code ("Tạo QR mới")
+    VerificationReject:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - text
+      properties:
+        code:
+          type: string
+        text:
+          type: string
+          nullable: true
+    VerificationResult:
+      type: object
+      additionalProperties: false
+      required:
+        - verification
+      properties:
+        verification:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/VerificationView"
+    VerificationRulesRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - version
+      properties:
+        version:
+          type: string
+          maxLength: 32
+    VerificationStepFee:
+      type: object
+      additionalProperties: false
+      required:
+        - paymentId
+        - amount
+        - paidAt
+      properties:
+        paymentId:
+          $ref: "#/components/schemas/Id"
+        amount:
+          type: integer
+        paidAt:
+          type: string
+          format: date-time
+    VerificationStepIdentity:
+      type: object
+      additionalProperties: false
+      required:
+        - method
+        - checkedAt
+        - result
+        - failure
+        - maskedName
+      properties:
+        method:
+          type: string
+          enum:
+            - vneid
+            - nfc
+        checkedAt:
+          type: string
+          format: date-time
+        result:
+          type: string
+          enum:
+            - passed
+            - failed
+        failure:
+          type: string
+          nullable: true
+          enum:
+            - underage
+            - identity_in_use
+            - provider_failed
+            - null
+        maskedName:
+          type: string
+          nullable: true
+    VerificationStepPhone:
+      type: object
+      additionalProperties: false
+      required:
+        - doneAt
+      properties:
+        doneAt:
+          type: string
+          format: date-time
+    VerificationStepRules:
+      type: object
+      additionalProperties: false
+      required:
+        - acceptedAt
+        - version
+      properties:
+        acceptedAt:
+          type: string
+          format: date-time
+        version:
+          type: string
+    VerificationView:
+      type: object
+      additionalProperties: false
+      required:
+        - uid
+        - kind
+        - status
+        - steps
+        - identitySession
+        - identityAttempts
+        - feeAttempt
+        - submittedAt
+        - decidedAt
+        - decidedBy
+        - rejectReason
+        - freeResubmitsLeft
+        - nudgedAt
+        - business
+        - version
+        - createdAt
+        - updatedAt
+      properties:
+        uid:
+          type: string
+        kind:
+          type: string
+          enum:
+            - individual
+            - studio
+        status:
+          type: string
+          enum:
+            - not_started
+            - in_progress
+            - submitted
+            - approved
+            - rejected
+            - revoked
+        steps:
+          type: object
+          additionalProperties: false
+          required:
+            - phone
+            - fee
+            - identity
+            - rules
+          properties:
+            phone:
+              nullable: true
+              allOf:
+                - $ref: "#/components/schemas/VerificationStepPhone"
+            fee:
+              nullable: true
+              allOf:
+                - $ref: "#/components/schemas/VerificationStepFee"
+            identity:
+              nullable: true
+              allOf:
+                - $ref: "#/components/schemas/VerificationStepIdentity"
+            rules:
+              nullable: true
+              allOf:
+                - $ref: "#/components/schemas/VerificationStepRules"
+        identitySession:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - id
+            - method
+            - startedAt
+          properties:
+            id:
+              type: string
+            method:
+              type: string
+              enum:
+                - vneid
+                - nfc
+            startedAt:
+              type: string
+              format: date-time
+        identityAttempts:
+          type: object
+          additionalProperties: false
+          required:
+            - dayKey
+            - count
+          properties:
+            dayKey:
+              type: string
+            count:
+              type: integer
+        feeAttempt:
+          type: integer
+        submittedAt:
+          type: string
+          format: date-time
+          nullable: true
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+        decidedBy:
+          type: string
+          nullable: true
+        rejectReason:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/VerificationReject"
+        freeResubmitsLeft:
+          type: integer
+        nudgedAt:
+          type: string
+          format: date-time
+          nullable: true
+        business:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/VerificationBusinessView"
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     VnPhone:
       type: string
       description: Vietnamese mobile number, E.164
