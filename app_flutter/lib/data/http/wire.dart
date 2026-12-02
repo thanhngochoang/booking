@@ -62,6 +62,17 @@ abstract final class ApiPaths {
   static String savedPhotographer(String id) =>
       '/v1/me/saved-photographers/${Uri.encodeComponent(id)}';
   static const socialCounts = '/v1/me/social-counts';
+  // #52 content: posts, likes and saves.
+  static const posts = '/v1/posts';
+  static String post(String id) => '/v1/posts/${Uri.encodeComponent(id)}';
+  static String postLike(String id) => '${post(id)}/like';
+  static String postSave(String id) => '${post(id)}/save';
+  static String photographerPosts(String id) => '${photographer(id)}/posts';
+  static String userPosts(String id) => '${user(id)}/posts';
+  static String userPostsCount(String id) => '${user(id)}/posts/count';
+  static String albumPosts(String id) =>
+      '/v1/albums/${Uri.encodeComponent(id)}/posts';
+  static const myEngagement = '/v1/me/engagement';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
@@ -120,6 +131,18 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/me/saved-photographers/{photographerId}'),
   ('GET', '/v1/me/saved-photographers'),
   ('GET', '/v1/me/social-counts'),
+  ('GET', '/v1/posts'),
+  ('POST', '/v1/posts'),
+  ('GET', '/v1/posts/{postId}'),
+  ('PUT', '/v1/posts/{postId}/like'),
+  ('DELETE', '/v1/posts/{postId}/like'),
+  ('PUT', '/v1/posts/{postId}/save'),
+  ('DELETE', '/v1/posts/{postId}/save'),
+  ('GET', '/v1/photographers/{photographerId}/posts'),
+  ('GET', '/v1/users/{userId}/posts'),
+  ('GET', '/v1/users/{userId}/posts/count'),
+  ('GET', '/v1/albums/{albumId}/posts'),
+  ('GET', '/v1/me/engagement'),
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);
@@ -203,8 +226,4 @@ Map<String, Object?> registerDeviceBody({
   required String token,
   required String platform,
   String provider = 'fcm',
-}) => {
-  'token': token,
-  'provider': provider,
-  'platform': platform,
-};
+}) => {'token': token, 'provider': provider, 'platform': platform};

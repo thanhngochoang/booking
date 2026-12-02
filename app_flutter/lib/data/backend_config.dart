@@ -11,7 +11,10 @@ enum SelfhostedRepo {
   photographerContact('photographerContact'),
   contactLink('contactLink'),
   platform('platform'),
-  accounts('accounts');
+  accounts('accounts'),
+
+  /// #52: posts, likes and saves (later albums, awards, badges, spots, discovery).
+  content('content');
 
   const SelfhostedRepo(this.code);
   final String code;
