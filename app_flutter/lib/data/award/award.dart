@@ -104,7 +104,9 @@ class Award {
 }
 
 /// What the owner submits (create) or loads for editing: the award fields plus
-/// its proof storage paths and links.
+/// its proof references and links. A reference is a storage path on Firebase
+/// and a file id on the self-hosted API (R9; `HttpMediaUploader` returns the
+/// file id as the storage path).
 @immutable
 class AwardDraft {
   const AwardDraft({

@@ -1,5 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:photobooking/data/backend_config.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/badges/http_badge_repository.dart';
+
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/badges/badge.dart';
@@ -9,7 +13,9 @@ import 'package:photobooking/data/badges/firestore_badge_repository.dart';
 import 'package:photobooking/data/prefs/shared_preferences_provider.dart';
 
 final badgeRepositoryProvider = Provider<BadgeRepository>(
-  (ref) => FirestoreBadgeRepository(),
+  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.content)
+      ? HttpBadgeRepository(ref.watch(apiClientProvider))
+      : FirestoreBadgeRepository(),
 );
 
 /// The catalogue, read once per app run.

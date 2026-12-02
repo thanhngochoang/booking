@@ -73,6 +73,19 @@ abstract final class ApiPaths {
   static String albumPosts(String id) =>
       '/v1/albums/${Uri.encodeComponent(id)}/posts';
   static const myEngagement = '/v1/me/engagement';
+  static const albums = '/v1/albums';
+  static String album(String id) => '/v1/albums/${Uri.encodeComponent(id)}';
+  static const albumsReorder = '/v1/albums/reorder';
+  static const albumsMovePosts = '/v1/albums/move-posts';
+  static String albumReorderPosts(String id) => '${album(id)}/reorder-posts';
+  static String photographerAlbums(String id) => '${photographer(id)}/albums';
+  static const awards = '/v1/awards';
+  static String award(String id) => '/v1/awards/${Uri.encodeComponent(id)}';
+  static const myAwards = '/v1/me/awards';
+  static String photographerAwards(String id) => '${photographer(id)}/awards';
+  static const badges = '/v1/badges';
+  static String userBadges(String id) => '${user(id)}/badges';
+  static const myBadgeProgress = '/v1/me/badge-progress';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
@@ -143,6 +156,23 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/users/{userId}/posts/count'),
   ('GET', '/v1/albums/{albumId}/posts'),
   ('GET', '/v1/me/engagement'),
+  ('POST', '/v1/albums'),
+  ('GET', '/v1/albums/{albumId}'),
+  ('PATCH', '/v1/albums/{albumId}'),
+  ('DELETE', '/v1/albums/{albumId}'),
+  ('POST', '/v1/albums/reorder'),
+  ('POST', '/v1/albums/move-posts'),
+  ('POST', '/v1/albums/{albumId}/reorder-posts'),
+  ('GET', '/v1/photographers/{photographerId}/albums'),
+  ('POST', '/v1/awards'),
+  ('GET', '/v1/awards/{awardId}'),
+  ('PATCH', '/v1/awards/{awardId}'),
+  ('DELETE', '/v1/awards/{awardId}'),
+  ('GET', '/v1/me/awards'),
+  ('GET', '/v1/photographers/{photographerId}/awards'),
+  ('GET', '/v1/badges'),
+  ('GET', '/v1/users/{userId}/badges'),
+  ('GET', '/v1/me/badge-progress'),
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);

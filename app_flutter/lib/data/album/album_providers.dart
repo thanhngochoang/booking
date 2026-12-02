@@ -1,12 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:photobooking/data/backend_config.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/album/http_album_repository.dart';
+
 import 'package:photobooking/data/album/album.dart';
 import 'package:photobooking/data/album/album_repository.dart';
 import 'package:photobooking/data/album/firestore_album_repository.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 
 final albumRepositoryProvider = Provider<AlbumRepository>(
-  (ref) => FirestoreAlbumRepository(),
+  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.content)
+      ? HttpAlbumRepository(ref.watch(apiClientProvider))
+      : FirestoreAlbumRepository(),
 );
 
 /// A photographer's albums as visitors see them (visible only).
