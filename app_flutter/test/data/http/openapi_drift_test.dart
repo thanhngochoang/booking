@@ -10,6 +10,8 @@ import 'package:photobooking/data/content/post_publisher.dart';
 import 'package:photobooking/data/content/post_summary.dart';
 import 'package:photobooking/data/content/wire_post.dart';
 import 'package:photobooking/data/http/wire.dart';
+import 'package:photobooking/data/notifications/notification_prefs.dart';
+import 'package:photobooking/data/notifications/notification_wire.dart';
 import 'package:photobooking/data/photographer/photographer_contact.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:yaml/yaml.dart';
@@ -221,6 +223,10 @@ void main() {
       check(
         'SendMessageRequest',
         sendMessageBody('location', 'k1', point: (lat: 10.5, lng: 106.5)),
+      );
+      check(
+        'NotificationPrefs',
+        notificationPrefsToJson(NotificationPrefs.defaults),
       );
       check('CreateFileRequest', {
         'purpose': 'avatar',
