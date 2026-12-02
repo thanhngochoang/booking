@@ -1,5 +1,4 @@
 // test/data/spots/spot_mapping_test.dart
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/spots/spot.dart';
 
@@ -10,7 +9,7 @@ void main() {
         'name': 'Hồ Tây',
         'city': 'Hà Nội',
         'areaCode': 'hn',
-        'point': const GeoPoint(21.05, 105.82),
+        'point': {'lat': 21.05, 'lng': 105.82},
         'radiusM': 1500,
         'cover': {
           'url': 'https://seed.test/spots/s1/cover.jpg',
@@ -61,7 +60,7 @@ void main() {
       final map = {
         'name': 'Spot Cũ',
         'status': 'archived',
-        'point': const GeoPoint(10.0, 106.0),
+        'point': {'lat': 10.0, 'lng': 106.0},
       };
 
       final spot = spotFromMap('s_archived', map);

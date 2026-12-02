@@ -1,28 +1,54 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/content/cached_photographer_repository.dart';
 import 'package:photobooking/data/content/content_repositories.dart';
 import 'package:photobooking/data/content/firestore_photographer_repository.dart';
 import 'package:photobooking/data/content/firestore_post_publisher.dart';
 import 'package:photobooking/data/content/firestore_post_repository.dart';
+import 'package:photobooking/data/content/http_photographer_repository.dart';
+import 'package:photobooking/data/content/http_post_engagement_repository.dart';
+import 'package:photobooking/data/content/http_post_publisher.dart';
+import 'package:photobooking/data/content/http_post_repository.dart';
 import 'package:photobooking/data/content/post_publisher.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
+
+/// True when posts, likes and saves go through the self-hosted API (#52).
+bool _content(Ref ref) =>
+    ref.watch(backendConfigProvider).uses(SelfhostedRepo.content);
 
 final postRepositoryProvider = Provider<PostRepository>(
-  (ref) => FirestorePostRepository(),
+  (ref) => _content(ref)
+      ? HttpPostRepository(ref.watch(apiClientProvider))
+      : FirestorePostRepository(),
 );
 
 final postEngagementRepositoryProvider = Provider<PostEngagementRepository>(
-  (ref) => FirestoreEngagementRepository(),
+  (ref) => _content(ref)
+      ? HttpPostEngagementRepository(ref.watch(apiClientProvider))
+      : FirestoreEngagementRepository(),
 );
 
 final cachedPhotographerRepositoryProvider =
     Provider<CachedPhotographerRepository>(
-  (ref) => CachedPhotographerRepository(
-    FirestorePhotographerRepository(),
-    clock: ref.watch(clockProvider),
-  ),
-);
+      (ref) => CachedPhotographerRepository(
+        _content(ref)
+            ? HttpPhotographerRepository(
+                ref.watch(apiClientProvider),
+                // The search cell only (privacy rule), read when candidates are asked for.
+                geohash6: () =>
+                    ref.read(exploreResolutionProvider).origin?.geohash6,
+              )
+            : FirestorePhotographerRepository(),
+        clock: ref.watch(clockProvider),
+        // Over HTTP the pool is "nearest to the cell": a new area is a new pool.
+        poolKey: _content(ref)
+            ? () => ref.read(exploreResolutionProvider).origin?.geohash6
+            : null,
+      ),
+    );
 
 final photographerRepositoryProvider = Provider<PhotographerRepository>(
   (ref) => ref.watch(cachedPhotographerRepositoryProvider),
@@ -37,7 +63,9 @@ final serviceRepositoryProvider = Provider<ServiceRepository>(
 );
 
 final postPublisherProvider = Provider<PostPublisher>(
-  (ref) => FirestorePostPublisher(),
+  (ref) => _content(ref)
+      ? HttpPostPublisher(ref.watch(apiClientProvider))
+      : FirestorePostPublisher(),
 );
 
 /// Bumped each time the signed-in user creates a post: the S10.01 publish

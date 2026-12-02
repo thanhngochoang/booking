@@ -16,6 +16,290 @@ servers:
 security:
   - firebaseIdToken: []
 paths:
+  /v1/albums:
+    post:
+      operationId: createAlbum
+      summary: Create an album (S24); at most 30 per photographer, titles unique ignoring case
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAlbumRequest"
+      responses:
+        "201":
+          description: The new album, last in order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Album"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          description: limit_exceeded (30 albums)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/albums/move-posts:
+    post:
+      operationId: movePostsToAlbum
+      summary: Move the caller's work posts to the end of an album, or out of any album (`albumId` null)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MovePostsToAlbumRequest"
+      responses:
+        "204":
+          description: Moved
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          description: limit_exceeded (200 posts per album)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/albums/reorder:
+    post:
+      operationId: reorderAlbums
+      summary: Set the order of all the caller's albums
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReorderAlbumsRequest"
+      responses:
+        "204":
+          description: Reordered
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/albums/{albumId}:
+    parameters:
+      - name: albumId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getAlbum
+      summary: One album; an empty album exists only for its owner
+      responses:
+        "200":
+          description: The album
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Album"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateAlbum
+      summary: Edit title, description or cover (owner)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAlbumRequest"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: deleteAlbum
+      summary: Delete an album (owner); its posts return to the timeline
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/albums/{albumId}/posts:
+    parameters:
+      - name: albumId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: listAlbumPosts
+      summary: The visible posts of an album in album order
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/albums/{albumId}/reorder-posts:
+    parameters:
+      - name: albumId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: reorderAlbumPosts
+      summary: Set the order of all posts in an album (owner)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReorderAlbumPostsRequest"
+      responses:
+        "204":
+          description: Reordered
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/awards:
+    post:
+      operationId: createAward
+      summary: Submit an award for review (photographer; proofs are own `document` files and https links)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAwardRequest"
+      responses:
+        "201":
+          description: The pending award, with its proof
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Award"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          description: limit_exceeded (50 awards)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/awards/{awardId}:
+    parameters:
+      - name: awardId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getAward
+      summary: One award; others see it only when approved, and never its proof
+      responses:
+        "200":
+          description: The award
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Award"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateAward
+      summary: Replace the award's content (owner); a change re-queues a reviewed award
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAwardRequest"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: deleteAward
+      summary: Delete an award and its proof (owner); its files are released
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/badges:
+    get:
+      operationId: listBadges
+      summary: The badge catalogue in display order (read only; written from code by the worker)
+      responses:
+        "200":
+          description: Every active badge definition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadgeCatalog"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/contact-links:
     post:
       operationId: getContactLink
@@ -45,6 +329,105 @@ paths:
                 $ref: "#/components/schemas/Error"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/discovery/candidates:
+    get:
+      operationId: listCandidates
+      summary: The recommender's candidate pool (R5) near a geohash-6 cell, or by score without one
+      description: |
+        The search origin travels only as a 6-character geohash (privacy rule); the server never stores it.
+        The pool is the nearest discoverable providers within 100 km of the cell centre; the app scores them.
+      parameters:
+        - name: geohash6
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 12
+        - name: limit
+          in: query
+          required: false
+          description: 1..200, default 200; larger values are clamped
+          schema:
+            type: string
+            pattern: ^[0-9]{1,4}$
+      responses:
+        "200":
+          description: The candidates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotographerSummaryList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/discovery/explore:
+    get:
+      operationId: getExploreCatalog
+      summary: Active service count and latest cover per specialty (the explore view, R6)
+      responses:
+        "200":
+          description: One row per active specialty, in taxonomy order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExploreCatalog"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/discovery/free-this-week:
+    get:
+      operationId: listFreeThisWeek
+      summary: Discoverable providers whose next free day is in [from, to), soonest first then by score
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: VN day yyyy-MM-dd; default today
+          schema:
+            type: string
+            pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+        - name: to
+          in: query
+          required: false
+          description: VN day yyyy-MM-dd, exclusive; default from + 7
+          schema:
+            type: string
+            pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: The providers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotographerSummaryList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/discovery/photographers:
+    get:
+      operationId: getPhotographerSummaries
+      summary: Summaries of the given providers (onboarded ones, plus the caller's own)
+      parameters:
+        - name: ids
+          in: query
+          required: true
+          description: Comma-separated user ids (at most 50)
+          schema:
+            type: string
+            maxLength: 3300
+      responses:
+        "200":
+          description: The summaries, unknown ids left out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotographerSummaryList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/events:
     get:
       operationId: streamEvents
@@ -290,6 +673,32 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/me/awards:
+    get:
+      operationId: listMyAwards
+      summary: The caller's awards with their proofs, newest first
+      responses:
+        "200":
+          description: The awards
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AwardList"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/badge-progress:
+    get:
+      operationId: getMyBadgeProgress
+      summary: The caller's progress toward the badges not yet earned
+      responses:
+        "200":
+          description: Progress by badge id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadgeProgress"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/me/blocks:
     get:
       operationId: listBlocks
@@ -489,6 +898,29 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/me/engagement:
+    get:
+      operationId: getMyPostEngagement
+      summary: Which of the given posts the caller liked and saved
+      parameters:
+        - name: postIds
+          in: query
+          required: true
+          description: Comma-separated post ids (at most 50)
+          schema:
+            type: string
+            maxLength: 3300
+      responses:
+        "200":
+          description: The caller's markers among `postIds`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostEngagement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/me/following:
     get:
       operationId: listFollowing
@@ -723,6 +1155,24 @@ paths:
                 $ref: "#/components/schemas/SavedPhotographerState"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/me/saved-posts:
+    get:
+      operationId: listSavedPosts
+      summary: The caller's saved posts, newest save first (S19)
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/me/social-counts:
     get:
       operationId: getSocialCounts
@@ -790,6 +1240,49 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PhotographerProfile"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/photographers/{photographerId}/albums:
+    parameters:
+      - $ref: "#/components/parameters/PhotographerId"
+    get:
+      operationId: listAlbums
+      summary: A photographer's albums in order; empty ones only for the owner with `includeEmpty=true`
+      parameters:
+        - name: includeEmpty
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+      responses:
+        "200":
+          description: The albums
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlbumList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/photographers/{photographerId}/awards:
+    parameters:
+      - $ref: "#/components/parameters/PhotographerId"
+    get:
+      operationId: listPhotographerAwards
+      summary: A photographer's approved awards and NAG tier
+      responses:
+        "200":
+          description: Approved awards and the tier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotographerAwards"
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "404":
@@ -912,6 +1405,26 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/photographers/{photographerId}/posts:
+    parameters:
+      - $ref: "#/components/parameters/PhotographerId"
+    get:
+      operationId: listPhotographerPosts
+      summary: A photographer's visible posts, newest first
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/photographers/{photographerId}/service-area:
     parameters:
       - $ref: "#/components/parameters/PhotographerId"
@@ -969,6 +1482,159 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/posts:
+    get:
+      operationId: listPosts
+      summary: Feed of visible posts, newest first; or the visible posts among `ids` (at most 50)
+      parameters:
+        - name: kind
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/PostKind"
+        - name: specialtyId
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: ids
+          in: query
+          required: false
+          description: Comma-separated post ids (at most 50)
+          schema:
+            type: string
+            maxLength: 3300
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    post:
+      operationId: createPost
+      summary: Publish a `work` post (photographer, own active service, own ready portfolio files)
+      description: |
+        201 when created. The same `id` sent again by its author returns the stored post with 200 and no
+        side effect; by anyone else it is `conflict`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePostRequest"
+      responses:
+        "200":
+          description: The post already existed (a retry)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostSummary"
+        "201":
+          description: The new post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostSummary"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          description: not_ready (an image is still processing) or spot_archived
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/posts/{postId}:
+    parameters:
+      - name: postId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getPost
+      summary: One visible post
+      responses:
+        "200":
+          description: The post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostSummary"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/posts/{postId}/like:
+    parameters:
+      - name: postId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    put:
+      operationId: likePost
+      summary: Like a post (idempotent)
+      responses:
+        "204":
+          description: Liked
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: unlikePost
+      summary: Remove the caller's like (idempotent)
+      responses:
+        "204":
+          description: Not liked
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/posts/{postId}/save:
+    parameters:
+      - name: postId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    put:
+      operationId: savePost
+      summary: Save a post (idempotent)
+      responses:
+        "204":
+          description: Saved
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: unsavePost
+      summary: Remove the caller's save (idempotent)
+      responses:
+        "204":
+          description: Not saved
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/reports:
     post:
       operationId: submitReport
@@ -1000,6 +1666,88 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /v1/spots/directory:
+    get:
+      operationId: listSpotDirectory
+      summary: Every active spot, hidden ones included
+      responses:
+        "200":
+          description: The directory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotDirectory"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/spots/hot:
+    get:
+      operationId: listHotSpots
+      summary: Hot spots for a region (`all` or an area code), ranked at request time (R7)
+      parameters:
+        - name: key
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^[a-z-]{2,20}$
+      responses:
+        "200":
+          description: The ranking for `key` (default `all`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotRankings"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/spots/{spotId}:
+    parameters:
+      - name: spotId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getSpot
+      summary: One active spot
+      responses:
+        "200":
+          description: The spot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Spot"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/spots/{spotId}/posts:
+    parameters:
+      - name: spotId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: listSpotPosts
+      summary: Visible posts taken at a spot, newest first
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/staff/approvals:
     get:
       operationId: listStaffApprovals
@@ -1153,6 +1901,149 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/staff/awards/{awardId}/review:
+    parameters:
+      - name: awardId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: reviewAward
+      summary: Review an award (staff, `award.review`); the tier follows in the same transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewAwardRequest"
+      responses:
+        "200":
+          description: The new status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewAwardResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/content/awards:
+    get:
+      operationId: staffListAwards
+      summary: The award review queue (staff, `award.review`), oldest first, with proofs
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/AwardStatus"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of awards
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AwardPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/content/spots:
+    post:
+      operationId: staffAddSpot
+      summary: Add a spot (staff, `spot.manage`)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpotInput"
+      responses:
+        "201":
+          description: The new active spot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Spot"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/content/spots/{spotId}:
+    parameters:
+      - name: spotId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    patch:
+      operationId: staffEditSpot
+      summary: Edit a spot's identity, copy and cover (staff, `spot.manage`); manager, access, flags and stats stay
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpotInput"
+      responses:
+        "200":
+          description: The spot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Spot"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/content/spots/{spotId}/flag:
+    parameters:
+      - name: spotId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: staffSetSpotFlag
+      summary: Pin, unpin, hide, unhide or archive a spot (staff, `spot.manage`)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpotFlagRequest"
+      responses:
+        "200":
+          description: The spot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Spot"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/staff/me:
     get:
       operationId: getStaffMe
@@ -1353,6 +2244,21 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/users/{userId}/badges:
+    parameters:
+      - $ref: "#/components/parameters/UserId"
+    get:
+      operationId: listUserBadges
+      summary: The badges a user has earned
+      responses:
+        "200":
+          description: Earned badges, by badge id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EarnedBadgeList"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/users/{userId}/contact:
     parameters:
       - $ref: "#/components/parameters/UserId"
@@ -1396,6 +2302,54 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/users/{userId}/posts:
+    parameters:
+      - $ref: "#/components/parameters/UserId"
+    get:
+      operationId: listUserPosts
+      summary: A user's visible posts as author, newest first
+      parameters:
+        - name: kind
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/PostKind"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/users/{userId}/posts/count:
+    parameters:
+      - $ref: "#/components/parameters/UserId"
+    get:
+      operationId: countUserPosts
+      summary: How many visible posts a user authored
+      parameters:
+        - name: kind
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/PostKind"
+      responses:
+        "200":
+          description: The count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostCount"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/users/{userId}/role:
     parameters:
       - $ref: "#/components/parameters/UserId"
@@ -1540,6 +2494,72 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AccountBlocker"
+    Album:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - photographerId
+        - title
+        - description
+        - position
+        - postCount
+        - mediaCount
+        - visible
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+        photographerId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        cover:
+          $ref: "#/components/schemas/AlbumCoverView"
+        position:
+          type: integer
+        postCount:
+          type: integer
+          minimum: 0
+        mediaCount:
+          type: integer
+          minimum: 0
+        visible:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AlbumCoverView:
+      type: object
+      additionalProperties: false
+      required:
+        - postId
+        - imageIndex
+        - url
+      properties:
+        postId:
+          type: string
+        imageIndex:
+          type: integer
+        url:
+          type: string
+          nullable: true
+    AlbumList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Album"
     ApprovalPage:
       description: A `Page` of `ApprovalRow`, ordered by id (request time).
       type: object
@@ -1612,6 +2632,27 @@ components:
         canDecide:
           type: boolean
           description: The viewer may approve or reject it (an approvable kind, not their own).
+    ArtistTier:
+      type: object
+      additionalProperties: false
+      required:
+        - providerType
+        - artistSince
+        - approvedAwardCount
+      properties:
+        providerType:
+          type: string
+          enum:
+            - individual
+            - artist
+            - studio
+        artistSince:
+          type: string
+          format: date-time
+          nullable: true
+        approvedAwardCount:
+          type: integer
+          minimum: 0
     AuditPage:
       description: A `Page` of `AuditRow`, newest first (`at desc, id desc`).
       type: object
@@ -1675,6 +2716,182 @@ components:
             minItems: 2
             maxItems: 2
             items: {}
+    Award:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - photographerId
+        - competition
+        - year
+        - result
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+        photographerId:
+          type: string
+        competition:
+          type: string
+        year:
+          type: integer
+        category:
+          type: string
+        result:
+          $ref: "#/components/schemas/AwardResult"
+        workPostId:
+          type: string
+        status:
+          $ref: "#/components/schemas/AwardStatus"
+        reviewNote:
+          type: string
+        proof:
+          $ref: "#/components/schemas/AwardProofView"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AwardList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Award"
+    AwardPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Award"
+        next:
+          type: string
+          nullable: true
+    AwardProofView:
+      type: object
+      additionalProperties: false
+      required:
+        - links
+        - fileIds
+        - urls
+      description: Only the owner and staff see proofs. `urls` follow `fileIds`; a file that cannot be read is null.
+      properties:
+        links:
+          type: array
+          items:
+            type: string
+        fileIds:
+          type: array
+          items:
+            type: string
+        urls:
+          type: array
+          items:
+            type: string
+            nullable: true
+    AwardResult:
+      type: string
+      enum:
+        - gold
+        - silver
+        - bronze
+        - honorable
+        - finalist
+        - exhibited
+    AwardStatus:
+      type: string
+      enum:
+        - pending
+        - needs_info
+        - approved
+        - rejected
+        - revoked
+    BadgeCatalog:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BadgeDefinition"
+    BadgeDefinition:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - shortName
+        - description
+        - icon
+        - source
+        - audience
+        - order
+        - progress
+        - revocable
+        - hiddenWhenLocked
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        shortName:
+          type: string
+          nullable: true
+        description:
+          type: string
+        icon:
+          type: string
+        source:
+          type: string
+          enum:
+            - review
+            - system
+        audience:
+          type: string
+          enum:
+            - photographer
+            - customer
+            - both
+        order:
+          type: integer
+        progress:
+          type: string
+          enum:
+            - none
+            - metric
+            - minSample
+        revocable:
+          type: boolean
+        hiddenWhenLocked:
+          type: boolean
+    BadgeProgress:
+      type: object
+      description: Badge id → progress toward a badge not yet earned (owner only).
+      additionalProperties:
+        type: object
+        additionalProperties: false
+        required:
+          - current
+          - target
+        properties:
+          current:
+            type: integer
+          target:
+            type: integer
     BlockIndex:
       type: object
       additionalProperties: false
@@ -1840,6 +3057,56 @@ components:
           $ref: "#/components/schemas/ContactChannels"
         numbers:
           $ref: "#/components/schemas/ContactNumbers"
+    CreateAlbumRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 2000
+    CreateAwardRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - competition
+        - year
+        - result
+      description: A new award (S25); `id` is chosen by the client so a retry is safe. At most 50 per photographer.
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        competition:
+          type: string
+          maxLength: 400
+        year:
+          type: integer
+        category:
+          type: string
+          nullable: true
+          maxLength: 200
+        result:
+          $ref: "#/components/schemas/AwardResult"
+        workPostId:
+          type: string
+          nullable: true
+          pattern: ^[A-Za-z0-9_-]{1,64}$
+        proofFiles:
+          type: array
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/Id"
+        proofLinks:
+          type: array
+          maxItems: 2
+          items:
+            type: string
+            maxLength: 300
     CreateFileRequest:
       type: object
       required:
@@ -1874,6 +3141,42 @@ components:
               type: object
               additionalProperties:
                 type: string
+    CreatePostRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - serviceId
+        - imageFileIds
+        - inPortfolio
+      description: A `work` post (S10). Limits and refusals are the domain's `validatePostInput` and `createPost`.
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        serviceId:
+          $ref: "#/components/schemas/Id"
+        imageFileIds:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/Id"
+        caption:
+          type: string
+          maxLength: 2000
+        specialtyId:
+          $ref: "#/components/schemas/Id"
+        styleId:
+          $ref: "#/components/schemas/Id"
+        locationName:
+          type: string
+          maxLength: 120
+        inPortfolio:
+          type: boolean
+        albumId:
+          $ref: "#/components/schemas/Id"
+        spotId:
+          $ref: "#/components/schemas/Id"
     CreateServiceRequest:
       type: object
       additionalProperties: false
@@ -1973,6 +3276,90 @@ components:
             - approved
             - rejected
             - expired
+    DirectoryEntry:
+      type: object
+      additionalProperties: false
+      required:
+        - spotId
+        - name
+        - city
+        - areaCode
+        - cardUrl
+        - lat
+        - lng
+        - seasonMonths
+        - inSeason
+        - providersWeek
+        - pinned
+        - radiusM
+        - hidden
+        - hotScore
+        - openSchedules
+        - providersWeekend
+        - upcomingEvents
+      properties:
+        spotId:
+          type: string
+        name:
+          type: string
+        city:
+          type: string
+        areaCode:
+          type: string
+        cardUrl:
+          type: string
+          nullable: true
+        lat:
+          type: number
+        lng:
+          type: number
+        seasonMonths:
+          type: array
+          items:
+            type: integer
+        inSeason:
+          type: boolean
+        providersWeek:
+          type: integer
+        pinned:
+          type: boolean
+        radiusM:
+          type: integer
+        hidden:
+          type: boolean
+        hotScore:
+          type: integer
+        openSchedules:
+          type: integer
+        providersWeekend:
+          type: integer
+        upcomingEvents:
+          type: integer
+    EarnedBadge:
+      type: object
+      additionalProperties: false
+      required:
+        - badgeId
+        - awardedAt
+        - snapshotText
+      properties:
+        badgeId:
+          type: string
+        awardedAt:
+          type: string
+          format: date-time
+        snapshotText:
+          type: string
+    EarnedBadgeList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/EarnedBadge"
     EnsureProfileRequest:
       type: object
       additionalProperties: false
@@ -2072,6 +3459,35 @@ components:
         - same_person
         - already_paid
         - internal
+    ExploreCatalog:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExploreCategory"
+    ExploreCategory:
+      type: object
+      additionalProperties: false
+      required:
+        - specialty
+        - label
+        - serviceCount
+        - coverUrl
+      properties:
+        specialty:
+          type: string
+        label:
+          type: string
+        serviceCount:
+          type: integer
+          minimum: 0
+        coverUrl:
+          type: string
+          nullable: true
     ExternalChannel:
       type: string
       enum:
@@ -2333,6 +3749,23 @@ components:
         - portfolio
         - document
         - claim_proof
+    MovePostsToAlbumRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - albumId
+        - postIds
+      properties:
+        albumId:
+          type: string
+          nullable: true
+          pattern: ^[A-Za-z0-9_-]{1,64}$
+        postIds:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/Id"
     MyAccountResponse:
       type: object
       additionalProperties: false
@@ -2360,6 +3793,19 @@ components:
         next:
           type: string
           nullable: true
+    PhotographerAwards:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - tier
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Award"
+        tier:
+          $ref: "#/components/schemas/ArtistTier"
     PhotographerProfile:
       type: object
       additionalProperties: false
@@ -2500,6 +3946,302 @@ components:
           type: string
           format: date-time
           nullable: true
+    PhotographerSummary:
+      type: object
+      additionalProperties: false
+      description: The app's PhotographerSummary (discovery cards). `lat`/`lng` are the provider's service centre.
+      required:
+        - id
+        - displayName
+        - avatarUrl
+        - coverUrl
+        - verified
+        - businessVerified
+        - acceptingOrders
+        - specialtyIds
+        - styleIds
+        - areaLabel
+        - lat
+        - lng
+        - reviewCount
+        - tomatoCount
+        - brickCount
+        - tomatoPct
+        - score
+        - completedCount
+        - responseMinutes
+        - startingPriceVnd
+        - hasDayPricing
+        - nextFreeDate
+        - createdAt
+        - providerType
+        - approvedAwardCount
+        - studioDistrict
+        - hiddenFromDiscovery
+        - deletionPending
+        - studioId
+        - memberCount
+        - assignableMembers
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        coverUrl:
+          type: string
+          nullable: true
+        verified:
+          type: boolean
+        businessVerified:
+          type: boolean
+        acceptingOrders:
+          type: boolean
+        specialtyIds:
+          type: array
+          items:
+            type: string
+        styleIds:
+          type: array
+          items:
+            type: string
+        areaLabel:
+          type: string
+          nullable: true
+        lat:
+          type: number
+          nullable: true
+        lng:
+          type: number
+          nullable: true
+        reviewCount:
+          type: integer
+        tomatoCount:
+          type: integer
+        brickCount:
+          type: integer
+        tomatoPct:
+          type: number
+        score:
+          type: number
+        completedCount:
+          type: integer
+        responseMinutes:
+          type: integer
+          nullable: true
+        startingPriceVnd:
+          type: integer
+          nullable: true
+        hasDayPricing:
+          type: boolean
+        nextFreeDate:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        providerType:
+          type: string
+          enum:
+            - individual
+            - artist
+            - studio
+        approvedAwardCount:
+          type: integer
+        studioDistrict:
+          type: string
+          nullable: true
+        hiddenFromDiscovery:
+          type: boolean
+        deletionPending:
+          type: boolean
+        studioId:
+          type: string
+          nullable: true
+        memberCount:
+          type: integer
+        assignableMembers:
+          type: integer
+          nullable: true
+    PhotographerSummaryList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PhotographerSummary"
+    PostCount:
+      type: object
+      additionalProperties: false
+      required:
+        - count
+      properties:
+        count:
+          type: integer
+          minimum: 0
+    PostEngagement:
+      type: object
+      additionalProperties: false
+      required:
+        - liked
+        - saved
+      properties:
+        liked:
+          type: array
+          items:
+            type: string
+        saved:
+          type: array
+          items:
+            type: string
+    PostImage:
+      type: object
+      additionalProperties: false
+      required:
+        - url
+        - width
+        - height
+      properties:
+        url:
+          type: string
+        width:
+          type: integer
+          nullable: true
+        height:
+          type: integer
+          nullable: true
+    PostKind:
+      type: string
+      enum:
+        - work
+        - real_shoot
+        - event_share
+    PostPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PostSummary"
+        next:
+          type: string
+          nullable: true
+    PostSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - authorId
+        - photographerId
+        - serviceId
+        - images
+        - caption
+        - hashtags
+        - inPortfolio
+        - likeCount
+        - saveCount
+        - createdAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        kind:
+          $ref: "#/components/schemas/PostKind"
+        authorId:
+          $ref: "#/components/schemas/Id"
+        photographerId:
+          type: string
+          nullable: true
+        serviceId:
+          type: string
+          nullable: true
+        bookingId:
+          type: string
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/PostImage"
+        caption:
+          type: string
+        locationName:
+          type: string
+        styleId:
+          type: string
+        specialtyId:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        inPortfolio:
+          type: boolean
+        albumId:
+          type: string
+        albumPosition:
+          type: integer
+        likeCount:
+          type: integer
+          minimum: 0
+        saveCount:
+          type: integer
+          minimum: 0
+        eventId:
+          type: string
+        spotId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    RankingEntry:
+      type: object
+      additionalProperties: false
+      required:
+        - spotId
+        - name
+        - city
+        - areaCode
+        - cardUrl
+        - lat
+        - lng
+        - seasonMonths
+        - inSeason
+        - providersWeek
+        - pinned
+      properties:
+        spotId:
+          type: string
+        name:
+          type: string
+        city:
+          type: string
+        areaCode:
+          type: string
+        cardUrl:
+          type: string
+          nullable: true
+        lat:
+          type: number
+        lng:
+          type: number
+        seasonMonths:
+          type: array
+          items:
+            type: integer
+        inSeason:
+          type: boolean
+        providersWeek:
+          type: integer
+        pinned:
+          type: boolean
     RegisterDeviceRequest:
       type: object
       required:
@@ -2522,6 +4264,28 @@ components:
           enum:
             - android
             - ios
+    ReorderAlbumPostsRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - postIds
+      properties:
+        postIds:
+          type: array
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/Id"
+    ReorderAlbumsRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - albumIds
+      properties:
+        albumIds:
+          type: array
+          maxItems: 30
+          items:
+            $ref: "#/components/schemas/Id"
     ReorderServicesRequest:
       type: object
       additionalProperties: false
@@ -2577,6 +4341,31 @@ components:
           type: string
           enum:
             - active
+    ReviewAwardRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - action
+      description: "`note` (5–500 characters) is required for every action but approve."
+      properties:
+        action:
+          type: string
+          enum:
+            - approve
+            - needs_info
+            - reject
+            - revoke
+        note:
+          type: string
+          maxLength: 2000
+    ReviewAwardResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          $ref: "#/components/schemas/AwardStatus"
     SavePhotographerIntroRequest:
       type: object
       additionalProperties: false
@@ -2847,6 +4636,285 @@ components:
           type: array
           items:
             type: string
+    Spot:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - city
+        - areaCode
+        - point
+        - geohash
+        - radiusM
+        - cover
+        - description
+        - tips
+        - seasonMonths
+        - pinned
+        - hidden
+        - status
+        - hotScore
+        - stats
+        - createdAt
+        - updatedAt
+        - rankedAt
+        - updatedBy
+        - managedBy
+        - access
+        - openHours
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        city:
+          type: string
+        areaCode:
+          type: string
+        point:
+          type: object
+          additionalProperties: false
+          required:
+            - lat
+            - lng
+          properties:
+            lat:
+              type: number
+            lng:
+              type: number
+        geohash:
+          type: string
+        radiusM:
+          type: integer
+        cover:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - url
+            - cardUrl
+            - path
+          properties:
+            url:
+              type: string
+            cardUrl:
+              type: string
+            path:
+              type: string
+        description:
+          type: string
+        tips:
+          type: array
+          items:
+            type: string
+        seasonMonths:
+          type: array
+          items:
+            type: integer
+        pinned:
+          type: boolean
+        hidden:
+          type: boolean
+        status:
+          type: string
+          enum:
+            - active
+            - archived
+        hotScore:
+          type: integer
+        stats:
+          $ref: "#/components/schemas/SpotStats"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        rankedAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedBy:
+          type: string
+        managedBy:
+          type: string
+          nullable: true
+        access:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - type
+            - fees
+            - note
+            - updatedAt
+            - source
+          properties:
+            type:
+              type: string
+              enum:
+                - open
+                - ticket
+            fees:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                  - label
+                  - amountVnd
+                properties:
+                  label:
+                    type: string
+                  amountVnd:
+                    type: integer
+            note:
+              type: string
+            updatedAt:
+              type: string
+              format: date-time
+            source:
+              type: string
+              enum:
+                - staff
+                - organizer
+        openHours:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - start
+            - end
+          properties:
+            start:
+              type: string
+            end:
+              type: string
+    SpotDirectory:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DirectoryEntry"
+    SpotFlagRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - flag
+      properties:
+        flag:
+          type: string
+          enum:
+            - pin
+            - unpin
+            - hide
+            - unhide
+            - archive
+    SpotInput:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - city
+        - areaCode
+        - lat
+        - lng
+        - radiusM
+        - tips
+        - seasonMonths
+      description: A whole spot (staff). Limits are the domain's `validateSpotInput` (radius 100–3000 m, ≤ 5 tips).
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        city:
+          type: string
+          maxLength: 100
+        areaCode:
+          type: string
+          maxLength: 40
+        lat:
+          type: number
+        lng:
+          type: number
+        radiusM:
+          type: integer
+        description:
+          type: string
+          maxLength: 3000
+        tips:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 500
+        seasonMonths:
+          type: array
+          maxItems: 12
+          items:
+            type: integer
+        cover:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - url
+            - cardUrl
+          properties:
+            url:
+              type: string
+              maxLength: 500
+            cardUrl:
+              type: string
+              maxLength: 500
+            path:
+              type: string
+              maxLength: 300
+    SpotRankings:
+      type: object
+      additionalProperties: false
+      required:
+        - key
+        - entries
+        - rankedAt
+      properties:
+        key:
+          type: string
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/RankingEntry"
+        rankedAt:
+          type: string
+          format: date-time
+    SpotStats:
+      type: object
+      additionalProperties: false
+      required:
+        - posts14d
+        - events
+        - bookings14d
+        - openSchedules
+        - providersWeek
+        - providersWeekend
+      properties:
+        posts14d:
+          type: integer
+        events:
+          type: integer
+        bookings14d:
+          type: integer
+        openSchedules:
+          type: integer
+        providersWeek:
+          type: integer
+        providersWeekend:
+          type: integer
     StaffEmpty:
       type: object
       additionalProperties: false
@@ -3010,6 +5078,65 @@ components:
         grantedAt:
           type: string
           format: date-time
+    UpdateAlbumRequest:
+      type: object
+      additionalProperties: false
+      description: Only the fields present change. `cover` null clears it; the cover post must be in the album.
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 2000
+        cover:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - postId
+            - imageIndex
+          properties:
+            postId:
+              $ref: "#/components/schemas/Id"
+            imageIndex:
+              type: integer
+              minimum: 0
+    UpdateAwardRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - competition
+        - year
+        - result
+      description: The whole award (S25). A content change sends a reviewed award back to `pending`.
+      properties:
+        competition:
+          type: string
+          maxLength: 400
+        year:
+          type: integer
+        category:
+          type: string
+          nullable: true
+          maxLength: 200
+        result:
+          $ref: "#/components/schemas/AwardResult"
+        workPostId:
+          type: string
+          nullable: true
+          pattern: ^[A-Za-z0-9_-]{1,64}$
+        proofFiles:
+          type: array
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/Id"
+        proofLinks:
+          type: array
+          maxItems: 2
+          items:
+            type: string
+            maxLength: 300
     UpdateServiceRequest:
       type: object
       additionalProperties: false

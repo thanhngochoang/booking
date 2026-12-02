@@ -137,6 +137,7 @@ create table photographers (
   response_minutes_median int,
   starting_price       bigint,
   next_free_date       date,
+  has_day_pricing      boolean not null default false,  -- #52: refreshPriceSummary (giá theo ngày)
   skills_completeness  smallint not null default 0 check (skills_completeness between 0 and 100),
   skills_completeness_next text check (skills_completeness_next in ('specialties', 'levels', 'evidence', 'styles', 'languages', 'audiences', 'extras')),
   skills_completeness_next_after smallint check (skills_completeness_next_after between 0 and 100),
@@ -240,19 +241,26 @@ create table posts (
   booking_id      text,                           -- fk bookings (thêm sau), với real_shoot
   caption         text not null default '',
   location_name   text, lat double precision, lng double precision, geohash text,
-  style_id        text references taxonomy_items(id),
+  specialty_id    text,                           -- #52 R11: chip chuyên môn của Home; khoá hai cột (grp, id) như dưới
+  specialty_grp   text generated always as (case when specialty_id is null then null else 'specialty' end) stored,
+  style_id        text,
+  style_grp       text generated always as (case when style_id is null then null else 'style' end) stored,
+  spot_id         text,                           -- #52 R11: điểm chụp được gắn; fk_posts_spot thêm cùng bảng spots
   in_portfolio    boolean not null default false,
   like_count      int not null default 0,
   save_count      int not null default 0,
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now(),
   deleted_at      timestamptz,
-  check (kind <> 'work' or (photographer_id is not null and service_id is not null))
+  check (kind <> 'work' or (photographer_id is not null and service_id is not null)),
+  foreign key (specialty_grp, specialty_id) references taxonomy_items(grp, id),
+  foreign key (style_grp, style_id) references taxonomy_items(grp, id)
 );
+-- #52: lat/lng của bài lấy từ điểm chụp, không bao giờ từ toạ độ người dùng.
 create index ix_posts_feed on posts (kind, created_at desc) where deleted_at is null;
 create index ix_posts_photographer on posts (photographer_id, created_at desc) where deleted_at is null;
 create index ix_posts_geohash on posts (geohash) where deleted_at is null;
-alter table photographer_specialty_evidence add constraint fk_evidence_post foreign key (post_id) references posts(id) on delete cascade;
+alter table photographer_specialty_evidence add constraint fk_evidence_post foreign key (post_id) references posts(id) on delete cascade; -- thêm ở #52 (sau khi có posts)
 
 create table post_images (
   post_id  text not null references posts(id) on delete cascade,
@@ -875,7 +883,9 @@ create table badge_definitions (
   id text primary key, name_vi text not null, description_vi text not null, icon_key text not null,
   source text not null check (source in ('review','system')),
   audience text not null check (audience in ('photographer','customer','both')),
-  rule jsonb not null,                              -- {metric, op, threshold, minSample?}
+  rule jsonb not null,
+  short_name_vi text, progress text not null default 'none' check (progress in ('none','metric','minSample')),
+  revocable boolean not null default false, hidden_when_locked boolean not null default false,  -- #52: đủ BadgeDefinition app hiển thị                              -- {metric, op, threshold, minSample?}
   sort_order int not null default 0, active boolean not null default true
 );
 create table user_badges (
@@ -1106,6 +1116,16 @@ create table award_proofs (
   links       text[] not null default '{}',
   purge_after timestamptz
 );
+-- #52 (Task 5): nhật ký duyệt giải thưởng, mỗi lần staff duyệt một dòng; không khoá ngoại để nhật ký sống lâu hơn giải.
+create table award_audit (
+  id       text primary key,
+  award_id text not null,
+  actor_id text not null,
+  action   text not null check (action in ('approve','needs_info','reject','revoke')),
+  note     text,
+  at       timestamptz not null
+);
+create index ix_award_audit_award on award_audit (award_id, at);
 create table award_proof_files (
   award_id text not null references award_proofs(award_id) on delete cascade,
   position smallint not null,
@@ -1132,7 +1152,9 @@ alter table posts
   add column album_id       text references albums(id) on delete set null,
   add column album_position int,
   add constraint ck_posts_album check ((album_id is null) = (album_position is null));
-create unique index ux_posts_album_position on posts (album_id, album_position) where album_id is not null and deleted_at is null;
+-- #52: ràng buộc deferrable (không phải index một phần) để sắp lại bài đổi chỗ vị trí trong một giao dịch;
+-- posts.album_id không `on delete set null` (sẽ phá ck_posts_album), deleteAlbum gỡ bài trước.
+alter table posts add constraint ux_posts_album_position unique (album_id, album_position) deferrable initially deferred;
 alter table albums add constraint fk_albums_cover foreign key (cover_post_id) references posts(id) on delete set null;
 alter table services add column revisions smallint not null default 1 check (revisions between 0 and 5);
 -- Khi bật video: post_images → post_media (kind text check (kind in ('image','video')), duration_ms int, poster_file_id text references files(id)).
@@ -1452,6 +1474,8 @@ create table spots (
   pinned         boolean not null default false,
   hidden         boolean not null default false,
   status         text not null default 'active' check (status in ('active','archived')),
+  -- #52: geog geography(Point,4326) generated always as (ST_SetSRID(ST_MakePoint(lng, lat), 4326)::geography) stored,
+  --      ix_spots_geog (GiST), ix_spots_area (area_code) where status = 'active'. Vùng (region) không lưu: dẫn xuất từ area_code.
   hot_score      int not null default 0,
   stats          jsonb not null default '{"posts14d":0,"events":0,"bookings14d":0,"openSchedules":0,"providersWeek":0,"providersWeekend":0}'::jsonb,
   ranked_at      timestamptz,
@@ -2093,7 +2117,8 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `photographers/{uid}/services/{id}` | `services` | `deliverables.*`→`photo_count`, `edited_count`, `delivery_days` |
 | `photographers/{uid}/addons/{id}` | `service_addons` + `service_addon_services` | `providerId` lấy từ đường dẫn; `serviceIds[]`→`service_addon_services`; `price`→`price_vnd`; khoá `photographers/{uid}/private/addons` (`activeCount`) chỉ là khoá giao dịch của Firestore, bảng dùng `select … for update` trên nhà cung cấp |
 | `availability/{uid}/days/{yyyy-mm-dd}` | `availability_days` | Id tài liệu = cột `day` |
-| `posts/{id}` | `posts` + `post_images` + `post_hashtags` | `imageUrls[]`→`post_images`/`files`; hashtag trích từ `caption` |
+| `posts/{id}` | `posts` + `post_images` + `post_hashtags` | `imageUrls[]`→`post_images`/`files`; hashtag trích từ `caption`; `specialty`→`specialty_id`, `spotId`→`spot_id` (#52) |
+| `awards/{id}` (duyệt) | `award_audit` | #52: mỗi lần `reviewAward` một dòng; bằng chứng là file id (`award_proof_files`, R9) |
 | `likes/{uid}_{postId}`, `saves/…`, `follows/{uid}_{photographerId}` | `likes`, `saves`, `follows` | Khoá ghép thay id ghép chuỗi |
 | `awards/{id}`, `awardProofs/{id}` | `awards`, `award_proofs` + `award_proof_files` | `proof.files[]`→`award_proof_files` |
 | `albums/{id}`; `posts/{id}.albumId/albumPosition` | `albums`; `posts.album_id`, `album_position` | `cover.{postId,position}`→`cover_post_id`, `cover_position` |
@@ -2157,7 +2182,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `bookings/{id}/private/pass`, `events/{e}/registrations/{r}/private/pass` | (không có bảng) | S30; bản sao `{code}` cho khách, dẫn xuất từ `passes.booking_id` / `pass_registrations` |
 | `bookings/{id}` (S30 mã và câu hỏi) | `bookings` | `passCode4` → `pass_code4`, `checkedInAt` → `checked_in_at`, `shootQuestionAt`/`Until` → `shoot_question_*`, `shootDeniedAt` → `shoot_denied_at`, `entry.waivedGuests` → `entry_waived_guest_count` (`entry.waived.guests` vẫn là `entry_waived_guests`) |
 | `spot_claims/{id}` | `spot_claims` | S30; `proposal.{name,address}` → `proposal_*`; `proofPaths[]` → `proof_paths text[]` (đường dẫn Storage, không phải URL) |
-| `spot_rankings/{key}` | (không có bảng) | Bảng xếp hạng dẫn xuất từ `spots`, ghi định kỳ bởi job `rankSpots` |
+| `spot_rankings/{key}` | (không có bảng) | Bảng xếp hạng dẫn xuất từ `spots`: API tính khi có yêu cầu (`rankSpots`, #52 R7); job đêm chỉ cập nhật `spots.stats`, `hot_score` |
 | `spot_directory/{key}` | (không có bảng) | Danh mục điểm chụp hoạt động, ghi định kỳ bởi job `rankSpots` |
 | `spot_schedules/{id}` | `spot_schedules` + `spot_schedule_days` | `days[]` → `spot_schedule_days` |
 | `spot_slot_offers/{id}` | `spot_slot_offers` | Gói chia suất tại điểm |

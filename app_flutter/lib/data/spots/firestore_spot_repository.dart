@@ -11,12 +11,10 @@ import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_repository.dart';
 
 class FirestoreSpotRepository implements SpotRepository {
-  FirestoreSpotRepository({
-    FirebaseFirestore? db,
-    FirebaseFunctions? functions,
-  })  : _db = db ?? FirebaseFirestore.instance,
-        _functions =
-            functions ?? FirebaseFunctions.instanceFor(region: functionsRegion);
+  FirestoreSpotRepository({FirebaseFirestore? db, FirebaseFunctions? functions})
+    : _db = db ?? FirebaseFirestore.instance,
+      _functions =
+          functions ?? FirebaseFunctions.instanceFor(region: functionsRegion);
 
   final FirebaseFirestore _db;
   final FirebaseFunctions _functions;
@@ -51,7 +49,17 @@ class FirestoreSpotRepository implements SpotRepository {
   @override
   Future<Spot?> spot(String spotId) async {
     final doc = await _db.collection('spots').doc(spotId).get();
-    return spotFromMap(spotId, doc.data());
+    final data = doc.data();
+    final point = data?['point'];
+    return spotFromMap(
+      spotId,
+      point is GeoPoint
+          ? {
+              ...data!,
+              'point': {'lat': point.latitude, 'lng': point.longitude},
+            }
+          : data,
+    );
   }
 
   @override
@@ -82,8 +90,10 @@ class FirestoreSpotRepository implements SpotRepository {
 
   @override
   Future<SpotDay?> spotDay(String scheduleId, String day) async {
-    final doc =
-        await _db.collection('spot_days').doc('${scheduleId}_$day').get();
+    final doc = await _db
+        .collection('spot_days')
+        .doc('${scheduleId}_$day')
+        .get();
     return spotDayFromMap(doc.data());
   }
 
@@ -244,9 +254,9 @@ class FirestoreSpotRepository implements SpotRepository {
   @override
   Future<void> cancelSchedule(String scheduleId) async {
     try {
-      await _functions
-          .httpsCallable('cancelSpotSchedule')
-          .call<dynamic>({'scheduleId': scheduleId});
+      await _functions.httpsCallable('cancelSpotSchedule').call<dynamic>({
+        'scheduleId': scheduleId,
+      });
     } catch (e) {
       throw spotErrorOf(e);
     }
@@ -268,9 +278,9 @@ class FirestoreSpotRepository implements SpotRepository {
   @override
   Future<void> closeOffer(String offerId) async {
     try {
-      await _functions
-          .httpsCallable('closeSlotOffer')
-          .call<dynamic>({'offerId': offerId});
+      await _functions.httpsCallable('closeSlotOffer').call<dynamic>({
+        'offerId': offerId,
+      });
     } catch (e) {
       throw spotErrorOf(e);
     }

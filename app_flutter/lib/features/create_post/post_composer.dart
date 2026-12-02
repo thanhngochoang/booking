@@ -560,6 +560,7 @@ class PostComposerController extends Notifier<ComposerState> {
                 url: i.media!.url,
                 width: i.media!.width,
                 height: i.media!.height,
+                fileId: i.media!.fileId,
               ),
           ],
           caption: s.caption.trim(),

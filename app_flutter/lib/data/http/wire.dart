@@ -62,6 +62,39 @@ abstract final class ApiPaths {
   static String savedPhotographer(String id) =>
       '/v1/me/saved-photographers/${Uri.encodeComponent(id)}';
   static const socialCounts = '/v1/me/social-counts';
+  // #52 content: posts, likes and saves.
+  static const posts = '/v1/posts';
+  static String post(String id) => '/v1/posts/${Uri.encodeComponent(id)}';
+  static String postLike(String id) => '${post(id)}/like';
+  static String postSave(String id) => '${post(id)}/save';
+  static String photographerPosts(String id) => '${photographer(id)}/posts';
+  static String userPosts(String id) => '${user(id)}/posts';
+  static String userPostsCount(String id) => '${user(id)}/posts/count';
+  static String albumPosts(String id) =>
+      '/v1/albums/${Uri.encodeComponent(id)}/posts';
+  static const myEngagement = '/v1/me/engagement';
+  static const savedPosts = '/v1/me/saved-posts';
+  static const albums = '/v1/albums';
+  static String album(String id) => '/v1/albums/${Uri.encodeComponent(id)}';
+  static const albumsReorder = '/v1/albums/reorder';
+  static const albumsMovePosts = '/v1/albums/move-posts';
+  static String albumReorderPosts(String id) => '${album(id)}/reorder-posts';
+  static String photographerAlbums(String id) => '${photographer(id)}/albums';
+  static const awards = '/v1/awards';
+  static String award(String id) => '/v1/awards/${Uri.encodeComponent(id)}';
+  static const myAwards = '/v1/me/awards';
+  static String photographerAwards(String id) => '${photographer(id)}/awards';
+  static const badges = '/v1/badges';
+  static String userBadges(String id) => '${user(id)}/badges';
+  static const myBadgeProgress = '/v1/me/badge-progress';
+  static const hotSpots = '/v1/spots/hot';
+  static const spotDirectory = '/v1/spots/directory';
+  static String spot(String id) => '/v1/spots/${Uri.encodeComponent(id)}';
+  static String spotPosts(String id) => '${spot(id)}/posts';
+  static const exploreCatalog = '/v1/discovery/explore';
+  static const photographerSummaries = '/v1/discovery/photographers';
+  static const freeThisWeek = '/v1/discovery/free-this-week';
+  static const candidates = '/v1/discovery/candidates';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
@@ -120,6 +153,44 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/me/saved-photographers/{photographerId}'),
   ('GET', '/v1/me/saved-photographers'),
   ('GET', '/v1/me/social-counts'),
+  ('GET', '/v1/posts'),
+  ('POST', '/v1/posts'),
+  ('GET', '/v1/posts/{postId}'),
+  ('PUT', '/v1/posts/{postId}/like'),
+  ('DELETE', '/v1/posts/{postId}/like'),
+  ('PUT', '/v1/posts/{postId}/save'),
+  ('DELETE', '/v1/posts/{postId}/save'),
+  ('GET', '/v1/photographers/{photographerId}/posts'),
+  ('GET', '/v1/users/{userId}/posts'),
+  ('GET', '/v1/users/{userId}/posts/count'),
+  ('GET', '/v1/albums/{albumId}/posts'),
+  ('GET', '/v1/me/engagement'),
+  ('GET', '/v1/me/saved-posts'),
+  ('POST', '/v1/albums'),
+  ('GET', '/v1/albums/{albumId}'),
+  ('PATCH', '/v1/albums/{albumId}'),
+  ('DELETE', '/v1/albums/{albumId}'),
+  ('POST', '/v1/albums/reorder'),
+  ('POST', '/v1/albums/move-posts'),
+  ('POST', '/v1/albums/{albumId}/reorder-posts'),
+  ('GET', '/v1/photographers/{photographerId}/albums'),
+  ('POST', '/v1/awards'),
+  ('GET', '/v1/awards/{awardId}'),
+  ('PATCH', '/v1/awards/{awardId}'),
+  ('DELETE', '/v1/awards/{awardId}'),
+  ('GET', '/v1/me/awards'),
+  ('GET', '/v1/photographers/{photographerId}/awards'),
+  ('GET', '/v1/badges'),
+  ('GET', '/v1/users/{userId}/badges'),
+  ('GET', '/v1/me/badge-progress'),
+  ('GET', '/v1/spots/hot'),
+  ('GET', '/v1/spots/directory'),
+  ('GET', '/v1/spots/{spotId}'),
+  ('GET', '/v1/spots/{spotId}/posts'),
+  ('GET', '/v1/discovery/explore'),
+  ('GET', '/v1/discovery/photographers'),
+  ('GET', '/v1/discovery/free-this-week'),
+  ('GET', '/v1/discovery/candidates'),
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);
@@ -203,8 +274,4 @@ Map<String, Object?> registerDeviceBody({
   required String token,
   required String platform,
   String provider = 'fcm',
-}) => {
-  'token': token,
-  'provider': provider,
-  'platform': platform,
-};
+}) => {'token': token, 'provider': provider, 'platform': platform};

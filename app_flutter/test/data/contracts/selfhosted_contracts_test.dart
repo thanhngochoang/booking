@@ -7,6 +7,13 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/account/account_repository.dart';
 import 'package:photobooking/data/account/http_account_repository.dart';
+import 'package:photobooking/data/album/http_album_repository.dart';
+import 'package:photobooking/data/award/http_award_repository.dart';
+import 'package:photobooking/data/badges/http_badge_repository.dart';
+import 'package:photobooking/data/content/http_photographer_repository.dart';
+import 'package:photobooking/data/content/http_post_engagement_repository.dart';
+import 'package:photobooking/data/content/http_post_repository.dart';
+import 'package:photobooking/data/spots/http_spot_repository.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/auth/id_token_source.dart';
 import 'package:photobooking/data/contact/http_contact_link_repository.dart';
@@ -21,7 +28,10 @@ import 'package:photobooking/data/user/http_user_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 
 import 'account_repository_contract.dart';
+import 'content_world_contract.dart';
+import 'contract_world.dart';
 import 'contact_link_contract.dart';
+import '../http/mock_api.dart' show FakeRealtimeChannel;
 import 'emulator_token.dart';
 import 'photographer_contact_contract.dart';
 import 'provider_repository_contract.dart';
@@ -117,6 +127,24 @@ void main() {
       return (
         repo: HttpSafetyRepository(api: api, currentUid: () => uid),
         uid: uid,
+      );
+    });
+
+    // #52: the content block of the seeded world, read by the world customer.
+    // Lists are fetched once (watchQuery's first value), so a quiet channel is enough.
+    allContentContracts('HTTP', (world, {String? as}) async {
+      final viewer = as ?? ContactWorld.load().customer;
+      final api = _api(viewer);
+      final channel = FakeRealtimeChannel();
+      return (
+        posts: HttpPostRepository(api),
+        engagement: HttpPostEngagementRepository(api),
+        albums: HttpAlbumRepository(api, channel: channel),
+        awards: HttpAwardRepository(api, channel: channel),
+        badges: HttpBadgeRepository(api, channel: channel),
+        spots: HttpSpotRepository(api),
+        photographers: HttpPhotographerRepository(api),
+        viewer: viewer,
       );
     });
   });

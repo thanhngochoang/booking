@@ -119,7 +119,8 @@ class FakeAwardRepository implements AwardRepository {
   @override
   Future<AwardDraft?> loadDraft(String awardId) async {
     for (final a in _awards) {
-      if (a.id == awardId) {
+      // Owner only, as the port says: another photographer's award has nothing to edit.
+      if (a.id == awardId && a.photographerId == uid) {
         return AwardDraft(
           awardId: a.id,
           competition: a.competition,

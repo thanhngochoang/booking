@@ -5,15 +5,34 @@
   "deletionPendingUser": "ctr_deletion_pending",
   "photographers": {
     "ctr_photographer": {
-      "numbers": { "phone": "+84903123456", "zaloPhone": "+84912345678", "whatsappPhone": "+14155552671" },
-      "channels": { "call": true, "zalo": true, "whatsapp": true, "acceptInquiries": true },
+      "numbers": {
+        "phone": "+84903123456",
+        "zaloPhone": "+84912345678",
+        "whatsappPhone": "+14155552671"
+      },
+      "channels": {
+        "call": true,
+        "zalo": true,
+        "whatsapp": true,
+        "acceptInquiries": true
+      },
       "intro": {
         "bio": "Nhiếp ảnh gia chuyên nghiệp tại Hà Nội với 5 năm kinh nghiệm chụp ảnh chân dung và sự kiện.",
-        "equipment": ["Sony A7IV", "24-70mm GM II", "Flash Godox V1"]
+        "equipment": [
+          "Sony A7IV",
+          "24-70mm GM II",
+          "Flash Godox V1"
+        ]
       },
       "skills": {
-        "specialties": ["portrait", "event"],
-        "tags": ["natural_light", "film"]
+        "specialties": [
+          "portrait",
+          "event"
+        ],
+        "tags": [
+          "natural_light",
+          "film"
+        ]
       },
       "services": [
         {
@@ -33,18 +52,34 @@
       ]
     },
     "ctr_photographer_zalo": {
-      "numbers": { "phone": "+84987654321" },
-      "channels": { "call": false, "zalo": true, "whatsapp": false, "acceptInquiries": true }
+      "numbers": {
+        "phone": "+84987654321"
+      },
+      "channels": {
+        "call": false,
+        "zalo": true,
+        "whatsapp": false,
+        "acceptInquiries": true
+      }
     }
   },
   "follows": [
-    { "followerId": "ctr_customer", "photographerId": "ctr_photographer" }
+    {
+      "followerId": "ctr_customer",
+      "photographerId": "ctr_photographer"
+    }
   ],
   "savedPhotographers": [
-    { "userId": "ctr_customer", "photographerId": "ctr_photographer" }
+    {
+      "userId": "ctr_customer",
+      "photographerId": "ctr_photographer"
+    }
   ],
   "blocks": [
-    { "blockerId": "ctr_customer", "blockedId": "ctr_other" }
+    {
+      "blockerId": "ctr_customer",
+      "blockedId": "ctr_other"
+    }
   ],
   "dataExports": [
     {
@@ -55,15 +90,78 @@
     }
   ],
   "bookings": [
-    { "id": "ctr_b_requested", "photographerId": "ctr_photographer", "status": "requested", "day": "2026-11-02", "completedDaysAgo": null, "unlocked": true },
-    { "id": "ctr_b_accepted", "photographerId": "ctr_photographer", "status": "accepted", "day": "2026-11-03", "completedDaysAgo": null, "unlocked": true },
-    { "id": "ctr_b_upcoming", "photographerId": "ctr_photographer", "status": "upcoming", "day": "2026-11-04", "completedDaysAgo": null, "unlocked": true },
-    { "id": "ctr_b_draft", "photographerId": "ctr_photographer", "status": "draft", "day": "2026-11-05", "completedDaysAgo": null, "unlocked": false },
-    { "id": "ctr_b_declined", "photographerId": "ctr_photographer", "status": "declined", "day": "2026-11-06", "completedDaysAgo": null, "unlocked": false },
-    { "id": "ctr_b_cancelled", "photographerId": "ctr_photographer", "status": "cancelled", "day": "2026-11-07", "completedDaysAgo": null, "unlocked": false },
-    { "id": "ctr_b_completed_recent", "photographerId": "ctr_photographer", "status": "completed", "day": "2026-09-26", "completedDaysAgo": 5, "unlocked": true },
-    { "id": "ctr_b_completed_old", "photographerId": "ctr_photographer", "status": "completed", "day": "2026-08-31", "completedDaysAgo": 31, "unlocked": false },
-    { "id": "ctr_b_zalo_only", "photographerId": "ctr_photographer_zalo", "status": "accepted", "day": "2026-11-03", "completedDaysAgo": null, "unlocked": true }
+    {
+      "id": "ctr_b_requested",
+      "photographerId": "ctr_photographer",
+      "status": "requested",
+      "day": "2026-11-02",
+      "completedDaysAgo": null,
+      "unlocked": true
+    },
+    {
+      "id": "ctr_b_accepted",
+      "photographerId": "ctr_photographer",
+      "status": "accepted",
+      "day": "2026-11-03",
+      "completedDaysAgo": null,
+      "unlocked": true
+    },
+    {
+      "id": "ctr_b_upcoming",
+      "photographerId": "ctr_photographer",
+      "status": "upcoming",
+      "day": "2026-11-04",
+      "completedDaysAgo": null,
+      "unlocked": true
+    },
+    {
+      "id": "ctr_b_draft",
+      "photographerId": "ctr_photographer",
+      "status": "draft",
+      "day": "2026-11-05",
+      "completedDaysAgo": null,
+      "unlocked": false
+    },
+    {
+      "id": "ctr_b_declined",
+      "photographerId": "ctr_photographer",
+      "status": "declined",
+      "day": "2026-11-06",
+      "completedDaysAgo": null,
+      "unlocked": false
+    },
+    {
+      "id": "ctr_b_cancelled",
+      "photographerId": "ctr_photographer",
+      "status": "cancelled",
+      "day": "2026-11-07",
+      "completedDaysAgo": null,
+      "unlocked": false
+    },
+    {
+      "id": "ctr_b_completed_recent",
+      "photographerId": "ctr_photographer",
+      "status": "completed",
+      "day": "2026-09-26",
+      "completedDaysAgo": 5,
+      "unlocked": true
+    },
+    {
+      "id": "ctr_b_completed_old",
+      "photographerId": "ctr_photographer",
+      "status": "completed",
+      "day": "2026-08-31",
+      "completedDaysAgo": 31,
+      "unlocked": false
+    },
+    {
+      "id": "ctr_b_zalo_only",
+      "photographerId": "ctr_photographer_zalo",
+      "status": "accepted",
+      "day": "2026-11-03",
+      "completedDaysAgo": null,
+      "unlocked": true
+    }
   ],
   "pushTokens": [
     {
@@ -97,5 +195,88 @@
       "target": "booking:ctr_b_accepted",
       "read": true
     }
-  ]
+  ],
+  "content": {
+    "comment": "#52: content seeded for the first photographer. Image files are external placeholder URLs (test values).",
+    "photographerId": "ctr_photographer",
+    "serviceId": "ctr_photographer_service",
+    "album": {
+      "id": "ctr_album_portrait",
+      "title": "Chân dung"
+    },
+    "posts": [
+      {
+        "id": "ctr_post_1",
+        "caption": "Chiều muộn bên hồ #chandung",
+        "specialtyId": "portrait",
+        "inAlbum": true
+      },
+      {
+        "id": "ctr_post_2",
+        "caption": "Nắng sớm #chandung #film",
+        "specialtyId": "portrait",
+        "inAlbum": true
+      },
+      {
+        "id": "ctr_post_3",
+        "caption": "Tiệc cuối năm #sukien",
+        "specialtyId": "event",
+        "inAlbum": false
+      }
+    ],
+    "awards": [
+      {
+        "id": "ctr_award_approved",
+        "competition": "Vietnam Photo Awards",
+        "year": 2025,
+        "result": "gold",
+        "status": "approved"
+      },
+      {
+        "id": "ctr_award_pending",
+        "competition": "Sony World Photography",
+        "year": 2026,
+        "result": "finalist",
+        "status": "pending"
+      }
+    ],
+    "spots": [
+      {
+        "id": "ctr_spot_nha_tho",
+        "name": "Nhà thờ Đức Bà",
+        "city": "TP.HCM",
+        "areaCode": "hcm",
+        "lat": 10.7798,
+        "lng": 106.699,
+        "radiusM": 300,
+        "pinned": true,
+        "hidden": false,
+        "status": "active"
+      },
+      {
+        "id": "ctr_spot_ho_tay",
+        "name": "Hồ Tây",
+        "city": "Hà Nội",
+        "areaCode": "hn",
+        "lat": 21.0545,
+        "lng": 105.8233,
+        "radiusM": 1500,
+        "pinned": false,
+        "hidden": true,
+        "status": "active"
+      },
+      {
+        "id": "ctr_spot_cu",
+        "name": "Bãi đá cũ",
+        "city": "Hà Nội",
+        "areaCode": "hn",
+        "lat": 21.0611,
+        "lng": 105.8505,
+        "radiusM": 500,
+        "pinned": false,
+        "hidden": false,
+        "status": "archived"
+      }
+    ]
+  }
 }

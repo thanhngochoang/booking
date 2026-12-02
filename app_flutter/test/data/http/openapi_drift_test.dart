@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/contact/contact_link_repository.dart';
+import 'package:photobooking/data/content/post_publisher.dart';
+import 'package:photobooking/data/content/post_summary.dart';
+import 'package:photobooking/data/content/wire_post.dart';
 import 'package:photobooking/data/http/wire.dart';
 import 'package:photobooking/data/photographer/photographer_contact.dart';
 import 'package:photobooking/data/user/user_profile.dart';
@@ -84,6 +87,37 @@ void main() {
         ApiPaths.savedPhotographer('id1'),
         ApiPaths.savedPhotographers,
         ApiPaths.socialCounts,
+        ApiPaths.posts,
+        ApiPaths.post('id1'),
+        ApiPaths.postLike('id1'),
+        ApiPaths.postSave('id1'),
+        ApiPaths.photographerPosts('id1'),
+        ApiPaths.userPosts('id1'),
+        ApiPaths.userPostsCount('id1'),
+        ApiPaths.albumPosts('id1'),
+        ApiPaths.myEngagement,
+        ApiPaths.savedPosts,
+        ApiPaths.albums,
+        ApiPaths.album('id1'),
+        ApiPaths.albumsReorder,
+        ApiPaths.albumsMovePosts,
+        ApiPaths.albumReorderPosts('id1'),
+        ApiPaths.photographerAlbums('id1'),
+        ApiPaths.awards,
+        ApiPaths.award('id1'),
+        ApiPaths.myAwards,
+        ApiPaths.photographerAwards('id1'),
+        ApiPaths.badges,
+        ApiPaths.userBadges('id1'),
+        ApiPaths.myBadgeProgress,
+        ApiPaths.hotSpots,
+        ApiPaths.spotDirectory,
+        ApiPaths.spot('id1'),
+        ApiPaths.spotPosts('id1'),
+        ApiPaths.exploreCatalog,
+        ApiPaths.photographerSummaries,
+        ApiPaths.freeThisWeek,
+        ApiPaths.candidates,
       },
       {for (final (_, p) in apiOperations) fill(p)},
     );
@@ -126,6 +160,22 @@ void main() {
       check('UpdateUserRequest', updateUserBody('Lan'));
       check('SetRoleRequest', setRoleBody(UserRole.photographer));
       check(
+        'CreatePostRequest',
+        createPostBody(
+          const PostDraft(
+            id: 'd1',
+            photographerId: 'p1',
+            serviceId: 's1',
+            specialtyId: 'portrait',
+            styleId: 'film',
+            locationName: 'Hồ Gươm',
+            images: [PostImage(url: 'https://x', fileId: 'f1')],
+            albumId: 'a1',
+            spotId: 'sp1',
+          ),
+        ),
+      );
+      check(
         'SaveUserContactRequest',
         saveContactBody(
           phone: '+84903123456',
@@ -153,10 +203,11 @@ void main() {
         'RegisterDeviceRequest',
         registerDeviceBody(token: 't', platform: 'android'),
       );
-      check(
-        'CreateFileRequest',
-        {'purpose': 'avatar', 'contentType': 'image/jpeg', 'size': 1000},
-      );
+      check('CreateFileRequest', {
+        'purpose': 'avatar',
+        'contentType': 'image/jpeg',
+        'size': 1000,
+      });
     },
   );
 
@@ -242,4 +293,3 @@ void main() {
     expect(errorProps.containsKey('details'), isTrue);
   });
 }
-

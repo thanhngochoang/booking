@@ -165,6 +165,9 @@ Quy tắc:
 | `disputes` | P (`parties`: khách và bên cung cấp), A | Svc (`open_dispute` của khách đã trả, `resolve_dispute` chỉ A) |
 | `dispute_evidence` (tệp) | người tải lên, P của khiếu nại, A | S tải lên dưới uid của mình trước khi khiếu nại tồn tại; xoá chỉ khi khiếu nại chưa tồn tại; sau đó giữ làm bằng chứng |
 | `support_threads`, `support_messages` | chủ luồng `help`; `participants` của luồng `dispute`; A, X | Svc (`send_support_message`) |
+| `albums` | U (album rỗng: chủ) | S (chủ, qua API) |
+| `awards`, `award_proofs`, `award_audit` | U nếu `approved`, còn lại chủ và staff; bằng chứng: chủ, staff | S (chủ); duyệt: staff `award.review`; `award_audit`: Svc |
+| `spots`, `spot_access_fees` | U (`archived` không đọc được) | staff `spot.manage` (admin) |
 | `badge_definitions` | U | A |
 | `user_badges` | U | Svc |
 | `badge_progress` | S | Svc |
