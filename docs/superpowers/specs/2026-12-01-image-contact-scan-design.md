@@ -108,7 +108,7 @@ Thứ tự trong job, sau khi `sharp` đã xử lý ảnh:
 | 1 | Nhắc quy định, chưa phạt | Thông báo `contact_violation` mức `reminder` |
 | 2 | Cảnh cáo chính thức | Thông báo mức `warning`; ghi vào hồ sơ |
 | 3 | Khoá tải ảnh 24 giờ | `upload_suspended_until = now + 24h`; `POST /v1/files` trả `upload_suspended` kèm thời điểm hết khoá |
-| 4 | Thợ, studio, chủ sự kiện: ẩn khỏi tìm kiếm và không nhận đơn mới 7 ngày. Khách: khoá tải ảnh 7 ngày | `orders_paused_until = now + 7d` (thêm lý do `contact_violation` vào `orderBlocker`; tìm kiếm và gợi ý lọc bỏ) và/hoặc `upload_suspended_until = now + 7d` |
+| 4 | Thợ, studio, chủ sự kiện: ẩn khỏi tìm kiếm và không nhận đơn mới 7 ngày. Khách: khoá tải ảnh 7 ngày | `orders_paused_until = now + 7d` (thêm lý do `orders_paused` vào `orderBlocker`, xếp sau `not_accepting_orders` và trước `blocked`; tìm kiếm và gợi ý lọc bỏ) và/hoặc `upload_suspended_until = now + 7d` |
 | 5+ | Chuyển staff xem xét khoá tài khoản | `staff_flags` loại `contact_repeat`; không tự khoá |
 
 - Hai khoảng phạt chồng nhau thì lấy thời điểm muộn hơn.
