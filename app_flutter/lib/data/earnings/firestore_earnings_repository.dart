@@ -18,7 +18,13 @@ String? _strOrNull(Object? v) => v is String ? v : null;
 
 String _str(Object? v) => v is String ? v : '';
 
-DateTime? _time(Object? v) => v is Timestamp ? v.toDate().toUtc() : null;
+/// A Firestore Timestamp, or the API's ISO-8601 string (#53: the HTTP adapter reuses these parsers).
+DateTime? _time(Object? v) => switch (v) {
+  Timestamp t => t.toDate().toUtc(),
+  DateTime d => d.toUtc(),
+  String s => DateTime.tryParse(s)?.toUtc(),
+  _ => null,
+};
 
 /// Parses `earnings/{uid}`; a missing document is all zero.
 EarningsSummary earningsSummaryFrom(

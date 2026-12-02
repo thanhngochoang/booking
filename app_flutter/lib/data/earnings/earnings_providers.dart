@@ -1,12 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:photobooking/data/backend_config.dart';
+import 'package:photobooking/data/earnings/http_earnings_repository.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/earnings/earnings.dart';
 import 'package:photobooking/data/earnings/earnings_repository.dart';
 import 'package:photobooking/data/earnings/firestore_earnings_repository.dart';
 
 final earningsRepositoryProvider = Provider<EarningsRepository>(
-  (ref) => FirestoreEarningsRepository(),
+  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.money)
+      ? HttpEarningsRepository(
+          ref.watch(apiClientProvider),
+          channel: ref.watch(realtimeChannelProvider),
+        )
+      : FirestoreEarningsRepository(),
 );
 
 /// The signed-in photographer's totals; all zero when signed out.

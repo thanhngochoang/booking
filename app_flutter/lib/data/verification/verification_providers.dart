@@ -1,6 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/backend_config.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
+import 'package:photobooking/data/verification/http_verification_repository.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/content/provider_type.dart';
 import 'package:photobooking/data/photographer/photographer_setup_providers.dart';
@@ -12,7 +16,12 @@ import 'package:photobooking/data/verification/verification.dart';
 import 'package:photobooking/data/verification/verification_repository.dart';
 
 final verificationRepositoryProvider = Provider<VerificationRepository>(
-  (ref) => FirestoreVerificationRepository(),
+  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.money)
+      ? HttpVerificationRepository(
+          ref.watch(apiClientProvider),
+          channel: ref.watch(realtimeChannelProvider),
+        )
+      : FirestoreVerificationRepository(),
 );
 
 final phoneVerifierProvider = Provider<PhoneVerifier>(
