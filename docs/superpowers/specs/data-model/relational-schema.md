@@ -630,56 +630,85 @@ create index ix_reviews_photographer on reviews (photographer_id, created_at des
 ### 2.5 Trò chuyện, thông báo
 
 ```sql
+-- Khớp migrations/1795600000001_chat_core.sql của booking-be (#58). Mọi FK `deferrable initially deferred`;
+-- tên ràng buộc theo tiền tố pk_ fk_ ck_ ux_ ix_. notifications và notification_prefs thuộc #49.
 create table chats (
-  id                   text primary key,
-  kind                 text not null check (kind in ('inquiry','booking','event_group')),
-  booking_id           text unique references bookings(id),
-  event_id             text,                       -- fk events (thêm sau), duy nhất khi event_group
-  customer_id          text references users(id),
-  photographer_id      text references photographers(user_id),
-  assignee_id          text references users(id),  -- hỗ trợ sự kiện nền tảng
+  id                   text primary key,           -- '<customerId>_<photographerId>' hoặc 'event_<eventId>'
+  kind                 text not null,              -- ck_chats_kind: inquiry | booking | collab | event_group
+  booking_id           text,                       -- ux_chats_booking (duy nhất); fk_chats_booking -> bookings(id) on delete set null
+  event_id             text,                       -- duy nhất khi event_group (ux_chats_event_group); fk_chats_event thêm ở #56
+  job_id               text,                       -- FK jobs thêm ở #57
+  customer_id          text,                       -- fk_chats_customer -> users(id)
+  photographer_id      text,                       -- fk_chats_photographer -> photographers(user_id)
+  assignee_id          text,                       -- fk_chats_assignee -> users(id)
+  started_by           text not null default 'customer',  -- ck_chats_started_by: customer | photographer
   photographer_replied_at timestamptz,
+  customer_replied_at  timestamptz,
+  customer_messages_before_reply     int not null default 0,
+  photographer_messages_before_reply int not null default 0,
   moderators_only      boolean not null default false,
   last_message_at      timestamptz,
   last_message_preview text,
+  last_sender_id       text,                       -- fk_chats_last_sender -> users(id) on delete set null
+  read_only_at         timestamptz,
   blocked_at           timestamptz,                -- khi hai bên đã chặn nhau (#144)
+  reschedule_used      boolean not null default false,
   created_at           timestamptz not null default now(),
-  check (kind <> 'event_group' or event_id is not null)
+  updated_at           timestamptz not null default now(),  -- trigger trg_chats_updated_at (set_updated_at)
+  constraint ck_chats_event_group check (kind <> 'event_group' or event_id is not null)
 );
 create unique index ux_chats_event_group on chats (event_id) where kind = 'event_group';
-alter table bookings add constraint fk_bookings_chat foreign key (chat_id) references chats(id);
+create index ix_chats_customer on chats (customer_id, last_message_at desc) where last_message_at is not null;
+create index ix_chats_photographer on chats (photographer_id, last_message_at desc) where last_message_at is not null;
+create index ix_chats_assignee on chats (assignee_id) where assignee_id is not null;
+alter table bookings add constraint fk_bookings_chat foreign key (chat_id) references chats(id) on delete set null deferrable initially deferred;
+-- Không có fk_reports_chat_id: bảng reports không có cột chat_id.
 
 create table chat_members (
-  chat_id    text not null references chats(id) on delete cascade,
-  user_id    text not null references users(id) on delete cascade,
-  role       text not null default 'member' check (role in ('member','moderator')),
-  muted_until timestamptz,
-  unread_count int not null default 0,
+  chat_id      text not null,                      -- fk_chat_members_chat -> chats(id) on delete cascade
+  user_id      text not null,                      -- fk_chat_members_user -> users(id) on delete cascade
+  role         text not null default 'member',     -- ck_chat_members_role: member | moderator
+  muted_until  timestamptz,
+  unread_count int not null default 0,             -- ck_chat_members_unread: >= 0
   last_read_at timestamptz,
-  joined_at  timestamptz not null default now(),
-  removed_at timestamptz,
-  primary key (chat_id, user_id)
+  joined_at    timestamptz not null default now(),
+  removed_at   timestamptz,
+  constraint pk_chat_members primary key (chat_id, user_id)
 );
+create index ix_chat_members_user on chat_members (user_id, chat_id);
 
+-- Khoá (chat_id, id): id là clientId do máy khách tạo, chỉ duy nhất trong một cuộc trò chuyện.
 create table messages (
-  id        text primary key,
-  chat_id   text not null references chats(id) on delete cascade,
-  sender_id text references users(id),             -- null = tin hệ thống
-  type      text not null check (type in ('text','image','location','system')),
-  body      text,
-  file_id   text references files(id),
-  lat double precision, lng double precision,
-  created_at timestamptz not null default now(),
-  deleted_at timestamptz
+  id          text not null,
+  chat_id     text not null,                       -- fk_messages_chat -> chats(id) on delete cascade
+  sender_id   text,                                -- null = tin hệ thống; fk_messages_sender -> users(id) on delete set null
+  type        text not null,                       -- ck_messages_type: text | image | location | system
+  body        text,
+  file_id     text,                                -- fk_messages_file -> files(id)
+  lat double precision,
+  lng double precision,
+  system_kind text,                                -- ck_messages_system_kind: booking_status | reschedule_proposal
+  system_status text,
+  system_proposal jsonb,
+  system_answer text,                              -- ck_messages_system_answer: accepted | declined | expired
+  system_answered_by text,
+  system_answered_at timestamptz,
+  created_at  timestamptz not null default now(),
+  deleted_at  timestamptz,
+  constraint pk_messages primary key (chat_id, id)
 );
-create index ix_messages_chat on messages (chat_id, created_at desc);
+create index ix_messages_chat on messages (chat_id, created_at desc, id desc);
+create index ix_messages_file on messages (file_id) where file_id is not null;
+create index ix_messages_pending_proposal on messages (chat_id, created_at desc)
+  where system_kind = 'reschedule_proposal' and system_answer is null;
 
 create table chat_pins (
-  chat_id    text not null references chats(id) on delete cascade,
-  message_id text not null references messages(id) on delete cascade,
-  pinned_by  text not null references users(id),
+  chat_id    text not null,
+  message_id text not null,
+  pinned_by  text not null,                        -- fk_chat_pins_by -> users(id)
   pinned_at  timestamptz not null default now(),
-  primary key (chat_id, message_id)
+  constraint pk_chat_pins primary key (chat_id, message_id),
+  constraint fk_chat_pins_message foreign key (chat_id, message_id) references messages(chat_id, id) on delete cascade
 );
 
 create table support_threads (
