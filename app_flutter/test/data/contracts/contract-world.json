@@ -299,5 +299,68 @@
     ],
     "submittedPhotographer": "ctr_photographer_zalo",
     "amount": 1500000
-  }
+  },
+  "chats": [
+    {
+      "kind": "booking",
+      "customerId": "ctr_customer",
+      "photographerId": "ctr_photographer",
+      "bookingId": "ctr_b_upcoming",
+      "texts": [
+        {
+          "from": "ctr_customer",
+          "body": "Chào anh, em muốn hỏi thêm về buổi chụp chân dung.",
+          "agoMinutes": 300
+        },
+        {
+          "from": "ctr_photographer",
+          "body": "Chào bạn, anh nhận được lịch rồi nhé.",
+          "agoMinutes": 240
+        },
+        {
+          "from": "ctr_photographer",
+          "body": "Hẹn bạn sáng thứ Bảy ở Công viên Thống Nhất.",
+          "agoMinutes": 180
+        }
+      ],
+      "unread": {
+        "ctr_customer": 2
+      }
+    },
+    {
+      "kind": "inquiry",
+      "customerId": "ctr_customer",
+      "photographerId": "ctr_photographer_zalo",
+      "bookingId": null,
+      "texts": [
+        {
+          "from": "ctr_customer",
+          "body": "Anh còn nhận chụp ảnh gia đình không ạ?",
+          "agoMinutes": 28860
+        },
+        {
+          "from": "ctr_photographer_zalo",
+          "body": "Dạ còn ạ, bạn cho anh biết ngày dự kiến nhé.",
+          "agoMinutes": 28800
+        }
+      ],
+      "unread": {}
+    },
+    {
+      "kind": "inquiry",
+      "customerId": "ctr_other",
+      "photographerId": "ctr_photographer",
+      "bookingId": null,
+      "texts": [
+        {
+          "from": "ctr_other",
+          "body": "Anh ơi, anh có nhận chụp ảnh cưới ở Huế không?",
+          "agoMinutes": 180
+        }
+      ],
+      "unread": {
+        "ctr_photographer": 1
+      }
+    }
+  ]
 }

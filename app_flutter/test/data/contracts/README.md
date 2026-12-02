@@ -16,3 +16,7 @@ repository; `test/data/pricing/price_rules_test.dart` runs every section of it a
 `upload-policy.json` is a copy of `src/modules/files/upload-policy.json` in the backend repository;
 `test/data/media/image_purpose_sync_test.dart` verifies `ImagePurpose` stays in sync with it. Copy it again
 when it changes.
+
+`chat_contract.dart` and `notification_contract.dart` (#58) read the `chats` block of `contract-world.json` and run
+against the Fake and, with `--tags selfhosted`, the HTTP adapters. Their last cases change the world (a message sent,
+the booking chat marked read, the inbox marked read): seed it again before another run.

@@ -114,6 +114,20 @@ abstract final class ApiPaths {
   static const myVerification = '/v1/me/verification';
   static String verification(String step) => '/v1/me/verification/$step';
   static String taxCode(String code) => '/v1/tax-codes/${Uri.encodeComponent(code)}';
+
+  // ── chat and notifications (#58) ──
+  static const chats = '/v1/chats';
+  static const chatInquiries = '/v1/chats/inquiries';
+  static String chat(String id) => '/v1/chats/${Uri.encodeComponent(id)}';
+  static String chatMessages(String id) => '${chat(id)}/messages';
+  static String chatPins(String id) => '${chat(id)}/pins';
+  static String chatRead(String id) => '${chat(id)}/read';
+  static const notifications = '/v1/notifications';
+  static const unreadNotificationCount = '/v1/notifications/unread-count';
+  static const notificationsRead = '/v1/notifications/read';
+  static const notificationsReadAll = '/v1/notifications/read-all';
+  static const notificationTargetExists = '/v1/notifications/target-exists';
+  static const notificationPrefs = '/v1/me/notification-prefs';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
@@ -210,6 +224,22 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/discovery/photographers'),
   ('GET', '/v1/discovery/free-this-week'),
   ('GET', '/v1/discovery/candidates'),
+  // #58 chat and notifications. proposeReschedule/answerReschedule are not
+  // listed: the server routes land with be#54.
+  ('GET', '/v1/chats'),
+  ('POST', '/v1/chats/inquiries'),
+  ('GET', '/v1/chats/{chatId}'),
+  ('GET', '/v1/chats/{chatId}/messages'),
+  ('POST', '/v1/chats/{chatId}/messages'),
+  ('GET', '/v1/chats/{chatId}/pins'),
+  ('PUT', '/v1/chats/{chatId}/read'),
+  ('GET', '/v1/notifications'),
+  ('GET', '/v1/notifications/unread-count'),
+  ('POST', '/v1/notifications/read'),
+  ('POST', '/v1/notifications/read-all'),
+  ('GET', '/v1/notifications/target-exists'),
+  ('GET', '/v1/me/notification-prefs'),
+  ('PUT', '/v1/me/notification-prefs'),
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);

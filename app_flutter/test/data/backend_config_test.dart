@@ -94,7 +94,7 @@ void main() {
       () => BackendConfig.parse(
         backend: 'selfhosted',
         baseUrl: 'http://x',
-        repos: 'chat',
+        repos: 'not_a_repo',
       ),
       throwsArgumentError,
     );

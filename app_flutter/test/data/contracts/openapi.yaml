@@ -363,6 +363,196 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/chats:
+    get:
+      operationId: listChats
+      summary: The caller's chats with a message, newest first, with the caller's unread count (event groups left out)
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatListPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/chats/inquiries:
+    post:
+      operationId: openInquiry
+      summary: Open (or find) the caller's inquiry chat with a photographer; idempotent by the pair
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenInquiryRequest"
+      responses:
+        "200":
+          description: The chat id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenInquiryResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/chats/{chatId}:
+    get:
+      operationId: getChat
+      summary: One chat the caller is a member of
+      parameters:
+        - name: chatId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}$
+      responses:
+        "200":
+          description: The chat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chat"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/chats/{chatId}/messages:
+    get:
+      operationId: listChatMessages
+      summary: Messages newest first; `after` pages back, `since` returns only newer ones (oldest of them first)
+      parameters:
+        - name: chatId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}$
+        - $ref: "#/components/parameters/PageAfter"
+        - name: since
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 128
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessagePage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      operationId: sendMessage
+      summary: Send a text, image or location message; `clientId` makes a retry return the same message
+      parameters:
+        - name: chatId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageRequest"
+      responses:
+        "200":
+          description: The message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendMessageResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/chats/{chatId}/pins:
+    get:
+      operationId: listChatPins
+      summary: Pinned messages of an event-group chat (written by
+      parameters:
+        - name: chatId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}$
+      responses:
+        "200":
+          description: The pins
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatPins"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/chats/{chatId}/read:
+    put:
+      operationId: markChatRead
+      summary: Mark the chat read for the caller (unread to 0, and its grouped notification read)
+      parameters:
+        - name: chatId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}$
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarkChatReadResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/contact-links:
     post:
       operationId: getContactLink
@@ -1047,6 +1237,39 @@ paths:
                 $ref: "#/components/schemas/FollowingIds"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/me/notification-prefs:
+    get:
+      operationId: getNotificationPrefs
+      summary: The caller's notification prefs (defaults when never saved)
+      responses:
+        "200":
+          description: The prefs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPrefs"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    put:
+      operationId: saveNotificationPrefs
+      summary: Replace the caller's notification prefs; booking in-app stays on
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationPrefs"
+      responses:
+        "200":
+          description: The saved prefs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPrefs"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/me/payments:
     get:
       operationId: listMyPayments
@@ -1706,6 +1929,105 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/notifications:
+    get:
+      operationId: listNotifications
+      summary: The caller's inbox newest first, in one tab or all; `since` returns only newer rows
+      parameters:
+        - name: tab
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/NotificationTab"
+        - $ref: "#/components/parameters/PageAfter"
+        - name: since
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 300
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/notifications/read:
+    post:
+      operationId: markNotificationsRead
+      summary: Mark some of the caller's rows read; ids of other users and unknown ids are skipped
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarkNotificationsReadRequest"
+      responses:
+        "200":
+          description: How many were marked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarkedCount"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      summary: Mark every unread row of the caller read; idempotent
+      responses:
+        "200":
+          description: How many were marked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarkedCount"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/notifications/target-exists:
+    get:
+      operationId: notificationTargetExists
+      summary: Whether a row's target still opens for the caller (`/b/<id>` a booking of theirs, `/chat/<id>` a chat they are in; others true)
+      parameters:
+        - name: target
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 500
+      responses:
+        "200":
+          description: The answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TargetExists"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/notifications/unread-count:
+    get:
+      operationId: getUnreadNotificationCount
+      summary: How many of the caller's rows are unread (the Hồ sơ tab badge)
+      responses:
+        "200":
+          description: The count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnreadNotificationCount"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/payments/{paymentId}/fake-confirm:
     post:
       operationId: confirmFakePayment
@@ -3775,6 +4097,246 @@ components:
           type: string
         kind:
           type: string
+    ChannelPrefs:
+      type: object
+      additionalProperties: false
+      required:
+        - push
+        - inApp
+      properties:
+        push:
+          type: boolean
+        inApp:
+          type: boolean
+    Chat:
+      description: A chat thread (the app's ChatThread). Never carries members' phone numbers.
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - customerId
+        - photographerId
+        - assigneeId
+        - bookingId
+        - bookingStatus
+        - jobId
+        - startedBy
+        - photographerRepliedAt
+        - customerMessagesBeforeReply
+        - lastMessageAt
+        - lastMessagePreview
+        - lastSenderId
+        - readOnlyAt
+        - blockedAt
+        - rescheduleUsed
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          maxLength: 160
+        kind:
+          $ref: "#/components/schemas/ChatKind"
+        customerId:
+          type: string
+          maxLength: 128
+        photographerId:
+          type: string
+          maxLength: 128
+        assigneeId:
+          type: string
+          maxLength: 128
+          nullable: true
+        bookingId:
+          type: string
+          maxLength: 128
+          nullable: true
+        bookingStatus:
+          type: string
+          maxLength: 64
+          nullable: true
+        jobId:
+          type: string
+          maxLength: 128
+          nullable: true
+        startedBy:
+          type: string
+          enum:
+            - customer
+            - photographer
+        photographerRepliedAt:
+          type: string
+          format: date-time
+          nullable: true
+        customerMessagesBeforeReply:
+          type: integer
+          minimum: 0
+        lastMessageAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastMessagePreview:
+          type: string
+          maxLength: 200
+          nullable: true
+        lastSenderId:
+          type: string
+          maxLength: 128
+          nullable: true
+        readOnlyAt:
+          type: string
+          format: date-time
+          nullable: true
+        blockedAt:
+          type: string
+          format: date-time
+          nullable: true
+        rescheduleUsed:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ChatImage:
+      type: object
+      additionalProperties: false
+      required:
+        - fileId
+        - url
+      properties:
+        fileId:
+          type: string
+          maxLength: 128
+        url:
+          type: string
+          maxLength: 4096
+          nullable: true
+          description: null while the viewer may not read the file
+    ChatKind:
+      type: string
+      enum:
+        - inquiry
+        - booking
+        - collab
+        - event_group
+    ChatListItem:
+      type: object
+      additionalProperties: false
+      required:
+        - chat
+        - unreadCount
+      properties:
+        chat:
+          $ref: "#/components/schemas/Chat"
+        unreadCount:
+          type: integer
+          minimum: 0
+    ChatListPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatListItem"
+        next:
+          type: string
+          nullable: true
+    ChatMessage:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - chatId
+        - senderId
+        - type
+        - body
+        - image
+        - point
+        - system
+        - createdAt
+      properties:
+        id:
+          type: string
+          maxLength: 64
+        chatId:
+          type: string
+          maxLength: 160
+        senderId:
+          type: string
+          maxLength: 128
+          nullable: true
+        type:
+          type: string
+          enum:
+            - text
+            - image
+            - location
+            - system
+        body:
+          type: string
+          maxLength: 2000
+          nullable: true
+        image:
+          allOf:
+            - $ref: "#/components/schemas/ChatImage"
+          nullable: true
+        point:
+          allOf:
+            - $ref: "#/components/schemas/ChatPoint"
+          nullable: true
+        system:
+          allOf:
+            - $ref: "#/components/schemas/SystemPayload"
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    ChatMessagePage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+        next:
+          type: string
+          nullable: true
+    ChatPins:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+    ChatPoint:
+      type: object
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+      properties:
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
     CheckPaymentResult:
       type: object
       additionalProperties: false
@@ -4873,6 +5435,37 @@ components:
         - portfolio
         - document
         - claim_proof
+    MarkChatReadResult:
+      type: object
+      additionalProperties: false
+      required:
+        - read
+      properties:
+        read:
+          type: boolean
+    MarkNotificationsReadRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - ids
+      properties:
+        ids:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+            minLength: 1
+            maxLength: 256
+    MarkedCount:
+      type: object
+      additionalProperties: false
+      required:
+        - marked
+      properties:
+        marked:
+          type: integer
+          minimum: 0
     MovePostsToAlbumRequest:
       type: object
       additionalProperties: false
@@ -4905,6 +5498,193 @@ components:
         restoreUntil:
           type: string
           nullable: true
+    Notification:
+      description: One inbox row (the app's AppNotification); a grouped row counts its events in `count`.
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - type
+        - tab
+        - category
+        - title
+        - body
+        - target
+        - createdAt
+        - readAt
+        - actors
+        - count
+        - thumbUrl
+      properties:
+        id:
+          type: string
+          maxLength: 256
+        type:
+          type: string
+          maxLength: 64
+        tab:
+          $ref: "#/components/schemas/NotificationTab"
+        category:
+          $ref: "#/components/schemas/NotificationCategory"
+        title:
+          type: string
+          maxLength: 500
+        body:
+          type: string
+          maxLength: 2000
+        target:
+          type: string
+          maxLength: 500
+        createdAt:
+          type: string
+          format: date-time
+        readAt:
+          type: string
+          format: date-time
+          nullable: true
+        actors:
+          type: array
+          items:
+            $ref: "#/components/schemas/NotificationActor"
+        count:
+          type: integer
+          minimum: 1
+        thumbUrl:
+          type: string
+          maxLength: 4096
+          nullable: true
+    NotificationActor:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - avatarUrl
+      properties:
+        id:
+          type: string
+          maxLength: 128
+        name:
+          type: string
+          maxLength: 200
+        avatarUrl:
+          type: string
+          maxLength: 4096
+          nullable: true
+    NotificationCategory:
+      type: string
+      enum:
+        - booking
+        - jobs
+        - instant
+        - events
+        - chat
+        - badges
+        - promo
+    NotificationPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        next:
+          type: string
+          nullable: true
+    NotificationPrefs:
+      description: Per-category channels, quiet hours (Asia/Ho_Chi_Minh, HH:mm) and shoot reminders. Booking in-app is always on.
+      type: object
+      additionalProperties: false
+      required:
+        - channels
+        - quietHours
+        - reminders
+      properties:
+        channels:
+          type: object
+          additionalProperties: false
+          required:
+            - booking
+            - jobs
+            - instant
+            - events
+            - chat
+            - badges
+            - promo
+          properties:
+            booking:
+              $ref: "#/components/schemas/ChannelPrefs"
+            jobs:
+              $ref: "#/components/schemas/ChannelPrefs"
+            instant:
+              $ref: "#/components/schemas/ChannelPrefs"
+            events:
+              $ref: "#/components/schemas/ChannelPrefs"
+            chat:
+              $ref: "#/components/schemas/ChannelPrefs"
+            badges:
+              $ref: "#/components/schemas/ChannelPrefs"
+            promo:
+              $ref: "#/components/schemas/ChannelPrefs"
+        quietHours:
+          type: object
+          additionalProperties: false
+          required:
+            - enabled
+            - from
+            - to
+          properties:
+            enabled:
+              type: boolean
+            from:
+              type: string
+              pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+            to:
+              type: string
+              pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        reminders:
+          type: object
+          additionalProperties: false
+          required:
+            - h24
+            - h2
+          properties:
+            h24:
+              type: boolean
+            h2:
+              type: boolean
+    NotificationTab:
+      type: string
+      enum:
+        - activity
+        - events
+        - system
+    OpenInquiryRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - photographerId
+      properties:
+        photographerId:
+          type: string
+          minLength: 1
+          maxLength: 128
+    OpenInquiryResult:
+      type: object
+      additionalProperties: false
+      required:
+        - chatId
+        - created
+      properties:
+        chatId:
+          type: string
+          maxLength: 160
+        created:
+          type: boolean
     Page:
       type: object
       required:
@@ -5917,6 +6697,29 @@ components:
           type: string
           enum:
             - pending
+    RescheduleProposal:
+      type: object
+      additionalProperties: false
+      required:
+        - day
+        - start
+        - end
+        - byRole
+      properties:
+        day:
+          type: string
+          maxLength: 10
+        start:
+          type: string
+          maxLength: 5
+        end:
+          type: string
+          maxLength: 5
+        byRole:
+          type: string
+          enum:
+            - customer
+            - photographer
     RestoreAccountRequest:
       type: object
       additionalProperties: false
@@ -6083,6 +6886,44 @@ components:
         next:
           type: string
           nullable: true
+    SendMessageRequest:
+      description: |
+        `clientId` is the message id and the retry key: a repeat returns the same message. `text` takes `body`, `image` takes `fileId` (the caller's own `chat` file, `ready`), `location` takes `point`.
+      type: object
+      additionalProperties: false
+      required:
+        - clientId
+        - type
+      properties:
+        clientId:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,64}$
+        type:
+          type: string
+          enum:
+            - text
+            - image
+            - location
+        body:
+          type: string
+          maxLength: 4000
+        fileId:
+          type: string
+          maxLength: 128
+        point:
+          $ref: "#/components/schemas/ChatPoint"
+    SendMessageResult:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - message
+      properties:
+        id:
+          type: string
+          maxLength: 64
+        message:
+          $ref: "#/components/schemas/ChatMessage"
     ServiceArea:
       type: object
       additionalProperties: false
@@ -6676,6 +7517,42 @@ components:
           type: boolean
         blocked:
           type: boolean
+    SystemPayload:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - booking_status
+            - reschedule_proposal
+        status:
+          type: string
+          maxLength: 64
+        proposal:
+          $ref: "#/components/schemas/RescheduleProposal"
+        answer:
+          type: string
+          enum:
+            - accepted
+            - declined
+            - expired
+        answeredBy:
+          type: string
+          maxLength: 128
+        answeredAt:
+          type: string
+          format: date-time
+    TargetExists:
+      type: object
+      additionalProperties: false
+      required:
+        - exists
+      properties:
+        exists:
+          type: boolean
     TaxCodeInfo:
       type: object
       additionalProperties: false
@@ -6748,6 +7625,15 @@ components:
         grantedAt:
           type: string
           format: date-time
+    UnreadNotificationCount:
+      type: object
+      additionalProperties: false
+      required:
+        - count
+      properties:
+        count:
+          type: integer
+          minimum: 0
     UpdateAlbumRequest:
       type: object
       additionalProperties: false

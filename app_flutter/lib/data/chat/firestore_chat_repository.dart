@@ -14,6 +14,105 @@ import 'package:photobooking/data/media/media_uploader.dart';
 /// `collab` is the S27 studio–collaborator chat (Decision 16).
 const oneToOneChatKinds = ['inquiry', 'booking', 'collab'];
 
+DateTime? _firestoreTime(dynamic v) {
+  if (v is Timestamp) return v.toDate();
+  if (v is DateTime) return v;
+  if (v is String) return DateTime.tryParse(v);
+  return null;
+}
+
+/// Maps `chats/{id}` to a [ChatThread] (the model itself knows no Firestore).
+ChatThread chatThreadFromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
+  final data = doc.data() ?? {};
+  final toDate = _firestoreTime;
+  final kindStr = data['kind'] as String? ?? 'inquiry';
+  return ChatThread(
+    id: doc.id,
+    kind: switch (kindStr) {
+      'booking' => ChatKind.booking,
+      'collab' => ChatKind.collab,
+      _ => ChatKind.inquiry,
+    },
+    customerId: data['customerId'] as String? ?? '',
+    photographerId: data['photographerId'] as String? ?? '',
+    bookingId: data['bookingId'] as String?,
+    photographerRepliedAt: toDate(data['photographerRepliedAt']),
+    customerMessagesBeforeReply:
+        (data['customerMessagesBeforeReply'] as num?)?.toInt() ?? 0,
+    lastMessageAt: toDate(data['lastMessageAt']),
+    lastMessagePreview: data['lastMessagePreview'] as String?,
+    lastSenderId: data['lastSenderId'] as String?,
+    readOnlyAt: toDate(data['readOnlyAt']),
+    rescheduleUsed: data['rescheduleUsed'] as bool? ?? false,
+    blockedAt: toDate(data['blockedAt']),
+    createdAt: toDate(data['createdAt']),
+    updatedAt: toDate(data['updatedAt']),
+    bookingStatus: data['bookingStatus'] is String
+        ? data['bookingStatus'] as String
+        : null,
+    assigneeId:
+        data['assigneeId'] is String && (data['assigneeId'] as String) != ''
+        ? data['assigneeId'] as String
+        : null,
+    jobId: data['jobId'] as String?,
+  );
+}
+
+/// Maps `chats/{id}/messages/{id}` to a [ChatMessage].
+ChatMessage chatMessageFromFirestore(
+  DocumentSnapshot<Map<String, dynamic>> doc,
+) {
+  final data = doc.data() ?? {};
+  DateTime toDate(dynamic v) {
+    if (v is Timestamp) return v.toDate();
+    if (v is DateTime) return v;
+    if (v is String) return DateTime.tryParse(v) ?? DateTime.now();
+    return DateTime.now();
+  }
+
+  final typeStr = data['type'] as String? ?? 'text';
+  final type = switch (typeStr) {
+    'image' => MessageType.image,
+    'location' => MessageType.location,
+    'system' => MessageType.system,
+    _ => MessageType.text,
+  };
+
+  ({double lat, double lng})? point;
+  final rawPoint = data['point'];
+  if (rawPoint is GeoPoint) {
+    point = (lat: rawPoint.latitude, lng: rawPoint.longitude);
+  } else if (rawPoint is Map<String, dynamic>) {
+    final lat = (rawPoint['lat'] ?? rawPoint['latitude'] as num?)?.toDouble();
+    final lng = (rawPoint['lng'] ?? rawPoint['longitude'] as num?)?.toDouble();
+    if (lat != null && lng != null) {
+      point = (lat: lat, lng: lng);
+    }
+  }
+
+  final sysMap = data['system'];
+  return ChatMessage(
+    id: doc.id,
+    senderId: data['senderId'] as String?,
+    type: type,
+    body: data['body'] as String?,
+    imagePath: data['imagePath'] as String?,
+    point: point,
+    system: sysMap is Map<String, dynamic>
+        ? SystemPayload.fromMap({
+            ...sysMap,
+            'answeredAt': _firestoreTime(sysMap['answeredAt']),
+          })
+        : null,
+    createdAt: toDate(data['createdAt']),
+    sendState: MessageSendState.sent,
+    senderName: data['senderName'] as String?,
+    deletedAt: data['deletedAt'] is Timestamp
+        ? (data['deletedAt'] as Timestamp).toDate()
+        : null,
+  );
+}
+
 class FirestoreChatRepository implements ChatRepository {
   /// [currentUid] defaults to the signed-in Firebase user ([auth] or
   /// `FirebaseAuth.instance`, read lazily), so tests need no FirebaseAuth.
@@ -73,7 +172,7 @@ class FirestoreChatRepository implements ChatRepository {
   Stream<ChatThread?> watchThread(String chatId) {
     return _firestore.collection('chats').doc(chatId).snapshots().map((doc) {
       if (!doc.exists) return null;
-      return ChatThread.fromFirestore(doc);
+      return chatThreadFromFirestore(doc);
     });
   }
 
@@ -88,7 +187,7 @@ class FirestoreChatRepository implements ChatRepository {
         .snapshots()
         .map((snap) {
           final msgs = snap.docs
-              .map((doc) => ChatMessage.fromFirestore(doc))
+              .map((doc) => chatMessageFromFirestore(doc))
               .toList();
           return msgs.reversed.toList();
         });
@@ -109,9 +208,7 @@ class FirestoreChatRepository implements ChatRepository {
         .limit(limit)
         .get();
 
-    final msgs = snap.docs
-        .map((doc) => ChatMessage.fromFirestore(doc))
-        .toList();
+    final msgs = snap.docs.map((doc) => chatMessageFromFirestore(doc)).toList();
     return msgs.reversed.toList();
   }
 
@@ -155,7 +252,7 @@ class FirestoreChatRepository implements ChatRepository {
         for (final d in snap.docs)
           // Event group chats have their own screen (S11.06), never a row here
           // (kept as a guard behind the server filter).
-          if (d.data()['kind'] != 'event_group') ChatThread.fromFirestore(d),
+          if (d.data()['kind'] != 'event_group') chatThreadFromFirestore(d),
       ];
       // A chat nobody has written in yet (an inquiry opened and left) is not
       // listed: it would be a blank row for the photographer.

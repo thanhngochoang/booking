@@ -1,6 +1,7 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/chat/chat.dart';
+import 'package:photobooking/data/chat/firestore_chat_repository.dart';
 
 void main() {
   late FakeFirebaseFirestore db;
@@ -8,7 +9,7 @@ void main() {
 
   Future<ChatThread> thread(Map<String, dynamic> data) async {
     await db.doc('chats/c1').set(data);
-    return ChatThread.fromFirestore(await db.doc('chats/c1').get());
+    return chatThreadFromFirestore(await db.doc('chats/c1').get());
   }
 
   test('a studio booking chat reads its assignee', () async {

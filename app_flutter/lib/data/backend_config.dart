@@ -17,7 +17,11 @@ enum SelfhostedRepo {
   content('content'),
 
   /// #53: payments, refunds, earnings, payout account and verification.
-  money('money');
+  money('money'),
+
+  /// #58: chats (S07) and notifications with their prefs (S17); one code per
+  /// cluster, so the two always move together.
+  chat('chat');
 
   const SelfhostedRepo(this.code);
   final String code;

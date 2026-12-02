@@ -50,7 +50,7 @@ void main() {
         'updatedAt': Timestamp.fromDate(now),
       });
 
-      final thread = ChatThread.fromFirestore(doc);
+      final thread = chatThreadFromFirestore(doc);
       expect(thread.id, 'inquiry_1');
       expect(thread.kind, ChatKind.inquiry);
       expect(thread.customerId, 'cust1');
@@ -77,7 +77,7 @@ void main() {
         'createdAt': '2026-10-01T08:00:00.000Z',
       });
 
-      final thread = ChatThread.fromFirestore(doc);
+      final thread = chatThreadFromFirestore(doc);
       expect(thread.id, 'chat_b1');
       expect(thread.kind, ChatKind.booking);
       expect(thread.bookingId, 'book123');
@@ -93,20 +93,20 @@ void main() {
         'photographerId': 'dung',
         'readOnlyAt': '2026-10-20T03:00:00.000Z',
       });
-      final thread = ChatThread.fromFirestore(doc);
+      final thread = chatThreadFromFirestore(doc);
       expect(thread.kind, ChatKind.collab);
       expect(thread.customerId, 'cuc');
       expect(thread.photographerId, 'dung');
       expect(thread.readOnlyAt, DateTime.parse('2026-10-20T03:00:00.000Z'));
       // An unknown kind still reads as inquiry.
       final odd = await makeDoc('chats/odd', {'kind': 'something_new'});
-      expect(ChatThread.fromFirestore(odd).kind, ChatKind.inquiry);
+      expect(chatThreadFromFirestore(odd).kind, ChatKind.inquiry);
       expect(oneToOneChatKinds, contains('collab'));
     });
 
     test('handles empty or missing data gracefully with defaults', () async {
       final doc = await makeDoc('chats/empty_1', null);
-      final thread = ChatThread.fromFirestore(doc);
+      final thread = chatThreadFromFirestore(doc);
       expect(thread.id, 'empty_1');
       expect(thread.kind, ChatKind.inquiry);
       expect(thread.customerId, '');
@@ -142,12 +142,12 @@ void main() {
         'bookingId': 'bk1',
         'bookingStatus': 'upcoming',
       });
-      final thread = ChatThread.fromFirestore(doc);
+      final thread = chatThreadFromFirestore(doc);
       expect(thread.bookingStatus, 'upcoming');
       expect(thread.copyWith(lastSenderId: 'x').bookingStatus, 'upcoming');
       expect(thread, isNot(thread.copyWith(bookingStatus: 'completed')));
 
-      final none = ChatThread.fromFirestore(
+      final none = chatThreadFromFirestore(
         await makeDoc('chats/b2', {'kind': 'booking', 'bookingStatus': 3}),
       );
       expect(none.bookingStatus, isNull);
@@ -242,7 +242,7 @@ void main() {
         'createdAt': Timestamp.fromDate(now),
       });
 
-      final msg = ChatMessage.fromFirestore(doc);
+      final msg = chatMessageFromFirestore(doc);
       expect(msg.id, 'msg1');
       expect(msg.senderId, 'c1');
       expect(msg.type, MessageType.text);
@@ -263,7 +263,7 @@ void main() {
         'createdAt': Timestamp.fromDate(now),
       });
 
-      final msg = ChatMessage.fromFirestore(doc);
+      final msg = chatMessageFromFirestore(doc);
       expect(msg.type, MessageType.image);
       expect(msg.imagePath, 'chats/c1/p1/img.webp');
     });
@@ -277,7 +277,7 @@ void main() {
         'createdAt': Timestamp.fromDate(now),
       });
 
-      final msg = ChatMessage.fromFirestore(doc);
+      final msg = chatMessageFromFirestore(doc);
       expect(msg.type, MessageType.location);
       expect(msg.point, isNotNull);
       expect(msg.point?.lat, 10.7769);
@@ -293,7 +293,7 @@ void main() {
         'createdAt': Timestamp.fromDate(now),
       });
 
-      final msg = ChatMessage.fromFirestore(doc);
+      final msg = chatMessageFromFirestore(doc);
       expect(msg.point?.lat, 21.0285);
       expect(msg.point?.lng, 105.8542);
     });
@@ -318,7 +318,7 @@ void main() {
         'createdAt': Timestamp.fromDate(now),
       });
 
-      final msg = ChatMessage.fromFirestore(doc);
+      final msg = chatMessageFromFirestore(doc);
       expect(msg.type, MessageType.system);
       expect(msg.system, isNotNull);
       expect(msg.system?.kind, 'reschedule_proposal');
@@ -602,7 +602,7 @@ void main() {
           'body': 'Chào cả nhóm',
           'createdAt': now,
         });
-        final m = ChatMessage.fromFirestore(text);
+        final m = chatMessageFromFirestore(text);
         expect(
           (m.senderName, m.body, m.deletedAt),
           ('Lan Anh', 'Chào cả nhóm', null),
@@ -617,7 +617,7 @@ void main() {
           'deletedAt': now,
         });
         expect(
-          ChatMessage.fromFirestore(gone).deletedAt,
+          chatMessageFromFirestore(gone).deletedAt,
           DateTime(2026, 10, 3, 10),
         );
 
@@ -631,7 +631,7 @@ void main() {
           },
           'createdAt': now,
         });
-        final j = ChatMessage.fromFirestore(join);
+        final j = chatMessageFromFirestore(join);
         expect(
           (j.system?.kind, j.system?.name, j.system?.userId),
           ('member_joined', 'Minh Khoa', 'u3'),

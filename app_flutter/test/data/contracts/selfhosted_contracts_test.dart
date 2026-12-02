@@ -10,6 +10,10 @@ import 'package:photobooking/data/account/http_account_repository.dart';
 import 'package:photobooking/data/album/http_album_repository.dart';
 import 'package:photobooking/data/award/http_award_repository.dart';
 import 'package:photobooking/data/badges/http_badge_repository.dart';
+import 'package:photobooking/data/chat/http_chat_repository.dart';
+import 'package:photobooking/data/media/media_uploader.dart';
+import 'package:photobooking/data/notifications/http_notification_prefs_repository.dart';
+import 'package:photobooking/data/notifications/http_notification_repository.dart';
 import 'package:photobooking/data/content/http_photographer_repository.dart';
 import 'package:photobooking/data/content/http_post_engagement_repository.dart';
 import 'package:photobooking/data/content/http_post_repository.dart';
@@ -28,11 +32,13 @@ import 'package:photobooking/data/user/http_user_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 
 import 'account_repository_contract.dart';
+import 'chat_contract.dart';
 import 'content_world_contract.dart';
 import 'contract_world.dart';
 import 'contact_link_contract.dart';
 import '../http/mock_api.dart' show FakeRealtimeChannel;
 import 'emulator_token.dart';
+import 'notification_contract.dart';
 import 'photographer_contact_contract.dart';
 import 'provider_repository_contract.dart';
 import 'safety_repository_contract.dart';
@@ -147,5 +153,40 @@ void main() {
         viewer: viewer,
       );
     });
+
+    // #58: the inbox and the chats of the seeded world. Each case reads the
+    // server again (nothing is cached), so a quiet channel is enough. The
+    // notification and chat cases change the world: seed it again to re-run.
+    final chatWorld = ChatWorld.load();
+    notificationRepositoryContract(
+      'HTTP',
+      (uid) async {
+        final api = _api(uid);
+        final channel = FakeRealtimeChannel();
+        return NotificationHarness(
+          notifications: HttpNotificationRepository(api, channel: channel),
+          prefs: HttpNotificationPrefsRepository(api, channel: channel),
+        );
+      },
+      uid: chatWorld.booking.customerId,
+      chatIds: [
+        for (final c in chatWorld.of(chatWorld.booking.customerId)) c.id,
+      ],
+    );
+
+    // The chat cases mark the booking chat read, which reads its grouped
+    // inbox row too: they run after the inbox cases.
+    chatRepositoryContract(
+      'HTTP',
+      () async => ChatHarness(
+        multiUser: true,
+        as: (uid) => HttpChatRepository(
+          api: _api(uid),
+          uid: uid,
+          mediaUploader: FakeMediaUploader(),
+          channel: FakeRealtimeChannel(),
+        ),
+      ),
+    );
   });
 }

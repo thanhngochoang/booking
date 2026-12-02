@@ -8,6 +8,8 @@ import 'package:photobooking/data/backend/backend_config.dart';
 import 'package:photobooking/data/chat/chat.dart';
 import 'package:photobooking/data/chat/chat_photo_upload.dart';
 import 'package:photobooking/data/chat/chat_repository.dart';
+import 'package:photobooking/data/chat/firestore_chat_repository.dart'
+    show chatMessageFromFirestore;
 import 'package:photobooking/data/events/event_callable.dart';
 import 'package:photobooking/data/events/event_chat.dart';
 import 'package:photobooking/data/events/event_chat_repository.dart';
@@ -242,7 +244,7 @@ class FirestoreEventChatRepository implements EventChatRepository {
           .snapshots()
           .map(
             (snap) => [
-              for (final d in snap.docs.reversed) ChatMessage.fromFirestore(d),
+              for (final d in snap.docs.reversed) chatMessageFromFirestore(d),
             ],
           ),
       const [],
@@ -264,7 +266,7 @@ class FirestoreEventChatRepository implements EventChatRepository {
         .orderBy('createdAt', descending: true)
         .limit(limit)
         .get();
-    return [for (final d in snap.docs.reversed) ChatMessage.fromFirestore(d)];
+    return [for (final d in snap.docs.reversed) chatMessageFromFirestore(d)];
   }
 
   @override
