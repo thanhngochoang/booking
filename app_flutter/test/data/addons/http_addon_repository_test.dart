@@ -1,6 +1,7 @@
 // test/data/addons/http_addon_repository_test.dart
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint, DebugPrintCallback;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:photobooking/data/addons/addon_repository.dart';
@@ -31,7 +32,15 @@ Map<String, Object?> _addon(
 
 void main() {
   late FakeRealtimeChannel channel;
-  setUp(() => channel = FakeRealtimeChannel());
+  late DebugPrintCallback savedPrint;
+  late List<String> logs;
+  setUp(() {
+    channel = FakeRealtimeChannel();
+    logs = [];
+    savedPrint = debugPrint;
+    debugPrint = (m, {wrapWidth}) => logs.add(m ?? '');
+  });
+  tearDown(() => debugPrint = savedPrint);
 
   HttpAddonRepository make(MockApi mock) =>
       HttpAddonRepository(mock.api(), channel: channel);
@@ -56,6 +65,9 @@ void main() {
     final list = await make(mock).activeFor('p1');
     expect(list.map((a) => a.id), ['z', 'a', 'b']);
     expect(list.first.kind, AddonKind.makeup);
+    expect(logs.single, contains('addons'));
+    expect(logs.single, contains('broken'));
+    expect(logs.single, contains('malformed'));
   });
 
   test('watchMine reads /v1/addons and refetches on user:<uid>:addons', () async {

@@ -672,8 +672,19 @@ Map<String, Object?> _changeRequestToJson(StudioChangeRequest c) => {
   'answeredAt': ?_isoN(c.answeredAt),
 };
 
-/// The studio part of a booking: null unless `isStudio` is true. Strict about
-/// the deadline, unlike the Firestore mapper that falls back to the start.
+/// The start of a booking as an instant (`day` and `start` are Vietnam wall
+/// clock); a day or time that does not exist is malformed.
+DateTime _startInstant(String day, String start) {
+  final d = parseDayKey(day);
+  final t = RegExp(r'^(\d{2}):(\d{2})$').firstMatch(start);
+  if (d == null || t == null) _malformed();
+  return fromVnWallClock(
+    DateTime.utc(d.year, d.month, d.day, int.parse(t[1]!), int.parse(t[2]!)),
+  );
+}
+
+/// The studio part of a booking: null unless `isStudio` is true. `day` and
+/// `start` of the same object give the deadline when it is not sent.
 StudioBookingInfo? studioBookingFromJson(Object? json) {
   final j = _Json(json);
   if (j.optBool('isStudio') != true) return null;
@@ -691,7 +702,11 @@ StudioBookingInfo? studioBookingFromJson(Object? json) {
     assigneeKind: kind,
     assigneeAccepted: j.optBool('assigneeAccepted') ?? false,
     assignStatus: status,
-    assignDeadline: j.time('assignDeadline'),
+    // Optional in the contract (not every studio booking carries it): without
+    // one the deadline is the booking's start, the latest it can be, as in
+    // the Firestore mapper.
+    assignDeadline:
+        j.optTime('assignDeadline') ?? _startInstant(j.str('day'), j.str('start')),
     assignOverdue: j.optBool('assignOverdue') ?? false,
     assignedAt: j.optTime('assignedAt'),
     assignments: [

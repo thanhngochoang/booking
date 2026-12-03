@@ -6,8 +6,8 @@ import 'package:photobooking/data/booking/booking_checkout.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
 import 'package:photobooking/data/booking/booking_topics.dart';
-import 'package:photobooking/data/chat/chat_wire.dart' show listFromJson;
 import 'package:photobooking/data/http/api_client.dart';
+import 'package:photobooking/data/http/list_report.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/http/watch_query.dart';
 import 'package:photobooking/data/http/wire.dart';
@@ -60,10 +60,13 @@ class HttpBookingRepository implements BookingRepository {
           query: {'role': role, 'limit': '$_pageSize', 'after': ?after},
         ),
       );
-      out.addAll(listFromJson(page['items'], bookingFromJson));
+      out.addAll(
+        listReported(page['items'], bookingFromJson, list: 'bookings'),
+      );
       final next = page['next'];
       if (next is! String) break;
       after = next;
+      if (i == _maxPages - 1) reportPageCap('bookings', _maxPages);
     }
     return [
       for (final b in out)
@@ -141,7 +144,11 @@ class HttpBookingRepository implements BookingRepository {
     channel: channel,
     fetch: () => _guard(() async {
       final json = _object(await _api.get(ApiPaths.bookingEvents(bookingId)));
-      return listFromJson(json['items'], (i) => bookingEventFromJson(i, bookingId));
+      return listReported(
+        json['items'],
+        (i) => bookingEventFromJson(i, bookingId),
+        list: 'booking events',
+      );
     }),
   );
 

@@ -293,6 +293,14 @@ Map<String, Object?> _requiredOnly() => {
   'updatedAt': '2026-11-01T02:00:00.000Z',
 };
 
+DateTime _vnStart(String day, String start) {
+  final d = DateTime.parse(day);
+  final t = start.split(':');
+  return fromVnWallClock(
+    DateTime.utc(d.year, d.month, d.day, int.parse(t[0]), int.parse(t[1])),
+  );
+}
+
 void main() {
   group('the golden JSON is the contract', () {
     test('each golden object conforms to its schema in the snapshot', () {
@@ -452,7 +460,6 @@ void main() {
              'unitPrice': 1, 'qty': 1, 'amount': 1},
           ],
         },
-        {..._studioBooking(), 'assignDeadline': null},
       ]) {
         expect(
           () => bookingFromJson(bad),
@@ -462,6 +469,27 @@ void main() {
       }
       expect(() => bookingFromJson('x'), throwsA(isA<ApiException>()));
       expect(() => bookingFromJson(null), throwsA(isA<ApiException>()));
+    });
+  });
+
+  group('Booking, optional studio deadline', () {
+    test('a studio booking without assignDeadline reads the start as deadline', () {
+      final json = _studioBooking();
+      final start = _vnStart(json['day']! as String, json['start']! as String);
+      for (final noDeadline in [
+        ({...json}..remove('assignDeadline')),
+        {...json, 'assignDeadline': null},
+      ]) {
+        final b = bookingFromJson(noDeadline);
+        expect(b.studio, isNotNull);
+        expect(b.studio!.assignDeadline, start);
+        expect(studioBookingFromJson(noDeadline)!.assignDeadline, start);
+      }
+      // a deadline that is sent still wins
+      expect(
+        bookingFromJson(json).studio!.assignDeadline,
+        DateTime.utc(2026, 11, 9, 20),
+      );
     });
   });
 

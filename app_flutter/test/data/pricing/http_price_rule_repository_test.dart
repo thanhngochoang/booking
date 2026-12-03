@@ -1,6 +1,7 @@
 // test/data/pricing/http_price_rule_repository_test.dart
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint, DebugPrintCallback;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/pricing/day_pricing.dart' show Weekday;
@@ -21,7 +22,15 @@ Map<String, Object?> _weekly(String id, String service, {int price = 1800000}) =
 
 void main() {
   late FakeRealtimeChannel channel;
-  setUp(() => channel = FakeRealtimeChannel());
+  late DebugPrintCallback savedPrint;
+  late List<String> logs;
+  setUp(() {
+    channel = FakeRealtimeChannel();
+    logs = [];
+    savedPrint = debugPrint;
+    debugPrint = (m, {wrapWidth}) => logs.add(m ?? '');
+  });
+  tearDown(() => debugPrint = savedPrint);
 
   HttpPriceRuleRepository make(MockApi mock) =>
       HttpPriceRuleRepository(mock.api(), channel: channel);
@@ -63,6 +72,9 @@ void main() {
     await settle();
     // yearly (tier above weekly) first within a package
     expect(seen.single, ['y1', 'w1', 'w2']);
+    expect(logs.single, contains('price rules'));
+    expect(logs.single, contains('broken'));
+    expect(logs.single, contains('malformed'));
     expect(channel.listenersFor('price_rules:p1'), 1);
     channel.emit(const ChangeEvent(topic: 'price_rules:p1', kind: 'changed'));
     await settle();

@@ -3,8 +3,8 @@ import 'package:photobooking/core/ulid.dart';
 import 'package:photobooking/data/addons/addon_repository.dart';
 import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/booking/booking_topics.dart';
-import 'package:photobooking/data/chat/chat_wire.dart' show listFromJson;
 import 'package:photobooking/data/http/api_client.dart';
+import 'package:photobooking/data/http/list_report.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/http/watch_query.dart';
 import 'package:photobooking/data/http/wire.dart';
@@ -38,7 +38,7 @@ class HttpAddonRepository implements AddonRepository {
   /// By kind, then id, like the Firestore adapter; rows that cannot be read
   /// are left out.
   List<ServiceAddon> _sorted(Object? json) {
-    final list = listFromJson(_object(json)['items'], addonFromJson);
+    final list = listReported(_object(json)['items'], addonFromJson, list: 'addons');
     list.sort((a, b) {
       final byKind = a.kind.index.compareTo(b.kind.index);
       return byKind != 0 ? byKind : a.id.compareTo(b.id);

@@ -1,6 +1,7 @@
 // test/data/booking/http_booking_repository_test.dart
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint, DebugPrintCallback;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:photobooking/core/core.dart';
@@ -9,6 +10,7 @@ import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
 import 'package:photobooking/data/booking/http_booking_repository.dart';
+import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 
 import '../http/mock_api.dart';
@@ -49,7 +51,15 @@ Map<String, Object?> _checkout() => {
 
 void main() {
   late FakeRealtimeChannel channel;
-  setUp(() => channel = FakeRealtimeChannel());
+  late DebugPrintCallback savedPrint;
+  late List<String> logs;
+  setUp(() {
+    channel = FakeRealtimeChannel();
+    logs = [];
+    savedPrint = debugPrint;
+    debugPrint = (m, {wrapWidth}) => logs.add(m ?? '');
+  });
+  tearDown(() => debugPrint = savedPrint);
 
   HttpBookingRepository make(MockApi mock) =>
       HttpBookingRepository(mock.api(), channel: channel);
@@ -157,6 +167,78 @@ void main() {
       await settle();
       expect(seen.single.single.id, 'b1');
       await sub.cancel();
+    });
+  });
+
+  group('list rows', () {
+    test('a studio booking without assignDeadline appears in every list', () async {
+      final studio = _booking(
+        'sb1',
+        status: 'accepted',
+        extra: {
+          'isStudio': true,
+          'assigneeId': 'u9',
+          'assigneeKind': 'member',
+          'assigneeAccepted': true,
+          'assignStatus': 'assigned',
+          'assignments': <Object?>[],
+        },
+      );
+      final mock = MockApi({
+        'GET /v1/bookings': (_) => (200, {'items': [studio], 'next': null}),
+        'GET /v1/bookings/sb1': (_) => (200, studio),
+      });
+      final repo = make(mock);
+      for (final list in [
+        repo.watchCustomerBookings('u1'),
+        repo.watchPhotographerBookings('p1'),
+        repo.watchAssignedBookings('u9'),
+      ]) {
+        final b = (await list.first).single;
+        expect(b.id, 'sb1');
+        expect(b.studio?.assignDeadline, DateTime.utc(2026, 11, 2, 2));
+      }
+      expect((await repo.getBooking('sb1'))?.studio?.assignStatus.name, 'assigned');
+      expect(logs, isEmpty);
+    });
+
+    test('a row it cannot read is reported with its id and the error code only', () async {
+      final mock = MockApi({
+        'GET /v1/bookings': (_) => (
+          200,
+          {
+            'items': [
+              _booking('b1'),
+              {..._booking('bad1'), 'status': 'teleported', 'note': 'số 0903000001'},
+              {'no': 'id'},
+            ],
+            'next': null,
+          },
+        ),
+      });
+      final list = await make(mock).watchCustomerBookings('u1').first;
+      expect(list.map((b) => b.id), ['b1']);
+      expect(logs.length, 2);
+      expect(logs[0], contains('bookings'));
+      expect(logs[0], contains('bad1'));
+      expect(logs[0], contains(ApiException.malformed));
+      expect(logs[1], contains('?'));
+      expect(logs.join(), isNot(contains('0903')));
+      expect(logs.join(), isNot(contains('teleported')));
+    });
+
+    test('a list that reaches the page cap says so', () async {
+      var pages = 0;
+      final mock = MockApi({
+        'GET /v1/bookings': (_) {
+          pages++;
+          return (200, {'items': [_booking('b$pages')], 'next': 'c$pages'});
+        },
+      });
+      final list = await make(mock).watchCustomerBookings('u1').first;
+      expect(pages, 20);
+      expect(list.length, 20);
+      expect(logs.where((l) => l.contains('page cap')), hasLength(1));
     });
   });
 

@@ -1,8 +1,8 @@
 // lib/data/pricing/http_price_rule_repository.dart
 import 'package:photobooking/core/ulid.dart';
 import 'package:photobooking/data/booking/booking_topics.dart';
-import 'package:photobooking/data/chat/chat_wire.dart' show listFromJson;
 import 'package:photobooking/data/http/api_client.dart';
+import 'package:photobooking/data/http/list_report.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/http/watch_query.dart';
 import 'package:photobooking/data/http/wire.dart';
@@ -44,7 +44,7 @@ class HttpPriceRuleRepository implements PriceRuleRepository {
             query: {'serviceId': ?serviceId},
           ),
         );
-        return listFromJson(json['items'], priceRuleFromJson)
+        return listReported(json['items'], priceRuleFromJson, list: 'price rules')
           ..sort(comparePriceRules);
       });
 
