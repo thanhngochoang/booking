@@ -9,6 +9,10 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/account/account_repository.dart';
 import 'package:photobooking/data/addons/http_addon_repository.dart';
 import 'package:photobooking/data/booking/http_booking_repository.dart';
+import 'package:photobooking/data/collab/http_collab_repository.dart';
+import 'package:photobooking/data/organizer/http_organizer_repository.dart';
+import 'package:photobooking/data/recruit/http_recruit_repository.dart';
+import 'package:photobooking/data/studio/http_studio_repository.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/passes/http_pass_repository.dart';
 import 'package:photobooking/data/photographer/http_availability_repository.dart';
@@ -43,6 +47,11 @@ import 'addon_contract.dart';
 import 'availability_contract.dart';
 import 'booking_contract.dart';
 import 'booking_contract_world.dart';
+import 'collab_contract.dart';
+import 'organizer_contract.dart';
+import 'recruit_contract.dart';
+import 'spot_schedule_contract.dart';
+import 'studio_contract.dart';
 import 'pass_contract.dart';
 import 'price_rule_contract.dart';
 import 'chat_contract.dart';
@@ -262,6 +271,73 @@ void main() {
         gateOpenToday:
             dayKeyOf(vnToday(DateTime.now().toUtc())) ==
             BookingContractWorld.load().entry['visitDay'],
+      ),
+    );
+
+    // #54 Task 20: studio, collab, recruit, organizer, spot schedules. The
+    // invite, offer and apply cases change the world: seed it again to re-run.
+    studioRepositoryContract(
+      'HTTP',
+      () async => StudioHarness(
+        as: (uid) =>
+            HttpStudioRepository(_api(uid), channel: FakeRealtimeChannel()),
+      ),
+    );
+    collabRepositoryContract('HTTP', () async {
+      final w = BookingContractWorld.load();
+      final bookings = BookingHarness(
+        as: (uid) =>
+            HttpBookingRepository(_api(uid), channel: FakeRealtimeChannel()),
+      );
+      return CollabHarness(
+        as: (uid) => HttpCollabRepository(
+          _api(uid),
+          uid: uid,
+          channel: FakeRealtimeChannel(),
+        ),
+        pendingOffer: () async {
+          await HttpUserContactRepository(api: _api(w.customer)).save(
+            w.customer,
+            phone: '+84903123999',
+            allowZalo: true,
+            allowWhatsApp: false,
+          );
+          final id = await acceptedStudioBooking(bookings, w);
+          await bookings
+              .as(w.studio)
+              .assign(
+                id,
+                w.collaborator,
+                collaborator: true,
+                agreedFee: w.collaborationFee,
+              );
+          return id;
+        },
+      );
+    });
+    recruitRepositoryContract(
+      'HTTP',
+      () async => RecruitHarness(
+        as: (uid) =>
+            HttpRecruitRepository(_api(uid), channel: FakeRealtimeChannel()),
+      ),
+    );
+    organizerRepositoryContract(
+      'HTTP',
+      () async => OrganizerHarness(
+        as: (uid) => HttpOrganizerRepository(
+          _api(uid),
+          uid: uid,
+          uploader: FakeMediaUploader(),
+          channel: FakeRealtimeChannel(),
+        ),
+      ),
+    );
+    spotScheduleContract(
+      'HTTP',
+      () async => SpotScheduleHarness(
+        as: (uid) =>
+            HttpSpotRepository(_api(uid), channel: FakeRealtimeChannel()),
       ),
     );
   });

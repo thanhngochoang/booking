@@ -6,6 +6,11 @@ import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_checkout.dart';
 import 'package:photobooking/data/booking/booking_milestones.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
+import 'package:photobooking/data/collab/collaboration.dart';
+import 'package:photobooking/data/content/provider_type.dart';
+import 'package:photobooking/data/events/event_summary.dart';
+import 'package:photobooking/data/recruit/recruit_repository.dart';
+import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/passes/pass_repository.dart';
@@ -181,6 +186,90 @@ abstract final class ApiPaths {
   static String providerPriceRules(String id) =>
       '${photographer(id)}/price-rules';
   static String availability(String id) => '${photographer(id)}/availability';
+
+  // ── studio, collab, recruit, organizer, spot schedules (#54 Task 20) ──
+  static const studioRelations = '/v1/studio/relations';
+  static const studioQuota = '/v1/studio/quota';
+  static const studioInvites = '/v1/studio/invites';
+  static String studioInvite(String relationId) =>
+      '$studioInvites/${Uri.encodeComponent(relationId)}';
+  static String studioInviteRespond(String relationId) =>
+      '${studioInvite(relationId)}/respond';
+  static String studioJoinRequests(String studioId) =>
+      '/v1/studios/${Uri.encodeComponent(studioId)}/join-requests';
+  static String studioJoinRequest(String relationId) =>
+      '/v1/studio/join-requests/${Uri.encodeComponent(relationId)}';
+  static String studioJoinRequestRespond(String relationId) =>
+      '${studioJoinRequest(relationId)}/respond';
+  static String studioMember(String memberId) =>
+      '/v1/studio/members/${Uri.encodeComponent(memberId)}';
+  static const studioLeave = '/v1/studio/membership/leave';
+  static const studioCandidates = '/v1/studio/invite-candidates';
+  static String studioAssignmentOptions(String bookingId) =>
+      '/v1/studio/bookings/${Uri.encodeComponent(bookingId)}/assignment-options';
+  static const collaborations = '/v1/collaborations';
+  static const collaborationInvites = '/v1/collaborations/invites';
+  static String collaborationInvite(String collaboratorId) =>
+      '$collaborationInvites/${Uri.encodeComponent(collaboratorId)}';
+  static String collaborationFee(String collaboratorId) =>
+      '$collaborations/${Uri.encodeComponent(collaboratorId)}/default-fee';
+  static String collaborationRespond(String studioId) =>
+      '$collaborations/${Uri.encodeComponent(studioId)}/respond';
+  static String collaborationEnd(String studioId, String collaboratorId) =>
+      '$collaborations/${Uri.encodeComponent(studioId)}/'
+      '${Uri.encodeComponent(collaboratorId)}/end';
+  static const collaborationChat = '/v1/collaborations/chat';
+  static const collabJobs = '/v1/collab-jobs';
+  static String collabJobOfferResponse(String bookingId) =>
+      '$collabJobs/${Uri.encodeComponent(bookingId)}/offer-response';
+  static String collabJobPaidReport(String bookingId) =>
+      '$collabJobs/${Uri.encodeComponent(bookingId)}/paid-report';
+  static String collabJobPayConfirmation(String bookingId) =>
+      '$collabJobs/${Uri.encodeComponent(bookingId)}/pay-confirmation';
+  static const recruitPosts = '/v1/recruit-posts';
+  static String recruitPost(String postId) =>
+      '$recruitPosts/${Uri.encodeComponent(postId)}';
+  static String recruitPostClose(String postId) => '${recruitPost(postId)}/close';
+  static String recruitPostRenew(String postId) => '${recruitPost(postId)}/renew';
+  static String recruitApplications(String postId) =>
+      '${recruitPost(postId)}/applications';
+  static String recruitMyApplication(String postId) =>
+      '${recruitApplications(postId)}/me';
+  static String recruitApplicationRespond(String postId, String applicantId) =>
+      '${recruitApplications(postId)}/${Uri.encodeComponent(applicantId)}/respond';
+  static const recruitCounters = '/v1/recruit/counters';
+  static const recruitProviderFacts = '/v1/recruit/provider-facts';
+  static const myOrganizer = '/v1/organizers/me';
+  static String organizer(String id) =>
+      '/v1/organizers/${Uri.encodeComponent(id)}';
+  static const gateStaff = '/v1/organizers/me/gate-staff';
+  static String gateStaffMember(String staffUid) =>
+      '$gateStaff/${Uri.encodeComponent(staffUid)}';
+  static const gateInvites = '/v1/gate-staff/invites';
+  static String gateStaffRespond(String organizerId) =>
+      '${organizer(organizerId)}/gate-staff/me/respond';
+  static const spotClaims = '/v1/spot-claims';
+  static String spotManaged(String spotId) => '${spot(spotId)}/managed';
+  static String spotResidents(String spotId) => '${spot(spotId)}/residents';
+  static String spotResident(String spotId, String providerId) =>
+      '${spotResidents(spotId)}/${Uri.encodeComponent(providerId)}';
+  static String entryDay(String eventId, String day) =>
+      '/v1/entry-events/${Uri.encodeComponent(eventId)}/days/'
+      '${Uri.encodeComponent(day)}';
+  static String entryDayClose(String eventId, String day) =>
+      '${entryDay(eventId, day)}/close';
+  static String spotEntryEvent(String spotId) => '${spot(spotId)}/entry-event';
+  static String spotSchedulesAt(String spotId) => '${spot(spotId)}/schedules';
+  static String spotSlotOffersAt(String spotId) => '${spot(spotId)}/slot-offers';
+  static const spotSchedules = '/v1/spot-schedules';
+  static String spotSchedule(String id) =>
+      '$spotSchedules/${Uri.encodeComponent(id)}';
+  static String spotScheduleDay(String id, String day) =>
+      '${spotSchedule(id)}/days/${Uri.encodeComponent(day)}';
+  static const slotOffers = '/v1/slot-offers';
+  static String slotOffer(String id) =>
+      '$slotOffers/${Uri.encodeComponent(id)}';
+  static String slotOfferClose(String id) => '${slotOffer(id)}/close';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
@@ -325,6 +414,71 @@ const apiOperations = <(String, String)>[
   ('POST', '/v1/price-rules/{ruleId}/split'),
   ('GET', '/v1/photographers/{photographerId}/availability'),
   ('PUT', '/v1/photographers/{photographerId}/availability'),
+  // #54 Task 20: studio, collab, recruit, organizer, spot schedules.
+  ('GET', '/v1/studio/relations'),
+  ('GET', '/v1/studio/quota'),
+  ('POST', '/v1/studio/invites'),
+  ('DELETE', '/v1/studio/invites/{relationId}'),
+  ('POST', '/v1/studio/invites/{relationId}/respond'),
+  ('POST', '/v1/studios/{studioId}/join-requests'),
+  ('DELETE', '/v1/studio/join-requests/{relationId}'),
+  ('POST', '/v1/studio/join-requests/{relationId}/respond'),
+  ('DELETE', '/v1/studio/members/{memberId}'),
+  ('POST', '/v1/studio/membership/leave'),
+  ('GET', '/v1/studio/invite-candidates'),
+  ('GET', '/v1/studio/bookings/{bookingId}/assignment-options'),
+  ('GET', '/v1/collaborations'),
+  ('POST', '/v1/collaborations/invites'),
+  ('DELETE', '/v1/collaborations/invites/{collaboratorId}'),
+  ('PUT', '/v1/collaborations/{collaboratorId}/default-fee'),
+  ('POST', '/v1/collaborations/{studioId}/respond'),
+  ('POST', '/v1/collaborations/{studioId}/{collaboratorId}/end'),
+  ('POST', '/v1/collaborations/chat'),
+  ('GET', '/v1/collab-jobs'),
+  ('POST', '/v1/collab-jobs/{bookingId}/offer-response'),
+  ('POST', '/v1/collab-jobs/{bookingId}/paid-report'),
+  ('POST', '/v1/collab-jobs/{bookingId}/pay-confirmation'),
+  ('GET', '/v1/recruit-posts'),
+  ('POST', '/v1/recruit-posts'),
+  ('GET', '/v1/recruit-posts/{postId}'),
+  ('PATCH', '/v1/recruit-posts/{postId}'),
+  ('POST', '/v1/recruit-posts/{postId}/close'),
+  ('POST', '/v1/recruit-posts/{postId}/renew'),
+  ('GET', '/v1/recruit-posts/{postId}/applications'),
+  ('POST', '/v1/recruit-posts/{postId}/applications'),
+  ('GET', '/v1/recruit-posts/{postId}/applications/me'),
+  ('DELETE', '/v1/recruit-posts/{postId}/applications/me'),
+  ('POST', '/v1/recruit-posts/{postId}/applications/{applicantId}/respond'),
+  ('GET', '/v1/recruit/counters'),
+  ('GET', '/v1/recruit/provider-facts'),
+  ('GET', '/v1/organizers/me'),
+  ('PUT', '/v1/organizers/me'),
+  ('GET', '/v1/organizers/{organizerId}'),
+  ('GET', '/v1/organizers/me/gate-staff'),
+  ('POST', '/v1/organizers/me/gate-staff'),
+  ('DELETE', '/v1/organizers/me/gate-staff/{staffUid}'),
+  ('GET', '/v1/gate-staff/invites'),
+  ('POST', '/v1/organizers/{organizerId}/gate-staff/me/respond'),
+  ('GET', '/v1/spot-claims'),
+  ('POST', '/v1/spot-claims'),
+  ('PATCH', '/v1/spots/{spotId}/managed'),
+  ('GET', '/v1/spots/{spotId}/residents'),
+  ('PUT', '/v1/spots/{spotId}/residents/{providerId}'),
+  ('DELETE', '/v1/spots/{spotId}/residents/{providerId}'),
+  ('GET', '/v1/entry-events/{eventId}/days/{day}'),
+  ('POST', '/v1/entry-events/{eventId}/days/{day}/close'),
+  ('GET', '/v1/spots/{spotId}/entry-event'),
+  ('GET', '/v1/spots/{spotId}/schedules'),
+  ('GET', '/v1/spots/{spotId}/slot-offers'),
+  ('GET', '/v1/spot-schedules'),
+  ('POST', '/v1/spot-schedules'),
+  ('GET', '/v1/spot-schedules/{scheduleId}'),
+  ('DELETE', '/v1/spot-schedules/{scheduleId}'),
+  ('GET', '/v1/spot-schedules/{scheduleId}/days/{day}'),
+  ('GET', '/v1/slot-offers'),
+  ('POST', '/v1/slot-offers'),
+  ('GET', '/v1/slot-offers/{offerId}'),
+  ('POST', '/v1/slot-offers/{offerId}/close'),
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);
@@ -1158,3 +1312,485 @@ Map<String, Object?> priceExceptionBody(PriceException value) => switch (value) 
   ClearDayException() => {'mode': 'clear'},
 };
 
+// ── studio, collab, recruit, organizer and spot schedules (#54 Task 20).
+// Required fields are strict; fields the schema marks optional or nullable
+// may be absent. Lists go through `listReported` in the repositories.
+
+int? _pct(Object? v) {
+  if (v == null) return null;
+  if (v is num && v.isFinite) return v.round();
+  return _malformed();
+}
+
+T _oneOf<T extends Enum>(String code, List<T> values) {
+  for (final v in values) {
+    if (v.name == code) return v;
+  }
+  return _malformed();
+}
+
+InviteCandidate inviteCandidateFromJson(Object? json) {
+  final j = _Json(json);
+  return InviteCandidate(
+    uid: j.str('uid'),
+    name: j.str('name'),
+    avatarUrl: j.optStr('avatarUrl'),
+    verified: j.boolean('verified'),
+    tomatoPct: _pct(j.m['tomatoPct']),
+    areaLabel: j.optStr('areaLabel'),
+    state: _enumOf(j.str('state'), InviteState.fromCode),
+    studioName: j.optStr('studioName'),
+    availableFrom: j.optTime('availableFrom'),
+  );
+}
+
+AssignmentOption assignmentOptionFromJson(Object? json) {
+  final j = _Json(json);
+  return AssignmentOption(
+    uid: j.str('uid'),
+    name: j.str('name'),
+    avatarUrl: j.optStr('avatarUrl'),
+    tomatoPct: _pct(j.m['tomatoPct']),
+    reviewCount: j.integer('reviewCount'),
+    state: _oneOf(j.str('state'), AssignState.values),
+    busyStart: j.optStr('busyStart'),
+    busyEnd: j.optStr('busyEnd'),
+  );
+}
+
+/// The quota of one side: the answer carries both.
+StudioQuota studioQuotaFromJson(Object? json, {required bool studio}) {
+  final j = _Json(json);
+  j.str('dayKey');
+  return StudioQuota(
+    left: j.integer(studio ? 'studioActionsLeft' : 'memberActionsLeft'),
+    max: studio ? kStudioDailyActions : kMemberDailyActions,
+  );
+}
+
+Collaboration collaborationFromJson(Object? json) {
+  final j = _Json(json);
+  final studio = j.obj('studio');
+  final collaborator = j.obj('collaborator');
+  j.time('createdAt'); // required by the schema, not kept by the model
+  return Collaboration(
+    id: j.str('id'),
+    studioId: j.str('studioId'),
+    collaboratorId: j.str('collaboratorId'),
+    studioName: studio.str('name'),
+    studioAvatarUrl: studio.optStr('avatarUrl'),
+    collaboratorName: collaborator.str('name'),
+    collaboratorAvatarUrl: collaborator.optStr('avatarUrl'),
+    status: _enumOf(j.str('status'), CollabStatus.fromCode),
+    defaultFee: j.optInt('defaultFee'),
+    activeAt: j.optTime('activeAt'),
+    expiresAt: j.time('expiresAt'),
+    endedAt: j.optTime('endedAt'),
+  );
+}
+
+/// The job as one side sees it. The API sends no `updatedAt`: the instant of
+/// the latest step (offer, answer, close, pay report, receipt, dispute) stands
+/// in for it, which orders "last changed first" the same way.
+CollabJob collabJobFromJson(Object? json) {
+  final j = _Json(json);
+  final shoot = j.obj('shoot');
+  final pay = j.obj('pay');
+  final bookingId = j.str('bookingId');
+  final collaboratorId = j.str('collaboratorId');
+  final offerAt = j.time('offerAt');
+  final acceptedAt = j.optTime('acceptedAt');
+  final declinedAt = j.optTime('declinedAt');
+  final closedAt = j.optTime('closedAt');
+  final reportedAt = pay.optTime('reportedAt');
+  final receivedAt = pay.optTime('receivedAt');
+  final disputedAt = pay.optTime('disputedAt');
+  final method = pay.optStr('method');
+  var updatedAt = offerAt;
+  for (final t in [acceptedAt, declinedAt, closedAt, reportedAt, receivedAt, disputedAt]) {
+    if (t != null && t.isAfter(updatedAt)) updatedAt = t;
+  }
+  final payCode = j.str('payStatus');
+  return CollabJob(
+    id: '${bookingId}_$collaboratorId',
+    bookingId: bookingId,
+    studioId: j.str('studioId'),
+    collaboratorId: collaboratorId,
+    studioName: j.str('studioName'),
+    collaboratorName: j.str('collaboratorName'),
+    day: shoot.str('day'),
+    start: shoot.str('start'),
+    end: shoot.str('end'),
+    serviceName: shoot.str('serviceName'),
+    placeName: shoot.str('placeName'),
+    agreedFee: j.integer('agreedFee'),
+    offerStatus: _enumOf(j.str('offerStatus'), OfferStatus.fromCode),
+    offerExpiresAt: j.time('offerExpiresAt'),
+    acceptedAt: acceptedAt,
+    payStatus: PayStatus.values.firstWhere(
+      (s) => s.code == payCode,
+      orElse: () => _malformed(),
+    ),
+    payDueAt: pay.optTime('dueAt'),
+    paidOn: pay.optStr('paidOn'),
+    payMethod: method == null
+        ? null
+        : _enumOf(method, CollabPayMethod.fromCode),
+    reportedAt: reportedAt,
+    updatedAt: updatedAt,
+  );
+}
+
+FeeHint _feeHintFromJson(_Json j) => switch (j.str('type')) {
+  'per_shoot' => PerShootFee(j.integer('amount')),
+  'negotiable' => const NegotiableFee(),
+  _ => _malformed(),
+};
+
+RecruitPost recruitPostFromJson(Object? json) {
+  final j = _Json(json);
+  final studio = j.obj('studio');
+  final specialties = j.strings('specialties');
+  final areas = j.strings('areas');
+  final frequency = j.str('frequency');
+  return RecruitPost(
+    id: j.str('id'),
+    studioId: j.str('studioId'),
+    studioName: studio.str('name'),
+    studioAvatarUrl: studio.optStr('avatarUrl'),
+    studioBusinessVerified: studio.boolean('businessVerified'),
+    kind: _enumOf(j.str('kind'), RecruitKind.fromCode),
+    title: j.str('title'),
+    specialties: specialties,
+    areas: areas,
+    frequency: RecruitFrequency.values.firstWhere(
+      (f) => f.code == frequency,
+      orElse: () => _malformed(),
+    ),
+    fee: _feeHintFromJson(j.obj('feeHint')),
+    requirements: j.optStr('requirements') ?? '',
+    status: _enumOf(j.str('status'), RecruitPostStatus.fromCode),
+    renewed: j.boolean('renewed'),
+    applicationCount: j.integer('applicationCount'),
+    matchKeys: [
+      for (final a in areas)
+        for (final s in specialties) 'a=$a|s=$s',
+    ],
+    createdAt: j.time('createdAt'),
+    expiresAt: j.time('expiresAt'),
+  );
+}
+
+RecruitApplication recruitApplicationFromJson(Object? json) {
+  final j = _Json(json);
+  final applicant = j.obj('applicant');
+  return RecruitApplication(
+    id: j.str('id'),
+    postId: j.str('postId'),
+    studioId: j.str('studioId'),
+    applicantId: j.str('applicantId'),
+    kind: _enumOf(j.str('kind'), RecruitKind.fromCode),
+    postTitle: j.str('postTitle'),
+    applicantName: applicant.str('name'),
+    applicantAvatarUrl: applicant.optStr('avatarUrl'),
+    status: _enumOf(j.str('status'), ApplicationStatus.fromCode),
+    message: j.str('message'),
+    samplePostIds: j.strings('samplePostIds'),
+    createdAt: j.time('createdAt'),
+    expiresAt: j.time('expiresAt'),
+    respondedAt: j.optTime('respondedAt'),
+  );
+}
+
+/// The API sends the actions left today; the model counts the actions done on
+/// a Vietnam day, so the day of [now] and `max - left` stand for them (a later
+/// day then reads as a full allowance again).
+RecruitCounters recruitCountersFromJson(Object? json, DateTime now) {
+  final j = _Json(json);
+  final day = vnDateKey(now);
+  RecruitDaily done(String key, int max) {
+    final left = j.integer(key);
+    return RecruitDaily(day: day, count: (max - left).clamp(0, max));
+  }
+
+  return RecruitCounters(
+    openPostCount: j.integer('openPostCount'),
+    postActions: done('postActionsLeft', kRecruitPostDailyActions),
+    activeCollabCount: j.integer('activeCollabCount'),
+    pendingInviteCount: j.integer('pendingInviteCount'),
+    collabActions: done('collabActionsLeft', kRecruitCollabDailyActions),
+    openApplicationCount: j.integer('openApplicationCount'),
+    applyActions: done('applyActionsLeft', kRecruitApplyDaily),
+    recruitBlockedUntil: j.optTime('recruitBlockedUntil'),
+  );
+}
+
+/// `recruitMatchKeys` has no counterpart on the API (the server ranks with its
+/// own copy): it stays empty, so the viewer's posts are not re-ranked by match.
+ProviderFacts providerFactsFromJson(Object? json) {
+  final j = _Json(json);
+  final type = j.str('providerType');
+  return ProviderFacts(
+    role: j.optStr('role'),
+    providerType: ProviderType.values.firstWhere(
+      (t) => t.code == type,
+      orElse: () => _malformed(),
+    ),
+    acceptingOrders: j.boolean('acceptsOrders'),
+    businessVerified: j.boolean('businessVerified'),
+    recruitMatchKeys: const [],
+    studioId: j.optStr('studioId'),
+  );
+}
+
+final _noInstant = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+
+/// The public organizer (`getOrganizer`): no status, phone or payout flags
+/// and no dates, so it reads as an active one created at the epoch.
+Organizer organizerPublicFromJson(Object? json) {
+  final j = _Json(json);
+  return Organizer(
+    id: j.str('id'),
+    name: j.str('name'),
+    bio: j.str('bio'),
+    avatarUrl: j.optStr('avatarUrl'),
+    status: OrganizerStatus.active,
+    businessVerified: j.boolean('businessVerified'),
+    managedSpotIds: j.strings('managedSpotIds'),
+    createdAt: _noInstant,
+    updatedAt: _noInstant,
+  );
+}
+
+/// [today] is the Vietnam day the answer was read: `scansToday` counts on it.
+GateStaff gateStaffFromJson(Object? json, String organizerId, String today) {
+  final j = _Json(json);
+  final scans = j.optInt('scansToday');
+  return GateStaff(
+    organizerId: organizerId,
+    staffUid: j.str('staffUid'),
+    status: _oneOf(j.str('status'), GateStaffStatus.values),
+    invitedAt: j.time('invitedAt'),
+    respondedAt: j.optTime('respondedAt'),
+    scansDay: scans == null ? null : today,
+    scansCount: scans ?? 0,
+  );
+}
+
+/// One open invite of the caller (`listMyGateInvites`).
+GateStaff gateInviteFromJson(Object? json, String staffUid) {
+  final j = _Json(json);
+  j.str('organizerName');
+  return GateStaff(
+    organizerId: j.str('organizerId'),
+    staffUid: staffUid,
+    status: GateStaffStatus.invited,
+    invitedAt: j.time('invitedAt'),
+  );
+}
+
+/// `proofFileIds` stand in the model's `proofPaths` (ids, not storage paths).
+SpotClaim spotClaimFromJson(Object? json) {
+  final j = _Json(json);
+  final proposal = j.optObj('proposal');
+  return SpotClaim(
+    id: j.str('id'),
+    spotId: j.optStr('spotId'),
+    proposal: proposal == null
+        ? null
+        : SpotProposal(name: proposal.str('name'), address: proposal.str('address')),
+    organizerId: j.str('organizerId'),
+    status: _oneOf(j.str('status'), SpotClaimStatus.values),
+    proofPaths: j.strings('proofFileIds'),
+    note: j.str('note'),
+    reason: j.optStr('reason'),
+    createdAt: j.time('createdAt'),
+    reviewedAt: j.optTime('reviewedAt'),
+  );
+}
+
+Resident residentFromJson(Object? json) {
+  final j = _Json(json);
+  return Resident(
+    providerId: j.str('providerId'),
+    waivesProvider: j.boolean('waivesProvider'),
+    waivesGuests: j.boolean('waivesGuests'),
+    maxGuests: j.optInt('maxGuests'),
+    validUntil: j.optStr('validUntil'),
+    addedAt: j.time('addedAt'),
+  );
+}
+
+EntryDay entryDayFromJson(Object? json) {
+  final j = _Json(json);
+  return EntryDay(
+    eventId: j.str('eventId'),
+    day: j.str('day'),
+    sold: j.integer('sold'),
+    held: j.integer('held'),
+    checkedIn: j.optInt('checkedIn') ?? 0,
+    closed: j.boolean('closed'),
+  );
+}
+
+/// The entry event on sale at [spotId] (`getSpotEntryEvent`). The API sends no
+/// host, `hidden` flag or refund cutoff: the host stays empty and the cutoff is
+/// the 48 hours of the domain default. Its sale range must be present.
+EntryEvent spotEntryEventFromJson(Object? json, String spotId) {
+  final j = _Json(json);
+  final startAt = j.optTime('startAt') ?? _malformed();
+  final endAt = j.optTime('endAt') ?? _malformed();
+  final hours = j.optObj('openHours');
+  return EntryEvent(
+    id: j.str('eventId'),
+    title: j.str('title'),
+    spotId: spotId,
+    organizerId: '',
+    status: EventStatus.fromCode(j.str('status')),
+    // `entryRangeDays`: start 00:00 VN of the first day, end 00:00 VN of the
+    // day after the last one.
+    startDay: vnDateKey(startAt),
+    endDay: vnDateKey(endAt.subtract(const Duration(milliseconds: 1))),
+    closedWeekdays: [
+      for (final d in j.list('closedWeekdays')) _int(d) ?? _malformed(),
+    ],
+    closedDays: j.strings('closedDays'),
+    openHours: hours == null
+        ? const OpenHours(start: '00:00', end: '23:59')
+        : OpenHours(start: hours.str('start'), end: hours.str('end')),
+    ticketTypes: [
+      for (final t in j.list('ticketTypes'))
+        (() {
+          final tj = _Json(t);
+          return EntryTicketType(
+            id: tj.str('id'),
+            name: tj.str('name'),
+            price: tj.integer('price'),
+          );
+        })(),
+    ],
+    dailyCapacity: j.optInt('dailyCapacity'),
+  );
+}
+
+SpotSchedule spotScheduleFromJson(Object? json) {
+  final j = _Json(json);
+  final w = j.obj('window');
+  return SpotSchedule(
+    id: j.str('id'),
+    providerId: j.str('providerId'),
+    spotId: j.str('spotId'),
+    assigneeId: j.optStr('assigneeId'),
+    days: j.strings('days'),
+    window: SpotWindow(start: w.str('start'), end: w.str('end')),
+    serviceIds: j.strings('serviceIds'),
+    priceFrom: j.optInt('priceFrom'),
+    open: switch (j.str('status')) {
+      'open' => true,
+      'cancelled' => false,
+      _ => _malformed(),
+    },
+  );
+}
+
+SlotOffer slotOfferFromJson(Object? json) {
+  final j = _Json(json);
+  return SlotOffer(
+    id: j.str('id'),
+    providerId: j.str('providerId'),
+    scheduleId: j.str('scheduleId'),
+    spotId: j.str('spotId'),
+    name: j.str('name'),
+    price: j.integer('price'),
+    slotMinutes: j.integer('slotMinutes'),
+    gapMinutes: j.integer('gapMinutes'),
+    photoCount: j.integer('photoCount'),
+    editedCount: j.integer('editedCount'),
+    deliveryDays: j.integer('deliveryDays'),
+    open: switch (j.str('status')) {
+      'open' => true,
+      'closed' => false,
+      _ => _malformed(),
+    },
+  );
+}
+
+SpotDay spotDayFromJson(Object? json) {
+  final j = _Json(json);
+  return SpotDay(
+    scheduleId: j.str('scheduleId'),
+    day: j.str('day'),
+    taken: [
+      for (final t in j.list('taken'))
+        (() {
+          final tj = _Json(t);
+          return SpotInterval(
+            start: tj.str('start'),
+            end: tj.str('end'),
+            offerId: tj.optStr('offerId'),
+          );
+        })(),
+    ],
+  );
+}
+
+// Request bodies of Task 20.
+
+/// `RecruitPostRequest`, or with [update] the `UpdateRecruitPostRequest`
+/// (`kind` is fixed after creation and not sent).
+Map<String, Object?> recruitPostBody(RecruitDraft d, {bool update = false}) => {
+  if (!update) 'kind': d.kind.code,
+  'title': d.title,
+  'specialties': d.specialties,
+  'areas': d.areas,
+  'frequency': d.frequency.code,
+  'feeHint': switch (d.fee) {
+    PerShootFee(:final amount) => {'type': 'per_shoot', 'amount': amount},
+    NegotiableFee() => {'type': 'negotiable'},
+  },
+  'requirements': d.requirements,
+};
+
+/// `ClaimSpotRequest`: a spot id, or a proposal for a place that is not one.
+Map<String, Object?> claimSpotBody({
+  String? spotId,
+  SpotProposal? proposal,
+  required List<String> fileIds,
+  String? note,
+}) => {
+  'spotId': ?spotId,
+  if (spotId == null && proposal != null) 'proposal': proposal.toCallable(),
+  'proofFileIds': fileIds,
+  'note': ?note,
+};
+
+Map<String, Object?> becomeOrganizerBody(
+  String name,
+  String bio,
+  String? avatarFileId,
+) => {'name': name, 'bio': bio, 'avatarFileId': ?avatarFileId};
+
+/// `UpdateManagedSpotRequest`: only the given fields. The API has no cover.
+Map<String, Object?> managedSpotBody({
+  String? description,
+  List<String>? tips,
+  OpenHours? openHours,
+  SpotAccess? access,
+  bool clearAccess = false,
+}) => {
+  'description': ?description,
+  'tips': ?tips,
+  'openHours': ?openHours?.toCallable(),
+  if (access != null)
+    'access': access.toCallable()
+  else if (clearAccess)
+    'access': null,
+};
+
+/// `SaveResidentRequest` (the spot and provider ids are in the path).
+Map<String, Object?> residentBody(Resident r) => {
+  'waivesProvider': r.waivesProvider,
+  'waivesGuests': r.waivesGuests,
+  'maxGuests': r.maxGuests,
+  'validUntil': ?r.validUntil,
+};

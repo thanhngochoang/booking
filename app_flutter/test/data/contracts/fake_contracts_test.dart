@@ -18,7 +18,13 @@ import 'account_repository_contract.dart';
 import 'addon_contract.dart';
 import 'availability_contract.dart';
 import 'booking_contract.dart';
+import 'collab_contract.dart';
 import 'fake_booking_cluster_harness.dart';
+import 'fake_studio_cluster_harness.dart';
+import 'organizer_contract.dart';
+import 'recruit_contract.dart';
+import 'spot_schedule_contract.dart';
+import 'studio_contract.dart';
 import 'pass_contract.dart';
 import 'price_rule_contract.dart';
 import 'chat_contract.dart';
@@ -184,4 +190,11 @@ void main() {
   priceRuleRepositoryContract('Fake', () async => fakePriceRuleHarness());
   availabilityRepositoryContract('Fake', () async => fakeAvailabilityHarness());
   passRepositoryContract('Fake', () async => fakePassHarness());
+
+  // #54 Task 20: studio, collab, recruit, organizer and spot schedules.
+  studioRepositoryContract('Fake', () async => fakeStudioHarness());
+  collabRepositoryContract('Fake', () async => fakeCollabHarness());
+  recruitRepositoryContract('Fake', () async => fakeRecruitHarness());
+  organizerRepositoryContract('Fake', () async => fakeOrganizerHarness());
+  spotScheduleContract('Fake', () async => fakeSpotScheduleHarness());
 }

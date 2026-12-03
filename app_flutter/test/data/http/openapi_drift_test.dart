@@ -7,6 +7,10 @@ import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/pricing/price_rule_repository.dart';
+import 'package:photobooking/data/organizer/organizer.dart';
+import 'package:photobooking/data/recruit/recruit_repository.dart';
+import 'package:photobooking/data/spots/spot_repository.dart';
+import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/chat/chat_wire.dart';
 import 'package:photobooking/data/contact/contact_link_repository.dart';
 import 'package:photobooking/data/content/post_publisher.dart';
@@ -165,6 +169,60 @@ void main() {
         ApiPaths.priceRuleException('id1', 'id1'),
         ApiPaths.providerPriceRules('id1'),
         ApiPaths.availability('id1'),
+        // #54 Task 20: studio, collab, recruit, organizer, spot schedules
+        ApiPaths.studioRelations,
+        ApiPaths.studioQuota,
+        ApiPaths.studioInvites,
+        ApiPaths.studioInvite('id1'),
+        ApiPaths.studioInviteRespond('id1'),
+        ApiPaths.studioJoinRequests('id1'),
+        ApiPaths.studioJoinRequest('id1'),
+        ApiPaths.studioJoinRequestRespond('id1'),
+        ApiPaths.studioMember('id1'),
+        ApiPaths.studioLeave,
+        ApiPaths.studioCandidates,
+        ApiPaths.studioAssignmentOptions('id1'),
+        ApiPaths.collaborations,
+        ApiPaths.collaborationInvites,
+        ApiPaths.collaborationInvite('id1'),
+        ApiPaths.collaborationFee('id1'),
+        ApiPaths.collaborationRespond('id1'),
+        ApiPaths.collaborationEnd('id1', 'id1'),
+        ApiPaths.collaborationChat,
+        ApiPaths.collabJobs,
+        ApiPaths.collabJobOfferResponse('id1'),
+        ApiPaths.collabJobPaidReport('id1'),
+        ApiPaths.collabJobPayConfirmation('id1'),
+        ApiPaths.recruitPosts,
+        ApiPaths.recruitPost('id1'),
+        ApiPaths.recruitPostClose('id1'),
+        ApiPaths.recruitPostRenew('id1'),
+        ApiPaths.recruitApplications('id1'),
+        ApiPaths.recruitMyApplication('id1'),
+        ApiPaths.recruitApplicationRespond('id1', 'id1'),
+        ApiPaths.recruitCounters,
+        ApiPaths.recruitProviderFacts,
+        ApiPaths.myOrganizer,
+        ApiPaths.organizer('id1'),
+        ApiPaths.gateStaff,
+        ApiPaths.gateStaffMember('id1'),
+        ApiPaths.gateInvites,
+        ApiPaths.gateStaffRespond('id1'),
+        ApiPaths.spotClaims,
+        ApiPaths.spotManaged('id1'),
+        ApiPaths.spotResidents('id1'),
+        ApiPaths.spotResident('id1', 'id1'),
+        ApiPaths.entryDay('id1', 'id1'),
+        ApiPaths.entryDayClose('id1', 'id1'),
+        ApiPaths.spotEntryEvent('id1'),
+        ApiPaths.spotSchedulesAt('id1'),
+        ApiPaths.spotSlotOffersAt('id1'),
+        ApiPaths.spotSchedules,
+        ApiPaths.spotSchedule('id1'),
+        ApiPaths.spotScheduleDay('id1', 'id1'),
+        ApiPaths.slotOffers,
+        ApiPaths.slotOffer('id1'),
+        ApiPaths.slotOfferClose('id1'),
       },
       {for (final (_, p) in apiOperations) fill(p)},
     );
@@ -293,6 +351,90 @@ void main() {
       check('SplitPriceRuleRequest', {'day': '2026-12-01', 'price': 1});
       check('SetAvailabilityRequest', {'off': <String>[], 'clear': <String>[]});
       check('ScanPassRequest', {'code': 'K8M2P4R7'});
+      // #54 Task 20
+      check('InviteMemberRequest', {'memberId': 'u2'});
+      check('AcceptRequest', {'accept': true});
+      check('InviteCollaboratorRequest', {'collaboratorId': 'u2', 'defaultFee': 1});
+      check('RespondCollabInviteRequest', {'accept': true, 'acceptTerms': true});
+      check('SetDefaultFeeRequest', {'defaultFee': null});
+      check('ReportCollabPaidRequest', {
+        'collaboratorId': 'u2',
+        'paidOn': '2026-12-11',
+        'method': 'bank',
+      });
+      check('ConfirmCollabPayRequest', {'received': true});
+      check('OpenCollabChatRequest', {'studioId': 's1'});
+      const draft = RecruitDraft(
+        kind: RecruitKind.collaborator,
+        title: 't',
+        specialties: ['wedding'],
+        areas: ['hcm'],
+        frequency: RecruitFrequency.weekly,
+        fee: PerShootFee(1000),
+        requirements: '',
+      );
+      check('RecruitPostRequest', recruitPostBody(draft));
+      check('UpdateRecruitPostRequest', recruitPostBody(draft, update: true));
+      check('ApplyRequest', {
+        'message': 'm',
+        'samplePostIds': ['s1'],
+        'acceptTerms': true,
+      });
+      check('BecomeOrganizerRequest', becomeOrganizerBody('n', 'b', 'f1'));
+      check('InviteGateStaffRequest', {'target': '+84903000001'});
+      check(
+        'ClaimSpotRequest',
+        claimSpotBody(
+          proposal: const SpotProposal(name: 'n', address: 'a'),
+          fileIds: ['f1'],
+          note: 'x',
+        ),
+      );
+      check(
+        'UpdateManagedSpotRequest',
+        managedSpotBody(
+          description: 'd',
+          tips: ['t'],
+          openHours: const OpenHours(start: '06:00', end: '18:00'),
+          access: const SpotAccess(type: SpotAccessType.open),
+        ),
+      );
+      check(
+        'SaveResidentRequest',
+        residentBody(
+          const Resident(
+            providerId: 'u2',
+            waivesProvider: true,
+            waivesGuests: false,
+            validUntil: '2026-12-31',
+          ),
+        ),
+      );
+      check(
+        'SaveSpotScheduleRequest',
+        const SpotScheduleInput(
+          scheduleId: 'sc1',
+          spotId: 's1',
+          days: ['2026-12-12'],
+          window: SpotWindow(start: '06:00', end: '09:00'),
+          serviceIds: ['svc1'],
+          assigneeId: 'u2',
+        ).toCallable().cast<String, Object?>(),
+      );
+      check(
+        'SaveSlotOfferRequest',
+        const SlotOfferInput(
+          offerId: 'of1',
+          scheduleId: 'sc1',
+          name: 'n',
+          price: 1,
+          slotMinutes: 30,
+          gapMinutes: 0,
+          photoCount: 1,
+          editedCount: 1,
+          deliveryDays: 1,
+        ).toCallable().cast<String, Object?>(),
+      );
       check('SendMessageRequest', sendMessageBody('text', 'k1', body: 'hi'));
       check('SendMessageRequest', sendMessageBody('image', 'k1', fileId: 'f1'));
       check(
@@ -325,6 +467,8 @@ void main() {
           },
           'boolean' => true,
           'integer' => 20,
+          'number' => 20,
+          'array' => <Object?>[],
           _ when s['format'] == 'date-time' => '2026-10-01T00:00:00Z',
           _ when (s['pattern'] as String?)?.contains('84') ?? false =>
             '+84903123456',
@@ -387,6 +531,29 @@ void main() {
         () => checkoutFromJson(sample(schemas['BookingCheckout'])),
         returnsNormally,
       );
+      // #54 Task 20
+      final now = DateTime.utc(2026, 12, 3);
+      expect(() => studioRelationFromJson(sample(schemas['StudioRelation'])), returnsNormally);
+      expect(() => inviteCandidateFromJson(sample(schemas['InviteCandidate'])), returnsNormally);
+      expect(() => assignmentOptionFromJson(sample(schemas['AssignmentOption'])), returnsNormally);
+      expect(() => studioQuotaFromJson(sample(schemas['StudioQuota']), studio: true), returnsNormally);
+      expect(() => collaborationFromJson(sample(schemas['Collaboration'])), returnsNormally);
+      expect(() => collabJobFromJson(sample(schemas['CollabJob'])), returnsNormally);
+      expect(() => recruitPostFromJson({...sample(schemas['RecruitPost'])! as Map<String, Object?>, 'feeHint': {'type': 'negotiable'}}), returnsNormally);
+      expect(() => recruitApplicationFromJson(sample(schemas['RecruitApplication'])), returnsNormally);
+      expect(() => recruitCountersFromJson(sample(schemas['RecruitCounters']), now), returnsNormally);
+      expect(() => providerFactsFromJson(sample(schemas['RecruitProviderFacts'])), returnsNormally);
+      expect(() => organizerFromJson({...sample(schemas['Organizer'])! as Map<String, Object?>, 'status': 'active'}), returnsNormally);
+      expect(() => organizerPublicFromJson(sample(schemas['OrganizerPublic'])), returnsNormally);
+      expect(() => gateStaffFromJson(sample(schemas['GateStaff']), 'o1', '2026-12-03'), returnsNormally);
+      expect(() => gateInviteFromJson(sample(schemas['GateInvite']), 'u1'), returnsNormally);
+      expect(() => spotClaimFromJson(sample(schemas['SpotClaim'])), returnsNormally);
+      expect(() => residentFromJson(sample(schemas['SpotResident'])), returnsNormally);
+      expect(() => entryDayFromJson(sample(schemas['EntryDayView'])), returnsNormally);
+      expect(() => spotEntryEventFromJson(sample(schemas['SpotEntryEvent']), 's1'), returnsNormally);
+      expect(() => spotScheduleFromJson(sample(schemas['SpotSchedule'])), returnsNormally);
+      expect(() => slotOfferFromJson(sample(schemas['SlotOffer'])), returnsNormally);
+      expect(() => spotDayFromJson(sample(schemas['SpotDayView'])), returnsNormally);
     },
   );
 

@@ -15,4 +15,26 @@ abstract final class BookingTopics {
   static String eventRegistration(String regId) => 'event_registration:$regId';
   static String entryDay(String eventId, String day) =>
       'entry_day:${eventId}_$day';
+
+  // studio, collab, recruit (Task 20)
+  static String collaborations(String uid) => 'user:$uid:collaborations';
+  static String collabJobs(String uid) => 'user:$uid:collab_jobs';
+  static String studioRelations(String uid) => 'user:$uid:studio_relations';
+  static String studioQuota(String uid) => 'user:$uid:studio_quota';
+  static String recruitPosts(String studioId) => 'user:$studioId:recruit_posts';
+  static String recruitApplication(String postId, String uid) =>
+      'recruit_application:${postId}_$uid';
+  static String recruitCounters(String uid) => 'user:$uid:recruit_counters';
+  static String recruitFacts(String uid) => 'user:$uid:recruit_facts';
+
+  // organizer, spots (Task 20)
+  static String organizerPrivate(String uid) => 'user:$uid:organizer';
+  static String organizerPublic(String uid) => 'organizer:$uid';
+  static String spotClaims(String uid) => 'user:$uid:spot_claims';
+  static String gateStaff(String uid) => 'user:$uid:gate_staff';
+  static String gateInvites(String uid) => 'user:$uid:gate_invites';
+  static String spotSchedules(String uid) => 'user:$uid:spot_schedules';
+  static String slotOffers(String uid) => 'user:$uid:slot_offers';
+  static String spotResidents(String spotId) => 'spot:$spotId:residents';
+  static String spotEntryEvent(String spotId) => 'spot:$spotId:entry_event';
 }

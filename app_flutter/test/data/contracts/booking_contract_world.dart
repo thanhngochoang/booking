@@ -28,8 +28,20 @@ class BookingContractWorld {
   String get studio => _b['studio'] as String;
   String get member => _b['member'] as String;
   String get collaborator => _b['collaborator'] as String;
+  String get applicant => _b['applicant'] as String;
   String get organizer =>
       (_b['organizer'] as Map<String, dynamic>)['id'] as String;
+
+  /// The spot the organizer manages.
+  String get spotId =>
+      ((_b['organizer'] as Map<String, dynamic>)['spot']
+              as Map<String, dynamic>)['id']
+          as String;
+
+  /// The studio's open collaborator post (with one application of [applicant]).
+  Map<String, dynamic> get recruitPost =>
+      _b['recruitPost'] as Map<String, dynamic>;
+  int get collaborationFee => _b['collaborationFee'] as int;
 
   /// `ctr_b_requested`: the customer's paid, not yet answered booking.
   String get requestedBooking => 'ctr_b_requested';

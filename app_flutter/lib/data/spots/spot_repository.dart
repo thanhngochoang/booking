@@ -241,6 +241,15 @@ SpotError spotErrorOf(Object error) {
   return const SpotError(SpotErrorCode.unknown);
 }
 
+/// The [SpotError] of an error code of the self-hosted API; [details] is the
+/// error's whole `details` object (`days`: conflicting days with their reason,
+/// or the days with bookings).
+SpotError spotErrorFromCode(
+  String code, {
+  String? field,
+  Map<String, Object?>? details,
+}) => _codeToSpotError(code, field: field, details: details);
+
 SpotError _codeToSpotError(
   String code, {
   String? field,

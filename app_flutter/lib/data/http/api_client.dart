@@ -10,12 +10,15 @@ import 'package:photobooking/data/auth/id_token_source.dart';
 /// code (`contact_locked`, `not_found`, …) or one of the client-side codes
 /// below. Never carries the response body, so nothing private reaches logs;
 /// only [details] does, the string values of the envelope's `details` (the
-/// offending form `field`, a `day`, an `opensAt`: structured, never user text).
+/// offending form `field`, a `day`, an `opensAt`: structured, never user text)
+/// and [rawDetails], the whole `details` object (a list of conflicting days
+/// with their reasons: also structured, never user text).
 class ApiException implements Exception {
-  const ApiException(this.status, this.code, [this.details]);
+  const ApiException(this.status, this.code, [this.details, this.rawDetails]);
   final int status;
   final String code;
   final Map<String, String>? details;
+  final Map<String, Object?>? rawDetails;
 
   /// The form field the server blamed (`details.field`), if any.
   String? get field => details?['field'];
@@ -50,6 +53,21 @@ Map<String, String>? errorDetailsOf(String body) {
     final out = <String, String>{
       for (final e in (json['details'] as Map).entries)
         if (e.key is String && e.value is String) e.key as String: e.value as String,
+    };
+    return out.isEmpty ? null : out;
+  } on FormatException {
+    return null;
+  }
+}
+
+/// The whole `details` object of the error envelope; null when there is none.
+Map<String, Object?>? errorRawDetailsOf(String body) {
+  try {
+    final json = jsonDecode(body);
+    if (json is! Map || json['details'] is! Map) return null;
+    final out = <String, Object?>{
+      for (final e in (json['details'] as Map).entries)
+        if (e.key is String) e.key as String: e.value,
     };
     return out.isEmpty ? null : out;
   } on FormatException {
@@ -170,7 +188,12 @@ class ApiClient {
         throw const ApiException(200, ApiException.malformed);
       }
     }
-    throw ApiException(status, errorCodeOf(text), errorDetailsOf(text));
+    throw ApiException(
+      status,
+      errorCodeOf(text),
+      errorDetailsOf(text),
+      errorRawDetailsOf(text),
+    );
   }
 
   Future<http.Response> _once(
