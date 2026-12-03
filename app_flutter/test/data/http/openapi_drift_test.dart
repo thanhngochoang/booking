@@ -868,6 +868,15 @@ void main() {
     expect((help['properties'] as YamlMap).keys, containsAll(['threadId']));
   });
 
+  test('snapshot: submit sampleIds carry the domain bounds 3..20 (#55)', () {
+    // The app has no constant for these bounds (the controller compares
+    // against a literal 3), so the test pins the domain's values.
+    final submit = schemas['SubmitDeliveryRequest'] as YamlMap;
+    final ids = (submit['properties'] as YamlMap)['sampleIds'] as YamlMap;
+    expect(ids['minItems'], 3);
+    expect(ids['maxItems'], 20);
+  });
+
   test('the contract world has the delivery block the suites read (#55)', () {
     final world = loadYaml(
       File('test/data/contracts/contract-world.json').readAsStringSync(),
