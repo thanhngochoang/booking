@@ -292,6 +292,18 @@ create table follows             (follower_id text not null references users(id)
 > - Bỏ view `payer_payment_rows`: lịch sử S22.01 là truy vấn (quy tắc trạng thái của domain `payerRowOf`, không lặp trong SQL).
 > - `payout_accounts.account_number_enc` là `text` (chuỗi AccountCipher `v1:<iv>:<tag>:<data>`); `payouts` thêm `updated_at`; `payout_items` khoá `(payout_id, position)` để một đợt trả cả hai mốc của một khoản.
 
+> **Chỉnh theo be#54 (API tự host, migration `1795700000001_booking_core` … `…004_booking_entry`).** DDL bên dưới giữ bản gốc; khi lệch, migration là nguồn đúng:
+> - `bookings` và `booking_events` đã có từ giai đoạn 1 (`1790812800003`) và `chats.fk_chats_booking` trỏ vào chúng, nên `booking_core` **sửa tại chỗ**, không tạo lại (một migration đã gộp không bao giờ sửa, tạo lại thì mọi cơ sở dữ liệu lỗi): ràng buộc trạng thái theo `BOOKING_STATUSES` của domain (thêm `shooting`, `shot`, `delivered`, `revision_requested`, `approved`, kẻo chuyển trạng thái giao hàng hỏng lúc COMMIT), `ck_bookings_amounts` như DDL dưới, `deposit_provider` thêm `fake`, `cancelled_by` thêm `studio_fault`; khoá ngoại khách và thợ thành `deferrable initially deferred` vì một đơn vị công việc ghi cả hàng cha lẫn hàng con.
+> - Bỏ khoá ngoại `bookings.service_id` → `services`: booking báo giá có `service_id ''` và booking giờ lẻ mang id ưu đãi giờ, còn `service_*` chỉ là bản chụp. Bỏ khoá ngoại `booking_events.actor_id` → `users`: sự kiện hệ thống có actor `system`, không có hàng `users`.
+> - Cột `bookings` ngoài DDL, để tài liệu `Booking` của domain vào-ra nguyên vẹn (**be#55 không thêm lại các cột giao hàng**): `service_price_kind`, `service_rule_name` (giá chốt theo ngày, #316); `escrow_status`, `deposit_refunded`, `refund_account_needed`; `completed_at`; `dispute_id` (không khoá ngoại: `disputes` chưa có bảng trên API, be#55); `source`, `job_id`, `quote_id` (không khoá ngoại: be#57), `terms`; giao hàng `revisions_included`, `revisions_used`, `revisions_granted`, `delivery_round`, `delivery_days` (nullable, không default vì vắng ≠ 7 trong tài liệu), `delivery_cancelled_at`, `delivery_cancel_due_at`, `delivery_cancel_refunded`, `shot_at`, `delivered_at`, `approved_at`, `check_until`, `auto_approve_at`, `auto_approve_notice_at`, `extra_round`, `samples_purge_after`, `samples_purged`; điểm chụp `spot_id`, `spot_schedule_id`, `slot_offer_id`; vé vào cửa `entry_event_id`, `entry_visit_day`, `entry_items`, `entry_provider_ticket`, `entry_waived_provider`, `entry_waived_guests`, `entry_waived_guest_count`, `entry_amount`, `entry_registration_id`, `group_id`; vé và hỏi chụp `pass_code4`, `checked_in_at`, `shoot_question_at`, `shoot_question_until`, `shoot_denied_at`; studio `is_studio`, `assignee_*`, `assign_*`, `assigned_at`, `assign_reminders_sent`, `studio_fault`, `assignment_returned`.
+> - Yêu cầu đổi thợ của khách là sáu cột `change_at`, `change_note`, `change_respond_by`, `change_status`, `change_decline_reason`, `change_answered_at`, không phải `change_request jsonb`: job quét lọc theo trạng thái và hạn trả lời (`ix_bookings_change_due`). Chỉ `studio_fault`, `assignment_returned`, `terms`, `extra_round`, `entry_items`, `checkout`, `pickup_point` còn là `jsonb`.
+> - `ux_bookings_active_day` thu hẹp thành chỉ mục một phần cho booking cá nhân không thuộc điểm chụp: `where not is_studio and spot_schedule_id is null and status in ('requested','accepted','upcoming','shooting')`. Lý do: domain đặt nhiều booking một ngày cho một studio (sức chứa giữ ở `studio_day_load_bookings`) và nhiều khung giờ một ngày cho một điểm chụp (giữ ở `spot_day_intervals`); khoá chính `availability_days` vẫn chặn trùng ngày của thợ cá nhân.
+> - `booking_milestones` không tạo ở be#54: là view của be#53 trên `payment_milestones`.
+> - `booking_addons` thêm `position` (giữ thứ tự dịch vụ khách chọn, `ux_booking_addons_position`). `availability_days` thêm `schedule_id`, `spot_id` (bản ghi ngày của domain, điểm chụp #194) và trạng thái `spot`, `full`.
+> - `service_addon_services` thêm `position` (thứ tự gói nhà cung cấp đã chọn) và `ix_service_addons_provider` là `(provider_id, id)` không có điều kiện `active`, vì chủ đọc cả dịch vụ đã tắt; giới hạn 10 dịch vụ đang bật do use case kiểm dưới khoá hàng của nhà cung cấp.
+> - `fk_availability_days_booking` là `on delete cascade` (DDL dưới không có): ngày giữ chỗ không còn nghĩa khi booking đã bị xoá (draft bị dọn), nên hàng ngày đi theo. `MemoryBookingStore.deleteBooking` cố ý **không** xoá ngày, vì use case tự gọi `deleteAvailabilityDay` trong cùng đơn vị công việc; cascade chỉ là lưới an toàn của PostgreSQL, không phải hành vi mà domain dựa vào.
+> - `posts.booking_id` có khoá ngoại `fk_posts_booking` (`on delete set null`) từ `booking_core`, vì be#52 để cột này chưa có khoá cho tới khi booking có đơn vị sở hữu. Các khoá `fk_bookings_spot_schedule`, `fk_bookings_slot_offer`, `fk_bookings_entry_event`, `fk_bookings_entry_registration`, `fk_bookings_group` thêm ở `booking_entry` khi bảng cha đã có.
+
 ```sql
 create table bookings (
   id               text primary key,
@@ -627,6 +639,45 @@ create table reviews (
 create index ix_reviews_photographer on reviews (photographer_id, created_at desc) where deleted_at is null;
 ```
 
+#### Bảng giá theo ngày (`price_rules`, `price_rule_exceptions`; be#54)
+
+Trước be#54 hai bảng này không có DDL: `domain-model.md` mục 2.3 gọi chúng là đích của Phase 2 (spec day-pricing §4.6.5), nên DDL đặt ở đây và migration là `1795700000002_booking_pricing`. Firestore: `photographers/{uid}/price_rules/{id}`, ngoại lệ nằm trong tài liệu của chuỗi.
+
+```sql
+-- Chuỗi giá của một gói (#316). Giá một ngày không lưu mà tính lúc đọc (priceForDay của domain).
+create table price_rules (
+  id           text primary key,
+  provider_id  text not null references photographers(user_id) on delete cascade,
+  service_id   text not null references services(id) on delete cascade,
+  price        bigint not null check (price between 1 and 1000000000),
+  name         text check (char_length(name) <= 160),
+  repeat       text not null check (repeat in ('none','weekly','yearly')),
+  lunar        boolean,
+  from_value   text,                      -- 'yyyy-MM-dd' (một lần) hoặc 'MM-dd' (hằng năm, dương hoặc âm lịch)
+  to_value     text,
+  weekdays     smallint[] check (weekdays is null or (cardinality(weekdays) between 1 and 7 and weekdays <@ array[1,2,3,4,5,6,7]::smallint[])),  -- 1 (thứ hai) … 7 (chủ nhật)
+  start_day    date,
+  until_day    date,
+  template     text,
+  ends_on      date,                      -- ngày cuối chuỗi còn áp dụng; chỉ job hết hạn hằng ngày đọc
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()   -- trigger set_updated_at
+);
+create index ix_price_rules_provider on price_rules (provider_id, service_id, id);
+create index ix_price_rules_ends_on on price_rules (ends_on) where ends_on is not null;
+
+-- Ngoại lệ từng ngày của một chuỗi: một giá, hoặc null để bỏ ngày đó khỏi chuỗi.
+create table price_rule_exceptions (
+  rule_id text not null references price_rules(id) on delete cascade,
+  day     date not null,
+  price   bigint check (price is null or price between 1 and 1000000000),
+  primary key (rule_id, day)
+);
+```
+
+- `from_value`, `to_value` giữ `text` vì hai dạng ngày (`yyyy-MM-dd` và `MM-dd`) cùng cột; `weekdays` không bao giờ lọc bằng SQL, nên là mảng và domain tự đọc.
+- `ends_on` có chỉ mục một phần vì job hết hạn hằng ngày quét theo cột này; mọi cột khác của chuỗi chỉ đọc theo `(provider_id, service_id)`.
+
 ### 2.5 Trò chuyện, thông báo
 
 ```sql
@@ -832,6 +883,13 @@ create table notification_prefs (                  -- 🔒 một dòng mỗi ng�
 ```
 
 ### 2.6 Sự kiện
+
+> **Chỉnh theo be#54 (`1795700000004_booking_entry`).** Các bảng sự kiện của vé vào cửa do **be#54 sở hữu**: `events`, `event_ticket_types`, `entry_days`, `event_registrations`, `event_registration_items` (cộng `event_registration_contacts`, `scan_attempts`, mục 2.14). Lý do: vé vào cửa cần chúng, nhưng be#56 (sự kiện) được xây sau be#54 (xung đột với thứ tự §7 của spec, ruling 3 của kế hoạch). **be#56 không tạo lại các bảng này**: nó `alter` chúng (bài đăng, hashtag, chat nhóm, trường của sự kiện thợ) trong migration riêng và nhận tiếp tệp adapter `PgEntryEventStore`, hiện chỉ cài phần của `EventStore` mà đăng ký vé, đóng ngày, đồng ý của chủ điểm, quét vé và đường booking cần (các phương thức còn lại ném `not_implemented`). DDL bên dưới giữ bản gốc; khi lệch, migration là nguồn đúng:
+> - `events` giữ ảnh chụp chủ sự kiện (`host_name`, `host_avatar_url`, `host_verified`), `cover_url`/`cover_path` (chưa phải `cover_file_id`), `hashtag` (như gõ) cộng `hashtag_key` (chữ thường), `area_id`, `spot_id`, `spot_decided`, `post_count`, `published_at`, `completed_at`, `cancelled_at`; lịch và nơi chụp nullable (bản nháp), `capacity`/`price` nullable (sự kiện vào cửa); lý do: vào-ra nguyên vẹn `EventRecord` của domain.
+> - `ux_events_hashtag_key` duy nhất theo `hashtag_key` khi khác rỗng và `(status <> 'cancelled' or published_at is not null)`: bản nháp bị huỷ trả lại hashtag (Firestore xoá `event_hashtags` của nó), còn sự kiện đã đăng giữ hashtag cả khi huỷ vì bài đăng đã trỏ vào. `hashtagOwner` đọc cùng điều kiện.
+> - `event_registrations` giữ `user_avatar_url`, ảnh chụp sự kiện `event_*` (như tài liệu đăng ký), `ticket_code` mặc định `''` với `ux_event_regs_ticket_code` một phần, `ticket_code_last4 text` (≤ 4 ký tự, `''` tới khi trả tiền; `char(4)` sẽ đệm khoảng trắng) và `dispute_id` không khoá ngoại (be#55). `ux_event_regs_active` là một vé đang hoạt động mỗi sự kiện và khách, với vé vào cửa là một vé lẻ mỗi ngày tham quan (vé mua kèm booking không tính); hai đơn vị tranh nhau thì bên thua chạy lại.
+> - `event_registration_contacts` (liên hệ riêng của vé mở khoá liên hệ, E.164, chỉ chủ và dịch vụ đọc, xoá khi huỷ hoặc hoàn) và `event_registration_items.position`, `pass_registrations.position` (giữ thứ tự) không có trong DDL gốc.
+> - Chưa có khoá: `fk_events_chat`/`fk_chats_event` (be#56 tạo chat nhóm), `fk_payments_event` (dữ liệu thử tiền dùng id sự kiện không có hàng), `event_registrations.dispute_id` (be#55).
 
 ```sql
 create table events (
@@ -1584,6 +1642,13 @@ alter table bookings
 
 ### 2.12 Studio và thành viên (S26, #136)
 
+> **Chỉnh theo be#54 (`1795700000003_booking_studio`).** DDL dưới là chuẩn đích; khi lệch, migration là nguồn đúng:
+> - `studio_members.application_post_id` (S27: bài tuyển dẫn tới việc gia nhập, từ `applicationId` của tài liệu thành viên) không có trong DDL.
+> - `studio_day_load_bookings.updated_at` là **mốc do domain sở hữu**: domain vào-ra `updatedAt` của chính nó, nên ứng dụng ghi cột này, không có trigger `set_updated_at` (quy tắc trigger của `AGENTS.md` chỉ bao hàng bookkeeping của hàng). Cùng quy tắc cho `studio_collaborations.updated_at` và `collab_jobs.updated_at` (mục 2.13). Giá nếu sai: một lần đổi tên cột ở migration sau.
+> - `ix_studio_day_load_bookings_booking` thêm vì xoá hoặc đổi booking tra theo `booking_id`; `studio_quotas` chỉ giữ ngày mới nhất mỗi người (tài liệu Firestore là một bản mỗi người).
+> - `photographers` thêm `studio_joined_at`, `studio_cooldown_until`, `member_count` (`ck_photographers_member_count >= 0`), `assignable_members` và các bộ đếm `late_assign_count`, `change_declined_count`, `late_reassign_count`, `late_delivery_count` do use case ghi.
+> - Cột studio của `reviews` (`via_studio_id`, `via_studio_name`, `assignee_id`, `assignee_name`) **chưa thêm**: bảng `reviews` chưa có trên API, be#55 thêm cùng bảng.
+
 Theo `domain-model.md` mục 2.12. Chỉ là chuẩn đích: `services/api` chưa có migration cho phần này (không có route đặt lịch ở đó).
 
 ```sql
@@ -1680,6 +1745,11 @@ alter table reviews
 ```
 
 ### 2.13 Studio tuyển thợ và cộng tác viên (S27, #151)
+
+> **Chỉnh theo be#54 (`1795700000003_booking_studio`).** DDL dưới là chuẩn đích; khi lệch, migration là nguồn đúng:
+> - `studio_collaborations.updated_at` và `collab_jobs.updated_at` là **mốc do domain sở hữu** (không trigger): domain vào-ra `updatedAt` của mình, và một bản đã lưu trữ giữ nguyên thời điểm nó kết thúc; `studio_collaborations.created_at` cũng được ghi, không chỉ lấy default.
+> - `staff_flags` có khoá duy nhất `ux_staff_flags_poach (photographer_id, customer_id) where kind = 'collab_poaching'`: mỗi cặp thợ và khách chỉ một cờ tố cáo né phí, mãi mãi (Firestore bảo đảm điều này bằng id `poach_{photographerId}_{customerId}`; bảng thay id đó bằng chỉ mục duy nhất).
+> - Chỉ mục thêm: `ix_recruit_applications_post_status` (đọc `appliedOf` của bài), `ix_recruit_post_specialties_specialty`, `ix_recruit_post_areas_area` (tra ngược từ chuyên môn và khu vực), `ix_collab_jobs_poaching`.
 
 Theo `domain-model.md` mục 2.14. Chỉ là chuẩn đích: migration và route của máy chủ riêng cho S27 để Phase 2 (#90). Thù lao chỉ nằm ở `collab_jobs`, không có cột nào trên `bookings` hay `booking_assignments`.
 
@@ -1875,6 +1945,14 @@ alter table booking_assignments
 ```
 
 ### 2.14 Chủ sự kiện, nhận quản lý điểm, thợ tại điểm, nhân viên soát vé (S30, #223)
+
+> **Chỉnh theo be#54 (`1795700000004_booking_entry`).** DDL dưới là chuẩn đích; khi lệch, migration là nguồn đúng:
+> - Các bảng sự kiện của vé vào cửa (`events`, `event_ticket_types`, `entry_days`, `event_registrations`, `event_registration_items`, `event_registration_contacts`, `scan_attempts`) do be#54 tạo và sở hữu; be#56 chỉ `alter` (xem mục 2.6). `spot_access_fees` là của be#52 (`content_spots`), be#54 chỉ đọc.
+> - `organizers.avatar_file_id` (khoá ngoại `files`, `on delete set null`) thay `avatar_url`, và `spot_claims.proof_file_ids text[]` (1 đến 3 id, `ck_spot_claims_proofs`) thay `proof_paths`: ruling be#54 (preflight mục 10) để ảnh luôn đi qua bảng `files` như `users.avatar_file_id`, URL phân giải lúc đọc; `claimSpot` nhận `proofFileIds` và route kiểm bằng `requireReadyFiles(..., { purpose: 'claim_proof' })`. Lời gọi Firebase đổi đường dẫn và URL ở rìa cho tới be#60.
+> - `spot_claims.reviewed_by` không có khoá ngoại: nhân viên duyệt có thể không có hàng `users` (quy tắc be#48). `fk_spots_managed_by` (`spots.managed_by` → `organizers`, `deferrable`) thêm ở đây vì be#52 để `managed_by` chưa có khoá; `ux_spot_claims_pending` là một yêu cầu đang chờ mỗi điểm (hoặc mỗi đề xuất) và chủ sự kiện.
+> - `scan_attempts` (`user_id`, `window_start`, `count`): ngân sách quét lỗi trong giờ hiện tại của một người quét (sửa D-I3 của S30), không có trong DDL gốc.
+> - `spot_schedules.service_ids text[]` (không `jsonb`: không bao giờ lọc) và `last_day`; `spot_day_intervals` khoá `(schedule_id, day, start_time)`, có `updated_at`, không `id`, **không `booking_id`** (quyền riêng tư, xem mục 3): booking giữ khung giờ qua `spot_schedule_id`/`day`/`start_time` của chính nó. Giới hạn tên, tiểu sử, ghi chú ở migration tính theo mã ký tự và chỉ chặn hàng; quy tắc theo grapheme (3–60, tiểu sử ≤ 300) là của use case.
+> - `passes` chỉ máy chủ, `ux_passes_booking`; bản của khách (`*/private/pass`) là chính hàng này đọc qua `bookings.booking_id` hoặc `pass_registrations`, nên `putPrivatePass` của store không ghi gì.
 
 `domain-model.md` mục 2.16; bất biến 57–59.
 
@@ -2154,6 +2232,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `photographers/{uid}.skills.{styles,extras,languages,audiences}[]` | `photographer_skill_tags` | `grp` = nhóm |
 | `photographers/{uid}/services/{id}` | `services` | `deliverables.*`→`photo_count`, `edited_count`, `delivery_days` |
 | `photographers/{uid}/addons/{id}` | `service_addons` + `service_addon_services` | `providerId` lấy từ đường dẫn; `serviceIds[]`→`service_addon_services`; `price`→`price_vnd`; khoá `photographers/{uid}/private/addons` (`activeCount`) chỉ là khoá giao dịch của Firestore, bảng dùng `select … for update` trên nhà cung cấp |
+| `photographers/{uid}/price_rules/{id}` | `price_rules` + `price_rule_exceptions` | be#54; `providerId` lấy từ đường dẫn; `exceptions` → `price_rule_exceptions` (giá null = bỏ ngày); `from`/`to` → `from_value`/`to_value` (text), `start`/`until` → `start_day`/`until_day`; `ends_on` do máy chủ tính cho job hết hạn |
 | `availability/{uid}/days/{yyyy-mm-dd}` | `availability_days` | Id tài liệu = cột `day` |
 | `posts/{id}` | `posts` + `post_images` + `post_hashtags` | `imageUrls[]`→`post_images`/`files`; hashtag trích từ `caption`; `specialty`→`specialty_id`, `spotId`→`spot_id` (#52) |
 | `awards/{id}` (duyệt) | `award_audit` | #52: mỗi lần `reviewAward` một dòng; bằng chứng là file id (`award_proof_files`, R9) |
@@ -2213,6 +2292,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `events/{id}` (`type = entry`) | `events` + `event_ticket_types` | S30 vé vào cửa; `openHours.{start,end}` → `open_time`, `close_time`; `ticketTypes[]` → `event_ticket_types` (thứ tự → `position`); `closedWeekdays[]`, `closedDays[]` → mảng |
 | `entry_days/{eventId}_{day}` | `entry_days` | S30; khoá `(event_id, day)` tách từ id |
 | `events/{id}/registrations/{id}` (vé vào cửa) | `event_registrations` + `event_registration_items` | S30; `visitDay`, `bookingId`, `gateCheckedInAt`, `ticketCodeLast4` → cột; `items[]` → `event_registration_items` |
+| `events/{e}/registrations/{r}/private/contact`, `scan_attempts/{uid}` | `event_registration_contacts`, `scan_attempts` | be#54; liên hệ riêng chỉ chủ và dịch vụ đọc (xoá khi huỷ hoặc hoàn); `scan_attempts` là ngân sách quét lỗi của một người trong giờ hiện tại, một hàng mỗi người |
 | `payments/{id}` (khoản nhóm, dòng) | `payments` | S30; `groupId` → `group_id`; `subjectType = payment_group`, `status = awaiting_group` |
 | `payment_groups/{id}` | (không có bảng) | S30; read model của người trả, dẫn xuất từ `payments` của khoản nhóm và các dòng (`group_id`) |
 | `bookings/{id}.entry`, `groupId` | `bookings` | S30; `entry.{eventId,visitDay,items,providerTicket,amount,registrationId}` → `entry_*`, `entry.waived.{provider,guests}` → `entry_waived_*`; `groupId` → `group_id` |
