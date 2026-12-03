@@ -3,16 +3,23 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
+import 'package:photobooking/data/http/wire.dart';
 import 'package:photobooking/data/review/http_review_repository.dart';
 import 'package:photobooking/data/review/review.dart';
 import 'package:photobooking/data/review/review_repository.dart';
 
 import 'mock_api.dart';
 
-Map<String, Object?> _view({String bookingId = 'b1', String subjectType = 'photographer'}) => {
+Map<String, Object?> _view({
+  String bookingId = 'b1',
+  String subjectType = 'photographer',
+  String subjectId = 'p1',
+  String text = 'tốt',
+  String? photoPostId,
+}) => {
   'bookingId': bookingId,
   'subjectType': subjectType,
-  'subjectId': 'p1',
+  'subjectId': subjectId,
   'customerId': 'u1',
   'customerName': 'Lan',
   'serviceName': 'Gói',
@@ -20,8 +27,9 @@ Map<String, Object?> _view({String bookingId = 'b1', String subjectType = 'photo
   'verdict': 'tomato',
   'hits': 3,
   'reasons': <String>[],
-  'text': 'tốt',
+  'text': text,
   'photos': <Object?>[],
+  'photoPostId': photoPostId,
   'createdAt': '2026-11-03T00:00:00.000Z',
 };
 
@@ -50,6 +58,34 @@ void main() {
     expect(seen.last!.text, 'tốt');
     expect(seen.last!.verdict, Verdict.tomato);
     await sub.cancel();
+  });
+
+  test('watchReview(<id>_studio) reads the base booking and emits its studioReview, live on booking:<id>:review', () async {
+    Object? body = {'review': _view(), 'studioReview': null};
+    final mock = MockApi({
+      'GET /v1/bookings/b1/review': (_) => (200, body),
+    });
+    final seen = <Review?>[];
+    final sub = make(mock).watchReview(studioReviewDocId('b1')).listen(seen.add);
+    await settle();
+    expect(mock.calls, ['GET /v1/bookings/b1/review']);
+    expect(seen, [null]);
+    expect(channel.listenersFor('booking:b1:review'), 1);
+    body = {
+      'review': _view(),
+      'studioReview': _view(subjectType: 'studio', subjectId: 's1', text: 'studio tốt'),
+    };
+    channel.emit(const ChangeEvent(topic: 'booking:b1:review', kind: 'changed'));
+    await settle();
+    expect(seen.last!.subjectType, 'studio');
+    expect(seen.last!.subjectId, 's1');
+    expect(seen.last!.text, 'studio tốt');
+    await sub.cancel();
+  });
+
+  test('reviewFromJson maps photoPostId; null maps to null', () {
+    expect(reviewFromJson(_view(photoPostId: 'post9')).photoPostId, 'post9');
+    expect(reviewFromJson(_view()).photoPostId, isNull);
   });
 
   test('forPhotographer(after: next) sends ?after and ?limit and returns next', () async {

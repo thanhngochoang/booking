@@ -2046,6 +2046,8 @@ Review reviewFromJson(Object? json) {
     reasons: reasons,
     studioReasons: studioReasons,
     text: j.str('text'),
+    // The post that shares the review photos (profile tiles, "Xem bài chia sẻ").
+    photoPostId: name('photoPostId'),
     createdAt: j.time('createdAt'),
     viaStudioId: name('viaStudioId'),
     viaStudioName: name('viaStudioName'),

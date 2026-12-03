@@ -12800,6 +12800,7 @@ components:
         - reasons
         - text
         - photos
+        - photoPostId
         - createdAt
       properties:
         bookingId:
@@ -12838,6 +12839,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ReviewPhoto"
+        photoPostId:
+          type: string
+          nullable: true
+          description: The post that shares the review photos (opened as /p/<postId>); null without photos.
         createdAt:
           type: string
           format: date-time

@@ -32,18 +32,28 @@ class HttpReviewRepository implements ReviewRepository {
       ? json
       : throw const ApiException(200, ApiException.malformed);
 
-  /// The photographer's review of the booking; the studio review of a studio
-  /// booking is read by `getBookingReview` too but has no place in this port.
+  /// The photographer's review of the booking. The screens ask for the studio
+  /// review of a studio booking by its Firestore doc id
+  /// (`studioReviewDocId`, `<bookingId>_studio`): the API answers both rows on
+  /// the base booking, so that id reads the base booking's `studioReview`.
   @override
-  Stream<Review?> watchReview(String bookingId) => watchQuery(
-    topics: [DeliveryTopics.review(bookingId)],
-    channel: channel,
-    fetch: () => _guard(() async {
-      final res = _object(await api.get(ApiPaths.bookingReview(bookingId)));
-      final review = res['review'];
-      return review == null ? null : reviewFromJson(review);
-    }),
-  );
+  Stream<Review?> watchReview(String bookingId) {
+    final studio = bookingId.endsWith(_studioSuffix);
+    final baseId = studio
+        ? bookingId.substring(0, bookingId.length - _studioSuffix.length)
+        : bookingId;
+    return watchQuery(
+      topics: [DeliveryTopics.review(baseId)],
+      channel: channel,
+      fetch: () => _guard(() async {
+        final res = _object(await api.get(ApiPaths.bookingReview(baseId)));
+        final review = res[studio ? 'studioReview' : 'review'];
+        return review == null ? null : reviewFromJson(review);
+      }),
+    );
+  }
+
+  static const _studioSuffix = '_studio';
 
   @override
   Future<ReviewPage> forPhotographer(

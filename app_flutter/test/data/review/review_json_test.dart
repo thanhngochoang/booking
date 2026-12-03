@@ -22,6 +22,7 @@ Map<String, dynamic> _view({Map<String, dynamic>? over}) => {
   'reasons': _world['reasons'],
   'text': _world['text'],
   'photos': <Object?>[],
+  'photoPostId': null,
   'createdAt': '2026-10-20T08:00:00.000Z',
   ...?over,
 };
@@ -42,6 +43,13 @@ void main() {
     expect(r.photographerId, 'ctr_photographer');
     expect(r.serviceName, 'Chụp ảnh cưới');
     expect(r.viaStudioId, isNull);
+    expect(r.photoPostId, isNull);
+  });
+
+  test('photoPostId (the post sharing the review photos) is read', () {
+    final json = _view(over: {'photoPostId': 'post1'});
+    golden(json, 'ReviewView');
+    expect(Review.fromJson(json).photoPostId, 'post1');
   });
 
   test('a brick keeps its known reasons; unknown codes are dropped', () {
