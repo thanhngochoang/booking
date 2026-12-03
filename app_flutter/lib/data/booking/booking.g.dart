@@ -308,6 +308,9 @@ _Booking _$BookingFromJson(Map<String, dynamic> json) => _Booking(
   passCode4: json['passCode4'] as String?,
   groupId: json['groupId'] as String?,
   refundAccountNeeded: json['refundAccountNeeded'] as bool? ?? false,
+  payableUntil: json['payableUntil'] == null
+      ? null
+      : DateTime.parse(json['payableUntil'] as String),
   version: (json['version'] as num?)?.toInt() ?? 1,
   createdAt: DateTime.parse(json['createdAt'] as String),
   updatedAt: DateTime.parse(json['updatedAt'] as String),
@@ -369,6 +372,7 @@ Map<String, dynamic> _$BookingToJson(_Booking instance) => <String, dynamic>{
   'passCode4': instance.passCode4,
   'groupId': instance.groupId,
   'refundAccountNeeded': instance.refundAccountNeeded,
+  'payableUntil': instance.payableUntil?.toIso8601String(),
   'version': instance.version,
   'createdAt': instance.createdAt.toIso8601String(),
   'updatedAt': instance.updatedAt.toIso8601String(),

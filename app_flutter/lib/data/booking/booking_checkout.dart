@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/payments/payment_instructions.dart';
 
@@ -97,44 +96,5 @@ class BookingCheckout {
     accountMasked,
     payUrl,
     bankAppsUrl,
-  );
-}
-
-/// Parses `bookings/{id}.checkout` or the `createPayment` answer; null for a
-/// missing or malformed map (a broken mirror must never break the booking).
-BookingCheckout? bookingCheckoutFrom(Object? raw) {
-  if (raw is! Map) return null;
-  final paymentId = raw['paymentId'];
-  final method = PayMethod.fromCode(raw['method'] as String?);
-  final amount = raw['amount'];
-  final transferCode = raw['transferCode'];
-  final attempt = raw['attempt'];
-  final expiresRaw = raw['expiresAt'];
-  final expiresAt = switch (expiresRaw) {
-    Timestamp() => expiresRaw.toDate().toUtc(),
-    DateTime() => expiresRaw.toUtc(),
-    String() => DateTime.tryParse(expiresRaw)?.toUtc(),
-    _ => null,
-  };
-  if (paymentId is! String || paymentId.isEmpty) return null;
-  if (method == null || expiresAt == null) return null;
-  if (amount is! num || transferCode is! String || attempt is! num) return null;
-  String? text(String key) {
-    final v = raw[key];
-    return v is String && v.isNotEmpty ? v : null;
-  }
-
-  return BookingCheckout(
-    paymentId: paymentId,
-    method: method,
-    amount: amount.toInt(),
-    expiresAt: expiresAt,
-    transferCode: transferCode,
-    attempt: attempt.toInt(),
-    qrPayload: text('qrPayload'),
-    bankName: text('bankName'),
-    accountMasked: text('accountMasked'),
-    payUrl: text('payUrl'),
-    bankAppsUrl: text('bankAppsUrl'),
   );
 }

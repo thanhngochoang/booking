@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:photobooking/data/booking/firestore_booking_mapping.dart';
 import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/backend/backend_config.dart';
 import 'package:photobooking/core/core.dart';

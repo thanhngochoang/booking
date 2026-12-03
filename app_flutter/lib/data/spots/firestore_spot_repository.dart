@@ -1,6 +1,7 @@
 // lib/data/spots/firestore_spot_repository.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:photobooking/data/organizer/firestore_organizer_mapping.dart';
 import 'package:photobooking/data/backend/backend_config.dart';
 import 'package:photobooking/data/content/firestore_post_repository.dart';
 import 'package:photobooking/data/content/post_summary.dart';

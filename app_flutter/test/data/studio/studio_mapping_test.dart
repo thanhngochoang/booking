@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/studio/firestore_studio_mapping.dart';
 import 'package:photobooking/data/studio/studio_relation.dart';
 
 Timestamp _ts(DateTime d) => Timestamp.fromDate(d);

@@ -1,7 +1,7 @@
 // test/data/jobs/job_mapping_test.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photobooking/data/booking/booking.dart';
+import 'package:photobooking/data/booking/firestore_booking_mapping.dart';
 import 'package:photobooking/data/jobs/job.dart';
 import 'package:photobooking/data/jobs/quote.dart';
 

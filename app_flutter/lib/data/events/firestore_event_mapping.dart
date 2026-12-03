@@ -1,10 +1,10 @@
 // lib/data/events/firestore_event_mapping.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'package:photobooking/data/organizer/firestore_organizer_mapping.dart';
 import 'package:photobooking/data/events/event_detail.dart';
 import 'package:photobooking/data/events/event_registration.dart';
 import 'package:photobooking/data/events/event_summary.dart';
-import 'package:photobooking/data/organizer/organizer.dart';
 
 DateTime? _date(Object? v) {
   if (v is Timestamp) {

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/addons/firestore_addon_mapping.dart';
 import 'package:photobooking/data/addons/service_addon.dart';
 
 AddonInput _input({

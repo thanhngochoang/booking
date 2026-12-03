@@ -2,6 +2,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
+import 'package:photobooking/data/organizer/firestore_organizer_mapping.dart';
 import 'package:photobooking/core/ulid.dart';
 import 'package:photobooking/data/backend/backend_config.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';

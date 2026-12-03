@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
+import 'package:photobooking/data/booking/firestore_booking_mapping.dart';
 import 'package:photobooking/data/payments/firestore_values.dart';
 import 'package:photobooking/core/payments.dart';
 import 'package:photobooking/core/ulid.dart';
