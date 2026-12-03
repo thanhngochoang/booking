@@ -4717,6 +4717,13 @@ paths:
           schema:
             type: string
             pattern: ^[a-z-]{2,20}$
+        - name: geohash6
+          in: query
+          required: false
+          description: The caller's rough area (never coordinates). With it, or with a posting and saving history, non-pinned spots are reordered by rules-v1 and `algorithm` is set.
+          schema:
+            type: string
+            pattern: ^[0-9b-hjkmnp-z]{6}$
       responses:
         "200":
           description: The ranking for `key` (default `all`)
@@ -4728,6 +4735,32 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/spots/signals:
+    post:
+      operationId: logSpotSignals
+      summary: Log spot impressions, clicks and booking starts (be#62); at most 100 per request and 500 per user per Vietnam day
+      description: Stored pseudonymously (a hash of the uid, never the uid). A spot id that does not exist is dropped without error.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpotSignalsRequest"
+      responses:
+        "204":
+          description: Logged
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "429":
+          description: limit_exceeded (500 signals per day)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/spots/{spotId}:
     parameters:
       - name: spotId
@@ -5203,6 +5236,132 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AwardPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/content/spot-candidates:
+    get:
+      operationId: staffListSpotCandidates
+      summary: Candidate spots found in posts (staff, `spot.manage`), oldest first; `pending` unless `status` is given (be#62)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/SpotCandidateStatus"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of candidates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotCandidatePage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/content/spot-candidates/{candidateId}/approve:
+    post:
+      operationId: staffApproveSpotCandidate
+      summary: Approve a candidate (staff, `spot.manage`) with the full spot input; creates the spot and links the posts that name the place (be#62)
+      description: |
+        Takes `Idempotency-Key`. The point must lie in Vietnam's box (lat 8..24, lng 102..110), else `invalid_argument`.
+        Posts that are not deleted, sit at no spot and carry the candidate's place name (any accent or case) get the
+        spot id and its point. A decided candidate, or a spot of that name that exists by now, answers `conflict`.
+      parameters:
+        - name: candidateId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpotInput"
+      responses:
+        "200":
+          description: The approved candidate, with `spotId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotCandidate"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/content/spot-candidates/{candidateId}/reject:
+    post:
+      operationId: staffRejectSpotCandidate
+      summary: Reject a candidate (staff, `spot.manage`); the place is never proposed again (be#62)
+      parameters:
+        - name: candidateId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The rejected candidate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotCandidate"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/content/spot-weights:
+    get:
+      operationId: staffGetSpotWeights
+      summary: The four hot weights in force (staff, `spot.manage`); the defaults at version 0 while no row exists (be#62)
+      responses:
+        "200":
+          description: The weights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotWeights"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    put:
+      operationId: staffSetSpotWeights
+      summary: Replace the hot weights (staff, `spot.manage`); each 0..20, not all zero; audited with old and new (be#62)
+      description: Takes effect at the next `content.rankSpots` run; nothing is recomputed now. Decimals are allowed, the score stays rounded.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HotWeights"
+      responses:
+        "200":
+          description: The stored weights, version bumped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotWeights"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -9463,6 +9622,23 @@ components:
           enum:
             - ok
             - down
+    HotWeights:
+      type: object
+      additionalProperties: false
+      required:
+        - posts14d
+        - events
+        - bookings14d
+        - openSchedules
+      properties:
+        posts14d:
+          type: number
+        events:
+          type: number
+        bookings14d:
+          type: number
+        openSchedules:
+          type: number
     Id:
       type: string
       pattern: ^[A-Za-z0-9_-]{1,64}$
@@ -12422,6 +12598,85 @@ components:
               type: string
             end:
               type: string
+    SpotCandidate:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - nameKey
+        - displayName
+        - city
+        - postCount
+        - authorCount
+        - firstSeenAt
+        - lastSeenAt
+        - status
+        - spotId
+        - decidedBy
+        - decidedAt
+        - createdAt
+      description: A place name that keeps appearing in posts (8 posts, 4 authors, 30 days). `city` is always null; staff give it in the spot input.
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        nameKey:
+          type: string
+          description: The name with accents and case folded
+        displayName:
+          type: string
+        city:
+          type: string
+          nullable: true
+        postCount:
+          type: integer
+          minimum: 0
+        authorCount:
+          type: integer
+          minimum: 0
+        firstSeenAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastSeenAt:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          $ref: "#/components/schemas/SpotCandidateStatus"
+        spotId:
+          type: string
+          nullable: true
+          description: Set once approved
+        decidedBy:
+          type: string
+          nullable: true
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    SpotCandidatePage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotCandidate"
+        next:
+          type: string
+          nullable: true
+    SpotCandidateStatus:
+      type: string
+      enum:
+        - pending
+        - approved
+        - rejected
     SpotClaim:
       type: object
       additionalProperties: false
@@ -12699,6 +12954,9 @@ components:
         rankedAt:
           type: string
           format: date-time
+        algorithm:
+          type: string
+          description: Present only on a personalised list (e.g. rules-v1); absent on the plain one.
     SpotResident:
       type: object
       additionalProperties: false
@@ -12810,6 +13068,43 @@ components:
           type: array
           items:
             type: string
+    SpotSignalItem:
+      type: object
+      additionalProperties: false
+      required:
+        - spotId
+        - kind
+      properties:
+        spotId:
+          $ref: "#/components/schemas/Id"
+        kind:
+          $ref: "#/components/schemas/SpotSignalKind"
+        rank:
+          type: integer
+          minimum: 0
+          maximum: 32767
+        algorithm:
+          type: string
+          minLength: 1
+          maxLength: 40
+    SpotSignalKind:
+      type: string
+      enum:
+        - impression
+        - click
+        - book_start
+    SpotSignalsRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/SpotSignalItem"
     SpotStats:
       type: object
       additionalProperties: false
@@ -12833,6 +13128,24 @@ components:
           type: integer
         providersWeekend:
           type: integer
+    SpotWeights:
+      type: object
+      additionalProperties: false
+      required:
+        - weights
+        - version
+        - updatedAt
+      properties:
+        weights:
+          $ref: "#/components/schemas/HotWeights"
+        version:
+          type: integer
+          minimum: 0
+          description: 0 while the defaults are in force
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
     SpotWindow:
       type: object
       additionalProperties: false

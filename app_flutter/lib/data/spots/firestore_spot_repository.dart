@@ -21,7 +21,7 @@ class FirestoreSpotRepository implements SpotRepository {
   final FirebaseFunctions _functions;
 
   @override
-  Future<List<SpotEntry>> hot(String key) async {
+  Future<List<SpotEntry>> hot(String key, {String? geohash6}) async {
     final doc = await _db.collection('spot_rankings').doc(key).get();
     final data = doc.exists
         ? doc.data()

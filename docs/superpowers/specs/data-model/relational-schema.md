@@ -997,13 +997,54 @@ create table badge_progress (                      -- 🔒
   primary key (user_id, badge_id)
 );
 
+-- be#62: ghi cả tín hiệu của điểm chụp. Một hàng nói về một thợ HOẶC một điểm, không bao giờ cả hai.
+-- `user_key` = sha256(uid + SIGNAL_SALT): bí danh, không phải uid. SIGNAL_SALT là bí mật của MÔI TRƯỜNG (biến môi trường của máy chủ),
+-- không nằm trong app_config và không có trong cơ sở dữ liệu; đổi muối là đổi mọi `user_key` (mất liên kết lịch sử, không lộ uid).
 create table recommendation_logs (
   id text primary key, request_id text not null, user_key text not null,
-  signal_type text not null check (signal_type in ('impression','click','inquiry','booking')),
-  photographer_id text not null, rank smallint, algorithm text not null, algorithm_version text not null,
-  at timestamptz not null default now()
+  signal_type text not null,                       -- impression, click, inquiry, booking, book_start (ck_recommendation_logs_signal)
+  subject_type text not null default 'photographer',   -- 'photographer' | 'spot' (ck_recommendation_logs_subject_type)
+  photographer_id text,                            -- null khi subject_type = 'spot'
+  spot_id text,                                    -- null khi subject_type = 'photographer'; fk_recommendation_logs_spot (on delete cascade, deferrable)
+  rank smallint, algorithm text not null, algorithm_version text not null,
+  at timestamptz not null default now(),
+  constraint ck_recommendation_logs_signal check (signal_type in ('impression','click','inquiry','booking','book_start')),
+  constraint ck_recommendation_logs_subject_type check (subject_type in ('photographer','spot')),
+  constraint ck_recommendation_logs_subject check ((subject_type = 'photographer') = (photographer_id is not null)),
+  constraint ck_recommendation_logs_spot check ((subject_type = 'spot') = (spot_id is not null)),
+  constraint fk_recommendation_logs_spot foreign key (spot_id) references spots(id) on delete cascade deferrable initially deferred
 );
 create index ix_reco_request on recommendation_logs (request_id);
+create index ix_recommendation_logs_user_at on recommendation_logs (user_key, at);        -- trần mỗi ngày (500 tín hiệu mỗi người, ngày giờ Việt Nam) và xoá theo tài khoản
+create index ix_recommendation_logs_subject_at on recommendation_logs (subject_type, at); -- dọn theo tuổi theo loại đối tượng
+-- be#62: `POST /v1/spots/signals` ghi impression, click, book_start của điểm (tối đa 100 mỗi yêu cầu); id điểm không tồn tại bị bỏ qua. Ứng dụng là nguồn duy nhất của impression.
+
+-- be#62: tên địa điểm xuất hiện lặp lại trong bài, đề xuất thành điểm (job hằng đêm), nhân viên quyết định. Mỗi tên đã gấp dấu/hoa thường một hàng;
+-- hàng đã quyết định không bao giờ được đề xuất lại. `city` để null: bài viết không có thành phố, nhân viên nhập khi duyệt.
+create table spot_candidates (
+  id           text not null,
+  name_key     text not null,
+  display_name text not null,
+  city         text,
+  post_count   int not null,
+  author_count int not null,
+  first_seen_at timestamptz,
+  last_seen_at  timestamptz,
+  status       text not null default 'pending',
+  spot_id      text,
+  decided_by   text,
+  decided_at   timestamptz,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),   -- trigger trg_spot_candidates_updated_at (set_updated_at)
+  constraint pk_spot_candidates primary key (id),
+  constraint ux_spot_candidates_name_key unique (name_key),
+  constraint ck_spot_candidates_status check (status in ('pending','approved','rejected')),
+  constraint ck_spot_candidates_counts check (post_count >= 0 and author_count >= 0),
+  constraint ck_spot_candidates_spot check ((status = 'approved') = (spot_id is not null)),
+  constraint fk_spot_candidates_spot foreign key (spot_id) references spots(id) deferrable initially deferred
+);
+create index ix_spot_candidates_status_created on spot_candidates (status, created_at, id);
+create trigger trg_spot_candidates_updated_at before update on spot_candidates for each row execute function set_updated_at();
 
 create table contact_access_log (
   id text primary key, requester_id text not null references users(id),
@@ -1073,7 +1114,16 @@ create index ix_staff_approvals_status_kind_requester_expires on staff_approvals
 -- #163: `platform_config/money` (Firestore) là một dòng của app_config: key = 'money', value = {"twoPersonThreshold": 10000000}.
 -- #342: năm kind mới của APPROVAL_KINDS là mã trong code, không có bảng: transfer_assign, transfer_refund, transfer_dismiss, refund_manual, instant_staff_cancel.
 -- #163: 16 hành động tiền (`payout.*`, `transfer.*`, `refund.*`, `instant.staff_cancel`, `tax.*`, `money_approval.decide`) thay `payout.manage`; hành động là mã trong code, không có bảng.
-create table app_config (key text primary key, value jsonb not null, version int not null default 1, updated_at timestamptz not null default now());
+-- be#62: bảng do migration 1795800000001 tạo (chưa cluster nào cần trước đó); trọng số nóng khoá `spot_hot_weights` (be#62) và `GET /v1/config` (be#65) dùng nó.
+-- Muối của tín hiệu (SIGNAL_SALT) KHÔNG phải một dòng của bảng này: là biến môi trường bí mật.
+create table app_config (
+  key        text not null,
+  value      jsonb not null,
+  version    int not null default 1,
+  updated_at timestamptz not null default now(),   -- trigger trg_app_config_updated_at (set_updated_at)
+  constraint pk_app_config primary key (key)
+);
+create trigger trg_app_config_updated_at before update on app_config for each row execute function set_updated_at();
 ```
 
 ### 2.8 Chụp ngay (schema `dispatch`)
@@ -2283,7 +2333,8 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `payoutAccounts/{uid}` + `accounts/{id}`, `payouts/{id}` | `payout_accounts`, `payouts`, `payout_items` | Số tài khoản mã hoá; `payoutAccounts/{uid}` là bản che (`account_last4`, `name_status`, `active_from`), không có bảng riêng. `payouts` cũ đọc phí 0, thuế 0, `amount_net = amount`; `payout_accounts` cũ đọc `name_status = 'matched'`, `active_from = created_at` |
 | `otp_challenges/{uid}_payout_account`, `payout_lookups/{uid}` | `otp_challenges`, `payout_lookups` | Chỉ máy chủ; id Firestore ghép `uid` và `purpose` thành khoá `(user_id, purpose)` |
 | `earnings/{uid}` + `items` | (không có bảng) | Truy vấn: `earningsOf` trên `payments`/`refunds`/`payouts` (be#53: `GET /v1/me/earnings`, `/items`) |
-| `recommendation_logs/{id}` | `recommendation_logs` | |
+| `recommendation_logs/{id}` | `recommendation_logs` | be#62: thêm `subject_type`, `spot_id`, `photographer_id` nullable và signal `book_start` cho tín hiệu của điểm; `user_key` là băm có muối (SIGNAL_SALT, biến môi trường), không phải uid |
+| (không có tài liệu Firestore) | `spot_candidates` | be#62: đề xuất điểm từ bài viết, chỉ server và nhân viên |
 | `contact_access_log/{id}` | `contact_access_log` | Ghi bởi `getContactLink` (Admin SDK), id ULID; client không đọc/ghi; không chứa số điện thoại |
 | `spots/{id}` | `spots` (+ `spot_access_fees`) | Điểm chụp; S30: `managedBy` → `managed_by`, `access.{type,note,source,updatedAt}` → `access_*`, `access.fees[]` → `spot_access_fees` (thứ tự → `position`), `openHours.{start,end}` → `open_time`, `close_time` |
 | `spots/{id}/residents/{providerId}` | `spot_residents` | S30 thợ tại điểm; khoá `(spot_id, provider_id)` lấy từ đường dẫn |
@@ -2343,7 +2394,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 
 ## 5. Thứ tự xuất/nhập (phụ thuộc khoá ngoại)
 
-`files` (không `owner_user_id`) → `users` → cập nhật `files.owner_user_id` → `taxonomy_items` → `organizers` → `organizer_gate_staff` → `spots` (+`spot_access_fees`) → `spot_claims` → `photographers` và bảng con → `spot_residents` → `services` → `spot_schedules` → `spot_schedule_days` → `spot_slot_offers` → `badge_definitions` → `posts`(+`post_images`, `post_hashtags`) → `recruit_posts`(+`recruit_post_specialties`, `recruit_post_areas`) → `recruit_applications`(+`recruit_application_samples`) → `studio_members`, `studio_collaborations`, `bookings`(+con, `booking_assignments`) → `collab_jobs` → `spot_day_intervals` → `chats` → cập nhật `bookings.chat_id` → `payments`, `refunds`, `payment_notifications`, `payout_accounts`, `payouts`, `payout_items`, `ledger_entries` → `reviews` → `studio_quotas`, `studio_day_load_bookings`, `recruit_counters`, `photographer_recruit_match_keys`, `staff_flags` → `events` (+`event_ticket_types`, `entry_days`) → `event_registrations` (+`event_registration_items`), `event_posts` → `support_threads` (chưa `dispute_id`), `support_thread_participants` → `disputes`, `dispute_evidence` → cập nhật `payments.dispute_id`, `support_threads.dispute_id` → `support_messages` → `availability_days` → `messages`, `chat_members`, `chat_pins` → `likes/saves/follows` → `notifications`, `user_badges`, `badge_progress` → `recommendation_logs`, `audit_log`, `staff_members`, `staff_approvals`.
+`files` (không `owner_user_id`) → `users` → cập nhật `files.owner_user_id` → `taxonomy_items` → `organizers` → `organizer_gate_staff` → `spots` (+`spot_access_fees`) → `spot_claims` → `photographers` và bảng con → `spot_residents` → `services` → `spot_schedules` → `spot_schedule_days` → `spot_slot_offers` → `badge_definitions` → `posts`(+`post_images`, `post_hashtags`) → `recruit_posts`(+`recruit_post_specialties`, `recruit_post_areas`) → `recruit_applications`(+`recruit_application_samples`) → `studio_members`, `studio_collaborations`, `bookings`(+con, `booking_assignments`) → `collab_jobs` → `spot_day_intervals` → `chats` → cập nhật `bookings.chat_id` → `payments`, `refunds`, `payment_notifications`, `payout_accounts`, `payouts`, `payout_items`, `ledger_entries` → `reviews` → `studio_quotas`, `studio_day_load_bookings`, `recruit_counters`, `photographer_recruit_match_keys`, `staff_flags` → `events` (+`event_ticket_types`, `entry_days`) → `event_registrations` (+`event_registration_items`), `event_posts` → `support_threads` (chưa `dispute_id`), `support_thread_participants` → `disputes`, `dispute_evidence` → cập nhật `payments.dispute_id`, `support_threads.dispute_id` → `support_messages` → `availability_days` → `messages`, `chat_members`, `chat_pins` → `likes/saves/follows` → `notifications`, `user_badges`, `badge_progress` → `recommendation_logs`, `spot_candidates`, `audit_log`, `staff_members`, `staff_approvals`.
 
 Công cụ `tools/export` xuất mỗi bảng thành NDJSON `<bảng>.ndjson` (một đối tượng/dòng, khoá `snake_case`, thời điểm ISO‑8601 UTC, tiền số nguyên) kèm `manifest.json` (số dòng, SHA‑256 từng tệp, phiên bản lược đồ). Nhập kiểm tra khoá ngoại theo thứ tự trên và so khớp số dòng/checksum.
 

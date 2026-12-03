@@ -494,11 +494,18 @@ class _HotSpotsSection extends ConsumerWidget {
                       const SizedBox(width: AppSpace.s2),
                   itemBuilder: (context, i) {
                     final entry = entries[i];
+                    // Logged once per card per list (the sender dedups).
+                    ref
+                        .read(spotSignalSenderProvider)
+                        .impression(entry.spotId, i);
                     return SpotCard(
                       key: Key('hot-spot-${entry.spotId}'),
                       entry: entry,
                       size: SpotCardSize.horizontal,
-                      onTap: () => context.push('/spots/${entry.spotId}'),
+                      onTap: () {
+                        ref.read(spotSignalSenderProvider).click(entry.spotId);
+                        context.push('/spots/${entry.spotId}');
+                      },
                     );
                   },
                 ),

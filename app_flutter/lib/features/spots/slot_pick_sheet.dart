@@ -31,6 +31,7 @@ Future<void> showSlotPickSheet(
     ),
   );
   if (picked == null || !context.mounted) return;
+  ref.read(spotSignalSenderProvider).bookStart(schedule.spotId);
   await startBooking(
     context,
     ref,
