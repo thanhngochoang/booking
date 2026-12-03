@@ -73,7 +73,7 @@ class FakeSpotRepository implements SpotRepository {
   }
 
   @override
-  Future<List<SpotEntry>> hot(String key) async {
+  Future<List<SpotEntry>> hot(String key, {String? geohash6}) async {
     return rankings[key] ?? rankings['all'] ?? const [];
   }
 

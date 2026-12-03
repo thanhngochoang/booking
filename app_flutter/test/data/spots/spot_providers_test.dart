@@ -12,9 +12,9 @@ class _CountingSpotRepository extends FakeSpotRepository {
   int hotCalls = 0;
 
   @override
-  Future<List<SpotEntry>> hot(String key) async {
+  Future<List<SpotEntry>> hot(String key, {String? geohash6}) async {
     hotCalls++;
-    return super.hot(key);
+    return super.hot(key, geohash6: geohash6);
   }
 }
 
@@ -59,6 +59,9 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           spotRepositoryProvider.overrideWithValue(repo),
+          locationControllerProvider.overrideWith(
+            () => _TestLocationController(const LocationState(loaded: true)),
+          ),
         ],
       );
       addTearDown(container.dispose);

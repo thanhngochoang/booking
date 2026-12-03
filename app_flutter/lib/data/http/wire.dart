@@ -105,6 +105,7 @@ abstract final class ApiPaths {
   static String userBadges(String id) => '${user(id)}/badges';
   static const myBadgeProgress = '/v1/me/badge-progress';
   static const hotSpots = '/v1/spots/hot';
+  static const spotSignals = '/v1/spots/signals';
   static const spotDirectory = '/v1/spots/directory';
   static String spot(String id) => '/v1/spots/${Uri.encodeComponent(id)}';
   static String spotPosts(String id) => '${spot(id)}/posts';
@@ -359,6 +360,7 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/users/{userId}/badges'),
   ('GET', '/v1/me/badge-progress'),
   ('GET', '/v1/spots/hot'),
+  ('POST', '/v1/spots/signals'),
   ('GET', '/v1/spots/directory'),
   ('GET', '/v1/spots/{spotId}'),
   ('GET', '/v1/spots/{spotId}/posts'),

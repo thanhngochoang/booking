@@ -1,4 +1,5 @@
 // lib/data/spots/spot_providers.dart
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
@@ -10,13 +11,51 @@ import 'package:photobooking/data/spots/firestore_spot_repository.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_repository.dart';
 import 'package:photobooking/data/spots/spot_rules.dart';
+import 'package:photobooking/data/spots/spot_signal_sender.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 
 final spotRepositoryProvider = Provider<SpotRepository>(
   (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.content)
-      ? HttpSpotRepository(ref.watch(apiClientProvider))
+      ? HttpSpotRepository(
+          ref.watch(apiClientProvider),
+          onHotList: ref.read(spotSignalSenderProvider).startList,
+        )
       : FirestoreSpotRepository(),
 );
+
+/// Spot signals (be#62) go to the API only with the self-hosted content code;
+/// on Firebase the sender does nothing. It sends what is queued when the app
+/// is paused (and every 10 s otherwise).
+final spotSignalSenderProvider = Provider<SpotSignalSender>((ref) {
+  if (!ref.watch(backendConfigProvider).uses(SelfhostedRepo.content)) {
+    return SpotSignalSender.disabled();
+  }
+  final sender = SpotSignalSender(ref.watch(apiClientProvider));
+  final observer = _FlushOnPause(sender);
+  // Unit tests without a binding have no lifecycle to follow.
+  WidgetsBinding? binding;
+  try {
+    binding = WidgetsBinding.instance;
+    binding.addObserver(observer);
+  } catch (_) {
+    binding = null;
+  }
+  ref.onDispose(() {
+    binding?.removeObserver(observer);
+    sender.dispose();
+  });
+  return sender;
+});
+
+class _FlushOnPause with WidgetsBindingObserver {
+  _FlushOnPause(this._sender);
+  final SpotSignalSender _sender;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) _sender.flush();
+  }
+}
 
 final spotRegionProvider = Provider<String>((ref) {
   final loc = ref.watch(locationControllerProvider);
@@ -33,7 +72,11 @@ final hotSpotsProvider = FutureProvider.family<List<SpotEntry>, String>((
   key,
 ) async {
   final repo = ref.watch(spotRepositoryProvider);
-  return repo.hot(key);
+  // A rough area (about 1.2 km), never coordinates; null without an origin.
+  final geohash6 = ref.watch(
+    exploreResolutionProvider.select((r) => r.origin?.geohash6),
+  );
+  return repo.hot(key, geohash6: geohash6);
 });
 
 /// All active spots; cached per session (not autoDispose).

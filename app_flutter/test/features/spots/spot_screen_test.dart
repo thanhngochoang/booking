@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -14,9 +15,12 @@ import 'package:photobooking/data/safety/safety.dart';
 import 'package:photobooking/data/safety/safety_providers.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
+import 'package:photobooking/data/spots/spot_signal_sender.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/features/spots/slot_pick_sheet.dart';
 import 'package:photobooking/features/spots/spot_screen.dart';
+
+import '../../data/http/mock_api.dart';
 
 import '../../support/content_fixtures.dart';
 import '../../support/discovery_world.dart';
@@ -456,6 +460,57 @@ void main() {
     expect(pushedUri, contains('/u/p1/book'));
     expect(pushedUri, contains('scheduleId=sched1'));
     expect(pushedUri, contains('date=2026-10-18'));
+  });
+
+  testWidgets('"Đặt" logs a book_start signal for the spot', (tester) async {
+    final world = await _makeWorld();
+    final fakeSpots = FakeSpotRepository();
+    fakeSpots.seedSpot(_spot());
+    fakeSpots.seedSchedule(_schedule(days: const ['2026-10-18']));
+    final api = MockApi({'POST /v1/spots/signals': (_) => (204, null)});
+    final sender = SpotSignalSender(api.api());
+
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/spots/:spotId',
+          builder: (_, state) => SpotScreen(
+            spotId: state.pathParameters['spotId']!,
+            date: '2026-10-18',
+          ),
+        ),
+        GoRoute(path: '/u/:uid/book', builder: (_, _) => const Text('Booking')),
+      ],
+      initialLocation: '/spots/spot1',
+    );
+    tester.view.physicalSize = const Size(390, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      screenRouterApp(
+        router: router,
+        overrides: [
+          ...world.overrides,
+          spotRepositoryProvider.overrideWithValue(fakeSpots),
+          spotSignalSenderProvider.overrideWithValue(sender),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Đặt'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await sender.flush();
+    });
+
+    expect(api.requests, hasLength(1));
+    expect(jsonDecode(api.requests.single.body), {
+      'items': [
+        {'spotId': 'spot1', 'kind': 'book_start'},
+      ],
+    });
+    sender.dispose();
   });
 
   testWidgets('"Hồ sơ" opens /u/:uid', (tester) async {

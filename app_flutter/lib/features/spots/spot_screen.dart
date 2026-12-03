@@ -1,4 +1,6 @@
 // lib/features/spots/spot_screen.dart
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -896,13 +898,20 @@ class _SpotScreenState extends ConsumerState<SpotScreen> {
                               : null,
                           onProfile: () =>
                               context.push('/u/${schedule.providerId}'),
-                          onBook: () => startBooking(
-                            context,
-                            ref,
-                            photographerId: schedule.providerId,
-                            scheduleId: schedule.id,
-                            date: parseDayKey(effectiveDay),
-                          ),
+                          onBook: () {
+                            ref
+                                .read(spotSignalSenderProvider)
+                                .bookStart(widget.spotId);
+                            unawaited(
+                              startBooking(
+                                context,
+                                ref,
+                                photographerId: schedule.providerId,
+                                scheduleId: schedule.id,
+                                date: parseDayKey(effectiveDay),
+                              ),
+                            );
+                          },
                         ),
                       ),
                   ],

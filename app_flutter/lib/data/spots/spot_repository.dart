@@ -12,7 +12,10 @@ import 'package:photobooking/data/spots/spot_rules.dart';
 
 abstract class SpotRepository {
   /// Reads ranking entries: `spot_rankings/{key}`; falls back to `spot_rankings/all` if missing.
-  Future<List<SpotEntry>> hot(String key);
+  /// [geohash6] is the searcher's rough area (never coordinates): the
+  /// self-hosted API reorders the list for the person with it; the Firestore
+  /// adapter ignores it.
+  Future<List<SpotEntry>> hot(String key, {String? geohash6});
 
   /// Reads directory entries from `spot_directory/all`.
   Future<List<SpotEntry>> directory();

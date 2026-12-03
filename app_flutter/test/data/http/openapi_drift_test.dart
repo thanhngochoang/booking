@@ -121,6 +121,7 @@ void main() {
         ApiPaths.userBadges('id1'),
         ApiPaths.myBadgeProgress,
         ApiPaths.hotSpots,
+        ApiPaths.spotSignals,
         ApiPaths.spotDirectory,
         ApiPaths.spot('id1'),
         ApiPaths.spotPosts('id1'),
@@ -697,5 +698,26 @@ void main() {
     for (final op in ops) {
       expect(operationIds.contains(op), isTrue, reason: 'missing $op');
     }
+  });
+  test('snapshot has logSpotSignals and the personalised listHotSpots (#62)', () {
+    final post = (paths['/v1/spots/signals'] as YamlMap)['post'] as YamlMap;
+    expect(post['operationId'], 'logSpotSignals');
+    final hot = (paths['/v1/spots/hot'] as YamlMap)['get'] as YamlMap;
+    expect(hot['operationId'], 'listHotSpots');
+    final params = {
+      for (final p in hot['parameters'] as YamlList) (p as YamlMap)['name']: p,
+    };
+    expect(params.keys, containsAll(['key', 'geohash6']));
+    expect(params.keys, isNot(contains('personal')));
+    expect(
+      ((params['geohash6'] as YamlMap)['schema'] as YamlMap)['pattern'],
+      r'^[0-9b-hjkmnp-z]{6}$',
+    );
+    expect(apiOperations, contains(('POST', '/v1/spots/signals')));
+    expect(
+      ((schemas['SpotRankings'] as YamlMap)['properties'] as YamlMap)
+          .containsKey('algorithm'),
+      isTrue,
+    );
   });
 }

@@ -313,7 +313,30 @@
         "hidden": false,
         "status": "archived"
       }
-    ]
+    ],
+    "spotHotness": {
+      "comment": "be#62: two pending candidates (names that match no seeded spot or claim) and the app_config rows with the default weights and rules-v1 constants. The signal salt is an environment secret and is never seeded.",
+      "candidates": [
+        {
+          "id": "ctr_cand_cau_anh_sao",
+          "displayName": "Cầu Ánh Sao",
+          "postCount": 11,
+          "authorCount": 5,
+          "firstSeenDaysAgo": 20,
+          "lastSeenDaysAgo": 1
+        },
+        {
+          "id": "ctr_cand_doi_che",
+          "displayName": "Đồi Chè Cầu Đất",
+          "postCount": 9,
+          "authorCount": 4,
+          "firstSeenDaysAgo": 25,
+          "lastSeenDaysAgo": 2
+        }
+      ],
+      "hotWeights": { "posts14d": 1, "events": 3, "bookings14d": 2, "openSchedules": 2 },
+      "scorerRules": { "nearnessKm": 30, "nearnessWeight": 0.5, "affinityWeight": 0.3 }
+    }
   },
   "money": {
     "verifiedPhotographer": "ctr_photographer",

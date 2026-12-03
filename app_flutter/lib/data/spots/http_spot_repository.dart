@@ -23,8 +23,12 @@ import 'package:photobooking/data/spots/spot_repository.dart';
 /// …) and carry an `Idempotency-Key`. Events at a spot belong to be#56: that
 /// read stays empty until then.
 class HttpSpotRepository implements SpotRepository {
-  HttpSpotRepository(this._api, {this.channel});
+  HttpSpotRepository(this._api, {this.channel, this.onHotList});
   final ApiClient _api;
+
+  /// Called with the response's `algorithm` (null on a plain list) each time a
+  /// hot list is read: the signal sender stamps its impressions with it.
+  final void Function(String? algorithm)? onHotList;
 
   /// Defaults to `RealtimeChannelHolder.current` (see `watchQuery`).
   final RealtimeChannel? channel;
@@ -38,11 +42,16 @@ class HttpSpotRepository implements SpotRepository {
   ];
 
   @override
-  Future<List<SpotEntry>> hot(String key) async {
-    final json = await _api.get(ApiPaths.hotSpots, query: {'key': key});
+  Future<List<SpotEntry>> hot(String key, {String? geohash6}) async {
+    final json = await _api.get(
+      ApiPaths.hotSpots,
+      query: {'key': key, 'geohash6': ?geohash6},
+    );
     final entries = _entries(json is Map ? json['entries'] : null);
     // A region with no active spot has no ranking: show the national one, as the Firestore adapter does.
-    if (entries.isEmpty && key != 'all') return hot('all');
+    if (entries.isEmpty && key != 'all') return hot('all', geohash6: geohash6);
+    final algorithm = json is Map ? json['algorithm'] : null;
+    onHotList?.call(algorithm is String ? algorithm : null);
     return entries;
   }
 
