@@ -1,6 +1,7 @@
 // lib/data/spots/spot.dart
 import 'package:flutter/foundation.dart';
 
+import 'package:photobooking/data/organizer/firestore_organizer_mapping.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 
 @immutable

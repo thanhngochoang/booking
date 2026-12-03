@@ -61,6 +61,42 @@
         "whatsapp": false,
         "acceptInquiries": true
       }
+    },
+    "ctr_studio": {
+      "displayName": "Cúc Studio",
+      "numbers": {
+        "phone": "+84938000001"
+      },
+      "channels": {
+        "call": true,
+        "zalo": false,
+        "whatsapp": false,
+        "acceptInquiries": true
+      }
+    },
+    "ctr_collab": {
+      "displayName": "Dũng",
+      "numbers": {
+        "phone": "+84905000001"
+      },
+      "channels": {
+        "call": true,
+        "zalo": false,
+        "whatsapp": false,
+        "acceptInquiries": true
+      }
+    },
+    "ctr_applicant": {
+      "displayName": "Hòa",
+      "numbers": {
+        "phone": "+84909000001"
+      },
+      "channels": {
+        "call": true,
+        "zalo": false,
+        "whatsapp": false,
+        "acceptInquiries": true
+      }
     }
   },
   "follows": [
@@ -362,5 +398,148 @@
         "ctr_photographer": 1
       }
     }
-  ]
+  ],
+  "booking": {
+    "comment": "#54: the booking cluster's part of the world. Roles follow firebase/functions/seed/README.md: ctr_customer is Lan, ctr_photographer is An (also Cúc's one member), ctr_studio is Cúc, ctr_collab is Dũng (Cúc's collaborator), ctr_applicant is Hòa, ctr_organizer is Bãi đá sông Hồng. Test values only.",
+    "studio": "ctr_studio",
+    "member": "ctr_photographer",
+    "collaborator": "ctr_collab",
+    "applicant": "ctr_applicant",
+    "contact": {
+      "bookingId": "ctr_b_accepted_addons",
+      "name": "Khách hợp đồng",
+      "phone": "+84903000001",
+      "allowZalo": true
+    },
+    "addons": [
+      {
+        "id": "ctr_addon_makeup",
+        "providerId": "ctr_photographer",
+        "kind": "makeup",
+        "name": "Trang điểm",
+        "unit": "per_person",
+        "maxQty": 4,
+        "price": 800000,
+        "serviceIds": []
+      },
+      {
+        "id": "ctr_addon_retouch",
+        "providerId": "ctr_photographer",
+        "kind": "retouch",
+        "name": "Chỉnh sửa thêm",
+        "unit": "per_item",
+        "maxQty": 10,
+        "price": 20000,
+        "serviceIds": []
+      },
+      {
+        "id": "ctr_addon_car",
+        "providerId": "ctr_photographer",
+        "kind": "transport",
+        "name": "Xe đưa đón",
+        "unit": "per_booking",
+        "maxQty": 1,
+        "price": 300000,
+        "serviceIds": [
+          "ctr_photographer_service"
+        ]
+      },
+      {
+        "id": "ctr_addon_outfit",
+        "providerId": "ctr_studio",
+        "kind": "outfit",
+        "name": "Thuê trang phục",
+        "unit": "per_item",
+        "maxQty": 4,
+        "price": 250000,
+        "serviceIds": []
+      }
+    ],
+    "bookingAddons": [
+      {
+        "addonId": "ctr_addon_car",
+        "qty": 1
+      },
+      {
+        "addonId": "ctr_addon_retouch",
+        "qty": 5
+      }
+    ],
+    "studioBooking": {
+      "id": "ctr_b_studio_assigned",
+      "day": "2026-11-10"
+    },
+    "priceRule": {
+      "id": "ctr_price_weekend",
+      "providerId": "ctr_photographer",
+      "serviceId": "ctr_photographer_service",
+      "name": "Cuối tuần",
+      "weekdays": [
+        6,
+        7
+      ],
+      "price": 1800000,
+      "exception": {
+        "day": "2026-11-15",
+        "price": 1500000
+      }
+    },
+    "offDay": {
+      "providerId": "ctr_photographer",
+      "day": "2026-11-12"
+    },
+    "collaborationFee": 600000,
+    "recruitPost": {
+      "id": "ctr_recruit_studio_ctv",
+      "title": "Tuyển CTV chụp cưới cuối tuần",
+      "feeAmount": 800000,
+      "specialties": [
+        "wedding",
+        "family"
+      ],
+      "areas": [
+        "hcm"
+      ]
+    },
+    "organizer": {
+      "id": "ctr_organizer",
+      "name": "Bãi đá sông Hồng",
+      "spot": {
+        "id": "ctr_spot_bai_da",
+        "name": "Bãi đá sông Hồng",
+        "city": "Hà Nội",
+        "areaCode": "hn",
+        "lat": 21.0611,
+        "lng": 105.8505,
+        "radiusM": 400
+      }
+    },
+    "entry": {
+      "eventId": "ctr_event_entry",
+      "title": "Vé vào cửa Bãi đá sông Hồng",
+      "startsAt": "2026-11-01T00:00:00.000Z",
+      "endsAt": "2027-02-01T00:00:00.000Z",
+      "visitDay": "2026-12-12",
+      "dailyCapacity": 50,
+      "ticketTypes": [
+        {
+          "id": "adult",
+          "name": "Người lớn",
+          "price": 70000
+        },
+        {
+          "id": "child",
+          "name": "Trẻ em",
+          "price": 40000
+        }
+      ],
+      "registrationId": "ctr_reg_entry",
+      "adults": 2,
+      "passCode": "K8M2P4R7"
+    },
+    "addonsBooking": {
+      "id": "ctr_b_accepted_addons",
+      "day": "2026-11-08"
+    }
+  }
 }

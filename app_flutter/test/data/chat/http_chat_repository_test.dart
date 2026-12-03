@@ -383,31 +383,71 @@ void main() {
     );
   });
 
-  test(
-    'reschedule has no server route yet (be#54): notEligible, no request',
-    () async {
-      final mock = MockApi();
+  test('proposeReschedule posts day, start and clientId to the booking', () async {
+    final mock = MockApi({
+      'POST /v1/bookings/b1/reschedule-proposals': (r) {
+        expect(jsonDecode(r.body), {
+          'day': '2026-12-01',
+          'start': '09:00',
+          'clientId': 'k1',
+        });
+        return (201, {'messageId': 'k1', 'chatId': 'c1'});
+      },
+    });
+    await make(mock).proposeReschedule(
+      'b1',
+      day: '2026-12-01',
+      start: '09:00',
+      clientId: 'k1',
+    );
+    expect(mock.calls, ['POST /v1/bookings/b1/reschedule-proposals']);
+  });
+
+  test('answerReschedule posts accept to the message', () async {
+    final bodies = <Object?>[];
+    final mock = MockApi({
+      'POST /v1/chats/c1/messages/m1/answer': (r) {
+        bodies.add(jsonDecode(r.body));
+        return (200, {'answer': bodies.length == 1 ? 'accepted' : 'declined'});
+      },
+    });
+    final repo = make(mock);
+    await repo.answerReschedule('c1', 'm1', accept: true);
+    await repo.answerReschedule('c1', 'm1', accept: false);
+    expect(bodies, [
+      {'accept': true},
+      {'accept': false},
+    ]);
+  });
+
+  test('reschedule refusals become ChatException codes', () async {
+    const table = {
+      (409, 'day_taken'): ChatErrorCode.dayTaken,
+      (409, 'conflict'): ChatErrorCode.conflict,
+      (403, 'not_eligible'): ChatErrorCode.notEligible,
+      (403, 'permission_denied'): ChatErrorCode.permissionDenied,
+      (404, 'not_found'): ChatErrorCode.notFound,
+      (400, 'invalid_argument'): ChatErrorCode.invalidArgument,
+      (409, 'a_future_code'): ChatErrorCode.unknown,
+    };
+    for (final MapEntry(key: (status, code), value: expected)
+        in table.entries) {
+      final mock = MockApi({
+        'POST /v1/bookings/b1/reschedule-proposals': (_) =>
+            (status, apiError(code)),
+        'POST /v1/chats/c1/messages/m1/answer': (_) => (status, apiError(code)),
+      });
       final repo = make(mock);
       await expectLater(
-        repo.proposeReschedule(
-          'b1',
-          day: '2026-12-01',
-          start: '09:00',
-          clientId: 'k',
-        ),
-        throwsA(
-          isA<ChatException>().having(
-            (e) => e.code,
-            'code',
-            ChatErrorCode.notEligible,
-          ),
-        ),
+        repo.proposeReschedule('b1', day: '2026-12-01', start: '09:00', clientId: 'k'),
+        throwsA(isA<ChatException>().having((e) => e.code, code, expected)),
+        reason: code,
       );
       await expectLater(
         repo.answerReschedule('c1', 'm1', accept: true),
-        throwsA(isA<ChatException>()),
+        throwsA(isA<ChatException>().having((e) => e.code, code, expected)),
+        reason: code,
       );
-      expect(mock.requests, isEmpty);
-    },
-  );
+    }
+  });
 }

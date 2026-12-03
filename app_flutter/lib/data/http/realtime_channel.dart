@@ -155,10 +155,18 @@ class RealtimeChannel {
       _streamCompleter!.complete();
     }
     _streamCompleter = null;
-    _sseSubscription?.cancel();
+    // Closing the client ends an open response with an error ("connection
+    // closed"). The subscription stays attached for a moment so that error
+    // reaches its `onError`; a cancelled one would leave it unhandled.
+    final sub = _sseSubscription;
     _sseSubscription = null;
     _activeClient?.close();
     _activeClient = null;
+    if (sub != null) {
+      Timer(const Duration(milliseconds: 100), () {
+        sub.cancel();
+      });
+    }
   }
 
   void _ensureConnected() {

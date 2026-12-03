@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/organizer/firestore_organizer_mapping.dart';
 import 'package:photobooking/data/events/event_summary.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/spots/spot.dart';

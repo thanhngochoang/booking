@@ -16,6 +16,70 @@ servers:
 security:
   - firebaseIdToken: []
 paths:
+  /v1/addons:
+    get:
+      operationId: listMyAddons
+      summary: The caller's add-ons, active or not
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddonList"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: saveAddon
+      summary: Create an add-on, or replace one when `addonId` is sent (S04.04)
+      description: |
+        Takes `Idempotency-Key`. At most 10 active add-ons (`addon_limit`); a phone number or link in the name is `contact_leak`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddonInput"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddonSaved"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/addons/{addonId}:
+    delete:
+      operationId: deleteAddon
+      summary: Delete an add-on
+      parameters:
+        - name: addonId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "204":
+          description: Done
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/albums:
     post:
       operationId: createAlbum
@@ -300,6 +364,321 @@ paths:
                 $ref: "#/components/schemas/BadgeCatalog"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/bookings:
+    get:
+      operationId: listBookings
+      summary: The caller's bookings as customer, provider (or studio owner) or confirmed assignee, newest first
+      description: |
+        Filtered in SQL by the caller and the role. The assignee role lists only bookings the assignee has confirmed (a pending collaborator offer is never listed).
+      parameters:
+        - name: role
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - customer
+              - provider
+              - assignee
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/BookingStatus"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    post:
+      operationId: createBooking
+      summary: Create a draft booking for the caller as customer (S04.03)
+      description: |
+        Takes `Idempotency-Key`. The caller needs a verified phone (`phone_required`); the server prices the package and add-ons.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingRequest"
+      responses:
+        "201":
+          description: The draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}:
+    get:
+      operationId: getBooking
+      summary: One booking the caller is a party to
+      description: |
+        Customer, provider (studio owner) or the confirmed assignee. Anyone else, a pending collaborator included, and an unknown id answer `permission_denied` alike.
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The booking as the caller may read it
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/bookings/{bookingId}/assign:
+    post:
+      operationId: assignBooking
+      summary: The studio owner assigns a member, or offers the booking to a collaborator (S26.04, S27)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignBookingRequest"
+      responses:
+        "200":
+          description: The booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/assignment/return:
+    post:
+      operationId: returnAssignment
+      summary: The assignee hands the job back to the studio
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReturnAssignmentRequest"
+      responses:
+        "200":
+          description: The booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/change-request:
+    post:
+      operationId: requestAssigneeChange
+      summary: The customer asks the studio to change the assignee (S26.05)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeAssigneeRequest"
+      responses:
+        "200":
+          description: The booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/change-request/decline:
+    post:
+      operationId: declineAssigneeChange
+      summary: The studio keeps the assignee and says why
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeclineAssigneeChangeRequest"
+      responses:
+        "200":
+          description: The booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/contact:
+    get:
+      operationId: getBookingContact
+      summary: The customer's contact of a booking (the only place a booking phone appears)
+      description: |
+        The customer reads their own; the provider or confirmed assignee while the contact is open (`contact_locked` before payment and 30 days after completion). A pending collaborator and strangers get `permission_denied`.
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingContact"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/bookings/{bookingId}/events:
+    get:
+      operationId: listBookingEvents
+      summary: The status timeline of a booking, oldest first
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingEventList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/bookings/{bookingId}/milestones:
+    get:
+      operationId: listBookingMilestones
+      summary: The payment milestones of a booking (shoot, delivery)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The milestones
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingMilestoneList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/bookings/{bookingId}/pass:
+    get:
+      operationId: getBookingPass
+      summary: The customer's pass of a paid booking
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PassView"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/bookings/{bookingId}/payments:
     post:
       operationId: createPayment
@@ -353,6 +732,108 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CheckPaymentResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/reschedule-proposals:
+    post:
+      operationId: proposeReschedule
+      summary: Propose another day or start for an accepted or upcoming booking (a chat system message)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProposeRescheduleRequest"
+      responses:
+        "201":
+          description: The proposal message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProposeRescheduleResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/shoot-answer:
+    post:
+      operationId: answerShootHappened
+      summary: The customer answers whether the shoot took place (S05.02)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerShootRequest"
+      responses:
+        "200":
+          description: The booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/transitions:
+    post:
+      operationId: transitionBooking
+      summary: Move a booking along its lifecycle (accept, decline, cancel, ...)
+      description: |
+        Takes `Idempotency-Key`. Which actor may do which action is the domain machine's.
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransitionBookingRequest"
+      responses:
+        "200":
+          description: The booking after the move
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -501,6 +982,46 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/chats/{chatId}/messages/{messageId}/answer:
+    post:
+      operationId: answerReschedule
+      summary: Answer a reschedule proposal; accepting moves the booking and its day
+      parameters:
+        - name: chatId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}$
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerRescheduleRequest"
+      responses:
+        "200":
+          description: The answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnswerRescheduleResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/chats/{chatId}/pins:
     get:
       operationId: listChatPins
@@ -553,6 +1074,337 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/collab-jobs:
+    get:
+      operationId: listCollabJobs
+      summary: The caller's collaborator jobs as the studio or as the collaborator
+      description: |
+        `month` (yyyy-MM) keeps the jobs shooting in that month.
+      parameters:
+        - name: as
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - studio
+              - collaborator
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^[0-9]{4}-[0-9]{2}$
+      responses:
+        "200":
+          description: The jobs
+          latest shoot first: null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollabJobList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/collab-jobs/{bookingId}/offer-response:
+    post:
+      operationId: respondCollabOffer
+      summary: The collaborator answers a booking offer of a studio (S27.07)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptRequest"
+      responses:
+        "200":
+          description: The offer status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollabOfferResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/collab-jobs/{bookingId}/paid-report:
+    post:
+      operationId: reportCollabPaid
+      summary: The studio reports it paid the collaborator
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportCollabPaidRequest"
+      responses:
+        "204":
+          description: Reported
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/collab-jobs/{bookingId}/pay-confirmation:
+    post:
+      operationId: confirmCollabPay
+      summary: The collaborator confirms or disputes a reported payment
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmCollabPayRequest"
+      responses:
+        "200":
+          description: The pay status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollabPayResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/collaborations:
+    get:
+      operationId: listCollaborations
+      summary: The caller's collaborations as the studio or as the collaborator (latest relationship of each pair)
+      parameters:
+        - name: as
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - studio
+              - collaborator
+        - name: with
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The collaborations
+          newest first: null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollaborationList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/collaborations/chat:
+    post:
+      operationId: openCollabChat
+      summary: Opens (or returns) the studio and collaborator chat of an active pair
+      description: |
+        Body `{studioId}` from the collaborator or `{collaboratorId}` from the studio.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenCollabChatRequest"
+      responses:
+        "200":
+          description: The chat id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollabChatResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/collaborations/invites:
+    post:
+      operationId: inviteCollaborator
+      summary: The studio invites a photographer to collaborate (S27.06)
+      description: |
+        Takes `Idempotency-Key`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteCollaboratorRequest"
+      responses:
+        "201":
+          description: The invite
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollaborationCreated"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/collaborations/invites/{collaboratorId}:
+    delete:
+      operationId: cancelCollabInvite
+      summary: The studio withdraws its pending invite
+      parameters:
+        - name: collaboratorId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "204":
+          description: Cancelled
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/collaborations/{collaboratorId}/default-fee:
+    put:
+      operationId: setCollabDefaultFee
+      summary: The studio sets or clears the suggested fee of a collaborator
+      parameters:
+        - name: collaboratorId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetDefaultFeeRequest"
+      responses:
+        "204":
+          description: Saved
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/collaborations/{studioId}/respond:
+    post:
+      operationId: respondCollabInvite
+      summary: The invited photographer answers a studio's collaboration invite
+      parameters:
+        - name: studioId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RespondCollabInviteRequest"
+      responses:
+        "200":
+          description: The status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollabInviteResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/collaborations/{studioId}/{collaboratorId}/end:
+    post:
+      operationId: endCollaboration
+      summary: Either side ends an active collaboration
+      parameters:
+        - name: studioId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: collaboratorId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "204":
+          description: Ended
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/contact-links:
     post:
       operationId: getContactLink
@@ -681,6 +1533,101 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/entry-events/{eventId}/days/{day}:
+    get:
+      operationId: getEntryDay
+      summary: Sold and held tickets of a visit day
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: day
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/DayKey"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntryDayView"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/entry-events/{eventId}/days/{day}/close:
+    post:
+      operationId: closeEntryDay
+      summary: The organizer closes a visit day and refunds its tickets
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: day
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/DayKey"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloseEntryDayResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/entry-events/{eventId}/registrations:
+    post:
+      operationId: registerEntry
+      summary: Order entry tickets for one visit day (S30.05)
+      description: |
+        Takes `Idempotency-Key`: a retry returns the first registration. Held 15 minutes while the customer pays.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EntryRegistrationRequest"
+      responses:
+        "201":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntryRegistrationResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/events:
     get:
       operationId: streamEvents
@@ -694,6 +1641,61 @@ paths:
                 type: string
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/events/{eventId}/registrations/{registrationId}/pass:
+    get:
+      operationId: getRegistrationPass
+      summary: The holder's pass of an entry ticket
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: registrationId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PassView"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/events/{eventId}/venue-consent:
+    post:
+      operationId: respondVenueConsent
+      summary: The spot manager answers a venue request
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VenueConsentRequest"
+      responses:
+        "204":
+          description: Done
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/files:
     post:
       operationId: createFile
@@ -787,6 +1789,19 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/gate-staff/invites:
+    get:
+      operationId: listMyGateInvites
+      summary: The caller's open gate-staff invites
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GateInviteList"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/health:
     get:
       operationId: health
@@ -2028,6 +3043,190 @@ paths:
                 $ref: "#/components/schemas/UnreadNotificationCount"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/organizers/me:
+    get:
+      operationId: getMyOrganizer
+      summary: The caller's organizer profile
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organizer"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      operationId: becomeOrganizer
+      summary: Become an organizer, or change the profile (S30.01)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BecomeOrganizerRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organizer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/organizers/me/gate-staff:
+    get:
+      operationId: listGateStaff
+      summary: The caller's gate staff, with their invites
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GateStaffList"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: inviteGateStaff
+      summary: Invite an account as gate staff (phone or `@username`)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteGateStaffRequest"
+      responses:
+        "201":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GateStaff"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/organizers/me/gate-staff/{staffUid}:
+    delete:
+      operationId: removeGateStaff
+      summary: Remove a gate staff member or withdraw an invite
+      parameters:
+        - name: staffUid
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "204":
+          description: Done
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/organizers/{organizerId}:
+    get:
+      operationId: getOrganizer
+      summary: The public profile of an active organizer
+      parameters:
+        - name: organizerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizerPublic"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/organizers/{organizerId}/gate-staff/me/respond:
+    post:
+      operationId: respondGateStaff
+      summary: The invitee accepts or declines within 72 hours
+      parameters:
+        - name: organizerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GateStaff"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/passes/scan:
+    post:
+      operationId: scanPass
+      summary: Scan a pass at the gate or the shoot (S30.07)
+      description: |
+        What a scan changes follows the scanner's role for that pass. A scanner with no part of the pass is `permission_denied`. Unknown and refused codes count against a per-hour budget (`limit_exceeded`). A repeat scan of a checked-in part is `already_checked_in` and changes nothing.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanPassRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/payments/{paymentId}/fake-confirm:
     post:
       operationId: confirmFakePayment
@@ -2108,6 +3307,32 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/photographers/{photographerId}/addons:
+    get:
+      operationId: listProviderAddons
+      summary: The active add-ons of a photographer, optionally those that apply to one package
+      parameters:
+        - name: photographerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: serviceId
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddonList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/photographers/{photographerId}/albums:
     parameters:
       - $ref: "#/components/parameters/PhotographerId"
@@ -2134,6 +3359,67 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/photographers/{photographerId}/availability:
+    get:
+      operationId: listAvailability
+      summary: The non-free days of a photographer from `from` to `to` (at most 124 days)
+      parameters:
+        - name: photographerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: from
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/DayKey"
+        - name: to
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/DayKey"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    put:
+      operationId: setAvailabilityOff
+      summary: Mark days off and free off days in one step (the owner only)
+      description: |
+        A booked, pending, full or spot day cannot be cleared or marked off (`conflict`); past days are refused for `off` only.
+      parameters:
+        - name: photographerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetAvailabilityRequest"
+      responses:
+        "204":
+          description: Done
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/photographers/{photographerId}/awards:
     parameters:
       - $ref: "#/components/parameters/PhotographerId"
@@ -2285,6 +3571,32 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PostPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/photographers/{photographerId}/price-rules:
+    get:
+      operationId: listPriceRules
+      summary: The price rules of a photographer, one package or all
+      parameters:
+        - name: photographerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: serviceId
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PriceRuleList"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -2499,6 +3811,486 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/price-rules:
+    post:
+      operationId: savePriceRule
+      summary: Create a price rule, or replace the pattern of one when `ruleId` is sent
+      description: |
+        Takes `Idempotency-Key`. The edited or created rule comes first in `ruleIds`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavePriceRuleRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PriceRuleIds"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/price-rules/{ruleId}:
+    delete:
+      operationId: deletePriceRule
+      summary: Delete a price rule
+      parameters:
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "204":
+          description: Done
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/price-rules/{ruleId}/exceptions/{day}:
+    put:
+      operationId: setPriceRuleException
+      summary: Price one day of a series, drop it, or clear its exception ("only this day")
+      parameters:
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: day
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/DayKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PriceRuleExceptionRequest"
+      responses:
+        "204":
+          description: Done
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/price-rules/{ruleId}/split:
+    post:
+      operationId: splitPriceRule
+      summary: Change or end a series from a day on ("this and the following days")
+      parameters:
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SplitPriceRuleRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PriceRuleIds"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/recruit-posts:
+    get:
+      operationId: listRecruitPosts
+      summary: Recruit posts, newest first (S27)
+      description: |
+        Open posts for everyone. A studio reads its own closed and expired posts with `studioId` and `status`; another studio's give `permission_denied`. `count=1` answers `count` with no items (the studio's open posts).
+      parameters:
+        - name: area
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 64
+        - name: specialty
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 64
+        - name: kind
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - collaborator
+              - member
+        - name: studioId
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - open
+              - closed
+              - expired
+        - name: count
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - "1"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page; with count=1 only the number of matches
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitPostPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createRecruitPost
+      summary: A studio publishes a recruit post (S27.04)
+      description: |
+        Takes `Idempotency-Key`. At most 3 open posts and 5 creates or closes a day.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecruitPostRequest"
+      responses:
+        "201":
+          description: The post id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitPostCreated"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/recruit-posts/{postId}:
+    get:
+      operationId: getRecruitPost
+      summary: One recruit post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitPost"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    patch:
+      operationId: updateRecruitPost
+      summary: The studio edits its open post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRecruitPostRequest"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/recruit-posts/{postId}/applications:
+    get:
+      operationId: listRecruitApplications
+      summary: The applications to a post, newest first (the post's studio only)
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitApplicationPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: applyToRecruitPost
+      summary: A photographer applies to a post (S27.03)
+      description: |
+        Takes `Idempotency-Key`. A studio account is refused.
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplyRequest"
+      responses:
+        "201":
+          description: The application id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitApplicationCreated"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/recruit-posts/{postId}/applications/me:
+    get:
+      operationId: getMyRecruitApplication
+      summary: The caller's own application to a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitApplication"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: withdrawRecruitApplication
+      summary: The applicant withdraws a pending application
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "204":
+          description: Withdrawn
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/recruit-posts/{postId}/applications/{applicantId}/respond:
+    post:
+      operationId: respondRecruitApplication
+      summary: The studio accepts or declines an application (S27.05)
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: applicantId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptRequest"
+      responses:
+        "200":
+          description: The answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitRespondResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/recruit-posts/{postId}/close:
+    post:
+      operationId: closeRecruitPost
+      summary: The studio closes its open post; its pending applications are declined
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "204":
+          description: Closed
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/recruit-posts/{postId}/renew:
+    post:
+      operationId: renewRecruitPost
+      summary: The studio renews its open post once (30 days)
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The new expiry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitRenewResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/recruit/counters:
+    get:
+      operationId: getRecruitCounters
+      summary: The caller's recruit counters and the actions left today
+      responses:
+        "200":
+          description: The counters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitCounters"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/recruit/provider-facts:
+    get:
+      operationId: getRecruitProviderFacts
+      summary: What recruit rules know about the caller as a provider
+      responses:
+        "200":
+          description: The facts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitProviderFacts"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/refunds/pending:
     get:
       operationId: pendingRefund
@@ -2639,6 +4431,268 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /v1/slot-offers:
+    get:
+      operationId: listMySlotOffers
+      summary: The caller's slot offers (`mine=1`)
+      parameters:
+        - name: mine
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlotOfferList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    post:
+      operationId: saveSlotOffer
+      summary: Create a slot offer, or change one when `offerId` is sent (S29)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveSlotOfferRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlotOfferSaved"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/slot-offers/{offerId}:
+    get:
+      operationId: getSlotOffer
+      summary: One slot offer
+      parameters:
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlotOffer"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/slot-offers/{offerId}/close:
+    post:
+      operationId: closeSlotOffer
+      summary: Close a slot offer
+      parameters:
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "204":
+          description: Done
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/spot-claims:
+    get:
+      operationId: listMySpotClaims
+      summary: The caller's spot claims (`mine=1`)
+      parameters:
+        - name: mine
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotClaimList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    post:
+      operationId: claimSpot
+      summary: Ask to manage a spot, with 1 to 3 proofs (`claim_proof` files, S30.02)
+      description: |
+        Takes `Idempotency-Key`. Each proof is a ready file of the caller with purpose `claim_proof` (`invalid_argument` otherwise, `not_ready` while unfinished).
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimSpotRequest"
+      responses:
+        "201":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimSaved"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/spot-schedules:
+    get:
+      operationId: listMySpotSchedules
+      summary: The caller's schedules, as provider or assignee (`mine=1`)
+      parameters:
+        - name: mine
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotScheduleList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    post:
+      operationId: saveSpotSchedule
+      summary: Open a spot schedule, or change one when `scheduleId` is sent (S29)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveSpotScheduleRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotScheduleSaved"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/spot-schedules/{scheduleId}:
+    get:
+      operationId: getSpotSchedule
+      summary: One schedule (a cancelled one is its provider's and assignee's)
+      parameters:
+        - name: scheduleId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotSchedule"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: cancelSpotSchedule
+      summary: Cancel a schedule and close its offers
+      parameters:
+        - name: scheduleId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "204":
+          description: Done
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/spot-schedules/{scheduleId}/days/{day}:
+    get:
+      operationId: getSpotDay
+      summary: The taken intervals of one schedule day
+      parameters:
+        - name: scheduleId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: day
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/DayKey"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotDayView"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/spots/directory:
     get:
       operationId: listSpotDirectory
@@ -2695,6 +4749,60 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/spots/{spotId}/entry-event:
+    get:
+      operationId: getSpotEntryEvent
+      summary: The entry event held at a spot, if one is published
+      parameters:
+        - name: spotId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotEntryEvent"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/spots/{spotId}/managed:
+    patch:
+      operationId: updateManagedSpot
+      summary: The spot manager edits description, tips, opening hours and access (S30.03)
+      parameters:
+        - name: spotId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateManagedSpotRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Spot"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/spots/{spotId}/posts:
     parameters:
       - name: spotId
@@ -2721,6 +4829,142 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/spots/{spotId}/residents:
+    get:
+      operationId: listSpotResidents
+      summary: The resident photographers of a spot
+      parameters:
+        - name: spotId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotResidentList"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/spots/{spotId}/residents/{providerId}:
+    put:
+      operationId: saveResident
+      summary: The spot manager adds or edits a resident photographer
+      parameters:
+        - name: spotId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: providerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveResidentRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotResident"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: removeResident
+      summary: The spot manager removes a resident, or the resident leaves
+      parameters:
+        - name: spotId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: providerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "204":
+          description: Done
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/spots/{spotId}/schedules:
+    get:
+      operationId: listSpotSchedulesAt
+      summary: The open schedules at a spot (`open=1`)
+      parameters:
+        - name: spotId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: open
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotScheduleList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/spots/{spotId}/slot-offers:
+    get:
+      operationId: listSlotOffersAt
+      summary: The open slot offers at a spot (`open=1`)
+      parameters:
+        - name: spotId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: open
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlotOfferList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/staff/approvals:
     get:
       operationId: listStaffApprovals
@@ -2897,6 +5141,39 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ReviewAwardResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/booking/spot-claims/{claimId}/review:
+    post:
+      operationId: reviewSpotClaim
+      summary: Staff approve or reject a pending spot claim (`spot_claim.review`, admin)
+      parameters:
+        - name: claimId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewSpotClaimRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotClaim"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3200,6 +5477,308 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/VerificationResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/studio/bookings/{bookingId}/assignment-options:
+    get:
+      operationId: assignmentOptions
+      summary: Every active member of the studio with whether they can take the booking (S26.04)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The members
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignmentOptionList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/studio/invite-candidates:
+    get:
+      operationId: searchPhotographersToInvite
+      summary: Photographers a studio may invite, by name prefix (S26.02)
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 80
+      responses:
+        "200":
+          description: The candidates
+          at most 20: null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InviteCandidateList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/studio/invites:
+    post:
+      operationId: inviteMember
+      summary: The studio invites a photographer to join as a member (S26.02)
+      description: |
+        Takes `Idempotency-Key`. A studio action of the daily quota.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteMemberRequest"
+      responses:
+        "201":
+          description: The invite
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RelationCreated"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/studio/invites/{relationId}:
+    delete:
+      operationId: cancelInvite
+      summary: The studio withdraws its open invite
+      parameters:
+        - name: relationId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}_[0-9]{1,16}$
+      responses:
+        "204":
+          description: Cancelled
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/studio/invites/{relationId}/respond:
+    post:
+      operationId: respondInvite
+      summary: The invited photographer accepts or declines
+      parameters:
+        - name: relationId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}_[0-9]{1,16}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptRequest"
+      responses:
+        "200":
+          description: The relation status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RelationStatusResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/studio/join-requests/{relationId}:
+    delete:
+      operationId: cancelJoinRequest
+      summary: The photographer withdraws their open join request
+      parameters:
+        - name: relationId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}_[0-9]{1,16}$
+      responses:
+        "204":
+          description: Cancelled
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/studio/join-requests/{relationId}/respond:
+    post:
+      operationId: respondJoinRequest
+      summary: The studio approves or declines a join request
+      parameters:
+        - name: relationId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}_[0-9]{1,16}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptRequest"
+      responses:
+        "200":
+          description: The relation status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RelationStatusResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/studio/members/{memberId}:
+    delete:
+      operationId: removeMember
+      summary: The studio removes a member
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "204":
+          description: Removed
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/studio/membership/leave:
+    post:
+      operationId: leaveStudio
+      summary: The member leaves their studio (7 days before joining another)
+      responses:
+        "204":
+          description: Left
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/studio/quota:
+    get:
+      operationId: getStudioQuota
+      summary: The caller's membership actions left today
+      responses:
+        "200":
+          description: The quota
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioQuota"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/studio/relations:
+    get:
+      operationId: listStudioRelations
+      summary: The caller's membership relations, as the studio or as the member
+      parameters:
+        - name: as
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - studio
+              - member
+      responses:
+        "200":
+          description: The relations
+          newest first: null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioRelationList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/studios/{studioId}/join-requests:
+    post:
+      operationId: requestToJoin
+      summary: A photographer asks a studio to join it
+      description: |
+        Takes `Idempotency-Key`. A member action of the daily quota.
+      parameters:
+        - name: studioId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "201":
+          description: The request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RelationCreated"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3547,6 +6126,14 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    AcceptRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - accept
+      properties:
+        accept:
+          type: boolean
     AccountBlocker:
       type: object
       additionalProperties: false
@@ -3580,6 +6167,124 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AccountBlocker"
+    Addon:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - providerId
+        - kind
+        - name
+        - price
+        - unit
+        - maxQty
+        - serviceIds
+        - active
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        providerId:
+          $ref: "#/components/schemas/Id"
+        kind:
+          type: string
+          enum:
+            - makeup
+            - retouch
+            - transport
+            - outfit
+            - other
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: integer
+        unit:
+          type: string
+          enum:
+            - per_booking
+            - per_person
+            - per_item
+        maxQty:
+          type: integer
+        serviceIds:
+          type: array
+          items:
+            type: string
+        active:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AddonInput:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - name
+        - price
+        - unit
+        - maxQty
+        - serviceIds
+        - active
+      properties:
+        addonId:
+          $ref: "#/components/schemas/Id"
+        kind:
+          type: string
+          enum:
+            - makeup
+            - retouch
+            - transport
+            - outfit
+            - other
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+          maxLength: 1000
+        price:
+          type: integer
+        unit:
+          type: string
+          enum:
+            - per_booking
+            - per_person
+            - per_item
+        maxQty:
+          type: integer
+        serviceIds:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/Id"
+        active:
+          type: boolean
+    AddonList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Addon"
+    AddonSaved:
+      type: object
+      additionalProperties: false
+      required:
+        - addonId
+      properties:
+        addonId:
+          $ref: "#/components/schemas/Id"
     Album:
       type: object
       additionalProperties: false
@@ -3646,6 +6351,48 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Album"
+    AnswerRescheduleRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - accept
+      properties:
+        accept:
+          type: boolean
+    AnswerRescheduleResult:
+      type: object
+      additionalProperties: false
+      required:
+        - answer
+      properties:
+        answer:
+          type: string
+          enum:
+            - accepted
+            - declined
+    AnswerShootRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - happened
+      properties:
+        happened:
+          type: boolean
+    ApplyRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        message:
+          type: string
+          maxLength: 2400
+          nullable: true
+        samplePostIds:
+          type: array
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/Id"
+        acceptTerms:
+          type: boolean
     ApprovalPage:
       description: A `Page` of `ApprovalRow`, ordered by id (request time).
       type: object
@@ -3739,6 +6486,75 @@ components:
         approvedAwardCount:
           type: integer
           minimum: 0
+    AssignBookingRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - assigneeId
+      properties:
+        assigneeId:
+          $ref: "#/components/schemas/Id"
+        assigneeKind:
+          type: string
+          enum:
+            - member
+            - collaborator
+        agreedFee:
+          type: integer
+          minimum: 0
+    AssignmentOption:
+      type: object
+      additionalProperties: false
+      required:
+        - uid
+        - name
+        - avatarUrl
+        - tomatoPct
+        - reviewCount
+        - state
+        - busyStart
+        - busyEnd
+      properties:
+        uid:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+          maxLength: 200
+        avatarUrl:
+          type: string
+          maxLength: 4096
+          nullable: true
+        tomatoPct:
+          type: number
+          nullable: true
+        reviewCount:
+          type: integer
+        state:
+          type: string
+          enum:
+            - free
+            - busy
+            - off
+            - unverified
+            - current
+        busyStart:
+          type: string
+          maxLength: 5
+          nullable: true
+        busyEnd:
+          type: string
+          maxLength: 5
+          nullable: true
+    AssignmentOptionList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssignmentOption"
     AuditPage:
       description: A `Page` of `AuditRow`, newest first (`at desc, id desc`).
       type: object
@@ -3802,6 +6618,39 @@ components:
             minItems: 2
             maxItems: 2
             items: {}
+    AvailabilityDayItem:
+      type: object
+      additionalProperties: false
+      required:
+        - day
+        - state
+      properties:
+        day:
+          $ref: "#/components/schemas/DayKey"
+        state:
+          type: string
+          enum:
+            - off
+            - booked
+            - pending
+            - spot
+            - full
+        bookingId:
+          type: string
+          description: The owner only
+        scheduleId:
+          type: string
+          description: The owner only
+    AvailabilityList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AvailabilityDayItem"
     Award:
       type: object
       additionalProperties: false
@@ -3978,6 +6827,22 @@ components:
             type: integer
           target:
             type: integer
+    BecomeOrganizerRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        bio:
+          type: string
+          maxLength: 2000
+        avatarFileId:
+          type: string
+          nullable: true
+          maxLength: 64
     BlockIndex:
       type: object
       additionalProperties: false
@@ -4041,6 +6906,379 @@ components:
         next:
           type: string
           nullable: true
+    Booking:
+      description: |
+        A booking as one viewer may read it. Never a phone number (contact: `getBookingContact`). Which fields are present depends on the viewer: `checkout` and `refundAccountNeeded` only for the customer (the provider and a confirmed assignee also read the deposit, remaining, escrow status and deposit-refund fields), the assignment log only for the studio and its assignee, and a studio booking whose collaborator offer is still pending shows the customer no assignee. A pending collaborator reads no booking at all.
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - customerId
+        - photographerId
+        - serviceId
+        - serviceSnapshot
+        - day
+        - start
+        - end
+        - place
+        - status
+        - deposit
+        - remaining
+        - version
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        customerId:
+          $ref: "#/components/schemas/Id"
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        serviceId:
+          $ref: "#/components/schemas/Id"
+        serviceSnapshot:
+          $ref: "#/components/schemas/BookingServiceSnapshot"
+        day:
+          type: string
+          maxLength: 10
+        start:
+          type: string
+          maxLength: 5
+        end:
+          type: string
+          maxLength: 5
+        place:
+          $ref: "#/components/schemas/BookingPlace"
+        note:
+          type: string
+          maxLength: 2000
+        addons:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingAddonLine"
+        pickup:
+          $ref: "#/components/schemas/BookingPlace"
+        status:
+          $ref: "#/components/schemas/BookingStatus"
+        deposit:
+          type: integer
+        remaining:
+          type: integer
+        escrowStatus:
+          type: string
+          maxLength: 32
+        depositRefunded:
+          type: integer
+        depositPaidAt:
+          type: string
+          format: date-time
+        depositRefundedAt:
+          type: string
+          format: date-time
+        refundAccountNeeded:
+          type: boolean
+        acceptDeadline:
+          type: string
+          format: date-time
+        cancel:
+          $ref: "#/components/schemas/BookingCancel"
+        completedAt:
+          type: string
+          format: date-time
+        reviewedAt:
+          type: string
+          format: date-time
+        disputeId:
+          type: string
+          maxLength: 128
+          nullable: true
+        chatId:
+          type: string
+          maxLength: 160
+        source:
+          type: string
+          enum:
+            - package
+            - quote
+            - instant
+            - spot
+            - spot_slot
+        spotId:
+          type: string
+          maxLength: 128
+        spotScheduleId:
+          type: string
+          maxLength: 128
+        slotOfferId:
+          type: string
+          maxLength: 128
+        entry:
+          $ref: "#/components/schemas/BookingEntry"
+        groupId:
+          type: string
+          maxLength: 128
+        passCode4:
+          type: string
+          maxLength: 8
+        checkedInAt:
+          type: string
+          format: date-time
+        shootQuestionAt:
+          type: string
+          format: date-time
+        shootQuestionUntil:
+          type: string
+          format: date-time
+        shootDeniedAt:
+          type: string
+          format: date-time
+        checkout:
+          $ref: "#/components/schemas/BookingCheckout"
+        payableUntil:
+          type: string
+          format: date-time
+        revisionsIncluded:
+          type: integer
+        deliveryDays:
+          type: integer
+        deliveryCancel:
+          allOf:
+            - $ref: "#/components/schemas/BookingDeliveryCancel"
+          nullable: true
+        revisionsUsed:
+          type: integer
+        revisionsGranted:
+          type: integer
+        deliveryRound:
+          type: integer
+        shotAt:
+          type: string
+          format: date-time
+        deliveredAt:
+          type: string
+          format: date-time
+        approvedAt:
+          type: string
+          format: date-time
+        checkUntil:
+          type: string
+          format: date-time
+        autoApproveAt:
+          type: string
+          format: date-time
+        autoApproveNoticeAt:
+          type: string
+          format: date-time
+          nullable: true
+        samplesPurged:
+          type: boolean
+        jobId:
+          type: string
+          maxLength: 128
+        quoteId:
+          type: string
+          maxLength: 128
+        isStudio:
+          type: boolean
+        assigneeId:
+          type: string
+          maxLength: 128
+          nullable: true
+        assigneeKind:
+          type: string
+          enum:
+            - member
+            - collaborator
+          nullable: true
+        assigneeAccepted:
+          type: boolean
+        assignStatus:
+          type: string
+          enum:
+            - unassigned
+            - assigned
+        assignDeadline:
+          type: string
+          format: date-time
+        assignOverdue:
+          type: boolean
+        assignedAt:
+          type: string
+          format: date-time
+          nullable: true
+        assignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingAssignment"
+        changeRequest:
+          allOf:
+            - $ref: "#/components/schemas/BookingChangeRequest"
+          nullable: true
+        studioFault:
+          allOf:
+            - $ref: "#/components/schemas/BookingStudioFault"
+          nullable: true
+        assignmentReturned:
+          allOf:
+            - $ref: "#/components/schemas/BookingAssignmentReturned"
+          nullable: true
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    BookingAddonLine:
+      type: object
+      additionalProperties: false
+      required:
+        - addonId
+        - kind
+        - name
+        - unit
+        - unitPrice
+        - qty
+        - amount
+      properties:
+        addonId:
+          $ref: "#/components/schemas/Id"
+        kind:
+          type: string
+          maxLength: 32
+        name:
+          type: string
+          maxLength: 200
+        unit:
+          type: string
+          maxLength: 32
+        unitPrice:
+          type: integer
+        qty:
+          type: integer
+        amount:
+          type: integer
+    BookingAddonPick:
+      type: object
+      additionalProperties: false
+      required:
+        - addonId
+        - qty
+      properties:
+        addonId:
+          $ref: "#/components/schemas/Id"
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 99
+    BookingAssignment:
+      description: One line of a studio booking's assignment log. Never the agreed fee of a collaborator.
+      type: object
+      additionalProperties: false
+      required:
+        - assigneeId
+        - assigneeKind
+        - at
+        - by
+        - late
+      properties:
+        assigneeId:
+          $ref: "#/components/schemas/Id"
+        assigneeKind:
+          type: string
+          enum:
+            - member
+            - collaborator
+        at:
+          type: string
+          format: date-time
+        by:
+          $ref: "#/components/schemas/Id"
+        reason:
+          type: string
+          maxLength: 300
+          nullable: true
+        late:
+          type: boolean
+        offerExpiresAt:
+          type: string
+          format: date-time
+        acceptedAt:
+          type: string
+          format: date-time
+        declinedAt:
+          type: string
+          format: date-time
+    BookingAssignmentReturned:
+      type: object
+      additionalProperties: false
+      required:
+        - at
+      properties:
+        at:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          maxLength: 300
+          nullable: true
+    BookingCancel:
+      type: object
+      additionalProperties: false
+      required:
+        - by
+        - at
+        - refundPercent
+      properties:
+        by:
+          type: string
+          enum:
+            - customer
+            - photographer
+            - system
+            - studio_fault
+        reason:
+          type: string
+          maxLength: 500
+        at:
+          type: string
+          format: date-time
+        refundPercent:
+          type: number
+    BookingChangeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - at
+        - respondBy
+        - status
+      properties:
+        at:
+          type: string
+          format: date-time
+        note:
+          type: string
+          maxLength: 300
+          nullable: true
+        respondBy:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+            - pending
+            - reassigned
+            - declined
+            - expired
+        declineReason:
+          type: string
+          maxLength: 300
+          nullable: true
+        answeredAt:
+          type: string
+          format: date-time
+          nullable: true
     BookingCheckout:
       type: object
       additionalProperties: false
@@ -4075,6 +7313,250 @@ components:
           type: string
         bankAppsUrl:
           type: string
+    BookingContact:
+      description: |
+        The customer's contact as the booking took it. Private: read by the customer, and by the provider or the confirmed assignee while the contact is open (never by a pending collaborator).
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - phone
+        - allowZalo
+        - allowWhatsApp
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        phone:
+          type: string
+          maxLength: 32
+        allowZalo:
+          type: boolean
+        allowWhatsApp:
+          type: boolean
+    BookingDeliveryCancel:
+      type: object
+      additionalProperties: false
+      required:
+        - at
+        - dueAt
+        - refundedAmount
+      properties:
+        at:
+          type: string
+          format: date-time
+        dueAt:
+          type: string
+          format: date-time
+        refundedAmount:
+          type: integer
+    BookingEntry:
+      description: The entry tickets bought with the booking (S30). `items` and the waiver fields are the server's pricing.
+      type: object
+      additionalProperties: false
+      required:
+        - eventId
+        - visitDay
+        - items
+        - providerTicket
+        - waived
+        - amount
+      properties:
+        eventId:
+          $ref: "#/components/schemas/Id"
+        visitDay:
+          type: string
+          maxLength: 10
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        providerTicket:
+          type: boolean
+        waived:
+          type: object
+          additionalProperties: false
+          required:
+            - provider
+            - guests
+          properties:
+            provider:
+              type: boolean
+            guests:
+              type: boolean
+        waivedGuests:
+          type: integer
+        amount:
+          type: integer
+        registrationId:
+          type: string
+          maxLength: 128
+          nullable: true
+    BookingEvent:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - status
+        - at
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        status:
+          $ref: "#/components/schemas/BookingStatus"
+        at:
+          type: string
+          format: date-time
+        actorId:
+          type: string
+          maxLength: 128
+    BookingEventList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingEvent"
+    BookingMilestone:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - amount
+        - status
+        - releaseAfter
+        - releasedAt
+      properties:
+        kind:
+          type: string
+          enum:
+            - shoot
+            - delivery
+        amount:
+          type: integer
+        status:
+          type: string
+          maxLength: 32
+        releaseAfter:
+          type: string
+          format: date-time
+          nullable: true
+        releasedAt:
+          type: string
+          format: date-time
+          nullable: true
+    BookingMilestoneList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingMilestone"
+    BookingPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+        next:
+          type: string
+          nullable: true
+    BookingPlace:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        point:
+          $ref: "#/components/schemas/BookingPlacePoint"
+    BookingPlacePoint:
+      type: object
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+      properties:
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+    BookingServiceSnapshot:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - price
+        - durationMinutes
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        price:
+          type: integer
+        priceKind:
+          type: string
+          enum:
+            - base
+            - rule
+        ruleName:
+          type: string
+          maxLength: 200
+        durationMinutes:
+          type: integer
+    BookingStatus:
+      type: string
+      enum:
+        - draft
+        - requested
+        - accepted
+        - declined
+        - expired
+        - cancelled
+        - upcoming
+        - shooting
+        - shot
+        - delivered
+        - revision_requested
+        - approved
+        - completed
+        - reviewed
+    BookingStudioFault:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - at
+      properties:
+        kind:
+          type: string
+          enum:
+            - assign_overdue
+            - change_declined
+            - change_expired
+            - late_reassign
+        at:
+          type: string
+          format: date-time
     BusinessVerificationRequest:
       type: object
       additionalProperties: false
@@ -4087,6 +7569,14 @@ components:
           maxLength: 14
         docFileId:
           $ref: "#/components/schemas/Id"
+    ChangeAssigneeRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        note:
+          type: string
+          maxLength: 300
+          nullable: true
     ChangeEvent:
       type: object
       required:
@@ -4347,10 +7837,10 @@ components:
         paid:
           type: boolean
         booking:
-          type: object
+          allOf:
+            - $ref: "#/components/schemas/Booking"
           nullable: true
-          additionalProperties: true
-          description: "The booking as #54 defines it"
+          description: The booking as its customer reads it
     ChooseRefundAccountRequest:
       type: object
       additionalProperties: false
@@ -4381,6 +7871,360 @@ components:
             - pending
             - done
             - failed
+    ClaimSaved:
+      type: object
+      additionalProperties: false
+      required:
+        - claimId
+      properties:
+        claimId:
+          $ref: "#/components/schemas/Id"
+    ClaimSpotRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - proofFileIds
+      properties:
+        spotId:
+          $ref: "#/components/schemas/Id"
+        proposal:
+          type: object
+          additionalProperties: false
+          required:
+            - name
+            - address
+          properties:
+            name:
+              type: string
+              maxLength: 200
+            address:
+              type: string
+              maxLength: 500
+        proofFileIds:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items:
+            type: string
+            maxLength: 64
+        note:
+          type: string
+          maxLength: 2000
+    CloseEntryDayResult:
+      type: object
+      additionalProperties: false
+      required:
+        - refunded
+        - left
+      properties:
+        refunded:
+          type: integer
+        left:
+          type: integer
+    CollabChatResult:
+      type: object
+      additionalProperties: false
+      required:
+        - chatId
+      properties:
+        chatId:
+          type: string
+          maxLength: 200
+    CollabInviteResult:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - active
+            - declined
+    CollabJob:
+      description: A collaborator job as either side sees it. No customer id and no contact.
+      type: object
+      additionalProperties: false
+      required:
+        - bookingId
+        - studioId
+        - collaboratorId
+        - studioName
+        - collaboratorName
+        - shoot
+        - shootEndsAt
+        - agreedFee
+        - offerStatus
+        - offerAt
+        - offerExpiresAt
+        - acceptedAt
+        - declinedAt
+        - closedAt
+        - payStatus
+        - pay
+      properties:
+        bookingId:
+          $ref: "#/components/schemas/Id"
+        studioId:
+          $ref: "#/components/schemas/Id"
+        collaboratorId:
+          $ref: "#/components/schemas/Id"
+        studioName:
+          type: string
+          maxLength: 200
+        collaboratorName:
+          type: string
+          maxLength: 200
+        shoot:
+          type: object
+          additionalProperties: false
+          required:
+            - day
+            - start
+            - end
+            - serviceName
+            - placeName
+          properties:
+            day:
+              type: string
+              maxLength: 10
+            start:
+              type: string
+              maxLength: 5
+            end:
+              type: string
+              maxLength: 5
+            serviceName:
+              type: string
+              maxLength: 200
+            placeName:
+              type: string
+              maxLength: 200
+        shootEndsAt:
+          type: string
+          format: date-time
+        agreedFee:
+          type: integer
+        offerStatus:
+          type: string
+          enum:
+            - pending
+            - accepted
+            - declined
+            - expired
+            - replaced
+            - returned
+            - cancelled
+        offerAt:
+          type: string
+          format: date-time
+        offerExpiresAt:
+          type: string
+          format: date-time
+        acceptedAt:
+          type: string
+          format: date-time
+          nullable: true
+        declinedAt:
+          type: string
+          format: date-time
+          nullable: true
+        closedAt:
+          type: string
+          format: date-time
+          nullable: true
+        payStatus:
+          type: string
+          enum:
+            - none
+            - due
+            - paid_reported
+            - received
+            - disputed
+        pay:
+          type: object
+          additionalProperties: false
+          required:
+            - amount
+            - dueAt
+            - paidOn
+            - method
+            - reportedAt
+            - receivedAt
+            - disputedAt
+          properties:
+            amount:
+              type: integer
+            dueAt:
+              type: string
+              format: date-time
+              nullable: true
+            paidOn:
+              type: string
+              maxLength: 10
+              nullable: true
+            method:
+              type: string
+              enum:
+                - bank
+                - cash
+                - other
+              nullable: true
+            reportedAt:
+              type: string
+              format: date-time
+              nullable: true
+            receivedAt:
+              type: string
+              format: date-time
+              nullable: true
+            disputedAt:
+              type: string
+              format: date-time
+              nullable: true
+    CollabJobList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollabJob"
+    CollabOfferResult:
+      type: object
+      additionalProperties: false
+      required:
+        - offerStatus
+      properties:
+        offerStatus:
+          type: string
+          enum:
+            - accepted
+            - declined
+    CollabParty:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - avatarUrl
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        avatarUrl:
+          type: string
+          maxLength: 4096
+          nullable: true
+    CollabPayResult:
+      type: object
+      additionalProperties: false
+      required:
+        - payStatus
+      properties:
+        payStatus:
+          type: string
+          enum:
+            - received
+            - disputed
+    Collaboration:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - studioId
+        - collaboratorId
+        - studio
+        - collaborator
+        - status
+        - initiatedBy
+        - defaultFee
+        - termsAcceptedAt
+        - createdAt
+        - expiresAt
+        - activeAt
+        - endedAt
+        - endedBy
+        - updatedAt
+      properties:
+        id:
+          type: string
+          maxLength: 200
+        studioId:
+          $ref: "#/components/schemas/Id"
+        collaboratorId:
+          $ref: "#/components/schemas/Id"
+        studio:
+          $ref: "#/components/schemas/CollabParty"
+        collaborator:
+          $ref: "#/components/schemas/CollabParty"
+        status:
+          type: string
+          enum:
+            - invited
+            - requested
+            - active
+            - declined
+            - cancelled
+            - expired
+            - ended
+        initiatedBy:
+          type: string
+          enum:
+            - studio
+            - collaborator
+            - application
+        defaultFee:
+          type: integer
+          nullable: true
+        termsAcceptedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        activeAt:
+          type: string
+          format: date-time
+          nullable: true
+        endedAt:
+          type: string
+          format: date-time
+          nullable: true
+        endedBy:
+          type: string
+          enum:
+            - studio
+            - collaborator
+            - system
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+    CollaborationCreated:
+      type: object
+      additionalProperties: false
+      required:
+        - collaborationId
+      properties:
+        collaborationId:
+          type: string
+          maxLength: 200
+    CollaborationList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Collaboration"
     CompleteFileResponse:
       type: object
       required:
@@ -4400,6 +8244,14 @@ components:
             - unreadable
             - processing_error
             - null
+    ConfirmCollabPayRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - received
+      properties:
+        received:
+          type: boolean
     ConfirmFakePaymentRequest:
       type: object
       additionalProperties: false
@@ -4546,6 +8398,78 @@ components:
           items:
             type: string
             maxLength: 300
+    CreateBookingRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - photographerId
+        - serviceId
+        - day
+        - start
+        - place
+      properties:
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        serviceId:
+          $ref: "#/components/schemas/Id"
+        day:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+        start:
+          type: string
+          pattern: ^[0-9]{2}:[0-9]{2}$
+        place:
+          $ref: "#/components/schemas/BookingPlace"
+        note:
+          type: string
+          maxLength: 2000
+          nullable: true
+        expectedPrice:
+          type: integer
+          minimum: 0
+        expectedTotal:
+          type: integer
+          minimum: 0
+        addons:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/BookingAddonPick"
+        pickup:
+          $ref: "#/components/schemas/BookingPlace"
+        spotScheduleId:
+          $ref: "#/components/schemas/Id"
+        slotOfferId:
+          $ref: "#/components/schemas/Id"
+        entry:
+          type: object
+          additionalProperties: false
+          required:
+            - eventId
+            - visitDay
+            - items
+          properties:
+            eventId:
+              $ref: "#/components/schemas/Id"
+            visitDay:
+              type: string
+              pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+            items:
+              type: array
+              maxItems: 20
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                  - ticketTypeId
+                  - qty
+                properties:
+                  ticketTypeId:
+                    $ref: "#/components/schemas/Id"
+                  qty:
+                    type: integer
+                    minimum: 1
+                    maximum: 99
     CreateFileRequest:
       type: object
       required:
@@ -4714,6 +8638,9 @@ components:
       properties:
         url:
           type: string
+    DayKey:
+      type: string
+      pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
     DecideStaffApprovalRequest:
       type: object
       additionalProperties: false
@@ -4742,6 +8669,16 @@ components:
             - approved
             - rejected
             - expired
+    DeclineAssigneeChangeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 300
     DirectoryEntry:
       type: object
       additionalProperties: false
@@ -4988,6 +8925,86 @@ components:
           type: string
           format: uri
           maxLength: 2048
+    EntryDayView:
+      type: object
+      additionalProperties: false
+      required:
+        - eventId
+        - day
+        - sold
+        - held
+        - closed
+      properties:
+        eventId:
+          type: string
+        day:
+          $ref: "#/components/schemas/DayKey"
+        sold:
+          type: integer
+        held:
+          type: integer
+        closed:
+          type: boolean
+        checkedIn:
+          type: integer
+          description: The event manager only
+    EntryRegistrationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - visitDay
+        - items
+        - name
+        - method
+      properties:
+        visitDay:
+          $ref: "#/components/schemas/DayKey"
+        items:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - ticketTypeId
+              - qty
+            properties:
+              ticketTypeId:
+                type: string
+                maxLength: 64
+              qty:
+                type: integer
+        name:
+          type: string
+          maxLength: 200
+        method:
+          $ref: "#/components/schemas/PaymentMethod"
+    EntryRegistrationResult:
+      type: object
+      additionalProperties: false
+      required:
+        - registrationId
+        - status
+        - paymentId
+        - instructions
+        - holdExpiresAt
+      properties:
+        registrationId:
+          $ref: "#/components/schemas/Id"
+        status:
+          type: string
+        paymentId:
+          type: string
+          nullable: true
+        instructions:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/PaymentInstructions"
+        holdExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
     Error:
       type: object
       required:
@@ -5311,6 +9328,73 @@ components:
             - support
             - sales
             - null
+    GateInvite:
+      type: object
+      additionalProperties: false
+      required:
+        - organizerId
+        - organizerName
+        - organizerAvatarUrl
+        - invitedAt
+      properties:
+        organizerId:
+          $ref: "#/components/schemas/Id"
+        organizerName:
+          type: string
+        organizerAvatarUrl:
+          type: string
+          nullable: true
+        invitedAt:
+          type: string
+          format: date-time
+    GateInviteList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GateInvite"
+    GateStaff:
+      type: object
+      additionalProperties: false
+      required:
+        - staffUid
+        - status
+        - invitedAt
+        - respondedAt
+      properties:
+        staffUid:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        status:
+          type: string
+          enum:
+            - invited
+            - active
+            - removed
+        invitedAt:
+          type: string
+          format: date-time
+        respondedAt:
+          type: string
+          format: date-time
+          nullable: true
+        scansToday:
+          type: integer
+    GateStaffList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GateStaff"
     GetSensitiveFileUrlRequest:
       type: object
       required:
@@ -5435,6 +9519,89 @@ components:
         - portfolio
         - document
         - claim_proof
+    InviteCandidate:
+      type: object
+      additionalProperties: false
+      required:
+        - uid
+        - name
+        - avatarUrl
+        - verified
+        - tomatoPct
+        - areaLabel
+        - state
+      properties:
+        uid:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+          maxLength: 200
+        avatarUrl:
+          type: string
+          maxLength: 4096
+          nullable: true
+        verified:
+          type: boolean
+        tomatoPct:
+          type: number
+          nullable: true
+        areaLabel:
+          type: string
+          maxLength: 200
+          nullable: true
+        state:
+          type: string
+          enum:
+            - invitable
+            - in_studio
+            - cooldown
+            - invited
+            - member
+        studioName:
+          type: string
+          maxLength: 200
+        availableFrom:
+          type: string
+          format: date-time
+    InviteCandidateList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InviteCandidate"
+    InviteCollaboratorRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - collaboratorId
+      properties:
+        collaboratorId:
+          $ref: "#/components/schemas/Id"
+        defaultFee:
+          type: integer
+          minimum: 0
+          nullable: true
+    InviteGateStaffRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - target
+      properties:
+        target:
+          type: string
+          maxLength: 64
+    InviteMemberRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - memberId
+      properties:
+        memberId:
+          $ref: "#/components/schemas/Id"
     MarkChatReadResult:
       type: object
       additionalProperties: false
@@ -5663,6 +9830,14 @@ components:
         - activity
         - events
         - system
+    OpenCollabChatRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        studioId:
+          $ref: "#/components/schemas/Id"
+        collaboratorId:
+          $ref: "#/components/schemas/Id"
     OpenInquiryRequest:
       type: object
       additionalProperties: false
@@ -5685,6 +9860,81 @@ components:
           maxLength: 160
         created:
           type: boolean
+    Organizer:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - bio
+        - avatarUrl
+        - status
+        - phoneVerified
+        - businessVerified
+        - payoutAccountOk
+        - canSell
+        - managedSpotIds
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum:
+            - active
+            - suspended
+        phoneVerified:
+          type: boolean
+        businessVerified:
+          type: boolean
+        payoutAccountOk:
+          type: boolean
+        canSell:
+          type: boolean
+        managedSpotIds:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    OrganizerPublic:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - bio
+        - avatarUrl
+        - businessVerified
+        - managedSpotIds
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        businessVerified:
+          type: boolean
+        managedSpotIds:
+          type: array
+          items:
+            type: string
     Page:
       type: object
       required:
@@ -5697,6 +9947,35 @@ components:
         next:
           type: string
           nullable: true
+    PassView:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - day
+        - bookingId
+        - eventId
+        - registrationIds
+        - createdAt
+      properties:
+        code:
+          type: string
+          description: Shown as VE-XXXX-XXXX; the holder only
+        day:
+          $ref: "#/components/schemas/DayKey"
+        bookingId:
+          type: string
+          nullable: true
+        eventId:
+          type: string
+          nullable: true
+        registrationIds:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
     PayerPaymentPage:
       type: object
       additionalProperties: false
@@ -6543,6 +10822,123 @@ components:
         createdAt:
           type: string
           format: date-time
+    PriceRule:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - serviceId
+        - price
+        - repeat
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        serviceId:
+          type: string
+        price:
+          type: integer
+        name:
+          type: string
+        repeat:
+          type: string
+          enum:
+            - none
+            - weekly
+            - yearly
+        lunar:
+          type: boolean
+        from:
+          type: string
+        to:
+          type: string
+        weekdays:
+          type: array
+          items:
+            type: string
+            enum:
+              - mon
+              - tue
+              - wed
+              - thu
+              - fri
+              - sat
+              - sun
+        start:
+          type: string
+        until:
+          type: string
+        template:
+          type: string
+        exceptions:
+          type: object
+          additionalProperties:
+            type: integer
+            nullable: true
+    PriceRuleExceptionRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - mode
+      description: "`price` sets the day to `price`, `skip` drops the day from the series, `clear` removes the exception."
+      properties:
+        mode:
+          type: string
+          enum:
+            - price
+            - skip
+            - clear
+        price:
+          type: integer
+    PriceRuleIds:
+      type: object
+      additionalProperties: false
+      required:
+        - ruleIds
+      properties:
+        ruleIds:
+          type: array
+          items:
+            type: string
+    PriceRuleList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PriceRule"
+    ProposeRescheduleRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - day
+        - start
+        - clientId
+      properties:
+        day:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+        start:
+          type: string
+          pattern: ^[0-9]{2}:[0-9]{2}$
+        clientId:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,64}$
+    ProposeRescheduleResult:
+      type: object
+      additionalProperties: false
+      required:
+        - messageId
+        - chatId
+      properties:
+        messageId:
+          type: string
+          maxLength: 128
+        chatId:
+          type: string
+          maxLength: 160
     RankingEntry:
       type: object
       additionalProperties: false
@@ -6584,6 +10980,378 @@ components:
           type: integer
         pinned:
           type: boolean
+    RecruitApplication:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - postId
+        - studioId
+        - applicantId
+        - kind
+        - postTitle
+        - applicant
+        - status
+        - message
+        - samplePostIds
+        - termsAcceptedAt
+        - createdAt
+        - expiresAt
+        - respondedAt
+      properties:
+        id:
+          type: string
+          maxLength: 200
+        postId:
+          $ref: "#/components/schemas/Id"
+        studioId:
+          $ref: "#/components/schemas/Id"
+        applicantId:
+          $ref: "#/components/schemas/Id"
+        kind:
+          type: string
+          enum:
+            - collaborator
+            - member
+        postTitle:
+          type: string
+          maxLength: 400
+        applicant:
+          type: object
+          additionalProperties: false
+          required:
+            - name
+            - avatarUrl
+          properties:
+            name:
+              type: string
+              maxLength: 200
+            avatarUrl:
+              type: string
+              maxLength: 4096
+              nullable: true
+        status:
+          type: string
+          enum:
+            - applied
+            - accepted
+            - declined
+            - withdrawn
+            - expired
+        message:
+          type: string
+          maxLength: 2400
+        samplePostIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/Id"
+        termsAcceptedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        respondedAt:
+          type: string
+          format: date-time
+          nullable: true
+    RecruitApplicationCreated:
+      type: object
+      additionalProperties: false
+      required:
+        - applicationId
+      properties:
+        applicationId:
+          type: string
+          maxLength: 200
+    RecruitApplicationPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecruitApplication"
+        next:
+          type: string
+          nullable: true
+    RecruitCounters:
+      type: object
+      additionalProperties: false
+      required:
+        - openPostCount
+        - activeCollabCount
+        - pendingInviteCount
+        - openApplicationCount
+        - postActionsLeft
+        - collabActionsLeft
+        - applyActionsLeft
+        - recruitBlockedUntil
+      properties:
+        openPostCount:
+          type: integer
+        activeCollabCount:
+          type: integer
+        pendingInviteCount:
+          type: integer
+        openApplicationCount:
+          type: integer
+        postActionsLeft:
+          type: integer
+        collabActionsLeft:
+          type: integer
+        applyActionsLeft:
+          type: integer
+        recruitBlockedUntil:
+          type: string
+          format: date-time
+          nullable: true
+    RecruitFeeHint:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - per_shoot
+            - negotiable
+        amount:
+          type: integer
+    RecruitPost:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - studioId
+        - studio
+        - kind
+        - title
+        - specialties
+        - areas
+        - frequency
+        - feeHint
+        - requirements
+        - status
+        - renewed
+        - applicationCount
+        - createdAt
+        - updatedAt
+        - expiresAt
+        - closedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        studioId:
+          $ref: "#/components/schemas/Id"
+        studio:
+          type: object
+          additionalProperties: false
+          required:
+            - name
+            - avatarUrl
+            - businessVerified
+          properties:
+            name:
+              type: string
+              maxLength: 200
+            avatarUrl:
+              type: string
+              maxLength: 4096
+              nullable: true
+            businessVerified:
+              type: boolean
+        kind:
+          type: string
+          enum:
+            - collaborator
+            - member
+        title:
+          type: string
+          maxLength: 400
+        specialties:
+          type: array
+          items:
+            type: string
+            maxLength: 64
+        areas:
+          type: array
+          items:
+            type: string
+            maxLength: 64
+        frequency:
+          type: string
+          enum:
+            - occasional
+            - weekly
+            - seasonal
+        feeHint:
+          $ref: "#/components/schemas/RecruitFeeHint"
+        requirements:
+          type: string
+          maxLength: 2400
+        status:
+          type: string
+          enum:
+            - open
+            - closed
+            - expired
+        renewed:
+          type: boolean
+        applicationCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        closedAt:
+          type: string
+          format: date-time
+          nullable: true
+    RecruitPostCreated:
+      type: object
+      additionalProperties: false
+      required:
+        - postId
+      properties:
+        postId:
+          $ref: "#/components/schemas/Id"
+    RecruitPostPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecruitPost"
+        next:
+          type: string
+          nullable: true
+        count:
+          type: integer
+          description: "Only with count=1: the number of matching posts (items is then empty)."
+    RecruitPostRequest:
+      description: A new post. `kind` is fixed after creation.
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - title
+        - specialties
+        - areas
+        - frequency
+        - feeHint
+      properties:
+        kind:
+          type: string
+          enum:
+            - collaborator
+            - member
+        title:
+          type: string
+          maxLength: 400
+        specialties:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            maxLength: 64
+        areas:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 64
+        frequency:
+          type: string
+          enum:
+            - occasional
+            - weekly
+            - seasonal
+        feeHint:
+          $ref: "#/components/schemas/RecruitFeeHint"
+        requirements:
+          type: string
+          maxLength: 2400
+          nullable: true
+    RecruitProviderFacts:
+      type: object
+      additionalProperties: false
+      required:
+        - uid
+        - role
+        - providerType
+        - acceptsOrders
+        - businessVerified
+        - name
+        - avatarUrl
+        - studioId
+      properties:
+        uid:
+          $ref: "#/components/schemas/Id"
+        role:
+          type: string
+          enum:
+            - customer
+            - photographer
+          nullable: true
+        providerType:
+          type: string
+          enum:
+            - individual
+            - artist
+            - studio
+        acceptsOrders:
+          type: boolean
+        businessVerified:
+          type: boolean
+        name:
+          type: string
+          maxLength: 200
+        avatarUrl:
+          type: string
+          maxLength: 4096
+          nullable: true
+        studioId:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,64}$
+          nullable: true
+    RecruitRenewResult:
+      type: object
+      additionalProperties: false
+      required:
+        - expiresAt
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+    RecruitRespondResult:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - accepted
+            - declined
     RefundAccountLookupRequest:
       type: object
       additionalProperties: false
@@ -6633,6 +11401,32 @@ components:
           enum:
             - android
             - ios
+    RelationCreated:
+      type: object
+      additionalProperties: false
+      required:
+        - relationId
+      properties:
+        relationId:
+          type: string
+          maxLength: 200
+    RelationStatusResult:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - invited
+            - requested
+            - active
+            - declined
+            - cancelled
+            - expired
+            - left
+            - removed
     ReorderAlbumPostsRequest:
       type: object
       additionalProperties: false
@@ -6665,6 +11459,25 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Id"
+    ReportCollabPaidRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - collaboratorId
+        - paidOn
+        - method
+      properties:
+        collaboratorId:
+          $ref: "#/components/schemas/Id"
+        paidOn:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+        method:
+          type: string
+          enum:
+            - bank
+            - cash
+            - other
     RequestAccountDeletionRequest:
       type: object
       additionalProperties: false
@@ -6720,6 +11533,16 @@ components:
           enum:
             - customer
             - photographer
+    RespondCollabInviteRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - accept
+      properties:
+        accept:
+          type: boolean
+        acceptTerms:
+          type: boolean
     RestoreAccountRequest:
       type: object
       additionalProperties: false
@@ -6733,6 +11556,14 @@ components:
           type: string
           enum:
             - active
+    ReturnAssignmentRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+          nullable: true
     ReviewAwardRequest:
       type: object
       additionalProperties: false
@@ -6758,6 +11589,17 @@ components:
       properties:
         status:
           $ref: "#/components/schemas/AwardStatus"
+    ReviewSpotClaimRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - approve
+      properties:
+        approve:
+          type: boolean
+        reason:
+          type: string
+          maxLength: 2000
     ReviewVerificationRequest:
       type: object
       additionalProperties: false
@@ -6809,6 +11651,131 @@ components:
     SavePhotographerSkillsRequest:
       type: object
       additionalProperties: true
+    SavePriceRuleRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - serviceId
+        - price
+        - repeat
+      properties:
+        ruleId:
+          $ref: "#/components/schemas/Id"
+        applyToAll:
+          type: boolean
+        serviceId:
+          $ref: "#/components/schemas/Id"
+        price:
+          type: integer
+        name:
+          type: string
+          nullable: true
+          maxLength: 200
+        repeat:
+          type: string
+          enum:
+            - none
+            - weekly
+            - yearly
+        lunar:
+          type: boolean
+        from:
+          type: string
+          maxLength: 16
+        to:
+          type: string
+          maxLength: 16
+        weekdays:
+          type: array
+          maxItems: 7
+          items:
+            type: string
+            enum:
+              - mon
+              - tue
+              - wed
+              - thu
+              - fri
+              - sat
+              - sun
+        template:
+          type: string
+          maxLength: 64
+    SaveResidentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - waivesProvider
+        - waivesGuests
+      properties:
+        waivesProvider:
+          type: boolean
+        waivesGuests:
+          type: boolean
+        maxGuests:
+          type: integer
+          nullable: true
+        validUntil:
+          $ref: "#/components/schemas/DayKey"
+    SaveSlotOfferRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - scheduleId
+        - name
+        - price
+        - slotMinutes
+        - gapMinutes
+        - photoCount
+        - editedCount
+        - deliveryDays
+      properties:
+        offerId:
+          $ref: "#/components/schemas/Id"
+        scheduleId:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+          maxLength: 200
+        price:
+          type: integer
+        slotMinutes:
+          type: integer
+        gapMinutes:
+          type: integer
+        photoCount:
+          type: integer
+        editedCount:
+          type: integer
+        deliveryDays:
+          type: integer
+    SaveSpotScheduleRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - spotId
+        - days
+        - window
+        - serviceIds
+      properties:
+        scheduleId:
+          $ref: "#/components/schemas/Id"
+        spotId:
+          $ref: "#/components/schemas/Id"
+        days:
+          type: array
+          maxItems: 40
+          items:
+            $ref: "#/components/schemas/DayKey"
+        window:
+          $ref: "#/components/schemas/SpotWindow"
+        serviceIds:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/Id"
+        assigneeId:
+          $ref: "#/components/schemas/Id"
     SaveUserContactRequest:
       type: object
       additionalProperties: false
@@ -6885,6 +11852,75 @@ components:
             $ref: "#/components/schemas/SavedPhotographerItem"
         next:
           type: string
+          nullable: true
+    ScanPassRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+      properties:
+        code:
+          type: string
+          maxLength: 32
+    ScanResult:
+      type: object
+      additionalProperties: false
+      required:
+        - booking
+        - registrations
+        - waived
+        - todayCount
+      description: Names, titles and counts only; never a phone number.
+      properties:
+        booking:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - id
+            - customerName
+          properties:
+            id:
+              type: string
+            customerName:
+              type: string
+        registrations:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - eventTitle
+              - quantity
+              - kind
+            properties:
+              id:
+                type: string
+              eventTitle:
+                type: string
+              quantity:
+                type: integer
+              kind:
+                type: string
+                enum:
+                  - entry
+                  - event
+                  - venue_gate
+        waived:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - bookingId
+            - count
+          properties:
+            bookingId:
+              type: string
+            count:
+              type: integer
+        todayCount:
+          type: integer
           nullable: true
     SendMessageRequest:
       description: |
@@ -7012,6 +12048,33 @@ components:
         updatedAt:
           type: string
           format: date-time
+    SetAvailabilityRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - off
+        - clear
+      properties:
+        off:
+          type: array
+          maxItems: 62
+          items:
+            $ref: "#/components/schemas/DayKey"
+        clear:
+          type: array
+          maxItems: 62
+          items:
+            $ref: "#/components/schemas/DayKey"
+    SetDefaultFeeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - defaultFee
+      properties:
+        defaultFee:
+          type: integer
+          minimum: 0
+          nullable: true
     SetHiddenFromDiscoveryRequest:
       type: object
       additionalProperties: false
@@ -7084,6 +12147,76 @@ components:
         changed:
           type: boolean
           description: False when the member already had this role (nothing written).
+    SlotOffer:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - providerId
+        - scheduleId
+        - spotId
+        - name
+        - price
+        - slotMinutes
+        - gapMinutes
+        - photoCount
+        - editedCount
+        - deliveryDays
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        providerId:
+          $ref: "#/components/schemas/Id"
+        scheduleId:
+          type: string
+        spotId:
+          type: string
+        name:
+          type: string
+        price:
+          type: integer
+        slotMinutes:
+          type: integer
+        gapMinutes:
+          type: integer
+        photoCount:
+          type: integer
+        editedCount:
+          type: integer
+        deliveryDays:
+          type: integer
+        status:
+          type: string
+          enum:
+            - open
+            - closed
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    SlotOfferList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SlotOffer"
+    SlotOfferSaved:
+      type: object
+      additionalProperties: false
+      required:
+        - offerId
+      properties:
+        offerId:
+          $ref: "#/components/schemas/Id"
     SocialCounts:
       type: object
       additionalProperties: false
@@ -7124,6 +12257,16 @@ components:
           type: array
           items:
             type: string
+    SplitPriceRuleRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - day
+      properties:
+        day:
+          $ref: "#/components/schemas/DayKey"
+        price:
+          type: integer
     Spot:
       type: object
       additionalProperties: false
@@ -7279,6 +12422,114 @@ components:
               type: string
             end:
               type: string
+    SpotClaim:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - spotId
+        - proposal
+        - organizerId
+        - status
+        - proofFileIds
+        - note
+        - reason
+        - createdAt
+        - reviewedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        spotId:
+          type: string
+          nullable: true
+        proposal:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - name
+            - address
+          properties:
+            name:
+              type: string
+            address:
+              type: string
+        organizerId:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - approved
+            - rejected
+        proofFileIds:
+          type: array
+          items:
+            type: string
+        note:
+          type: string
+        reason:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+        reviewedBy:
+          type: string
+          nullable: true
+          description: Staff view only
+    SpotClaimList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotClaim"
+    SpotDayView:
+      type: object
+      additionalProperties: false
+      required:
+        - scheduleId
+        - spotId
+        - providerId
+        - day
+        - taken
+        - updatedAt
+      description: The taken intervals of one schedule day. A booking id never appears.
+      properties:
+        scheduleId:
+          type: string
+        spotId:
+          type: string
+        providerId:
+          type: string
+        day:
+          $ref: "#/components/schemas/DayKey"
+        taken:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - start
+              - end
+            properties:
+              start:
+                $ref: "#/components/schemas/TimeOfDay"
+              end:
+                $ref: "#/components/schemas/TimeOfDay"
+              offerId:
+                type: string
+        updatedAt:
+          type: string
+          format: date-time
     SpotDirectory:
       type: object
       additionalProperties: false
@@ -7289,6 +12540,74 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/DirectoryEntry"
+    SpotEntryEvent:
+      type: object
+      additionalProperties: false
+      required:
+        - eventId
+        - title
+        - status
+        - startAt
+        - endAt
+        - openHours
+        - dailyCapacity
+        - closedWeekdays
+        - closedDays
+        - ticketTypes
+      properties:
+        eventId:
+          $ref: "#/components/schemas/Id"
+        title:
+          type: string
+        status:
+          type: string
+        startAt:
+          type: string
+          format: date-time
+          nullable: true
+        endAt:
+          type: string
+          format: date-time
+          nullable: true
+        openHours:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - start
+            - end
+          properties:
+            start:
+              $ref: "#/components/schemas/TimeOfDay"
+            end:
+              $ref: "#/components/schemas/TimeOfDay"
+        dailyCapacity:
+          type: integer
+          nullable: true
+        closedWeekdays:
+          type: array
+          items:
+            type: integer
+        closedDays:
+          type: array
+          items:
+            type: string
+        ticketTypes:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - name
+              - price
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              price:
+                type: integer
     SpotFlagRequest:
       type: object
       additionalProperties: false
@@ -7380,6 +12699,117 @@ components:
         rankedAt:
           type: string
           format: date-time
+    SpotResident:
+      type: object
+      additionalProperties: false
+      required:
+        - providerId
+        - waivesProvider
+        - waivesGuests
+        - maxGuests
+        - validUntil
+        - addedAt
+      properties:
+        providerId:
+          $ref: "#/components/schemas/Id"
+        waivesProvider:
+          type: boolean
+        waivesGuests:
+          type: boolean
+        maxGuests:
+          type: integer
+          nullable: true
+        validUntil:
+          type: string
+          nullable: true
+        addedAt:
+          type: string
+          format: date-time
+    SpotResidentList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotResident"
+    SpotSchedule:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - providerId
+        - assigneeId
+        - spotId
+        - days
+        - window
+        - serviceIds
+        - priceFrom
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        providerId:
+          $ref: "#/components/schemas/Id"
+        assigneeId:
+          type: string
+          nullable: true
+        spotId:
+          type: string
+        days:
+          type: array
+          items:
+            type: string
+        window:
+          $ref: "#/components/schemas/SpotWindow"
+        serviceIds:
+          type: array
+          items:
+            type: string
+        priceFrom:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum:
+            - open
+            - cancelled
+        lastDay:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    SpotScheduleList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotSchedule"
+    SpotScheduleSaved:
+      type: object
+      additionalProperties: false
+      required:
+        - scheduleId
+        - addedDays
+      properties:
+        scheduleId:
+          $ref: "#/components/schemas/Id"
+        addedDays:
+          type: array
+          items:
+            type: string
     SpotStats:
       type: object
       additionalProperties: false
@@ -7403,6 +12833,17 @@ components:
           type: integer
         providersWeekend:
           type: integer
+    SpotWindow:
+      type: object
+      additionalProperties: false
+      required:
+        - start
+        - end
+      properties:
+        start:
+          $ref: "#/components/schemas/TimeOfDay"
+        end:
+          $ref: "#/components/schemas/TimeOfDay"
     StaffEmpty:
       type: object
       additionalProperties: false
@@ -7469,6 +12910,113 @@ components:
           nullable: true
           minimum: 102
           maximum: 110
+    StudioQuota:
+      type: object
+      additionalProperties: false
+      required:
+        - dayKey
+        - studioActionsLeft
+        - memberActionsLeft
+      properties:
+        dayKey:
+          type: string
+          maxLength: 10
+        studioActionsLeft:
+          type: integer
+        memberActionsLeft:
+          type: integer
+    StudioRelation:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - studioId
+        - memberId
+        - status
+        - initiatedBy
+        - createdAt
+        - expiresAt
+        - respondedAt
+        - joinedAt
+        - endedAt
+        - endedBy
+        - studioName
+        - studioAvatarUrl
+        - memberName
+        - memberAvatarUrl
+      properties:
+        id:
+          type: string
+          maxLength: 200
+        studioId:
+          $ref: "#/components/schemas/Id"
+        memberId:
+          $ref: "#/components/schemas/Id"
+        status:
+          type: string
+          enum:
+            - invited
+            - requested
+            - active
+            - declined
+            - cancelled
+            - expired
+            - left
+            - removed
+        initiatedBy:
+          type: string
+          enum:
+            - studio
+            - member
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        respondedAt:
+          type: string
+          format: date-time
+          nullable: true
+        joinedAt:
+          type: string
+          format: date-time
+          nullable: true
+        endedAt:
+          type: string
+          format: date-time
+          nullable: true
+        endedBy:
+          type: string
+          enum:
+            - member
+            - studio
+            - system
+          nullable: true
+        studioName:
+          type: string
+          maxLength: 200
+        studioAvatarUrl:
+          type: string
+          maxLength: 4096
+          nullable: true
+        memberName:
+          type: string
+          maxLength: 200
+        memberAvatarUrl:
+          type: string
+          maxLength: 4096
+          nullable: true
+    StudioRelationList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudioRelation"
     SubmitReportRequest:
       type: object
       additionalProperties: false
@@ -7625,6 +13173,33 @@ components:
         grantedAt:
           type: string
           format: date-time
+    TimeOfDay:
+      type: string
+      pattern: ^[0-9]{2}:[0-9]{2}$
+    TransitionBookingRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum:
+            - accept
+            - decline
+            - cancel
+            - upcoming
+            - mark_shot
+            - complete
+            - finish
+            - expire
+            - cancel_studio_fault
+            - cancel_unassigned_at_start
+        reason:
+          type: string
+          maxLength: 500
+        keepTickets:
+          type: boolean
     UnreadNotificationCount:
       type: object
       additionalProperties: false
@@ -7693,6 +13268,104 @@ components:
           items:
             type: string
             maxLength: 300
+    UpdateManagedSpotRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        description:
+          type: string
+          maxLength: 2000
+        tips:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            maxLength: 500
+        openHours:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - start
+            - end
+          properties:
+            start:
+              $ref: "#/components/schemas/TimeOfDay"
+            end:
+              $ref: "#/components/schemas/TimeOfDay"
+        access:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              enum:
+                - open
+                - ticket
+            fees:
+              type: array
+              maxItems: 6
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                  - label
+                  - amountVnd
+                properties:
+                  label:
+                    type: string
+                    maxLength: 200
+                  amountVnd:
+                    type: integer
+            note:
+              type: string
+              maxLength: 500
+    UpdateRecruitPostRequest:
+      description: The whole editable post again; `kind` may be left out and is never changed.
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - specialties
+        - areas
+        - frequency
+        - feeHint
+      properties:
+        kind:
+          type: string
+          enum:
+            - collaborator
+            - member
+        title:
+          type: string
+          maxLength: 400
+        specialties:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            maxLength: 64
+        areas:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 64
+        frequency:
+          type: string
+          enum:
+            - occasional
+            - weekly
+            - seasonal
+        feeHint:
+          $ref: "#/components/schemas/RecruitFeeHint"
+        requirements:
+          type: string
+          maxLength: 2400
+          nullable: true
     UpdateServiceRequest:
       type: object
       additionalProperties: false
@@ -7787,6 +13460,16 @@ components:
         avatarUrl:
           type: string
           nullable: true
+    VenueConsentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - accept
+      properties:
+        accept:
+          type: boolean
+        venueFeePerGuest:
+          type: integer
     VerificationBusinessView:
       type: object
       additionalProperties: false

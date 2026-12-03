@@ -15,6 +15,18 @@ import '../../support/fake_account_repository.dart';
 import '../../support/fake_chat_repository.dart';
 import '../../support/fake_safety_repository.dart';
 import 'account_repository_contract.dart';
+import 'addon_contract.dart';
+import 'availability_contract.dart';
+import 'booking_contract.dart';
+import 'collab_contract.dart';
+import 'fake_booking_cluster_harness.dart';
+import 'fake_studio_cluster_harness.dart';
+import 'organizer_contract.dart';
+import 'recruit_contract.dart';
+import 'spot_schedule_contract.dart';
+import 'studio_contract.dart';
+import 'pass_contract.dart';
+import 'price_rule_contract.dart';
 import 'chat_contract.dart';
 import 'content_world_contract.dart';
 import 'contact_link_contract.dart';
@@ -170,4 +182,19 @@ void main() {
       'ctr_customer_ctr_photographer_zalo',
     ],
   );
+
+  // #54: the booking cluster of the contract world. The Fake models the
+  // server's checks by caller in the harness (`fakeBookingHarness`).
+  bookingRepositoryContract('Fake', () async => fakeBookingHarness());
+  addonRepositoryContract('Fake', () async => fakeAddonHarness());
+  priceRuleRepositoryContract('Fake', () async => fakePriceRuleHarness());
+  availabilityRepositoryContract('Fake', () async => fakeAvailabilityHarness());
+  passRepositoryContract('Fake', () async => fakePassHarness());
+
+  // #54 Task 20: studio, collab, recruit, organizer and spot schedules.
+  studioRepositoryContract('Fake', () async => fakeStudioHarness());
+  collabRepositoryContract('Fake', () async => fakeCollabHarness());
+  recruitRepositoryContract('Fake', () async => fakeRecruitHarness());
+  organizerRepositoryContract('Fake', () async => fakeOrganizerHarness());
+  spotScheduleContract('Fake', () async => fakeSpotScheduleHarness());
 }

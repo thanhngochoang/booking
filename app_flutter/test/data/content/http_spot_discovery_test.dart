@@ -235,20 +235,9 @@ void main() {
       expect(next.map((p) => p.id), ['p3']);
     });
 
-    test('schedule, offer, resident and entry reads are empty until #54; writes throw', () async {
+    test('events at a spot stay empty until be#56 (schedules, offers, residents: http_spot_repository_schedules_test)', () async {
       final repo = HttpSpotRepository(MockApi().api());
-      expect(await repo.openSchedulesAt('s1'), isEmpty);
-      expect(await repo.openOffersAt('s1'), isEmpty);
-      expect(await repo.spotDay('sc', '2026-12-02'), isNull);
-      expect(await repo.schedule('sc'), isNull);
-      expect(await repo.offer('of'), isNull);
       expect(await repo.eventsAt('s1'), isEmpty);
-      expect(await repo.watchResidents('s1').first, isEmpty);
-      expect(await repo.watchEntryEvent('s1').first, isNull);
-      expect(await repo.watchMine('p1').first, isEmpty);
-      expect(await repo.watchMyOffers('p1').first, isEmpty);
-      expect(() => repo.cancelSchedule('sc'), throwsUnimplementedError);
-      expect(() => repo.closeOffer('of'), throwsUnimplementedError);
     });
   });
 

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/booking/firestore_booking_mapping.dart';
 import 'package:photobooking/data/booking/booking.dart';
 
 Map<String, dynamic> _doc(Map<String, Object?> snapshot) => {
