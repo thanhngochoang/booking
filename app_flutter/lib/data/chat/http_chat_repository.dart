@@ -257,27 +257,31 @@ class HttpChatRepository implements ChatRepository {
     } catch (_) {}
   }
 
-  // No server route yet: the reschedule routes land with be#54, and their
-  // operationIds are therefore not in `apiOperations` (drift test). Until then
-  // both report "not eligible", which the chat screen already shows.
+  /// `proposeReschedule` (be#54): the proposal is a system message of the
+  /// booking's chat, named by [clientId] (a retry sends the same one).
   @override
   Future<void> proposeReschedule(
     String bookingId, {
     required String day,
     required String start,
     required String clientId,
-  }) async => throw const ChatException(
-    ChatErrorCode.notEligible,
-    'proposeReschedule is not served by the API yet (be#54)',
-  );
+  }) => _guard(() async {
+    await api.post(ApiPaths.bookingRescheduleProposals(bookingId), {
+      'day': day,
+      'start': start,
+      'clientId': clientId,
+    });
+  });
 
+  /// `answerReschedule` (be#54): accepting moves the booking and its day.
   @override
   Future<void> answerReschedule(
     String chatId,
     String messageId, {
     required bool accept,
-  }) async => throw const ChatException(
-    ChatErrorCode.notEligible,
-    'answerReschedule is not served by the API yet (be#54)',
-  );
+  }) => _guard(() async {
+    await api.post(ApiPaths.chatMessageAnswer(chatId, messageId), {
+      'accept': accept,
+    });
+  });
 }

@@ -4,10 +4,15 @@ import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_checkout.dart';
+import 'package:photobooking/data/booking/booking_milestones.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
+import 'package:photobooking/data/passes/pass_repository.dart';
+import 'package:photobooking/data/photographer/availability_repository.dart';
 import 'package:photobooking/data/photographer/photographer_contact.dart';
+import 'package:photobooking/data/pricing/price_rule_repository.dart';
+import 'package:photobooking/data/pricing/price_rules.dart';
 import 'package:photobooking/data/studio/studio_relation.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
@@ -135,6 +140,47 @@ abstract final class ApiPaths {
   static const notificationsReadAll = '/v1/notifications/read-all';
   static const notificationTargetExists = '/v1/notifications/target-exists';
   static const notificationPrefs = '/v1/me/notification-prefs';
+  static String chatMessageAnswer(String chatId, String messageId) =>
+      '${chatMessages(chatId)}/${Uri.encodeComponent(messageId)}/answer';
+
+  // ── booking cluster (#54) ──
+  static const bookings = '/v1/bookings';
+  static String booking(String id) =>
+      '/v1/bookings/${Uri.encodeComponent(id)}';
+  static String bookingContact(String id) => '${booking(id)}/contact';
+  static String bookingEvents(String id) => '${booking(id)}/events';
+  static String bookingMilestones(String id) => '${booking(id)}/milestones';
+  static String bookingTransitions(String id) => '${booking(id)}/transitions';
+  static String bookingShootAnswer(String id) => '${booking(id)}/shoot-answer';
+  static String bookingRescheduleProposals(String id) =>
+      '${booking(id)}/reschedule-proposals';
+  static String bookingAssign(String id) => '${booking(id)}/assign';
+  static String bookingChangeRequest(String id) =>
+      '${booking(id)}/change-request';
+  static String bookingChangeRequestDecline(String id) =>
+      '${bookingChangeRequest(id)}/decline';
+  static String bookingAssignmentReturn(String id) =>
+      '${booking(id)}/assignment/return';
+  static String bookingPayments(String id) => '${booking(id)}/payments';
+  static String bookingPaymentsCheck(String id) =>
+      '${bookingPayments(id)}/check';
+  static String bookingPass(String id) => '${booking(id)}/pass';
+  static String registrationPass(String eventId, String regId) =>
+      '/v1/events/${Uri.encodeComponent(eventId)}/registrations/'
+      '${Uri.encodeComponent(regId)}/pass';
+  static const passScan = '/v1/passes/scan';
+  static const addons = '/v1/addons';
+  static String addon(String id) => '/v1/addons/${Uri.encodeComponent(id)}';
+  static String providerAddons(String id) => '${photographer(id)}/addons';
+  static const priceRules = '/v1/price-rules';
+  static String priceRule(String id) =>
+      '/v1/price-rules/${Uri.encodeComponent(id)}';
+  static String priceRuleSplit(String id) => '${priceRule(id)}/split';
+  static String priceRuleException(String id, String day) =>
+      '${priceRule(id)}/exceptions/${Uri.encodeComponent(day)}';
+  static String providerPriceRules(String id) =>
+      '${photographer(id)}/price-rules';
+  static String availability(String id) => '${photographer(id)}/availability';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
@@ -231,8 +277,7 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/discovery/photographers'),
   ('GET', '/v1/discovery/free-this-week'),
   ('GET', '/v1/discovery/candidates'),
-  // #58 chat and notifications. proposeReschedule/answerReschedule are not
-  // listed: the server routes land with be#54.
+  // #58 chat and notifications.
   ('GET', '/v1/chats'),
   ('POST', '/v1/chats/inquiries'),
   ('GET', '/v1/chats/{chatId}'),
@@ -240,6 +285,8 @@ const apiOperations = <(String, String)>[
   ('POST', '/v1/chats/{chatId}/messages'),
   ('GET', '/v1/chats/{chatId}/pins'),
   ('PUT', '/v1/chats/{chatId}/read'),
+  ('POST', '/v1/bookings/{bookingId}/reschedule-proposals'),
+  ('POST', '/v1/chats/{chatId}/messages/{messageId}/answer'),
   ('GET', '/v1/notifications'),
   ('GET', '/v1/notifications/unread-count'),
   ('POST', '/v1/notifications/read'),
@@ -247,6 +294,37 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/notifications/target-exists'),
   ('GET', '/v1/me/notification-prefs'),
   ('PUT', '/v1/me/notification-prefs'),
+  // #54 booking cluster: bookings, payments, add-ons, price rules,
+  // availability and passes.
+  ('GET', '/v1/bookings'),
+  ('POST', '/v1/bookings'),
+  ('GET', '/v1/bookings/{bookingId}'),
+  ('GET', '/v1/bookings/{bookingId}/contact'),
+  ('GET', '/v1/bookings/{bookingId}/events'),
+  ('GET', '/v1/bookings/{bookingId}/milestones'),
+  ('POST', '/v1/bookings/{bookingId}/transitions'),
+  ('POST', '/v1/bookings/{bookingId}/shoot-answer'),
+  ('POST', '/v1/bookings/{bookingId}/assign'),
+  ('POST', '/v1/bookings/{bookingId}/change-request'),
+  ('POST', '/v1/bookings/{bookingId}/change-request/decline'),
+  ('POST', '/v1/bookings/{bookingId}/assignment/return'),
+  ('POST', '/v1/bookings/{bookingId}/payments'),
+  ('POST', '/v1/bookings/{bookingId}/payments/check'),
+  ('POST', '/v1/payments/{paymentId}/fake-confirm'),
+  ('GET', '/v1/bookings/{bookingId}/pass'),
+  ('GET', '/v1/events/{eventId}/registrations/{registrationId}/pass'),
+  ('POST', '/v1/passes/scan'),
+  ('GET', '/v1/addons'),
+  ('POST', '/v1/addons'),
+  ('DELETE', '/v1/addons/{addonId}'),
+  ('GET', '/v1/photographers/{photographerId}/addons'),
+  ('GET', '/v1/photographers/{photographerId}/price-rules'),
+  ('POST', '/v1/price-rules'),
+  ('DELETE', '/v1/price-rules/{ruleId}'),
+  ('PUT', '/v1/price-rules/{ruleId}/exceptions/{day}'),
+  ('POST', '/v1/price-rules/{ruleId}/split'),
+  ('GET', '/v1/photographers/{photographerId}/availability'),
+  ('PUT', '/v1/photographers/{photographerId}/availability'),
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);
@@ -525,6 +603,10 @@ BookingCheckout _checkoutFromJson(_Json j) => BookingCheckout(
   payUrl: j.optStr('payUrl'),
   bankAppsUrl: j.optStr('bankAppsUrl'),
 );
+
+/// The checkout of a payment (`createPayment`'s `checkout`).
+BookingCheckout checkoutFromJson(Object? json) =>
+    _checkoutFromJson(_Json(json));
 
 Map<String, Object?> _checkoutToJson(BookingCheckout c) => {
   'paymentId': c.paymentId,
@@ -875,3 +957,189 @@ Organizer organizerFromJson(Object? json) {
     updatedAt: j.time('updatedAt'),
   );
 }
+
+// ── booking cluster, part 2 (#54 Task 19): the private contact, the timeline,
+// milestones, price rules, availability, passes and scans, and the request
+// bodies of the HTTP repositories.
+
+/// The customer's contact of a booking (`getBookingContact`). The API never
+/// sends a redacted one (it answers `not_found`/`contact_locked`).
+BookingContactSnapshot bookingContactFromJson(Object? json) {
+  final j = _Json(json);
+  return BookingContactSnapshot(
+    name: j.str('name'),
+    phone: j.str('phone'),
+    allowZalo: j.boolean('allowZalo'),
+    allowWhatsApp: j.boolean('allowWhatsApp'),
+  );
+}
+
+/// One entry of a booking's timeline; the booking id is the one asked for.
+BookingEventRecord bookingEventFromJson(Object? json, String bookingId) {
+  final j = _Json(json);
+  return BookingEventRecord(
+    id: j.str('id'),
+    bookingId: bookingId,
+    status: _statusOf(j.str('status')),
+    at: j.time('at'),
+    actorId: j.optStr('actorId'),
+  );
+}
+
+/// The `{items}` of `listBookingMilestones` as the read model: null before the
+/// payment (no rows), otherwise both the shoot and the delivery milestone. A
+/// milestone `status` is an open string.
+BookingMilestones? bookingMilestonesFromJson(Object? json) {
+  final items = _Json(json).list('items');
+  if (items.isEmpty) return null;
+  ({int amount, String status})? shoot;
+  ({int amount, String status})? delivery;
+  for (final item in items) {
+    final m = _Json(item);
+    final line = (amount: m.integer('amount'), status: m.str('status'));
+    switch (m.str('kind')) {
+      case 'shoot':
+        shoot = line;
+      case 'delivery':
+        delivery = line;
+      default:
+        _malformed();
+    }
+  }
+  if (shoot == null || delivery == null) _malformed();
+  return BookingMilestones(
+    shootAmount: shoot.amount,
+    deliveryAmount: delivery.amount,
+    shootStatus: shoot.status,
+    deliveryStatus: delivery.status,
+  );
+}
+
+/// A price rule (`PriceRule` schema); a rule the model cannot hold (unknown
+/// repeat, a weekly rule without weekdays, a bad range) is malformed.
+PriceRule priceRuleFromJson(Object? json) {
+  final m = _map(json);
+  final id = m['id'];
+  if (id is! String) _malformed();
+  return PriceRule.tryParse(id, m) ?? _malformed();
+}
+
+/// One non-free day (`AvailabilityDayItem`). Like the Firestore reader, a
+/// state the app does not know blocks the day (counted as booked, the server
+/// state kept in `rawState`): never shown free.
+AvailabilityDay availabilityDayFromJson(Object? json) {
+  final j = _Json(json);
+  return availabilityDayFromFirestore(j.str('day'), {
+        'state': j.str('state'),
+        'bookingId': j.optStr('bookingId'),
+        'scheduleId': j.optStr('scheduleId'),
+      }) ??
+      _malformed();
+}
+
+/// The code of a `PassView`, as the app keeps it: the API shows it as
+/// `VE-XXXX-XXXX`, the repositories hand out the 8 characters (`passDisplay`
+/// formats them again under the QR). A code of another shape stays as sent.
+String passCodeFromJson(Object? json) {
+  final code = _Json(json).str('code');
+  if (code.isEmpty) _malformed();
+  return normalizePassCode(code) ?? code;
+}
+
+/// The `scanPass` answer, strictly (the lenient `scanResultFrom` stays for the
+/// Firestore callable).
+ScanResult scanResultFromJson(Object? json) {
+  final j = _Json(json);
+  for (final k in const ['booking', 'waived', 'todayCount']) {
+    if (!j.m.containsKey(k)) _malformed();
+  }
+  final booking = j.optObj('booking');
+  final waived = j.optObj('waived');
+  return ScanResult(
+    booking: booking == null
+        ? null
+        : ScanBooking(
+            id: booking.str('id'),
+            customerName: booking.str('customerName'),
+          ),
+    registrations: [
+      for (final r in j.list('registrations'))
+        () {
+          final x = _Json(r);
+          return ScanRegistration(
+            id: x.str('id'),
+            eventTitle: x.str('eventTitle'),
+            quantity: x.integer('quantity'),
+            kind: switch (x.str('kind')) {
+              'entry' => ScanKind.entry,
+              'event' => ScanKind.event,
+              'venue_gate' => ScanKind.venueGate,
+              _ => _malformed(),
+            },
+          );
+        }(),
+    ],
+    waivedCount: waived?.integer('count') ?? 0,
+    todayCount: j.optInt('todayCount'),
+  );
+}
+
+/// The `CreateBookingRequest` of `createBooking`.
+Map<String, Object?> createBookingBody({
+  required String photographerId,
+  required String serviceId,
+  required String day,
+  required String start,
+  required BookingPlace place,
+  String? note,
+  int? expectedPrice,
+  List<AddonPick> addons = const [],
+  BookingPlace? pickup,
+  int? expectedTotal,
+  String? spotScheduleId,
+  String? slotOfferId,
+  BookingEntryRequest? entry,
+}) => {
+  'photographerId': photographerId,
+  'serviceId': serviceId,
+  'day': day,
+  'start': start,
+  'place': _placeToJson(place),
+  'note': ?note,
+  'expectedPrice': ?expectedPrice,
+  if (addons.isNotEmpty) 'addons': [for (final a in addons) a.toPayload()],
+  if (pickup != null) 'pickup': _placeToJson(pickup),
+  'expectedTotal': ?expectedTotal,
+  'spotScheduleId': ?spotScheduleId,
+  'slotOfferId': ?slotOfferId,
+  'entry': ?entry?.toCallable(),
+};
+
+/// The `TransitionBookingRequest`; `keepTickets` only when set.
+Map<String, Object?> transitionBookingBody(
+  String action, {
+  String? reason,
+  bool keepTickets = false,
+}) => {
+  'action': action,
+  'reason': ?reason,
+  if (keepTickets) 'keepTickets': true,
+};
+
+/// The `AssignBookingRequest` (the booking id is in the path).
+Map<String, Object?> assignBookingBody(
+  String assigneeId, {
+  bool collaborator = false,
+  int? agreedFee,
+}) => {
+  'assigneeId': assigneeId,
+  if (collaborator) ...{'assigneeKind': 'collaborator', 'agreedFee': ?agreedFee},
+};
+
+/// The `PriceRuleExceptionRequest` (Task 12 ruling: `{mode, price?}`).
+Map<String, Object?> priceExceptionBody(PriceException value) => switch (value) {
+  CustomDayPrice(:final price) => {'mode': 'price', 'price': price},
+  SkipDay() => {'mode': 'skip'},
+  ClearDayException() => {'mode': 'clear'},
+};
+

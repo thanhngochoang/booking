@@ -5,7 +5,14 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/account/account_repository.dart';
+import 'package:photobooking/data/addons/http_addon_repository.dart';
+import 'package:photobooking/data/booking/http_booking_repository.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
+import 'package:photobooking/data/passes/http_pass_repository.dart';
+import 'package:photobooking/data/photographer/http_availability_repository.dart';
+import 'package:photobooking/data/pricing/http_price_rule_repository.dart';
 import 'package:photobooking/data/account/http_account_repository.dart';
 import 'package:photobooking/data/album/http_album_repository.dart';
 import 'package:photobooking/data/award/http_award_repository.dart';
@@ -32,6 +39,12 @@ import 'package:photobooking/data/user/http_user_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 
 import 'account_repository_contract.dart';
+import 'addon_contract.dart';
+import 'availability_contract.dart';
+import 'booking_contract.dart';
+import 'booking_contract_world.dart';
+import 'pass_contract.dart';
+import 'price_rule_contract.dart';
 import 'chat_contract.dart';
 import 'content_world_contract.dart';
 import 'contract_world.dart';
@@ -186,6 +199,69 @@ void main() {
           mediaUploader: FakeMediaUploader(),
           channel: FakeRealtimeChannel(),
         ),
+      ),
+    );
+
+    // #54: the booking cluster. The booking cases move `ctr_b_requested`
+    // along, hand the studio booking to a collaborator and scan the entry
+    // pass: seed the world again to re-run. Bookings use the real realtime
+    // channel (SSE), so "emits again" is the server's own push.
+    // Each user gets a channel that drops its connection soon after its last
+    // listener leaves; the group waits for that.
+    tearDownAll(() => Future<void>.delayed(const Duration(milliseconds: 500)));
+    bookingRepositoryContract('HTTP', () async {
+      // The world's customer has no phone yet, and booking needs one.
+      final world = BookingContractWorld.load();
+      await HttpUserContactRepository(api: _api(world.customer)).save(
+        world.customer,
+        phone: '+84903123999',
+        allowZalo: true,
+        allowWhatsApp: false,
+      );
+      return BookingHarness(
+        as: (uid) {
+          final channel = RealtimeChannel(
+            baseUrl: Uri.parse(_base),
+            tokens: StaticIdTokenSource(
+              emulatorIdToken(uid, projectId: _project),
+            ),
+            idleGrace: const Duration(milliseconds: 200),
+          );
+          return HttpBookingRepository(_api(uid), channel: channel);
+        },
+      );
+    });
+    addonRepositoryContract(
+      'HTTP',
+      () async => AddonHarness(
+        as: (uid) =>
+            HttpAddonRepository(_api(uid), channel: FakeRealtimeChannel()),
+      ),
+    );
+    priceRuleRepositoryContract(
+      'HTTP',
+      () async => PriceRuleHarness(
+        as: (uid) =>
+            HttpPriceRuleRepository(_api(uid), channel: FakeRealtimeChannel()),
+      ),
+    );
+    availabilityRepositoryContract(
+      'HTTP',
+      () async => AvailabilityHarness(
+        as: (uid) => HttpAvailabilityRepository(
+          _api(uid),
+          channel: FakeRealtimeChannel(),
+        ),
+      ),
+    );
+    passRepositoryContract(
+      'HTTP',
+      () async => PassHarness(
+        as: (uid) =>
+            HttpPassRepository(_api(uid), channel: FakeRealtimeChannel()),
+        gateOpenToday:
+            dayKeyOf(vnToday(DateTime.now().toUtc())) ==
+            BookingContractWorld.load().entry['visitDay'],
       ),
     );
   });

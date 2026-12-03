@@ -4,6 +4,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
+import 'package:photobooking/data/addons/service_addon.dart';
+import 'package:photobooking/data/booking/booking.dart';
+import 'package:photobooking/data/pricing/price_rule_repository.dart';
 import 'package:photobooking/data/chat/chat_wire.dart';
 import 'package:photobooking/data/contact/contact_link_repository.dart';
 import 'package:photobooking/data/content/post_publisher.dart';
@@ -133,6 +136,35 @@ void main() {
         ApiPaths.notificationsReadAll,
         ApiPaths.notificationTargetExists,
         ApiPaths.notificationPrefs,
+        // #54 booking cluster
+        ApiPaths.bookings,
+        ApiPaths.booking('id1'),
+        ApiPaths.bookingContact('id1'),
+        ApiPaths.bookingEvents('id1'),
+        ApiPaths.bookingMilestones('id1'),
+        ApiPaths.bookingTransitions('id1'),
+        ApiPaths.bookingShootAnswer('id1'),
+        ApiPaths.bookingRescheduleProposals('id1'),
+        ApiPaths.chatMessageAnswer('id1', 'id1'),
+        ApiPaths.bookingAssign('id1'),
+        ApiPaths.bookingChangeRequest('id1'),
+        ApiPaths.bookingChangeRequestDecline('id1'),
+        ApiPaths.bookingAssignmentReturn('id1'),
+        ApiPaths.bookingPayments('id1'),
+        ApiPaths.bookingPaymentsCheck('id1'),
+        ApiPaths.paymentFakeConfirm('id1'),
+        ApiPaths.bookingPass('id1'),
+        ApiPaths.registrationPass('id1', 'id1'),
+        ApiPaths.passScan,
+        ApiPaths.addons,
+        ApiPaths.addon('id1'),
+        ApiPaths.providerAddons('id1'),
+        ApiPaths.priceRules,
+        ApiPaths.priceRule('id1'),
+        ApiPaths.priceRuleSplit('id1'),
+        ApiPaths.priceRuleException('id1', 'id1'),
+        ApiPaths.providerPriceRules('id1'),
+        ApiPaths.availability('id1'),
       },
       {for (final (_, p) in apiOperations) fill(p)},
     );
@@ -218,6 +250,49 @@ void main() {
         'RegisterDeviceRequest',
         registerDeviceBody(token: 't', platform: 'android'),
       );
+      check(
+        'CreateBookingRequest',
+        createBookingBody(
+          photographerId: 'p1',
+          serviceId: 's1',
+          day: '2026-12-01',
+          start: '09:00',
+          place: const BookingPlace(name: 'A', lat: 1.5, lng: 2.5),
+          note: 'n',
+          expectedPrice: 1000000,
+          addons: const [AddonPick('a1', 2)],
+          pickup: const BookingPlace(name: 'B'),
+          expectedTotal: 1100000,
+          spotScheduleId: 'sch',
+          slotOfferId: 'off',
+          entry: const BookingEntryRequest(
+            eventId: 'e1',
+            visitDay: '2026-12-01',
+            items: [],
+          ),
+        ),
+      );
+      check(
+        'TransitionBookingRequest',
+        transitionBookingBody('cancel', reason: 'x', keepTickets: true),
+      );
+      check(
+        'AssignBookingRequest',
+        assignBookingBody('u2', collaborator: true, agreedFee: 1),
+      );
+      check('AnswerShootRequest', {'happened': true});
+      check('CreatePaymentRequest', {'method': 'bank_qr'});
+      check('ConfirmFakePaymentRequest', {'kind': 'over'});
+      check('ProposeRescheduleRequest', {
+        'day': '2026-12-01',
+        'start': '09:00',
+        'clientId': 'k',
+      });
+      check('AnswerRescheduleRequest', {'accept': true});
+      check('PriceRuleExceptionRequest', priceExceptionBody(const PriceException.custom(1)));
+      check('SplitPriceRuleRequest', {'day': '2026-12-01', 'price': 1});
+      check('SetAvailabilityRequest', {'off': <String>[], 'clear': <String>[]});
+      check('ScanPassRequest', {'code': 'K8M2P4R7'});
       check('SendMessageRequest', sendMessageBody('text', 'k1', body: 'hi'));
       check('SendMessageRequest', sendMessageBody('image', 'k1', fileId: 'f1'));
       check(
@@ -253,6 +328,8 @@ void main() {
           _ when s['format'] == 'date-time' => '2026-10-01T00:00:00Z',
           _ when (s['pattern'] as String?)?.contains('84') ?? false =>
             '+84903123456',
+          _ when (s['pattern'] as String?)?.startsWith(r'^[0-9]{4}-') ?? false =>
+            '2026-10-01',
           _ => 'id1',
         };
       }
@@ -279,6 +356,35 @@ void main() {
       );
       expect(
         () => parseLinkResponse(sample(schemas['ContactLinkResponse'])),
+        returnsNormally,
+      );
+      expect(
+        () => bookingContactFromJson(sample(schemas['BookingContact'])),
+        returnsNormally,
+      );
+      expect(
+        () => bookingEventFromJson(sample(schemas['BookingEvent']), 'b1'),
+        returnsNormally,
+      );
+      expect(
+        () => priceRuleFromJson({
+          ...sample(schemas['PriceRule'])! as Map<String, Object?>,
+          'repeat': 'none',
+          'from': '2026-12-24',
+          'to': '2026-12-26',
+        }),
+        returnsNormally,
+      );
+      expect(
+        () => availabilityDayFromJson(sample(schemas['AvailabilityDayItem'])),
+        returnsNormally,
+      );
+      expect(
+        () => passCodeFromJson(sample(schemas['PassView'])),
+        returnsNormally,
+      );
+      expect(
+        () => checkoutFromJson(sample(schemas['BookingCheckout'])),
         returnsNormally,
       );
     },

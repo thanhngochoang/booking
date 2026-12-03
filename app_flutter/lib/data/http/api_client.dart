@@ -8,11 +8,17 @@ import 'package:photobooking/data/auth/id_token_source.dart';
 
 /// A failed call to the self-hosted API. [code] is the server's stable error
 /// code (`contact_locked`, `not_found`, …) or one of the client-side codes
-/// below. Never carries the response body, so nothing private reaches logs.
+/// below. Never carries the response body, so nothing private reaches logs;
+/// only [details] does, the string values of the envelope's `details` (the
+/// offending form `field`, a `day`, an `opensAt`: structured, never user text).
 class ApiException implements Exception {
-  const ApiException(this.status, this.code);
+  const ApiException(this.status, this.code, [this.details]);
   final int status;
   final String code;
+  final Map<String, String>? details;
+
+  /// The form field the server blamed (`details.field`), if any.
+  String? get field => details?['field'];
 
   int get statusCode => status;
 
@@ -32,6 +38,22 @@ String errorCodeOf(String body) {
     return 'unknown';
   } on FormatException {
     return 'unknown';
+  }
+}
+
+/// The string values of `details` in the error envelope; null when there are
+/// none. Other value types are dropped.
+Map<String, String>? errorDetailsOf(String body) {
+  try {
+    final json = jsonDecode(body);
+    if (json is! Map || json['details'] is! Map) return null;
+    final out = <String, String>{
+      for (final e in (json['details'] as Map).entries)
+        if (e.key is String && e.value is String) e.key as String: e.value as String,
+    };
+    return out.isEmpty ? null : out;
+  } on FormatException {
+    return null;
   }
 }
 
@@ -148,7 +170,7 @@ class ApiClient {
         throw const ApiException(200, ApiException.malformed);
       }
     }
-    throw ApiException(status, errorCodeOf(text));
+    throw ApiException(status, errorCodeOf(text), errorDetailsOf(text));
   }
 
   Future<http.Response> _once(
