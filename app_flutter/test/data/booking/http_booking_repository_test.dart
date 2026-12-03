@@ -466,13 +466,40 @@ void main() {
       );
     });
 
-    test('cancelLateDelivery is not served yet (be#55): UnsupportedError, no request', () async {
-      final mock = MockApi();
+    test('cancelLateDelivery posts with an Idempotency-Key and maps the booking and refundedAmount', () async {
+      final mock = MockApi({
+        'POST /v1/bookings/b1/delivery/cancel-late': (r) => (
+          200,
+          {
+            'booking': _booking(
+              'b1',
+              status: 'cancelled',
+              extra: {
+                'deliveryCancel': {
+                  'at': '2026-11-15T03:00:00.000Z',
+                  'dueAt': '2026-11-13T03:00:00.000Z',
+                  'refundedAmount': 900000,
+                },
+              },
+            ),
+          },
+        ),
+      });
+      final b = await make(mock).cancelLateDelivery(bookingId: 'b1');
+      expect(b.id, 'b1');
+      expect(b.deliveryCancel!.refundedAmount, 900000);
+      expect(mock.requests.single.headers['idempotency-key'], isNotEmpty);
+    });
+
+    test('cancelLateDelivery: 409 not_eligible is a BookingException', () async {
+      final mock = MockApi({
+        'POST /v1/bookings/b1/delivery/cancel-late': (_) =>
+            (409, apiError('not_eligible')),
+      });
       await expectLater(
         make(mock).cancelLateDelivery(bookingId: 'b1'),
-        throwsA(isA<UnsupportedError>()),
+        throwsA(isA<BookingException>().having((e) => e.code, 'code', 'not_eligible')),
       );
-      expect(mock.requests, isEmpty);
     });
 
     test('the studio calls hit their routes with the booking id in the path', () async {

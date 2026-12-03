@@ -6,6 +6,9 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/booking/booking.dart';
+import 'package:photobooking/data/delivery/delivery.dart';
+import 'package:photobooking/data/disputes/dispute.dart';
+import 'package:photobooking/data/review/review.dart';
 import 'package:photobooking/data/pricing/price_rule_repository.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/recruit/recruit_repository.dart';
@@ -224,6 +227,22 @@ void main() {
         ApiPaths.slotOffers,
         ApiPaths.slotOffer('id1'),
         ApiPaths.slotOfferClose('id1'),
+        ApiPaths.deliverySubmit('id1'),
+        ApiPaths.deliveryApprove('id1'),
+        ApiPaths.deliveryCancelLate('id1'),
+        ApiPaths.deliveryRequestRevision('id1'),
+        ApiPaths.deliveryAnswerExtraRound('id1'),
+        ApiPaths.deliveryRounds('id1'),
+        ApiPaths.deliveryLink('id1'),
+        ApiPaths.deliverySamples('id1'),
+        ApiPaths.deliverySample('id1', 'id1'),
+        ApiPaths.bookingReview('id1'),
+        ApiPaths.photographerReviews('id1'),
+        ApiPaths.disputes,
+        ApiPaths.dispute('id1'),
+        ApiPaths.supportMessages,
+        ApiPaths.supportThread('id1'),
+        ApiPaths.supportThreadMessages('id1'),
       },
       {for (final (_, p) in apiOperations) fill(p)},
     );
@@ -451,6 +470,65 @@ void main() {
         'contentType': 'image/jpeg',
         'size': 1000,
       });
+      check(
+        'SubmitDeliveryRequest',
+        submitDeliveryBody(
+          sampleIds: ['f1'],
+          link: 'https://x.test',
+          photoCount: 3,
+          note: 'n',
+        ),
+      );
+      check(
+        'RequestRevisionRequest',
+        requestRevisionBody(
+          note: 'n',
+          photoNotes: const [DeliveryPhotoNote(sampleIndex: 0, note: 'x')],
+          extra: true,
+        ),
+      );
+      check(
+        'SubmitReviewRequest',
+        submitReviewBody(
+          verdict: Verdict.brick,
+          hits: 2,
+          reasons: const [ReviewReason.late],
+          text: 't',
+          photos: const [
+            ReviewPhoto(
+              url: 'u',
+              storagePath: 'f1',
+              blurHash: 'h',
+              width: 1,
+              height: 2,
+            ),
+          ],
+          studio: const StudioReviewDraft(
+            verdict: Verdict.brick,
+            hits: 2,
+            reasons: [StudioReviewReason.slowResponse],
+            text: 't',
+          ),
+        ),
+      );
+      check(
+        'OpenDisputeRequest',
+        openDisputeBody(
+          const DisputeDraft(
+            disputeId: 'd1',
+            subjectType: DisputeSubjectType.ticket,
+            subjectId: 'b1',
+            eventId: 'e1',
+            reason: DisputeReason.noShow,
+            description: 'x',
+            evidencePaths: ['f1'],
+          ),
+        ),
+      );
+      check(
+        'SendSupportMessageRequest',
+        sendSupportBody(threadId: 't1', text: 'x', clientId: 'c1'),
+      );
     },
   );
 

@@ -81,7 +81,8 @@ void main() {
     expect(c.uses(SelfhostedRepo.booking), isTrue);
     expect(c.uses(SelfhostedRepo.chat), isFalse);
     expect(SelfhostedRepo.booking.code, 'booking');
-    expect(SelfhostedRepo.values, hasLength(10));
+    expect(SelfhostedRepo.delivery.code, 'delivery');
+    expect(SelfhostedRepo.values, hasLength(11));
     expect(
       () => BackendConfig.parse(
         backend: 'selfhosted',
@@ -90,6 +91,22 @@ void main() {
       ),
       throwsArgumentError,
     );
+  });
+
+  test('SELFHOSTED_REPOS=delivery selects delivery alone; BACKEND=selfhosted selects it with the rest', () {
+    final alone = BackendConfig.parse(
+      backend: 'selfhosted',
+      baseUrl: 'https://api.example.vn',
+      repos: 'delivery',
+    );
+    expect(alone.uses(SelfhostedRepo.delivery), isTrue);
+    expect(alone.uses(SelfhostedRepo.booking), isFalse);
+    final all = BackendConfig.parse(
+      backend: 'selfhosted',
+      baseUrl: 'https://api.example.vn',
+    );
+    expect(all.uses(SelfhostedRepo.delivery), isTrue);
+    expect(const BackendConfig.firebase().uses(SelfhostedRepo.delivery), isFalse);
   });
 
   test('default selfhosted selects platform', () {

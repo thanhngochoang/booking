@@ -276,6 +276,38 @@ abstract final class ApiPaths {
   static String slotOffer(String id) =>
       '$slotOffers/${Uri.encodeComponent(id)}';
   static String slotOfferClose(String id) => '${slotOffer(id)}/close';
+
+  // ── delivery, reviews, disputes, support (#55) ──
+  static String _booking(String id) => '/v1/bookings/${Uri.encodeComponent(id)}';
+  static String deliverySubmit(String bookingId) =>
+      '${_booking(bookingId)}/delivery/submit';
+  static String deliveryApprove(String bookingId) =>
+      '${_booking(bookingId)}/delivery/approve';
+  static String deliveryCancelLate(String bookingId) =>
+      '${_booking(bookingId)}/delivery/cancel-late';
+  static String deliveryRequestRevision(String bookingId) =>
+      '${_booking(bookingId)}/delivery/request-revision';
+  static String deliveryAnswerExtraRound(String bookingId) =>
+      '${_booking(bookingId)}/delivery/answer-extra-round';
+  static String deliveryRounds(String bookingId) =>
+      '${_booking(bookingId)}/delivery/rounds';
+  static String deliveryLink(String bookingId) =>
+      '${_booking(bookingId)}/delivery/link';
+  static String deliverySamples(String bookingId) =>
+      '${_booking(bookingId)}/delivery/samples';
+  static String deliverySample(String bookingId, String fileId) =>
+      '${deliverySamples(bookingId)}/${Uri.encodeComponent(fileId)}';
+  static String bookingReview(String bookingId) =>
+      '${_booking(bookingId)}/review';
+  static String photographerReviews(String photographerId) =>
+      '/v1/photographers/${Uri.encodeComponent(photographerId)}/reviews';
+  static const disputes = '/v1/disputes';
+  static String dispute(String id) => '$disputes/${Uri.encodeComponent(id)}';
+  static const supportMessages = '/v1/support/messages';
+  static String supportThread(String id) =>
+      '/v1/support/threads/${Uri.encodeComponent(id)}';
+  static String supportThreadMessages(String id) =>
+      '${supportThread(id)}/messages';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
@@ -486,6 +518,26 @@ const apiOperations = <(String, String)>[
   ('POST', '/v1/slot-offers'),
   ('GET', '/v1/slot-offers/{offerId}'),
   ('POST', '/v1/slot-offers/{offerId}/close'),
+  // #55 delivery, reviews, disputes, support.
+  ('POST', '/v1/bookings/{bookingId}/delivery/submit'),
+  ('POST', '/v1/bookings/{bookingId}/delivery/approve'),
+  ('POST', '/v1/bookings/{bookingId}/delivery/cancel-late'),
+  ('POST', '/v1/bookings/{bookingId}/delivery/request-revision'),
+  ('POST', '/v1/bookings/{bookingId}/delivery/answer-extra-round'),
+  ('GET', '/v1/bookings/{bookingId}/delivery/rounds'),
+  ('GET', '/v1/bookings/{bookingId}/delivery/link'),
+  ('GET', '/v1/bookings/{bookingId}/delivery/samples'),
+  ('PUT', '/v1/bookings/{bookingId}/delivery/samples/{fileId}'),
+  ('DELETE', '/v1/bookings/{bookingId}/delivery/samples/{fileId}'),
+  ('POST', '/v1/bookings/{bookingId}/review'),
+  ('GET', '/v1/bookings/{bookingId}/review'),
+  ('GET', '/v1/photographers/{photographerId}/reviews'),
+  ('POST', '/v1/disputes'),
+  ('GET', '/v1/disputes'),
+  ('GET', '/v1/disputes/{disputeId}'),
+  ('POST', '/v1/support/messages'),
+  ('GET', '/v1/support/threads/{threadId}'),
+  ('GET', '/v1/support/threads/{threadId}/messages'),
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);
@@ -1806,6 +1858,71 @@ Map<String, Object?> residentBody(Resident r) => {
 // ReviewView, DisputeView, SupportThreadView and SupportMessageView of
 // booking-be api/schemas/delivery.yaml. Required fields are strict (a missing or
 // mistyped one is `malformed`); open strings read leniently (unknown → fallback).
+
+Map<String, Object?> submitDeliveryBody({
+  required List<String> sampleIds,
+  required String link,
+  required int photoCount,
+  String? note,
+}) => {
+  'sampleIds': sampleIds,
+  'link': link,
+  'photoCount': photoCount,
+  'note': ?note,
+};
+
+Map<String, Object?> requestRevisionBody({
+  String? note,
+  List<DeliveryPhotoNote> photoNotes = const [],
+  bool extra = false,
+}) => {
+  'note': ?note,
+  'photoNotes': [
+    for (final p in photoNotes) {'sampleIndex': p.sampleIndex, 'note': p.note},
+  ],
+  'extra': extra,
+};
+
+/// Omits `studio` when absent (the server takes no `null` there).
+Map<String, Object?> submitReviewBody({
+  required Verdict verdict,
+  required int hits,
+  required List<ReviewReason> reasons,
+  required String text,
+  List<ReviewPhoto> photos = const [],
+  StudioReviewDraft? studio,
+}) => {
+  'verdict': verdict.code,
+  'hits': hits,
+  'reasons': [for (final r in reasons) r.code],
+  'text': text,
+  'photos': [
+    for (final p in photos)
+      {
+        'fileId': p.storagePath,
+        'w': ?p.width,
+        'h': ?p.height,
+        'blurHash': ?p.blurHash,
+      },
+  ],
+  'studio': ?studio?.toMap(),
+};
+
+Map<String, Object?> openDisputeBody(DisputeDraft d) => {
+  'disputeId': d.disputeId,
+  'subjectType': d.subjectType.code,
+  'subjectId': d.subjectId,
+  'eventId': ?d.eventId,
+  'reason': d.reason.code,
+  'description': d.description,
+  'evidenceFileIds': d.evidencePaths,
+};
+
+Map<String, Object?> sendSupportBody({
+  String? threadId,
+  required String text,
+  required String clientId,
+}) => {'threadId': ?threadId, 'clientId': clientId, 'text': text};
 
 DeliverySampleRef deliverySampleFromJson(Object? json) {
   final j = _Json(json);
