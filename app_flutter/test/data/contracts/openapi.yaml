@@ -6908,7 +6908,7 @@ components:
           nullable: true
     Booking:
       description: |
-        A booking as one viewer may read it. Never a phone number (contact: `getBookingContact`). Which fields are present depends on the viewer: the checkout and refund fields only for the customer, the assignment log only for the studio and its assignee, and a studio booking whose collaborator offer is still pending shows the customer no assignee. A pending collaborator reads no booking at all.
+        A booking as one viewer may read it. Never a phone number (contact: `getBookingContact`). Which fields are present depends on the viewer: `checkout` and `refundAccountNeeded` only for the customer (the provider and a confirmed assignee also read the deposit, remaining, escrow status and deposit-refund fields), the assignment log only for the studio and its assignee, and a studio booking whose collaborator offer is still pending shows the customer no assignee. A pending collaborator reads no booking at all.
       type: object
       additionalProperties: false
       required:
@@ -7837,10 +7837,10 @@ components:
         paid:
           type: boolean
         booking:
-          type: object
+          allOf:
+            - $ref: "#/components/schemas/Booking"
           nullable: true
-          additionalProperties: true
-          description: "The booking as #54 defines it"
+          description: The booking as its customer reads it
     ChooseRefundAccountRequest:
       type: object
       additionalProperties: false
