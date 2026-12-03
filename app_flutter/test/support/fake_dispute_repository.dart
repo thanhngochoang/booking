@@ -16,6 +16,7 @@ import 'dispute_world.dart' show disputeNow;
 class FakeDisputeRepository implements DisputeRepository {
   FakeDisputeRepository({
     this.uid = 'c1',
+    this.providerId = 'p1',
     FakeMediaUploader? uploader,
     Iterable<Dispute> disputes = const [],
     DateTime Function()? clock,
@@ -28,6 +29,9 @@ class FakeDisputeRepository implements DisputeRepository {
 
   /// The signed-in user: evidence paths and new disputes use it.
   final String uid;
+
+  /// The provider party of every dispute [open] stores.
+  final String providerId;
   final FakeMediaUploader uploader;
   final DateTime Function() clock;
 
@@ -86,7 +90,7 @@ class FakeDisputeRepository implements DisputeRepository {
         subjectId: draft.subjectId,
         eventId: draft.eventId,
         customerId: uid,
-        providerId: 'p1',
+        providerId: providerId,
         reason: draft.reason,
         description: draft.description,
         evidencePaths: draft.evidencePaths,

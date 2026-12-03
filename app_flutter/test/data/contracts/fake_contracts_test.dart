@@ -19,10 +19,15 @@ import 'addon_contract.dart';
 import 'availability_contract.dart';
 import 'booking_contract.dart';
 import 'collab_contract.dart';
+import 'delivery_contract.dart';
+import 'dispute_contract.dart';
+import 'fake_delivery_cluster_harness.dart';
 import 'fake_booking_cluster_harness.dart';
 import 'fake_studio_cluster_harness.dart';
 import 'organizer_contract.dart';
 import 'recruit_contract.dart';
+import 'review_contract.dart';
+import 'support_contract.dart';
 import 'spot_schedule_contract.dart';
 import 'studio_contract.dart';
 import 'pass_contract.dart';
@@ -197,4 +202,11 @@ void main() {
   recruitRepositoryContract('Fake', () async => fakeRecruitHarness());
   organizerRepositoryContract('Fake', () async => fakeOrganizerHarness());
   spotScheduleContract('Fake', () async => fakeSpotScheduleHarness());
+
+  // #55: the delivery cluster of the contract world. The Fake models the
+  // server's checks by caller (`fake_delivery_cluster_harness.dart`).
+  deliveryRepositoryContract('Fake', (w) async => fakeDeliveryHarness(w));
+  reviewRepositoryContract('Fake', (w) async => fakeReviewHarness(w));
+  disputeRepositoryContract('Fake', (w) async => fakeDisputeHarness(w));
+  supportRepositoryContract('Fake', (w) async => fakeSupportHarness(w));
 }
