@@ -219,7 +219,7 @@ class FakeDeliveryRepository implements DeliveryRepository {
   }
 
   @override
-  Future<String> imageUrl(String storagePath) async {
-    return 'https://example.com/$storagePath';
+  Future<String> imageUrl(String ref) async {
+    return 'https://example.com/$ref';
   }
 }

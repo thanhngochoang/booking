@@ -53,7 +53,7 @@ void main() {
         'createdAt': Timestamp.fromDate(now),
       });
 
-      final review = Review.fromFirestore(doc);
+      final review = reviewFromFirestore(doc);
       expect(review.bookingId, 'book_1');
       expect(review.subjectType, 'photographer');
       expect(review.subjectId, 'photog_1');
@@ -82,7 +82,7 @@ void main() {
         'text': 'Studio gọn gàng',
         'createdAt': '2026-10-02T15:30:00.000Z',
       });
-      final review = Review.fromFirestore(doc);
+      final review = reviewFromFirestore(doc);
       expect(review.bookingId, 'book_9');
       expect(review.subjectType, 'studio');
       expect(review.subjectId, 'studio_1');
@@ -97,14 +97,14 @@ void main() {
         'reasons': ['late', 'smelly', 42, 'other'],
         'text': 'x',
       });
-      expect(Review.fromFirestore(doc).reasons, [
+      expect(reviewFromFirestore(doc).reasons, [
         ReviewReason.late,
         ReviewReason.other,
       ]);
     });
 
     test('a legacy star doc reads as a verdict', () async {
-      final five = Review.fromFirestore(
+      final five = reviewFromFirestore(
         await makeDoc('reviews/old_5', {
           'photographerId': 'p1',
           'rating': 5,
@@ -117,7 +117,7 @@ void main() {
       expect(five.reasons, isEmpty);
       expect(five.subjectId, 'p1');
 
-      final two = Review.fromFirestore(
+      final two = reviewFromFirestore(
         await makeDoc('reviews/old_2', {'rating': 2, 'text': 'Tệ'}),
       );
       expect(two.verdict, Verdict.brick);
@@ -126,7 +126,7 @@ void main() {
 
     test('handles empty or missing data with default values', () async {
       final doc = await makeDoc('reviews/empty_doc', null);
-      final review = Review.fromFirestore(doc);
+      final review = reviewFromFirestore(doc);
       expect(review.bookingId, 'empty_doc');
       expect(review.customerId, '');
       expect(review.photographerId, '');
@@ -149,7 +149,7 @@ void main() {
           'verdict': 'tomato',
           'hits': raw,
         });
-        final review = Review.fromFirestore(doc);
+        final review = reviewFromFirestore(doc);
         expect(review.hits, 1, reason: 'hits $raw');
         expect(review.intensity, 0.4, reason: 'hits $raw');
       }
@@ -162,19 +162,19 @@ void main() {
         'intensity': 'big',
         'reasons': ['late'],
       });
-      final review = Review.fromFirestore(doc);
+      final review = reviewFromFirestore(doc);
       expect(review.hits, 1);
       expect(review.intensity, 0.4);
       expect(review.reasons, [ReviewReason.late]);
 
-      final legacy = Review.fromFirestore(
+      final legacy = reviewFromFirestore(
         await makeDoc('reviews/legacy_str', {'rating': 'five'}),
       );
       expect(legacy.verdict, Verdict.brick);
     });
 
     test('a legacy star doc without rating reads as one brick', () async {
-      final review = Review.fromFirestore(
+      final review = reviewFromFirestore(
         await makeDoc('reviews/old_none', {'text': 'Cũ', 'hits': 5}),
       );
       expect(review.verdict, Verdict.brick);
@@ -183,7 +183,7 @@ void main() {
     });
 
     test('reasons are kept only on a brick and de-duplicated', () async {
-      final brick = Review.fromFirestore(
+      final brick = reviewFromFirestore(
         await makeDoc('reviews/dup', {
           'verdict': 'brick',
           'hits': 2,
@@ -192,7 +192,7 @@ void main() {
       );
       expect(brick.reasons, [ReviewReason.late, ReviewReason.attitude]);
 
-      final tomato = Review.fromFirestore(
+      final tomato = reviewFromFirestore(
         await makeDoc('reviews/tomato_reasons', {
           'verdict': 'tomato',
           'hits': 2,
@@ -201,7 +201,7 @@ void main() {
       );
       expect(tomato.reasons, isEmpty);
 
-      final legacyBrick = Review.fromFirestore(
+      final legacyBrick = reviewFromFirestore(
         await makeDoc('reviews/legacy_reasons', {
           'rating': 1,
           'reasons': ['late'],
@@ -308,9 +308,9 @@ void main() {
         createdAt: now,
       );
 
-      final page1 = ReviewPage(items: [r], cursor: 'b1', hasMore: true);
-      final page2 = ReviewPage(items: [r], cursor: 'b1', hasMore: true);
-      final page3 = ReviewPage(items: [r], cursor: 'b1', hasMore: false);
+      final page1 = ReviewPage(items: [r], next: 'b1', hasMore: true);
+      final page2 = ReviewPage(items: [r], next: 'b1', hasMore: true);
+      final page3 = ReviewPage(items: [r], next: 'b1', hasMore: false);
 
       expect(page1, equals(page2));
       expect(page1.hashCode, equals(page2.hashCode));
@@ -451,11 +451,11 @@ void main() {
       expect(page.items.length, 3);
       expect(page.hasMore, isTrue);
       expect(page.items.first.bookingId, 'b_4'); // descending createdAt
-      expect(page.cursor, isA<DocumentSnapshot>());
+      expect(page.next, page.items.last.bookingId);
 
       final page2 = await repo.forPhotographer(
         'target_p',
-        after: page.cursor,
+        after: page.next,
         limit: 3,
       );
       expect(page2.items.length, 2);

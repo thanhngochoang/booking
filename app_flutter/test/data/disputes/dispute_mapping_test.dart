@@ -61,7 +61,7 @@ void main() {
     test(
       'Dispute.fromFirestore maps status, outcome and Timestamps; unknown reason → other',
       () {
-        final open = Dispute.fromFirestore('d1', disputeDoc());
+        final open = disputeFromFirestore('d1', disputeDoc());
         expect(open.id, 'd1');
         expect(open.subjectType, DisputeSubjectType.booking);
         expect(open.subjectId, 'b1');
@@ -87,7 +87,7 @@ void main() {
         expect(open.isCustomer('c1'), isTrue);
         expect(open.isCustomer('p1'), isFalse);
 
-        final resolved = Dispute.fromFirestore(
+        final resolved = disputeFromFirestore(
           'd2',
           disputeDoc(
             reason: 'something_new',
@@ -119,7 +119,7 @@ void main() {
     );
 
     test('a ticket dispute keeps its event id and a platform provider', () {
-      final d = Dispute.fromFirestore('d3', {
+      final d = disputeFromFirestore('d3', {
         ...disputeDoc(reason: 'event_not_held'),
         'subjectType': 'ticket',
         'subjectId': 'r1',
@@ -327,7 +327,7 @@ void main() {
 
     test('evidence goes to disputeEvidence/uid/disputeId as a document image',
         () async {
-      final path = repo.evidencePath('d1', 'f1');
+      final path = repo.evidenceRef('d1', 'f1');
       expect(path, 'disputeEvidence/c1/d1/f1.jpg');
 
       final events = await repo

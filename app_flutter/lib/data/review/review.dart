@@ -1,6 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/http/wire.dart';
 
 export 'package:photobooking/core/format.dart' show kTomatoPctMinReviews;
 
@@ -107,11 +107,6 @@ const int kReviewHitsMax = kVerdictHitsMax;
 /// server computes the stored value.
 double intensityOf(int hits) => verdictIntensity(hits);
 
-/// The legacy star rating a doc without `verdict` had maps to a verdict
-/// (display only): 4 and 5 stars read as one tomato, anything lower (or no
-/// rating) as one brick.
-const int _legacyTomatoMinStars = 4;
-
 @immutable
 class Review {
   Review({
@@ -177,84 +172,9 @@ class Review {
 
   bool get isStudioReview => subjectType == 'studio';
 
-  factory Review.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = doc.data() ?? {};
-    DateTime toDate(dynamic v) {
-      if (v is Timestamp) return v.toDate();
-      if (v is DateTime) return v;
-      if (v is String) return DateTime.tryParse(v) ?? DateTime.now();
-      return DateTime.now();
-    }
-
-    // Same rules as the server reader (functions `reviewFromFirestore`).
-    final known = Verdict.fromCode(data['verdict']);
-    // A star doc left in an emulator export: read it, never count it. No
-    // rating (or a non-number) reads as a brick, like the server.
-    final rating = data['rating'];
-    final verdict = known ??
-        (rating is num && rating >= _legacyTomatoMinStars
-            ? Verdict.tomato
-            : Verdict.brick);
-    final rawHits = data['hits'];
-    // Out of range, fractional or not a number: one hit (no clamping).
-    final hits = known != null &&
-            rawHits is num &&
-            rawHits == rawHits.truncateToDouble() &&
-            rawHits >= 1 &&
-            rawHits <= kReviewHitsMax
-        ? rawHits.toInt()
-        : 1;
-    final rawIntensity = data['intensity'];
-    final intensity = known != null && rawIntensity is num &&
-            rawIntensity.isFinite
-        ? rawIntensity.toDouble()
-        : intensityOf(hits);
-    // Reasons only on a brick, known codes once each; a studio review has
-    // its own list.
-    final studio = data['subjectType'] == 'studio';
-    final reasons = <ReviewReason>[];
-    final studioReasons = <StudioReviewReason>[];
-    if (known == Verdict.brick && data['reasons'] is List) {
-      for (final c in data['reasons'] as List) {
-        if (studio) {
-          final reason = StudioReviewReason.fromCode(c);
-          if (reason != null && !studioReasons.contains(reason)) {
-            studioReasons.add(reason);
-          }
-        } else {
-          final reason = ReviewReason.fromCode(c);
-          if (reason != null && !reasons.contains(reason)) reasons.add(reason);
-        }
-      }
-    }
-    String? name(Object? v) => v is String && v.isNotEmpty ? v : null;
-    final photographerId = data['photographerId'] as String? ?? '';
-    final rawBookingId = data['bookingId'];
-    return Review(
-      bookingId: rawBookingId is String && rawBookingId.isNotEmpty
-          ? rawBookingId
-          : doc.id,
-      subjectType: studio ? 'studio' : 'photographer',
-      subjectId: data['subjectId'] as String? ?? photographerId,
-      customerId: data['customerId'] as String? ?? '',
-      photographerId: photographerId,
-      serviceId: data['serviceId'] as String? ?? '',
-      serviceName: data['serviceName'] as String?,
-      bookingDay: data['bookingDay'] as String?,
-      verdict: verdict,
-      hits: hits,
-      intensity: intensity,
-      reasons: reasons,
-      studioReasons: studioReasons,
-      text: data['text'] as String? ?? '',
-      photoPostId: data['photoPostId'] as String?,
-      createdAt: toDate(data['createdAt']),
-      viaStudioId: name(data['viaStudioId']),
-      viaStudioName: name(data['viaStudioName']),
-      assigneeId: name(data['assigneeId']),
-      assigneeName: name(data['assigneeName']),
-    );
-  }
+  /// The wire form (`ReviewView`); a missing required field or an unknown
+  /// verdict is `ApiException.malformed`.
+  factory Review.fromJson(Map<String, dynamic> json) => reviewFromJson(json);
 
   @override
   bool operator ==(Object other) =>
@@ -349,12 +269,19 @@ class ReviewPhoto {
 class ReviewPage {
   const ReviewPage({
     required this.items,
-    this.cursor,
+    this.next,
     this.hasMore = false,
   });
 
+  /// The wire form (`ReviewPage`): `next` is the opaque cursor, null on the
+  /// last page. A row that cannot be read is left out.
+  factory ReviewPage.fromJson(Map<String, dynamic> json) =>
+      reviewPageFromJson(json);
+
   final List<Review> items;
-  final Object? cursor;
+
+  /// Opaque cursor of the next page (pass it as `after`); null on the last one.
+  final String? next;
   final bool hasMore;
 
   @override
@@ -362,9 +289,9 @@ class ReviewPage {
       identical(this, other) ||
       other is ReviewPage &&
           listEquals(items, other.items) &&
-          cursor == other.cursor &&
+          next == other.next &&
           hasMore == other.hasMore;
 
   @override
-  int get hashCode => Object.hash(Object.hashAll(items), cursor, hasMore);
+  int get hashCode => Object.hash(Object.hashAll(items), next, hasMore);
 }

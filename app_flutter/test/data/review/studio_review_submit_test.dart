@@ -100,7 +100,7 @@ void main() {
         'text': 'Studio báo thợ quá trễ',
         'createdAt': '2026-10-21T03:00:00.000Z',
       });
-      final studio = Review.fromFirestore(await db.doc('reviews/b1_studio').get());
+      final studio = reviewFromFirestore(await db.doc('reviews/b1_studio').get());
       expect(studio.bookingId, 'b1');
       expect(studio.subjectType, 'studio');
       expect(studio.isStudioReview, isTrue);
@@ -125,7 +125,7 @@ void main() {
         'hits': 8,
         'text': 'Thợ An chụp rất có tâm',
       });
-      final member = Review.fromFirestore(await db.doc('reviews/b1').get());
+      final member = reviewFromFirestore(await db.doc('reviews/b1').get());
       expect(member.subjectType, 'photographer');
       expect(member.isStudioReview, isFalse);
       expect(member.viaStudioId, 'cuc');
@@ -151,11 +151,11 @@ void main() {
         'text': 'x',
       });
       expect(
-        Review.fromFirestore(await db.doc('reviews/b2').get()).viaStudioName,
+        reviewFromFirestore(await db.doc('reviews/b2').get()).viaStudioName,
         isNull,
       );
       expect(
-        Review.fromFirestore(await db.doc('reviews/b2_studio').get())
+        reviewFromFirestore(await db.doc('reviews/b2_studio').get())
             .assigneeName,
         isNull,
       );

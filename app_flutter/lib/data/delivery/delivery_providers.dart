@@ -31,6 +31,6 @@ final stagedSamplesProvider =
 
 final deliveryImageUrlProvider =
     FutureProvider.autoDispose.family<String, String>(
-  (ref, storagePath) =>
-      ref.watch(deliveryRepositoryProvider).imageUrl(storagePath),
+  (ref, imageRef) =>
+      ref.watch(deliveryRepositoryProvider).imageUrl(imageRef),
 );

@@ -12,7 +12,6 @@ part of 'delivery.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
-
 /// @nodoc
 mixin _$DeliverySampleRef {
 
@@ -23,8 +22,6 @@ mixin _$DeliverySampleRef {
 @pragma('vm:prefer-inline')
 $DeliverySampleRefCopyWith<DeliverySampleRef> get copyWith => _$DeliverySampleRefCopyWithImpl<DeliverySampleRef>(this as DeliverySampleRef, _$identity);
 
-  /// Serializes this DeliverySampleRef to a JSON map.
-  Map<String, dynamic> toJson();
 
 
 @override
@@ -33,7 +30,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is DeliverySampleRef&&(identical(other.fileId, _this.fileId) || other.fileId == _this.fileId)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.thumbPath, _this.thumbPath) || other.thumbPath == _this.thumbPath)&&(identical(other.width, _this.width) || other.width == _this.width)&&(identical(other.height, _this.height) || other.height == _this.height));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
   final _this = this as DeliverySampleRef;
@@ -216,11 +213,11 @@ return $default(_that.fileId,_that.path,_that.thumbPath,_that.width,_that.height
 }
 
 /// @nodoc
-@JsonSerializable()
+
 
 class _DeliverySampleRef implements DeliverySampleRef {
   const _DeliverySampleRef({required this.fileId, required this.path, required this.thumbPath, required this.width, required this.height});
-  factory _DeliverySampleRef.fromJson(Map<String, dynamic> json) => _$DeliverySampleRefFromJson(json);
+  
 
 @override final  String fileId;
 @override final  String path;
@@ -234,17 +231,14 @@ class _DeliverySampleRef implements DeliverySampleRef {
 @pragma('vm:prefer-inline')
 _$DeliverySampleRefCopyWith<_DeliverySampleRef> get copyWith => __$DeliverySampleRefCopyWithImpl<_DeliverySampleRef>(this, _$identity);
 
-@override
-Map<String, dynamic> toJson() {
-  return _$DeliverySampleRefToJson(this, );
-}
+
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeliverySampleRef&&(identical(other.fileId, fileId) || other.fileId == fileId)&&(identical(other.path, path) || other.path == path)&&(identical(other.thumbPath, thumbPath) || other.thumbPath == thumbPath)&&(identical(other.width, width) || other.width == width)&&(identical(other.height, height) || other.height == height));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
     return Object.hash(runtimeType,fileId,path,thumbPath,width,height);
@@ -294,7 +288,6 @@ as int,
 
 }
 
-
 /// @nodoc
 mixin _$DeliveryDecision {
 
@@ -305,8 +298,6 @@ mixin _$DeliveryDecision {
 @pragma('vm:prefer-inline')
 $DeliveryDecisionCopyWith<DeliveryDecision> get copyWith => _$DeliveryDecisionCopyWithImpl<DeliveryDecision>(this as DeliveryDecision, _$identity);
 
-  /// Serializes this DeliveryDecision to a JSON map.
-  Map<String, dynamic> toJson();
 
 
 @override
@@ -315,7 +306,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is DeliveryDecision&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.note, _this.note) || other.note == _this.note)&&const DeepCollectionEquality().equals(other.photoNotes, _this.photoNotes)&&(identical(other.at, _this.at) || other.at == _this.at)&&(identical(other.auto, _this.auto) || other.auto == _this.auto)&&(identical(other.extra, _this.extra) || other.extra == _this.extra));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
   final _this = this as DeliveryDecision;
@@ -499,11 +490,11 @@ return $default(_that.kind,_that.note,_that.photoNotes,_that.at,_that.auto,_that
 }
 
 /// @nodoc
-@JsonSerializable()
+
 
 class _DeliveryDecision implements DeliveryDecision {
   const _DeliveryDecision({required this.kind, this.note,  List<DeliveryPhotoNote> photoNotes = const <DeliveryPhotoNote>[], required this.at, this.auto = false, this.extra = false}): _photoNotes = photoNotes;
-  factory _DeliveryDecision.fromJson(Map<String, dynamic> json) => _$DeliveryDecisionFromJson(json);
+  
 
 @override final  String kind;
 @override final  String? note;
@@ -524,17 +515,14 @@ class _DeliveryDecision implements DeliveryDecision {
 @pragma('vm:prefer-inline')
 _$DeliveryDecisionCopyWith<_DeliveryDecision> get copyWith => __$DeliveryDecisionCopyWithImpl<_DeliveryDecision>(this, _$identity);
 
-@override
-Map<String, dynamic> toJson() {
-  return _$DeliveryDecisionToJson(this, );
-}
+
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeliveryDecision&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other.photoNotes, _photoNotes)&&(identical(other.at, at) || other.at == at)&&(identical(other.auto, auto) || other.auto == auto)&&(identical(other.extra, extra) || other.extra == extra));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
     return Object.hash(runtimeType,kind,note,const DeepCollectionEquality().hash(_photoNotes),at,auto,extra);
@@ -585,7 +573,6 @@ as bool,
 
 }
 
-
 /// @nodoc
 mixin _$DeliveryPhotoNote {
 
@@ -596,8 +583,6 @@ mixin _$DeliveryPhotoNote {
 @pragma('vm:prefer-inline')
 $DeliveryPhotoNoteCopyWith<DeliveryPhotoNote> get copyWith => _$DeliveryPhotoNoteCopyWithImpl<DeliveryPhotoNote>(this as DeliveryPhotoNote, _$identity);
 
-  /// Serializes this DeliveryPhotoNote to a JSON map.
-  Map<String, dynamic> toJson();
 
 
 @override
@@ -606,7 +591,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is DeliveryPhotoNote&&(identical(other.sampleIndex, _this.sampleIndex) || other.sampleIndex == _this.sampleIndex)&&(identical(other.note, _this.note) || other.note == _this.note));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
   final _this = this as DeliveryPhotoNote;
@@ -786,11 +771,11 @@ return $default(_that.sampleIndex,_that.note);case _:
 }
 
 /// @nodoc
-@JsonSerializable()
+
 
 class _DeliveryPhotoNote implements DeliveryPhotoNote {
   const _DeliveryPhotoNote({required this.sampleIndex, required this.note});
-  factory _DeliveryPhotoNote.fromJson(Map<String, dynamic> json) => _$DeliveryPhotoNoteFromJson(json);
+  
 
 @override final  int sampleIndex;
 @override final  String note;
@@ -801,17 +786,14 @@ class _DeliveryPhotoNote implements DeliveryPhotoNote {
 @pragma('vm:prefer-inline')
 _$DeliveryPhotoNoteCopyWith<_DeliveryPhotoNote> get copyWith => __$DeliveryPhotoNoteCopyWithImpl<_DeliveryPhotoNote>(this, _$identity);
 
-@override
-Map<String, dynamic> toJson() {
-  return _$DeliveryPhotoNoteToJson(this, );
-}
+
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeliveryPhotoNote&&(identical(other.sampleIndex, sampleIndex) || other.sampleIndex == sampleIndex)&&(identical(other.note, note) || other.note == note));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
     return Object.hash(runtimeType,sampleIndex,note);
@@ -858,7 +840,6 @@ as String,
 
 }
 
-
 /// @nodoc
 mixin _$DeliveryRound {
 
@@ -869,8 +850,6 @@ mixin _$DeliveryRound {
 @pragma('vm:prefer-inline')
 $DeliveryRoundCopyWith<DeliveryRound> get copyWith => _$DeliveryRoundCopyWithImpl<DeliveryRound>(this as DeliveryRound, _$identity);
 
-  /// Serializes this DeliveryRound to a JSON map.
-  Map<String, dynamic> toJson();
 
 
 @override
@@ -879,7 +858,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is DeliveryRound&&(identical(other.bookingId, _this.bookingId) || other.bookingId == _this.bookingId)&&(identical(other.round, _this.round) || other.round == _this.round)&&const DeepCollectionEquality().equals(other.samples, _this.samples)&&(identical(other.photoCount, _this.photoCount) || other.photoCount == _this.photoCount)&&(identical(other.linkHost, _this.linkHost) || other.linkHost == _this.linkHost)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.submittedAt, _this.submittedAt) || other.submittedAt == _this.submittedAt)&&(identical(other.submittedBy, _this.submittedBy) || other.submittedBy == _this.submittedBy)&&(identical(other.decision, _this.decision) || other.decision == _this.decision));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
   final _this = this as DeliveryRound;
@@ -1078,11 +1057,11 @@ return $default(_that.bookingId,_that.round,_that.samples,_that.photoCount,_that
 }
 
 /// @nodoc
-@JsonSerializable()
+
 
 class _DeliveryRound implements DeliveryRound {
   const _DeliveryRound({required this.bookingId, required this.round, required  List<DeliverySampleRef> samples, required this.photoCount, required this.linkHost, this.note, required this.submittedAt, required this.submittedBy, this.decision}): _samples = samples;
-  factory _DeliveryRound.fromJson(Map<String, dynamic> json) => _$DeliveryRoundFromJson(json);
+  
 
 @override final  String bookingId;
 @override final  int round;
@@ -1106,17 +1085,14 @@ class _DeliveryRound implements DeliveryRound {
 @pragma('vm:prefer-inline')
 _$DeliveryRoundCopyWith<_DeliveryRound> get copyWith => __$DeliveryRoundCopyWithImpl<_DeliveryRound>(this, _$identity);
 
-@override
-Map<String, dynamic> toJson() {
-  return _$DeliveryRoundToJson(this, );
-}
+
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeliveryRound&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.round, round) || other.round == round)&&const DeepCollectionEquality().equals(other.samples, _samples)&&(identical(other.photoCount, photoCount) || other.photoCount == photoCount)&&(identical(other.linkHost, linkHost) || other.linkHost == linkHost)&&(identical(other.note, note) || other.note == note)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.submittedBy, submittedBy) || other.submittedBy == submittedBy)&&(identical(other.decision, decision) || other.decision == decision));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
     return Object.hash(runtimeType,bookingId,round,const DeepCollectionEquality().hash(_samples),photoCount,linkHost,note,submittedAt,submittedBy,decision);
@@ -1182,7 +1158,6 @@ $DeliveryDecisionCopyWith<$Res>? get decision {
 }
 }
 
-
 /// @nodoc
 mixin _$DeliveryLink {
 
@@ -1193,8 +1168,6 @@ mixin _$DeliveryLink {
 @pragma('vm:prefer-inline')
 $DeliveryLinkCopyWith<DeliveryLink> get copyWith => _$DeliveryLinkCopyWithImpl<DeliveryLink>(this as DeliveryLink, _$identity);
 
-  /// Serializes this DeliveryLink to a JSON map.
-  Map<String, dynamic> toJson();
 
 
 @override
@@ -1203,7 +1176,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is DeliveryLink&&(identical(other.link, _this.link) || other.link == _this.link)&&(identical(other.round, _this.round) || other.round == _this.round)&&(identical(other.unlockedAt, _this.unlockedAt) || other.unlockedAt == _this.unlockedAt));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
   final _this = this as DeliveryLink;
@@ -1384,11 +1357,11 @@ return $default(_that.link,_that.round,_that.unlockedAt);case _:
 }
 
 /// @nodoc
-@JsonSerializable()
+
 
 class _DeliveryLink implements DeliveryLink {
   const _DeliveryLink({required this.link, required this.round, this.unlockedAt});
-  factory _DeliveryLink.fromJson(Map<String, dynamic> json) => _$DeliveryLinkFromJson(json);
+  
 
 @override final  String link;
 @override final  int round;
@@ -1400,17 +1373,14 @@ class _DeliveryLink implements DeliveryLink {
 @pragma('vm:prefer-inline')
 _$DeliveryLinkCopyWith<_DeliveryLink> get copyWith => __$DeliveryLinkCopyWithImpl<_DeliveryLink>(this, _$identity);
 
-@override
-Map<String, dynamic> toJson() {
-  return _$DeliveryLinkToJson(this, );
-}
+
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeliveryLink&&(identical(other.link, link) || other.link == link)&&(identical(other.round, round) || other.round == round)&&(identical(other.unlockedAt, unlockedAt) || other.unlockedAt == unlockedAt));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
     return Object.hash(runtimeType,link,round,unlockedAt);
@@ -1458,19 +1428,17 @@ as DateTime?,
 
 }
 
-
 /// @nodoc
 mixin _$StagedSample {
 
- String get fileId; SampleStatus get status; String? get path; String? get thumbPath; String? get failure;
+ String get fileId; SampleStatus get status; String? get path;/// Storage path in Firestore mode, the server-resolved url in API mode.
+ String? get thumbPath; String? get failure;
 /// Create a copy of StagedSample
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $StagedSampleCopyWith<StagedSample> get copyWith => _$StagedSampleCopyWithImpl<StagedSample>(this as StagedSample, _$identity);
 
-  /// Serializes this StagedSample to a JSON map.
-  Map<String, dynamic> toJson();
 
 
 @override
@@ -1479,7 +1447,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is StagedSample&&(identical(other.fileId, _this.fileId) || other.fileId == _this.fileId)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.thumbPath, _this.thumbPath) || other.thumbPath == _this.thumbPath)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
   final _this = this as StagedSample;
@@ -1662,15 +1630,16 @@ return $default(_that.fileId,_that.status,_that.path,_that.thumbPath,_that.failu
 }
 
 /// @nodoc
-@JsonSerializable()
+
 
 class _StagedSample implements StagedSample {
   const _StagedSample({required this.fileId, required this.status, this.path, this.thumbPath, this.failure});
-  factory _StagedSample.fromJson(Map<String, dynamic> json) => _$StagedSampleFromJson(json);
+  
 
 @override final  String fileId;
 @override final  SampleStatus status;
 @override final  String? path;
+/// Storage path in Firestore mode, the server-resolved url in API mode.
 @override final  String? thumbPath;
 @override final  String? failure;
 
@@ -1680,17 +1649,14 @@ class _StagedSample implements StagedSample {
 @pragma('vm:prefer-inline')
 _$StagedSampleCopyWith<_StagedSample> get copyWith => __$StagedSampleCopyWithImpl<_StagedSample>(this, _$identity);
 
-@override
-Map<String, dynamic> toJson() {
-  return _$StagedSampleToJson(this, );
-}
+
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _StagedSample&&(identical(other.fileId, fileId) || other.fileId == fileId)&&(identical(other.status, status) || other.status == status)&&(identical(other.path, path) || other.path == path)&&(identical(other.thumbPath, thumbPath) || other.thumbPath == thumbPath)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
     return Object.hash(runtimeType,fileId,status,path,thumbPath,failure);

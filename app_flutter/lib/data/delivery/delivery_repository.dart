@@ -109,5 +109,8 @@ abstract class DeliveryRepository {
     required String bookingId,
     required bool grant,
   });
-  Future<String> imageUrl(String storagePath);
+  /// A viewable url for a sample image. [ref] is opaque: the `path`/`thumbPath`
+  /// of a [DeliverySampleRef] or [StagedSample] as the adapter produced it (a
+  /// storage path in Firestore mode, an already resolved url in API mode).
+  Future<String> imageUrl(String ref);
 }

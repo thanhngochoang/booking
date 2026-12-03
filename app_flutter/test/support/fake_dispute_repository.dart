@@ -53,20 +53,19 @@ class FakeDisputeRepository implements DisputeRepository {
   }
 
   @override
-  String evidencePath(String disputeId, String fileId) =>
+  String evidenceRef(String disputeId, String fileId) =>
       'disputeEvidence/$uid/$disputeId/$fileId.jpg';
 
   @override
-  Stream<UploadEvent> uploadEvidence(PickedImage image, String storagePath) =>
+  Stream<UploadEvent> uploadEvidence(PickedImage image, String ref) =>
       uploader.upload(
         image,
-        storagePath: storagePath,
+        storagePath: ref,
         purpose: ImagePurpose.document,
       );
 
   @override
-  Future<void> deleteEvidence(String storagePath) =>
-      uploader.delete(storagePath);
+  Future<void> deleteEvidence(String ref) => uploader.delete(ref);
 
   @override
   Future<String> open(DisputeDraft draft) async {
@@ -128,6 +127,6 @@ class FakeDisputeRepository implements DisputeRepository {
   }
 
   @override
-  Future<String> evidenceUrl(String storagePath) async =>
-      'https://storage.test/$storagePath';
+  Future<String> evidenceUrl(String ref) async =>
+      'https://storage.test/$ref';
 }

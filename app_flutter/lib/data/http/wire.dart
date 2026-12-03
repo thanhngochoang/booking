@@ -8,17 +8,22 @@ import 'package:photobooking/data/booking/booking_milestones.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
 import 'package:photobooking/data/collab/collaboration.dart';
 import 'package:photobooking/data/content/provider_type.dart';
+import 'package:photobooking/data/delivery/delivery.dart';
+import 'package:photobooking/data/disputes/dispute.dart';
 import 'package:photobooking/data/events/event_summary.dart';
 import 'package:photobooking/data/recruit/recruit_repository.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/http/api_client.dart';
+import 'package:photobooking/data/http/list_report.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/passes/pass_repository.dart';
 import 'package:photobooking/data/photographer/availability_repository.dart';
 import 'package:photobooking/data/photographer/photographer_contact.dart';
 import 'package:photobooking/data/pricing/price_rule_repository.dart';
 import 'package:photobooking/data/pricing/price_rules.dart';
+import 'package:photobooking/data/review/review.dart';
 import 'package:photobooking/data/studio/studio_relation.dart';
+import 'package:photobooking/data/support/support_thread.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 
@@ -1796,3 +1801,235 @@ Map<String, Object?> residentBody(Resident r) => {
   'maxGuests': r.maxGuests,
   'validUntil': ?r.validUntil,
 };
+
+// ── delivery cluster (#55): schemas DeliveryRound, DeliveryLink, StagedSample,
+// ReviewView, DisputeView, SupportThreadView and SupportMessageView of
+// booking-be api/schemas/delivery.yaml. Required fields are strict (a missing or
+// mistyped one is `malformed`); open strings read leniently (unknown → fallback).
+
+DeliverySampleRef deliverySampleFromJson(Object? json) {
+  final j = _Json(json);
+  // The image is read from the server-resolved url (F22): `path` and `thumbPath`
+  // hold urls in API mode, storage paths in Firestore mode.
+  return DeliverySampleRef(
+    fileId: j.str('fileId'),
+    path: j.str('url'),
+    thumbPath: j.optStr('thumbUrl') ?? '',
+    width: j.integer('width'),
+    height: j.integer('height'),
+  );
+}
+
+DeliveryPhotoNote deliveryPhotoNoteFromJson(Object? json) {
+  final j = _Json(json);
+  return DeliveryPhotoNote(
+    sampleIndex: j.integer('sampleIndex'),
+    note: j.str('note'),
+  );
+}
+
+DeliveryDecision deliveryDecisionFromJson(Object? json) {
+  final j = _Json(json);
+  return DeliveryDecision(
+    kind: j.str('kind'),
+    note: j.optStr('note'),
+    photoNotes: [
+      for (final n in j.list('photoNotes')) deliveryPhotoNoteFromJson(n),
+    ],
+    at: j.time('at'),
+    auto: j.boolean('auto'),
+    extra: j.boolean('extra'),
+  );
+}
+
+DeliveryRound deliveryRoundFromJson(Object? json) {
+  final j = _Json(json);
+  return DeliveryRound(
+    bookingId: j.str('bookingId'),
+    round: j.integer('round'),
+    samples: [for (final s in j.list('samples')) deliverySampleFromJson(s)],
+    photoCount: j.integer('photoCount'),
+    linkHost: j.str('linkHost'),
+    note: j.optStr('note'),
+    submittedAt: j.time('submittedAt'),
+    submittedBy: j.str('submittedBy'),
+    decision: j.m['decision'] == null
+        ? null
+        : deliveryDecisionFromJson(j.m['decision']),
+  );
+}
+
+DeliveryLink deliveryLinkFromJson(Object? json) {
+  final j = _Json(json);
+  return DeliveryLink(
+    link: j.str('link'),
+    round: j.integer('round'),
+    unlockedAt: j.optTime('unlockedAt'),
+  );
+}
+
+StagedSample stagedSampleFromJson(Object? json) {
+  final j = _Json(json);
+  return StagedSample(
+    fileId: j.str('fileId'),
+    status: switch (j.str('status')) {
+      'processing' => SampleStatus.processing,
+      'ready' => SampleStatus.ready,
+      'failed' => SampleStatus.failed,
+      _ => _malformed(),
+    },
+    thumbPath: j.optStr('thumbUrl'),
+    failure: j.optStr('failure'),
+  );
+}
+
+Review reviewFromJson(Object? json) {
+  final j = _Json(json);
+  final verdict = _enumOf(j.str('verdict'), Verdict.fromCode);
+  final studio = switch (j.str('subjectType')) {
+    'studio' => true,
+    'photographer' => false,
+    _ => _malformed(),
+  };
+  final subjectId = j.str('subjectId');
+  final hits = j.integer('hits');
+  // Reasons only on a brick, known codes once each; open strings.
+  final reasons = <ReviewReason>[];
+  final studioReasons = <StudioReviewReason>[];
+  if (verdict == Verdict.brick) {
+    for (final c in j.strings('reasons')) {
+      if (studio) {
+        final r = StudioReviewReason.fromCode(c);
+        if (r != null && !studioReasons.contains(r)) studioReasons.add(r);
+      } else {
+        final r = ReviewReason.fromCode(c);
+        if (r != null && !reasons.contains(r)) reasons.add(r);
+      }
+    }
+  } else {
+    j.strings('reasons');
+  }
+  String? name(String k) {
+    final v = j.optStr(k);
+    return v == null || v.isEmpty ? null : v;
+  }
+
+  return Review(
+    bookingId: j.str('bookingId'),
+    subjectType: studio ? 'studio' : 'photographer',
+    subjectId: subjectId,
+    customerId: j.str('customerId'),
+    // The view names the subject only; a studio review has no photographer.
+    photographerId: studio ? '' : subjectId,
+    serviceId: '',
+    serviceName: j.optStr('serviceName'),
+    bookingDay: j.str('bookingDay'),
+    verdict: verdict,
+    hits: hits >= 1 && hits <= kReviewHitsMax ? hits : 1,
+    reasons: reasons,
+    studioReasons: studioReasons,
+    text: j.str('text'),
+    createdAt: j.time('createdAt'),
+    viaStudioId: name('viaStudioId'),
+    viaStudioName: name('viaStudioName'),
+    assigneeId: name('assigneeId'),
+    assigneeName: name('assigneeName'),
+  );
+}
+
+/// A page of reviews; a row that cannot be read is left out and reported.
+ReviewPage reviewPageFromJson(Object? json) {
+  final j = _Json(json);
+  final next = j.optStr('next');
+  return ReviewPage(
+    items: listReported(j.list('items'), reviewFromJson, list: 'reviews'),
+    next: next,
+    hasMore: next != null,
+  );
+}
+
+Dispute disputeFromJson(Object? json) {
+  final j = _Json(json);
+  final snap = j.obj('snapshot');
+  final evidenceIds = <String>[];
+  final evidenceUrls = <String, String?>{};
+  for (final e in j.list('evidence')) {
+    final f = _Json(e);
+    final id = f.str('fileId');
+    evidenceIds.add(id);
+    evidenceUrls[id] = f.optStr('url');
+  }
+  final outcome = j.optObj('outcome');
+  return Dispute(
+    id: j.str('id'),
+    subjectType: DisputeSubjectType.fromCode(j.str('subjectType')),
+    subjectId: j.str('subjectId'),
+    eventId: j.optStr('eventId'),
+    customerId: j.str('customerId'),
+    providerId: j.str('providerId'),
+    reason: DisputeReason.fromCode(j.str('reason')),
+    description: j.str('description'),
+    evidencePaths: evidenceIds,
+    evidenceUrls: evidenceUrls,
+    title: snap.str('title'),
+    subtitle: snap.str('subtitle'),
+    providerName: snap.optStr('providerName'),
+    thumbUrl: snap.optStr('thumbUrl'),
+    amountHeld: j.integer('amountHeld'),
+    status: DisputeStatus.fromCode(j.str('status')),
+    outcome: outcome == null
+        ? null
+        : DisputeOutcome(
+            kind: DisputeOutcomeKind.fromCode(outcome.str('kind')),
+            refundPercent: outcome.integer('refundPercent'),
+            refundAmount: outcome.integer('refundAmount'),
+            releaseAmount: outcome.integer('releaseAmount'),
+            note: outcome.str('note'),
+            decidedAt: outcome.time('decidedAt'),
+          ),
+    threadId: j.str('threadId'),
+    createdAt: j.time('createdAt'),
+    resolvedAt: j.optTime('resolvedAt'),
+  );
+}
+
+SupportSenderRole? _supportRoleOf(String? code) => switch (code) {
+  null => null,
+  'customer' => SupportSenderRole.customer,
+  'provider' => SupportSenderRole.provider,
+  'staff' => SupportSenderRole.staff,
+  'system' => SupportSenderRole.system,
+  _ => SupportSenderRole.user,
+};
+
+SupportThread supportThreadFromJson(Object? json) {
+  final j = _Json(json);
+  return SupportThread(
+    id: j.str('id'),
+    kind: j.str('kind') == 'dispute'
+        ? SupportThreadKind.dispute
+        : SupportThreadKind.help,
+    disputeId: j.optStr('disputeId'),
+    participants: const [],
+    status: j.str('status'),
+    awaitingStaff: false,
+    lastMessageAt: j.optTime('lastMessageAt'),
+    lastMessagePreview: j.optStr('lastMessagePreview'),
+    lastSenderRole: _supportRoleOf(j.optStr('lastSenderRole')),
+    createdAt: j.time('createdAt'),
+    updatedAt: j.time('updatedAt'),
+  );
+}
+
+SupportMessage supportMessageFromJson(Object? json) {
+  final j = _Json(json);
+  return SupportMessage(
+    id: j.str('id'),
+    threadId: j.str('threadId'),
+    senderId: j.optStr('senderId'),
+    senderRole: _supportRoleOf(j.str('senderRole'))!,
+    senderName: j.str('senderName'),
+    body: j.str('body'),
+    createdAt: j.time('createdAt'),
+  );
+}

@@ -26,7 +26,8 @@ final myDisputesProvider = FutureProvider.autoDispose<List<Dispute>>(
   (ref) => ref.watch(disputeRepositoryProvider).mine(),
 );
 
-/// A download URL for one evidence path.
+/// A download URL for one evidence reference.
 final evidenceUrlProvider = FutureProvider.autoDispose.family<String, String>(
-  (ref, path) => ref.watch(disputeRepositoryProvider).evidenceUrl(path),
+  (ref, evidenceRef) =>
+      ref.watch(disputeRepositoryProvider).evidenceUrl(evidenceRef),
 );

@@ -4,6 +4,7 @@ import 'package:photobooking/data/booking/firestore_booking_mapping.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
 import 'package:photobooking/data/delivery/delivery.dart';
 import 'package:photobooking/data/delivery/delivery_repository.dart';
+import 'package:photobooking/data/delivery/firestore_delivery_repository.dart';
 
 void main() {
   group('Delivery mapping', () {

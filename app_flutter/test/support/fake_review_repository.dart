@@ -53,7 +53,7 @@ class FakeReviewRepository implements ReviewRepository {
   @override
   Future<ReviewPage> forPhotographer(
     String photographerId, {
-    Object? after,
+    String? after,
     int limit = 10,
   }) async {
     if (nextException != null) {
@@ -74,22 +74,17 @@ class FakeReviewRepository implements ReviewRepository {
 
     int startIndex = 0;
     if (after != null) {
-      if (after is Review) {
-        final idx = matching.indexWhere((r) => r.bookingId == after.bookingId);
-        if (idx != -1) startIndex = idx + 1;
-      } else if (after is String) {
-        final idx = matching.indexWhere((r) => r.bookingId == after);
-        if (idx != -1) startIndex = idx + 1;
-      }
+      final idx = matching.indexWhere((r) => r.bookingId == after);
+      if (idx != -1) startIndex = idx + 1;
     }
 
     final paged = matching.skip(startIndex).take(limit).toList();
     final hasMore = (startIndex + limit) < matching.length;
-    final cursor = paged.isNotEmpty ? paged.last.bookingId : null;
+    final next = paged.isNotEmpty ? paged.last.bookingId : null;
 
     return ReviewPage(
       items: paged,
-      cursor: cursor,
+      next: next,
       hasMore: hasMore,
     );
   }
