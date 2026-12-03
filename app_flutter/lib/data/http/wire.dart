@@ -668,7 +668,8 @@ Booking bookingFromJson(Object? json) {
     status: _statusOf(j.str('status')),
     deposit: deposit,
     remaining: j.optInt('remaining') ?? total - deposit,
-    escrowStatus: escrow == null ? null : _enumOf(escrow, _escrowOf),
+    // An open string in the contract: an unknown state reads as null.
+    escrowStatus: escrow == null ? null : _escrowOf(escrow),
     depositRefunded: j.optInt('depositRefunded'),
     depositPaidAt: j.optTime('depositPaidAt'),
     depositRefundedAt: j.optTime('depositRefundedAt'),

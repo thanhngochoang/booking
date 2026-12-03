@@ -371,6 +371,24 @@ void main() {
       expect(b.depositRefunded, isNull);
     });
 
+    test('an unknown escrowStatus reads as null, an unknown status stays malformed',
+        () {
+      expect(
+        bookingFromJson({..._requiredOnly(), 'escrowStatus': 'frozen'})
+            .escrowStatus,
+        isNull,
+      );
+      expect(
+        bookingFromJson({..._requiredOnly(), 'escrowStatus': 'held'})
+            .escrowStatus,
+        EscrowStatus.held,
+      );
+      expect(
+        () => bookingFromJson({..._requiredOnly(), 'status': 'teleported'}),
+        throwsA(isA<ApiException>()),
+      );
+    });
+
     test('null in a nullable field reads as absent', () {
       final b = bookingFromJson({
         ..._requiredOnly(),
@@ -421,7 +439,6 @@ void main() {
       }
       for (final bad in <Map<String, Object?>>[
         {..._requiredOnly(), 'status': 'teleported'},
-        {..._requiredOnly(), 'escrowStatus': 'lost'},
         {..._requiredOnly(), 'version': '1'},
         {..._requiredOnly(), 'place': 'Hồ Gươm'},
         {
