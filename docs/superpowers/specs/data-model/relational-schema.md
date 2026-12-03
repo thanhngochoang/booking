@@ -1962,7 +1962,7 @@ create table organizers (
   user_id            text primary key references users(id) on delete cascade,
   name               text not null check (char_length(name) between 3 and 60),
   bio                text not null default '' check (char_length(bio) <= 300),
-  avatar_url         text,
+  avatar_file_id     text references files(id) on delete set null,   -- be#54: id tệp, URL phân giải lúc đọc
   status             text not null default 'active' check (status in ('active','suspended')),
   phone_verified     boolean not null default false,
   business_verified  boolean not null default false,
@@ -2016,7 +2016,7 @@ create table spot_claims (
   proposal_address   text,
   organizer_id       text not null references organizers(user_id) on delete cascade,
   status             text not null default 'pending' check (status in ('pending','approved','rejected')),
-  proof_paths        text[] not null check (cardinality(proof_paths) between 1 and 3), -- Storage spot_claims/{uid}/…
+  proof_file_ids     text[] not null check (cardinality(proof_file_ids) between 1 and 3), -- id `files` (purpose claim_proof), be#54
   note               text not null default '' check (char_length(note) <= 300),
   reason             text,                                                     -- lý do của staff, hoặc 'spot_managed'
   created_at         timestamptz not null default now(),
@@ -2299,7 +2299,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `passes/{code8}` | `passes` + `pass_registrations` | S30; id → `code`; `registrationIds[]` → `pass_registrations`; chỉ máy chủ |
 | `bookings/{id}/private/pass`, `events/{e}/registrations/{r}/private/pass` | (không có bảng) | S30; bản sao `{code}` cho khách, dẫn xuất từ `passes.booking_id` / `pass_registrations` |
 | `bookings/{id}` (S30 mã và câu hỏi) | `bookings` | `passCode4` → `pass_code4`, `checkedInAt` → `checked_in_at`, `shootQuestionAt`/`Until` → `shoot_question_*`, `shootDeniedAt` → `shoot_denied_at`, `entry.waivedGuests` → `entry_waived_guest_count` (`entry.waived.guests` vẫn là `entry_waived_guests`) |
-| `spot_claims/{id}` | `spot_claims` | S30; `proposal.{name,address}` → `proposal_*`; `proofPaths[]` → `proof_paths text[]` (đường dẫn Storage, không phải URL) |
+| `spot_claims/{id}` | `spot_claims` | S30; `proposal.{name,address}` → `proposal_*`; `proofFileIds[]` → `proof_file_ids text[]` (1–3 id `files`, purpose `claim_proof`; không còn đường dẫn Storage, be#54) |
 | `spot_rankings/{key}` | (không có bảng) | Bảng xếp hạng dẫn xuất từ `spots`: API tính khi có yêu cầu (`rankSpots`, #52 R7); job đêm chỉ cập nhật `spots.stats`, `hot_score` |
 | `spot_directory/{key}` | (không có bảng) | Danh mục điểm chụp hoạt động, ghi định kỳ bởi job `rankSpots` |
 | `spot_schedules/{id}` | `spot_schedules` + `spot_schedule_days` | `days[]` → `spot_schedule_days` |
