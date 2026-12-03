@@ -72,6 +72,26 @@ void main() {
     );
   });
 
+  test('booking code is accepted in SELFHOSTED_REPOS (#54)', () {
+    final c = BackendConfig.parse(
+      backend: 'selfhosted',
+      baseUrl: 'https://api.example.vn',
+      repos: 'booking',
+    );
+    expect(c.uses(SelfhostedRepo.booking), isTrue);
+    expect(c.uses(SelfhostedRepo.chat), isFalse);
+    expect(SelfhostedRepo.booking.code, 'booking');
+    expect(SelfhostedRepo.values, hasLength(10));
+    expect(
+      () => BackendConfig.parse(
+        backend: 'selfhosted',
+        baseUrl: 'https://api.example.vn',
+        repos: 'booking,bookings',
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('default selfhosted selects platform', () {
     final c = BackendConfig.parse(
       backend: 'selfhosted',

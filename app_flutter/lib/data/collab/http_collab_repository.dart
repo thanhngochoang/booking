@@ -8,15 +8,16 @@ import 'package:photobooking/data/http/recruit_errors.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/http/watch_query.dart';
 import 'package:photobooking/data/http/wire.dart';
+import 'package:photobooking/data/recruit/recruit_post.dart';
 
 /// `CollabRepository` over the booking-be API (#54). Lists follow
 /// `user:<uid>:collaborations` and `user:<uid>:collab_jobs`; every write
-/// refuses with [RecruitError]. [uid] is the signed-in user: ending a
+/// refuses with [RecruitError]. [uid] is the signed-in user (null signed out): ending a
 /// collaboration names both parties in the path and the caller is one of them.
 class HttpCollabRepository implements CollabRepository {
   HttpCollabRepository(this._api, {required this.uid, this.channel});
   final ApiClient _api;
-  final String uid;
+  final String? uid;
 
   /// Defaults to `RealtimeChannelHolder.current` (see `watchQuery`).
   final RealtimeChannel? channel;
@@ -181,12 +182,16 @@ class HttpCollabRepository implements CollabRepository {
   );
 
   @override
-  Future<void> end({String? studioId, String? collaboratorId}) => _guard(
-    () => _api.post(
-      ApiPaths.collaborationEnd(studioId ?? uid, collaboratorId ?? uid),
+  Future<void> end({String? studioId, String? collaboratorId}) => _guard(() {
+    final me = uid;
+    if (me == null && (studioId == null || collaboratorId == null)) {
+      throw const RecruitError(RecruitErrorCode.permissionDenied);
+    }
+    return _api.post(
+      ApiPaths.collaborationEnd(studioId ?? me!, collaboratorId ?? me!),
       const {},
-    ),
-  );
+    );
+  });
 
   @override
   Future<void> setDefaultFee(String collaboratorId, int? fee) => _guard(

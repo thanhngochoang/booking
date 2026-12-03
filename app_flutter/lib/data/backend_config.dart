@@ -21,7 +21,12 @@ enum SelfhostedRepo {
 
   /// #58: chats (S07) and notifications with their prefs (S17); one code per
   /// cluster, so the two always move together.
-  chat('chat');
+  chat('chat'),
+
+  /// #54: bookings, add-ons, price rules, availability, passes, studios,
+  /// collaborations, recruiting and organizers. Spot schedules stay on
+  /// `content` (they belong to the spot repository).
+  booking('booking');
 
   const SelfhostedRepo(this.code);
   final String code;

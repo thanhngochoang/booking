@@ -127,7 +127,7 @@ List<DetailAction> detailActions(
         s == BookingStatus.approved) {
       out.add(DetailAction.viewDelivery);
     }
-    if (BookingRules.isDeliveryLate(b, now)) {
+    if (features.lateCancel && BookingRules.isDeliveryLate(b, now)) {
       out.add(DetailAction.cancelLateDelivery);
     }
     if (_isStopped(s)) out.add(DetailAction.bookAgain);

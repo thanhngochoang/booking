@@ -3,15 +3,24 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_rules.dart';
 import 'package:photobooking/data/booking/firestore_booking_repository.dart';
+import 'package:photobooking/data/booking/http_booking_repository.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
 
 /// Provides the active [BookingRepository] implementation.
-final bookingRepositoryProvider = Provider<BookingRepository>((ref) {
-  return FirestoreBookingRepository();
-});
+final bookingRepositoryProvider = Provider<BookingRepository>(
+  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.booking)
+      ? HttpBookingRepository(
+          ref.watch(apiClientProvider),
+          channel: ref.watch(realtimeChannelProvider),
+        )
+      : FirestoreBookingRepository(),
+);
 
 /// Watches a single booking by [bookingId].
 final bookingStreamProvider = StreamProvider.family<Booking?, String>((

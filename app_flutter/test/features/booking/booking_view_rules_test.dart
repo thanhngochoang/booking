@@ -1456,6 +1456,27 @@ void main() {
     final shotAt = DateTime.utc(2026, 10, 12, 10, 30); // 12/10 17:30 VN
     final dueAt = DateTime.utc(2026, 10, 17, 10, 30); // 17/10 17:30 VN
 
+    test('lateCancel: false hides cancelLateDelivery (be#55 not served)', () {
+      final shot = _b(
+        BookingStatus.shot,
+      ).copyWith(shotAt: shotAt, deliveryDays: 5);
+      final lateNow = dueAt.add(const Duration(seconds: 1));
+      expect(
+        detailActions(
+          shot,
+          BookingRole.customer,
+          lateNow,
+          const BookingFeatures(
+            chat: false,
+            reschedule: false,
+            review: false,
+            lateCancel: false,
+          ),
+        ),
+        isNot(contains(DetailAction.cancelLateDelivery)),
+      );
+    });
+
     test('customer on shot past dueAt gets cancelLateDelivery; before dueAt not; provider never', () {
       final shot = _b(BookingStatus.shot)
           .copyWith(shotAt: shotAt, deliveryDays: 5);
