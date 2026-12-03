@@ -2365,6 +2365,7 @@ create table spot_viewpoints (
   version             integer not null default 1,
   created_at          timestamptz not null default now(),
   updated_at          timestamptz not null default now(),
+  elevation_checked_at timestamptz,  -- be#91 (1796342400001): nguồn độ cao đã trả lời cho toạ độ hiện tại
   constraint pk_spot_viewpoints primary key (id),
   constraint fk_spot_viewpoints_spot foreign key (spot_id) references spots(id) on delete restrict deferrable initially deferred,
   -- A removed zone or floor only reaches archived rows (replaceLayout refuses it while a live viewpoint uses it):
@@ -2390,7 +2391,8 @@ create unique index ux_spot_viewpoints_client on spot_viewpoints (created_by, cl
 create index ix_spot_viewpoints_list on spot_viewpoints (spot_id, updated_at desc, id desc);
 create index ix_spot_viewpoints_all on spot_viewpoints (status, updated_at desc, id desc);
 create index ix_spot_viewpoints_creator on spot_viewpoints (created_by, updated_at desc, id desc);
-create index ix_spot_viewpoints_ground_missing on spot_viewpoints (updated_at) where ground_elevation_m is null;
+create index ix_spot_viewpoints_ground_missing on spot_viewpoints (updated_at, id)
+  where ground_elevation_m is null and elevation_checked_at is null and status <> 'archived';  -- be#91
 create trigger trg_spot_viewpoints_updated_at before update on spot_viewpoints for each row execute function set_updated_at();
 
 create table spot_viewpoint_photos (
@@ -2426,9 +2428,10 @@ end $$ language plpgsql;
 Ghi chú:
 
 - `heading_deg` và `accuracy_m` được máy chủ làm tròn về độ và mét nguyên trước khi lưu; `elevation_m`, `ground_elevation_m` là mét nguyên do máy chủ tra (máy khách không gửi). Có `floor_code` thì `elevation_m` rỗng (`ck_spot_viewpoints_floor_elevation`).
+- `elevation_checked_at` (be#91) đặt mỗi khi nguồn độ cao trả lời cho toạ độ hiện tại, kể cả khi ô không có dữ liệu (độ cao vẫn rỗng, ví dụ điểm trên biển); tra lỗi khi tạo hoặc dời điểm thì về rỗng. Job `viewpoints.sweepElevation` chỉ xếp lại dòng còn rỗng cả độ cao lẫn cột này, nên điểm không có dữ liệu không bị quét mãi. Migration điền cột cho dòng đã có độ cao, giữ nguyên `updated_at`.
 - Gỡ khu hoặc tầng mà bản không lưu trữ còn dùng bị `replaceLayout` từ chối (`conflict`); bản đã lưu trữ giữ nguyên mọi cột trừ tham chiếu treo, nhờ `on delete set null (zone_id)` / `(floor_code)` (PostgreSQL 16, dạng danh sách cột để không xoá `spot_id`).
 - `spots` xoá bị chặn khi còn điểm đứng chụp (`on delete restrict`); khu, tầng, đường và ảnh đi theo cha (`cascade`). `ux_spot_viewpoint_photos_file` giữ mỗi tệp chỉ ở một điểm.
-- Ảnh chỉ có bản công khai `pub/viewpoint_photo/{fileId}.jpg` (và `.t.jpg`) sau khi duyệt: `published_at` đặt khi job `viewpoints.publishPhotos` sao xong; lưu trữ thì job `viewpoints.unpublishPhotos` xoá bản sao và `published_at` về rỗng.
+- Ảnh chỉ có bản công khai `pub/viewpoint_photo/{fileId}.jpg` (và `.t.jpg`) sau khi duyệt: `published_at` đặt khi job `viewpoints.publishPhotos` sao xong; lưu trữ thì job `viewpoints.unpublishPhotos` xoá bản sao và `published_at` về rỗng. Job `viewpoints.reconcilePublic` (be#91, hằng ngày `50 3 * * *`) dọn phần lệch: xoá bản sao quá một giờ của tệp không thuộc điểm đã duyệt nào (job publish chết giữa chừng rồi điểm bị lưu trữ; ảnh của điểm đã duyệt luôn được giữ vì lần publish sau ghi đè), đưa `published_at` về rỗng và xếp lại publish cho ảnh đã ghi nhận mà mất bản sao, xếp lại publish cho điểm đã duyệt còn ảnh sẵn sàng chưa công khai.
 - Danh sách xuyên điểm `GET /v1/staff/viewpoints` (`listStaffViewpoints`, `order=newest|oldest`) dùng `ix_spot_viewpoints_all` và `ix_spot_viewpoints_creator`; danh sách theo điểm dùng `ix_spot_viewpoints_list`.
 
 ## 3. Ánh xạ Firestore → bảng
