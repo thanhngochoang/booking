@@ -30,7 +30,7 @@ create table files (
   size_bytes       bigint not null check (size_bytes >= 0),
   width            int, height int,
   blurhash         text,
-  purpose          text check (purpose is null or purpose in ('avatar','chat','share','delivery_sample','portfolio','document','claim_proof')),
+  purpose          text check (purpose is null or purpose in ('avatar','chat','share','delivery_sample','portfolio','document','claim_proof')),  -- be#77 thêm 'viewpoint_photo', xem §2.23
   status           text not null default 'ready' check (status in ('pending','processing','ready','failed')),
   failure          text check (failure is null or failure in ('unsupported','too_large','unreadable','processing_error')),
   thumb_key        text,
@@ -1055,7 +1055,7 @@ create table contact_access_log (
 create table audit_log (
   id text primary key,
   actor_id text not null,                          -- uid, 'system' hoặc 'cli:<user>' (không còn khoá ngoại tới users)
-  actor_role text not null check (actor_role in ('admin','finance','support','sales','studio','system')),
+  actor_role text not null check (actor_role in ('admin','finance','support','sales','studio','system')),  -- be#77 thêm 'creator', xem §2.23
   action text not null, entity_type text not null, entity_id text not null,
   reason text check (reason is null or char_length(reason) between 5 and 500),
   diff jsonb, at timestamptz not null default now()
@@ -1068,7 +1068,7 @@ create index ix_audit_log_action on audit_log (action, at desc, id desc);
 -- #162: vai trò staff và duyệt hai người (dashboard web). Chỉ server ghi.
 create table staff_members (
   user_id text primary key,                        -- uid của Firebase Auth (có thể chưa có dòng trong users)
-  role text not null check (role in ('admin','finance','support','sales')),
+  role text not null check (role in ('admin','finance','support','sales')),  -- be#77 thêm 'creator', xem §2.23
   granted_by text not null,                        -- uid hoặc 'cli:<user>'
   granted_at timestamptz not null,
   updated_at timestamptz not null,
@@ -2260,7 +2260,176 @@ create unique index ux_bookings_active_day on bookings (photographer_id, day) wh
 | `claimProofs/{uid}/{ulid}.(jpg\|png\|pdf)` | `spot_claims.proof_file_ids` | `claim_proof` | Riêng tư, tối đa 10 MiB, hỗ trợ PDF/PNG/JPEG |
 | `serviceCovers/{uid}/{serviceId}/{ulid}.jpg` | `services.cover_file_id` | `portfolio` | Công khai, cạnh dài 2048, tối đa 3 MiB |
 | `photographerCovers/{uid}/{ulid}.jpg` | `photographers.cover_file_id` | `portfolio` | Công khai, cạnh dài 2048, tối đa 3 MiB |
+| `viewpoint_photo/{uid}/{ulid}.jpg` (bản công khai `pub/viewpoint_photo/{fileId}.jpg`, `.t.jpg`) | `spot_viewpoint_photos.file_id` | `viewpoint_photo` | Bản gốc riêng tư; bản công khai chỉ sau khi duyệt (be#77), cạnh dài 2048, tối đa 12 MiB, không đóng dấu |
 | `exports/{uid}/{ulid}.zip` | Tệp xuất dữ liệu / thuế | null | Dùng putObject/presignGet trực tiếp của S3Store |
+
+### 2.23 Điểm đứng chụp, khu, tầng, đường (be#77)
+
+Nguồn: `../2026-12-01-viewpoints-field-collector-design.md` mục 4. Máy chủ riêng dùng PostGIS (`geography`); Firestore không có bản tương ứng (chỉ máy chủ riêng). Nhân sự thu thập (vai `creator`) ghi bản nháp; chỉ admin duyệt. Bốn migration: `1796083200001` (vai `creator`), `…002` (năm bảng), `…003` (mục đích tệp), `…004` (`set_updated_at`). Khoá ngoại tới `users` không có ở các cột `created_by`, `reviewed_by` (cột nhân sự, như `audit_log.actor_id`).
+
+**Ba thay đổi ràng buộc đi cùng** (đổi hằng số của CHECK đã có, đều là `drop constraint` rồi `add constraint`):
+
+```sql
+-- 1796083200001: vai nhân sự `creator`
+alter table staff_members drop constraint ck_staff_members_role;
+alter table staff_members add constraint ck_staff_members_role check (role in ('admin','finance','support','sales','creator'));
+alter table audit_log drop constraint ck_audit_log_actor_role;
+alter table audit_log add constraint ck_audit_log_actor_role check (actor_role in ('admin','finance','support','sales','creator','studio','system'));
+
+-- 1796083200003: mục đích tệp `viewpoint_photo`
+alter table files drop constraint ck_files_purpose;
+alter table files add constraint ck_files_purpose check (purpose is null or purpose in ('avatar','chat','share','delivery_sample','portfolio','document','claim_proof','viewpoint_photo'));
+```
+
+**Năm bảng** (1796083200002):
+
+```sql
+create table spot_zones (
+  id         text not null,
+  spot_id    text not null,
+  name       text not null,
+  color      text not null,
+  area       geography(Polygon, 4326) not null,
+  position   smallint not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint pk_spot_zones primary key (id),
+  constraint ux_spot_zones_spot_id unique (spot_id, id),
+  constraint fk_spot_zones_spot foreign key (spot_id) references spots(id) on delete cascade deferrable initially deferred,
+  constraint ck_spot_zones_name check (char_length(name) between 2 and 40),
+  constraint ck_spot_zones_color check (color ~ '^#[0-9A-Fa-f]{6}$'),
+  constraint ck_spot_zones_area_valid check (ST_IsValid(area::geometry)),
+  constraint ck_spot_zones_position check (position between 0 and 19)
+);
+create trigger trg_spot_zones_updated_at before update on spot_zones for each row execute function set_updated_at();
+
+create table spot_floors (
+  spot_id    text not null,
+  code       text not null,
+  name       text not null,
+  position   smallint not null,
+  height_m   numeric(5,1) not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint pk_spot_floors primary key (spot_id, code),
+  constraint fk_spot_floors_spot foreign key (spot_id) references spots(id) on delete cascade deferrable initially deferred,
+  constraint ck_spot_floors_code check (char_length(code) between 1 and 12),
+  constraint ck_spot_floors_name check (char_length(name) between 1 and 40),
+  constraint ck_spot_floors_height check (height_m between -100.0 and 1000.0),
+  constraint ck_spot_floors_position check (position between 0 and 29)
+);
+create trigger trg_spot_floors_updated_at before update on spot_floors for each row execute function set_updated_at();
+
+create table spot_paths (
+  id         text not null,
+  spot_id    text not null,
+  name       text not null,
+  line       geography(LineString, 4326) not null,
+  profile    jsonb,
+  profile_at timestamptz,
+  position   smallint not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint pk_spot_paths primary key (id),
+  constraint fk_spot_paths_spot foreign key (spot_id) references spots(id) on delete cascade deferrable initially deferred,
+  constraint ck_spot_paths_name check (char_length(name) between 1 and 60),
+  constraint ck_spot_paths_position check (position between 0 and 9)
+);
+create index ix_spot_paths_missing_profile on spot_paths (updated_at) where profile is null;
+create trigger trg_spot_paths_updated_at before update on spot_paths for each row execute function set_updated_at();
+
+create table spot_viewpoints (
+  id                  text not null,
+  spot_id             text not null,
+  name                text not null,
+  description         text,
+  geog                geography(Point, 4326) not null,
+  accuracy_m          smallint,
+  elevation_m         integer,
+  ground_elevation_m  integer,
+  floor_code          text,
+  zone_id             text,
+  heading_deg         smallint,
+  best_times          text[] not null default '{}',
+  best_months         smallint[] not null default '{}',
+  needs_ticket        boolean not null default false,
+  access_note         text,
+  status              text not null default 'draft',
+  source              text not null,
+  client_id           text,
+  created_by          text not null,
+  reviewed_by         text,
+  reviewed_at         timestamptz,
+  reject_reason       text,
+  captured_at         timestamptz not null,
+  version             integer not null default 1,
+  created_at          timestamptz not null default now(),
+  updated_at          timestamptz not null default now(),
+  constraint pk_spot_viewpoints primary key (id),
+  constraint fk_spot_viewpoints_spot foreign key (spot_id) references spots(id) on delete restrict deferrable initially deferred,
+  -- A removed zone or floor only reaches archived rows (replaceLayout refuses it while a live viewpoint uses it):
+  -- the archived row keeps everything but the dangling reference.
+  constraint fk_spot_viewpoints_floor foreign key (spot_id, floor_code) references spot_floors(spot_id, code) on delete set null (floor_code) deferrable initially deferred,
+  constraint fk_spot_viewpoints_zone foreign key (spot_id, zone_id) references spot_zones(spot_id, id) on delete set null (zone_id) deferrable initially deferred,
+  constraint ck_spot_viewpoints_name check (char_length(name) between 2 and 80),
+  constraint ck_spot_viewpoints_description check (description is null or char_length(description) <= 500),
+  constraint ck_spot_viewpoints_access_note check (access_note is null or char_length(access_note) <= 200),
+  constraint ck_spot_viewpoints_reject_reason check (reject_reason is null or char_length(reject_reason) between 5 and 300),
+  constraint ck_spot_viewpoints_heading check (heading_deg is null or heading_deg between 0 and 359),
+  constraint ck_spot_viewpoints_accuracy check (accuracy_m is null or accuracy_m between 0 and 10000),
+  constraint ck_spot_viewpoints_best_times check (best_times <@ array['sunrise','morning','noon','afternoon','sunset','night']::text[]),
+  constraint ck_spot_viewpoints_best_months check (best_months <@ array[1,2,3,4,5,6,7,8,9,10,11,12]::smallint[]),
+  constraint ck_spot_viewpoints_status check (status in ('draft','submitted','approved','rejected','archived')),
+  constraint ck_spot_viewpoints_source check (source in ('app','staff_web','mcp')),
+  constraint ck_spot_viewpoints_floor_elevation check (floor_code is null or elevation_m is null),
+  constraint ck_spot_viewpoints_version check (version >= 1)
+);
+create index ix_spot_viewpoints_spot_status on spot_viewpoints (spot_id, status);
+create index ix_spot_viewpoints_geog on spot_viewpoints using gist (geog);
+create unique index ux_spot_viewpoints_client on spot_viewpoints (created_by, client_id) where client_id is not null;
+create index ix_spot_viewpoints_list on spot_viewpoints (spot_id, updated_at desc, id desc);
+create index ix_spot_viewpoints_all on spot_viewpoints (status, updated_at desc, id desc);
+create index ix_spot_viewpoints_creator on spot_viewpoints (created_by, updated_at desc, id desc);
+create index ix_spot_viewpoints_ground_missing on spot_viewpoints (updated_at) where ground_elevation_m is null;
+create trigger trg_spot_viewpoints_updated_at before update on spot_viewpoints for each row execute function set_updated_at();
+
+create table spot_viewpoint_photos (
+  viewpoint_id text not null,
+  file_id      text not null,
+  position     smallint not null,
+  heading_deg  smallint,
+  captured_at  timestamptz not null,
+  published_at timestamptz,
+  constraint pk_spot_viewpoint_photos primary key (viewpoint_id, file_id),
+  constraint ux_spot_viewpoint_photos_file unique (file_id),
+  constraint fk_spot_viewpoint_photos_viewpoint foreign key (viewpoint_id) references spot_viewpoints(id) on delete cascade deferrable initially deferred,
+  constraint fk_spot_viewpoint_photos_file foreign key (file_id) references files(id) on delete restrict deferrable initially deferred,
+  constraint ck_spot_viewpoint_photos_position check (position between 0 and 5),
+  constraint ck_spot_viewpoint_photos_heading check (heading_deg is null or heading_deg between 0 and 359)
+);
+```
+
+**`set_updated_at` (1796083200004)**: một lần ghi do máy (job điền độ cao) không được đẩy `updated_at`, vì cột này sắp xếp danh sách của người tạo và hàng chờ duyệt. Lần ghi đó bật `set_config('app.keep_updated_at', 'on', true)` trong giao dịch của nó; mọi nơi khác chạy như cũ:
+
+```sql
+create or replace function set_updated_at() returns trigger as $$
+begin
+  if current_setting('app.keep_updated_at', true) = 'on' then
+    new.updated_at = old.updated_at;
+  else
+    new.updated_at = now();
+  end if;
+  return new;
+end $$ language plpgsql;
+```
+
+Ghi chú:
+
+- `heading_deg` và `accuracy_m` được máy chủ làm tròn về độ và mét nguyên trước khi lưu; `elevation_m`, `ground_elevation_m` là mét nguyên do máy chủ tra (máy khách không gửi). Có `floor_code` thì `elevation_m` rỗng (`ck_spot_viewpoints_floor_elevation`).
+- Gỡ khu hoặc tầng mà bản không lưu trữ còn dùng bị `replaceLayout` từ chối (`conflict`); bản đã lưu trữ giữ nguyên mọi cột trừ tham chiếu treo, nhờ `on delete set null (zone_id)` / `(floor_code)` (PostgreSQL 16, dạng danh sách cột để không xoá `spot_id`).
+- `spots` xoá bị chặn khi còn điểm đứng chụp (`on delete restrict`); khu, tầng, đường và ảnh đi theo cha (`cascade`). `ux_spot_viewpoint_photos_file` giữ mỗi tệp chỉ ở một điểm.
+- Ảnh chỉ có bản công khai `pub/viewpoint_photo/{fileId}.jpg` (và `.t.jpg`) sau khi duyệt: `published_at` đặt khi job `viewpoints.publishPhotos` sao xong; lưu trữ thì job `viewpoints.unpublishPhotos` xoá bản sao và `published_at` về rỗng.
+- Danh sách xuyên điểm `GET /v1/staff/viewpoints` (`listStaffViewpoints`, `order=newest|oldest`) dùng `ix_spot_viewpoints_all` và `ix_spot_viewpoints_creator`; danh sách theo điểm dùng `ix_spot_viewpoints_list`.
 
 ## 3. Ánh xạ Firestore → bảng
 
@@ -2308,6 +2477,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `collab_jobs/{bookingId}_{uid}` | `collab_jobs` | Id ghép thành khoá `(booking_id, collaborator_id)`; `shoot.*`→`shoot_day`, `shoot_start`, `shoot_end`, `service_name`, `place_name`; `pay.*`→`pay_*` (`pay.amount` = `agreed_fee`, không thành cột riêng); `pay.paidOn` (`yyyy-MM-dd`) → `pay_paid_on date` |
 | `photographers/{uid}/private/recruit` | `recruit_counters` | `{day, count}` của `postActions`, `collabActions`, `applyActions`, `notices` → cặp `*_day`, `*`; `notices.postIds`→`notice_post_ids`; `unpaidFlags[]`→`timestamptz[]` |
 | `photographers/{uid}.recruitMatchKeys[]` | `photographer_recruit_match_keys` | Mỗi khoá `a=<area>\|s=<specialty>` một dòng |
+| `spot_paths.profile` (be#77) | `spot_paths.line` + dữ liệu độ cao | Lưu sẵn khi lưu đường (60 mẫu, tính lại mỗi lần `PUT …/layout`); job `viewpoints.fillElevation` điền khi thiếu (tra lỗi), job `viewpoints.sweepElevation` hằng giờ xếp lại hàng hết lượt thử; `spot_viewpoints.elevation_m`, `ground_elevation_m` cùng cách |
 | `organizers/{uid}.managedSpotIds[]` | (dẫn xuất từ `spots.managed_by`) | S30; ghi cùng giao dịch duyệt `spot_claims`; bảng không lưu cột riêng |
 | `staff_flags/{id}` | `staff_flags` | Chỉ server; `jobIds[]` (`{bookingId}_{uid}`) → `job_ids` |
 | `staff_members/{uid}` | `staff_members` | Chỉ server (#162); `uid`→`user_id` |
@@ -2394,7 +2564,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 
 ## 5. Thứ tự xuất/nhập (phụ thuộc khoá ngoại)
 
-`files` (không `owner_user_id`) → `users` → cập nhật `files.owner_user_id` → `taxonomy_items` → `organizers` → `organizer_gate_staff` → `spots` (+`spot_access_fees`) → `spot_claims` → `photographers` và bảng con → `spot_residents` → `services` → `spot_schedules` → `spot_schedule_days` → `spot_slot_offers` → `badge_definitions` → `posts`(+`post_images`, `post_hashtags`) → `recruit_posts`(+`recruit_post_specialties`, `recruit_post_areas`) → `recruit_applications`(+`recruit_application_samples`) → `studio_members`, `studio_collaborations`, `bookings`(+con, `booking_assignments`) → `collab_jobs` → `spot_day_intervals` → `chats` → cập nhật `bookings.chat_id` → `payments`, `refunds`, `payment_notifications`, `payout_accounts`, `payouts`, `payout_items`, `ledger_entries` → `reviews` → `studio_quotas`, `studio_day_load_bookings`, `recruit_counters`, `photographer_recruit_match_keys`, `staff_flags` → `events` (+`event_ticket_types`, `entry_days`) → `event_registrations` (+`event_registration_items`), `event_posts` → `support_threads` (chưa `dispute_id`), `support_thread_participants` → `disputes`, `dispute_evidence` → cập nhật `payments.dispute_id`, `support_threads.dispute_id` → `support_messages` → `availability_days` → `messages`, `chat_members`, `chat_pins` → `likes/saves/follows` → `notifications`, `user_badges`, `badge_progress` → `recommendation_logs`, `spot_candidates`, `audit_log`, `staff_members`, `staff_approvals`.
+`files` (không `owner_user_id`) → `users` → cập nhật `files.owner_user_id` → `taxonomy_items` → `organizers` → `organizer_gate_staff` → `spots` (+`spot_access_fees`) → `spot_claims` → `spot_zones`, `spot_floors`, `spot_paths` → `spot_viewpoints` → `spot_viewpoint_photos` (sau `files`) → `photographers` và bảng con → `spot_residents` → `services` → `spot_schedules` → `spot_schedule_days` → `spot_slot_offers` → `badge_definitions` → `posts`(+`post_images`, `post_hashtags`) → `recruit_posts`(+`recruit_post_specialties`, `recruit_post_areas`) → `recruit_applications`(+`recruit_application_samples`) → `studio_members`, `studio_collaborations`, `bookings`(+con, `booking_assignments`) → `collab_jobs` → `spot_day_intervals` → `chats` → cập nhật `bookings.chat_id` → `payments`, `refunds`, `payment_notifications`, `payout_accounts`, `payouts`, `payout_items`, `ledger_entries` → `reviews` → `studio_quotas`, `studio_day_load_bookings`, `recruit_counters`, `photographer_recruit_match_keys`, `staff_flags` → `events` (+`event_ticket_types`, `entry_days`) → `event_registrations` (+`event_registration_items`), `event_posts` → `support_threads` (chưa `dispute_id`), `support_thread_participants` → `disputes`, `dispute_evidence` → cập nhật `payments.dispute_id`, `support_threads.dispute_id` → `support_messages` → `availability_days` → `messages`, `chat_members`, `chat_pins` → `likes/saves/follows` → `notifications`, `user_badges`, `badge_progress` → `recommendation_logs`, `spot_candidates`, `audit_log`, `staff_members`, `staff_approvals`.
 
 Công cụ `tools/export` xuất mỗi bảng thành NDJSON `<bảng>.ndjson` (một đối tượng/dòng, khoá `snake_case`, thời điểm ISO‑8601 UTC, tiền số nguyên) kèm `manifest.json` (số dòng, SHA‑256 từng tệp, phiên bản lược đồ). Nhập kiểm tra khoá ngoại theo thứ tự trên và so khớp số dòng/checksum.
 

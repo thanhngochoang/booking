@@ -118,12 +118,13 @@ Mọi ảnh người dùng tải lên đi qua `MediaUploader.upload(image, stora
 | `portfolio` | `portfolio` | 2048 px | 82 | ~500 KB | 3 MiB | `public, max-age=31536000` | `posts/{uid}/{postId}/{key}.jpg` |
 | `document` | `document` | 2048 px | 85 | ~600 KB | 3 MiB | `private, max-age=31536000` | `awardProofs/{uid}/{awardId}/{ulid}.jpg`; `disputeEvidence/{uid}/{disputeId}/{ulid}.jpg` (#142, ≤ 5 mỗi khiếu nại, chỉ người tải và hai bên đọc); giấy tờ định danh do #135 đặt |
 | `claimProof` | `claim_proof` | 2048 px | 85 | ~600 KB | 10 MiB | `private, max-age=31536000` | `claimProofs/{uid}/{ulid}.(jpg\|png\|pdf)` (PDF/PNG/JPEG cho #54) |
+| `viewpointPhoto` | `viewpoint_photo` | 2048 px | 82 | ~1 MB | 12 MiB | `public, max-age=31536000` | `viewpoint_photo/{uid}/{ulid}.jpg`, bản công khai `pub/viewpoint_photo/{fileId}.jpg` chỉ sau khi duyệt (be#77) |
 
 Quy tắc:
 
 - **Định dạng và kiểu nội dung.** Mặc định JPEG (`image/jpeg`) cho hầu hết các mục đích; riêng `claim_proof` chấp nhận thêm `image/png` và `application/pdf`. Tệp tải lên mới đổi tên bằng ULID mỗi lần tải (nên cache một năm an toàn); các tệp ảnh chat cũ đuôi `.webp` (nội dung vẫn là JPEG) vẫn đọc được.
 - **Không còn dữ liệu cá nhân trong tệp.** Ứng dụng gọi bộ mã hoá với `keepExif: false` và `autoCorrectionAngle: true` (hướng ảnh được ghi vào điểm ảnh), rồi `stripJpegMetadata` trong Dart bỏ APP1 (EXIF, XMP, gồm GPS), APP3–APP15, COM và APP2 không phải ICC. Máy chủ backend (`media.process` qua `sharp`) luôn giải mã và mã hoá lại (loại bỏ EXIF/XMP lần nữa, giữ hồ sơ màu ICC cho ảnh không watermark, sinh blurhash, đóng dấu mờ bản xem trước giao hàng).
-- **Siêu dữ liệu đối tượng và mã dây.** Mã dây (wire codes) là cột `customMetadata.purpose` (`avatar`, `chat`, `share`, `delivery_sample`, `portfolio`, `document`, `claim_proof`).
+- **Siêu dữ liệu đối tượng và mã dây.** Mã dây (wire codes) là cột `customMetadata.purpose` (`avatar`, `chat`, `share`, `delivery_sample`, `portfolio`, `document`, `claim_proof`, `viewpoint_photo`).
 - **Chính sách tải lên S3/MinIO và khoá đối tượng.** Hệ thống tự vận hành (S3/MinIO) dùng presigned POST (`POST /v1/files` trả về `url` và `fields`). Chính sách POST đã ký ép buộc `Content-Type` và `content-length-range` theo bảng trên. Khoá đối tượng theo quy chuẩn `<purpose>/<ownerId>/<ulid>.<ext>`. Máy khách tải trực tiếp lên kho và gọi `POST /v1/files/{fileId}/complete`.
 - **Kích thước đi cùng lần tải.** `UploadedMedia` mang `fileId`, `width`, `height`, `sizeBytes` do bộ nén đo; S10.01 ghi `imageMeta.w/h`, dòng thời gian sự kiện dùng lại thay vì đo lại.
 - **Đồng bộ hợp đồng.** `image_purpose_sync_test.dart` đồng bộ trực tiếp định nghĩa `ImagePurpose` với tệp snapshot hợp đồng `test/data/contracts/upload-policy.json` (do booking-be xuất ra từ `IMAGE_PURPOSES`). Kiểm tra nghiêm ngặt code, longSide, quality, maxBytes và cacheControl/visibility giữa client và server.
@@ -132,7 +133,7 @@ Quy tắc:
 
 ## 4. Ma trận phân quyền (chính sách, không phụ thuộc cách thực thi)
 
-`S` = chính chủ (subject), `P` = bên liên quan trong giao dịch, `A` = admin, `X` = nhân viên bán hàng (`sales`), `U` = mọi người đã đăng nhập, `Svc` = chỉ dịch vụ/use case (không ghi trực tiếp từ máy khách).
+`S` = chính chủ (subject), `P` = bên liên quan trong giao dịch, `A` = admin, `X` = nhân viên bán hàng (`sales`), `C` = nhân sự thu thập (`creator`, be#77), `U` = mọi người đã đăng nhập, `Svc` = chỉ dịch vụ/use case (không ghi trực tiếp từ máy khách).
 
 | Thực thể | Đọc | Ghi |
 |----------|-----|-----|
@@ -177,6 +178,8 @@ Quy tắc:
 | `albums` | U (album rỗng: chủ) | S (chủ, qua API) |
 | `awards`, `award_proofs`, `award_audit` | U nếu `approved`, còn lại chủ và staff; bằng chứng: chủ, staff | S (chủ); duyệt: staff `award.review`; `award_audit`: Svc |
 | `spots`, `spot_access_fees` | U (`archived` không đọc được) | staff `spot.manage` (admin) |
+| `spot_viewpoints`, `spot_viewpoint_photos` (be#77) | U chỉ bản `approved`; C bản của mình và bản đã duyệt; A tất cả | C tạo, sửa và nộp bản của mình; chỉ A duyệt, lưu trữ và sửa bản của người khác |
+| `spot_zones`, `spot_floors`, `spot_paths` (be#77) | U | chỉ A, qua `PUT …/layout` |
 | `badge_definitions` | U | A |
 | `user_badges` | U | Svc |
 | `badge_progress` | S | Svc |
