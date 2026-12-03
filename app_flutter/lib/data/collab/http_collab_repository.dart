@@ -79,11 +79,21 @@ class HttpCollabRepository implements CollabRepository {
     fetch: () => _guard(() => _openCollaborations('collaborator', 20)),
   );
 
-  Future<List<CollabJob>> _jobs(String as) async {
+  /// The server answers at most this many jobs and has no next page.
+  static const _jobsCap = 200;
+
+  Future<List<CollabJob>> _jobs(String as, {String? month}) async {
     final json = _object(
-      await _api.get(ApiPaths.collabJobs, query: {'as': as}),
+      await _api.get(
+        ApiPaths.collabJobs,
+        query: {'as': as, 'month': ?month},
+      ),
     );
-    return listReported(json['items'], collabJobFromJson, list: 'collab jobs');
+    final items = json['items'];
+    if (month != null && items is List && items.length >= _jobsCap) {
+      reportRowCap('collab jobs', month, _jobsCap);
+    }
+    return listReported(items, collabJobFromJson, list: 'collab jobs');
   }
 
   Stream<List<CollabJob>> _watchJobs(String as, String uid, int limit) =>
@@ -121,15 +131,26 @@ class HttpCollabRepository implements CollabRepository {
     return out;
   });
 
-  /// The API filters by the month the shoot happens; the CSV asks for the pay
-  /// that falls due in the month, so all the studio's jobs are read and cut
-  /// here.
+  /// The API filters by the month the shoot happens and caps an unfiltered
+  /// answer at 200 jobs (latest shoot first), so the pay due in the month is
+  /// read through the `month` filter: the pay falls due shortly after the
+  /// shoot, in the shoot month or the one after, hence this month and the one
+  /// before, cut here by the Vietnam month of `payDueAt`. A month that answers
+  /// the cap is reported.
   @override
   Future<List<CollabJob>> jobsDueInMonth(String studioId, int year, int month) =>
       _guard(() async {
         final (from, to) = vnMonthRange(year, month);
+        String key(int y, int m) => '$y-${m.toString().padLeft(2, '0')}';
+        final before = month == 1 ? key(year - 1, 12) : key(year, month - 1);
+        final byId = <String, CollabJob>{};
+        for (final m in [before, key(year, month)]) {
+          for (final j in await _jobs('studio', month: m)) {
+            byId[j.id] = j;
+          }
+        }
         return [
-          for (final j in await _jobs('studio'))
+          for (final j in byId.values)
             if (j.payDueAt case final due?)
               if (!due.isBefore(from) && due.isBefore(to)) j,
         ]..sort((a, b) => a.payDueAt!.compareTo(b.payDueAt!));

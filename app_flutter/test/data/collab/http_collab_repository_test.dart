@@ -1,6 +1,7 @@
 // test/data/collab/http_collab_repository_test.dart
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:photobooking/data/collab/collab_repository.dart';
@@ -123,23 +124,72 @@ void main() {
     expect(mock.requests.map((r) => r.url.queryParameters['with']), ['dung', 'zed']);
   });
 
-  test('jobsDueInMonth filters by the Vietnam month of payDueAt, oldest due first', () async {
+  test('jobsDueInMonth asks the month and the month before, never all, and cuts by the Vietnam due month', () async {
     final mock = MockApi({
-      'GET /v1/collab-jobs': (_) => (
+      'GET /v1/collab-jobs': (r) {
+        final month = r.url.queryParameters['month'];
+        expect(r.url.queryParameters['as'], 'studio');
+        return (
+          200,
+          {
+            'items': [
+              if (month == '2026-12') ...[
+                collabJobJson(bookingId: 'dec2', pay: {'dueAt': '2026-12-20T03:00:00.000Z'}),
+                collabJobJson(bookingId: 'dec1', pay: {'dueAt': '2026-12-05T03:00:00.000Z'}),
+                collabJobJson(bookingId: 'none'),
+              ],
+              if (month == '2026-11') ...[
+                collabJobJson(bookingId: 'nov', pay: {'dueAt': '2026-11-30T16:59:00.000Z'}),
+                collabJobJson(bookingId: 'edge', pay: {'dueAt': '2026-11-30T17:00:00.000Z'}),
+              ],
+              // a studio with many other months: nothing is sent without the filter
+              if (month == null)
+                for (var i = 0; i < 200; i++) collabJobJson(bookingId: 'other$i'),
+            ],
+          },
+        );
+      },
+    });
+    final jobs = await make(mock).jobsDueInMonth('cuc', 2026, 12);
+    expect(jobs.map((j) => j.bookingId), ['edge', 'dec1', 'dec2']);
+    expect(
+      mock.requests.map((r) => r.url.queryParameters['month']).toSet(),
+      {'2026-11', '2026-12'},
+    );
+  });
+
+  test('jobsDueInMonth for January also asks December of the year before', () async {
+    final mock = MockApi({
+      'GET /v1/collab-jobs': (_) => (200, {'items': <Object?>[]}),
+    });
+    await make(mock).jobsDueInMonth('cuc', 2027, 1);
+    expect(
+      mock.requests.map((r) => r.url.queryParameters['month']).toSet(),
+      {'2026-12', '2027-01'},
+    );
+  });
+
+  test('a month answered with exactly the server cap is reported, not silent', () async {
+    final logs = <String>[];
+    final saved = debugPrint;
+    debugPrint = (m, {wrapWidth}) => logs.add(m ?? '');
+    addTearDown(() => debugPrint = saved);
+    final mock = MockApi({
+      'GET /v1/collab-jobs': (r) => (
         200,
         {
           'items': [
-            collabJobJson(bookingId: 'dec2', pay: {'dueAt': '2026-12-20T03:00:00.000Z'}),
-            collabJobJson(bookingId: 'dec1', pay: {'dueAt': '2026-12-05T03:00:00.000Z'}),
-            collabJobJson(bookingId: 'nov', pay: {'dueAt': '2026-11-30T16:59:00.000Z'}),
-            collabJobJson(bookingId: 'edge', pay: {'dueAt': '2026-11-30T17:00:00.000Z'}),
-            collabJobJson(bookingId: 'none'),
+            if (r.url.queryParameters['month'] == '2026-11')
+              for (var i = 0; i < 200; i++)
+                collabJobJson(bookingId: 'b$i', pay: {'dueAt': '2026-12-05T03:00:00.000Z'}),
           ],
         },
       ),
     });
     final jobs = await make(mock).jobsDueInMonth('cuc', 2026, 12);
-    expect(jobs.map((j) => j.bookingId), ['edge', 'dec1', 'dec2']);
+    expect(jobs.length, 200);
+    expect(logs.where((l) => l.contains('collab jobs') && l.contains('200')), hasLength(1));
+    expect(logs.single, contains('2026-11'));
   });
 
   test('invite sends the fee with an Idempotency-Key; cancel, fee, chat and end call their routes', () async {

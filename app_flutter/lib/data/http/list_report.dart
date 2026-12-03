@@ -30,3 +30,9 @@ List<T> listReported<T>(
 /// Says that a paged read stopped at its page cap with more rows behind it.
 void reportPageCap(String list, int pages) =>
     debugPrint('$list: stopped at the page cap ($pages pages), more rows exist');
+
+/// Says that an unpaged read answered with exactly the server's row cap, so
+/// rows may be missing behind it (`what` names the slice, e.g. a month).
+void reportRowCap(String list, String what, int cap) => debugPrint(
+  '$list: $what answered $cap rows, the server cap; rows may be missing',
+);
