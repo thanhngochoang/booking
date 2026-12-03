@@ -30,7 +30,7 @@ create table files (
   size_bytes       bigint not null check (size_bytes >= 0),
   width            int, height int,
   blurhash         text,
-  purpose          text check (purpose is null or purpose in ('avatar','chat','share','delivery_sample','portfolio','document','claim_proof')),
+  purpose          text check (purpose is null or purpose in ('avatar','chat','share','delivery_sample','portfolio','document','claim_proof')),  -- be#77 thêm 'viewpoint_photo', xem §2.23
   status           text not null default 'ready' check (status in ('pending','processing','ready','failed')),
   failure          text check (failure is null or failure in ('unsupported','too_large','unreadable','processing_error')),
   thumb_key        text,
@@ -1055,7 +1055,7 @@ create table contact_access_log (
 create table audit_log (
   id text primary key,
   actor_id text not null,                          -- uid, 'system' hoặc 'cli:<user>' (không còn khoá ngoại tới users)
-  actor_role text not null check (actor_role in ('admin','finance','support','sales','studio','system')),
+  actor_role text not null check (actor_role in ('admin','finance','support','sales','studio','system')),  -- be#77 thêm 'creator', xem §2.23
   action text not null, entity_type text not null, entity_id text not null,
   reason text check (reason is null or char_length(reason) between 5 and 500),
   diff jsonb, at timestamptz not null default now()
@@ -1068,7 +1068,7 @@ create index ix_audit_log_action on audit_log (action, at desc, id desc);
 -- #162: vai trò staff và duyệt hai người (dashboard web). Chỉ server ghi.
 create table staff_members (
   user_id text primary key,                        -- uid của Firebase Auth (có thể chưa có dòng trong users)
-  role text not null check (role in ('admin','finance','support','sales')),
+  role text not null check (role in ('admin','finance','support','sales')),  -- be#77 thêm 'creator', xem §2.23
   granted_by text not null,                        -- uid hoặc 'cli:<user>'
   granted_at timestamptz not null,
   updated_at timestamptz not null,
@@ -2265,9 +2265,9 @@ create unique index ux_bookings_active_day on bookings (photographer_id, day) wh
 
 ### 2.23 Điểm đứng chụp, khu, tầng, đường (be#77)
 
-Nguồn: `../2026-12-01-viewpoints-field-collector-design.md` mục 4. Máy chủ riêng dùng PostGIS (`geography`); Firestore không có bản tương ứng (chỉ máy chủ riêng). Nhân sự thu thập (vai `creator`) ghi bản nháp; chỉ admin duyệt. Bốn migration: `1796083200001` (vai `creator`), `…002` (bốn bảng), `…003` (mục đích tệp), `…004` (`set_updated_at`). Khoá ngoại tới `users` không có ở các cột `created_by`, `reviewed_by` (cột nhân sự, như `audit_log.actor_id`).
+Nguồn: `../2026-12-01-viewpoints-field-collector-design.md` mục 4. Máy chủ riêng dùng PostGIS (`geography`); Firestore không có bản tương ứng (chỉ máy chủ riêng). Nhân sự thu thập (vai `creator`) ghi bản nháp; chỉ admin duyệt. Bốn migration: `1796083200001` (vai `creator`), `…002` (năm bảng), `…003` (mục đích tệp), `…004` (`set_updated_at`). Khoá ngoại tới `users` không có ở các cột `created_by`, `reviewed_by` (cột nhân sự, như `audit_log.actor_id`).
 
-**Hai thay đổi ràng buộc đi cùng** (đổi hằng số của CHECK đã có, đều là `drop constraint` rồi `add constraint`):
+**Ba thay đổi ràng buộc đi cùng** (đổi hằng số của CHECK đã có, đều là `drop constraint` rồi `add constraint`):
 
 ```sql
 -- 1796083200001: vai nhân sự `creator`
@@ -2281,7 +2281,7 @@ alter table files drop constraint ck_files_purpose;
 alter table files add constraint ck_files_purpose check (purpose is null or purpose in ('avatar','chat','share','delivery_sample','portfolio','document','claim_proof','viewpoint_photo'));
 ```
 
-**Bốn bảng** (1796083200002):
+**Năm bảng** (1796083200002):
 
 ```sql
 create table spot_zones (
