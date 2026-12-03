@@ -1,4 +1,5 @@
 // test/data/http/http_delivery_repository_test.dart
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, DebugPrintCallback;
@@ -374,6 +375,91 @@ void main() {
     );
     await repo.discardSample(bookingId: 'b1', uploaderId: 'p1', fileId: 'local1');
     expect(mock.calls.last, 'DELETE /v1/bookings/b1/delivery/samples/srv1');
+  });
+
+  test('a staged-samples refetch that lands before the attach PUT returns still shows the local id', () async {
+    final release = Completer<void>();
+    final client = MockClient((req) async {
+      if (req.method == 'PUT') {
+        await release.future;
+        return jsonResponse(200, {
+          'fileId': 'srv1',
+          'status': 'processing',
+          'failure': null,
+          'thumbUrl': null,
+          'width': null,
+          'height': null,
+        });
+      }
+      return jsonResponse(200, {
+        'items': [
+          {
+            'fileId': 'srv1',
+            'status': 'processing',
+            'failure': null,
+            'thumbUrl': null,
+            'width': null,
+            'height': null,
+          },
+        ],
+      });
+    });
+    final repo = HttpDeliveryRepository(
+      api: ApiClient(
+        baseUrl: Uri.parse('http://api.test'),
+        tokens: const StaticIdTokenSource('t0'),
+        client: client,
+      ),
+      channel: channel,
+      uploader: uploader,
+    );
+    final upload = repo
+        .uploadSample(
+          bookingId: 'b1',
+          uploaderId: 'p1',
+          fileId: 'local1',
+          image: const PickedImage(path: '/tmp/a.jpg', name: 'a.jpg'),
+        )
+        .toList();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    // The attach PUT is in flight; the realtime refetch reads the sample.
+    final staged = await repo.watchStagedSamples('b1').first;
+    expect(staged.single.fileId, 'local1');
+    release.complete();
+    await upload;
+  });
+
+  test('a failed attach forgets the local id again', () async {
+    final mock = MockApi({
+      'PUT /v1/bookings/b1/delivery/samples/srv1': (_) =>
+          (409, apiError('not_ready')),
+      'GET /v1/bookings/b1/delivery/samples': (_) => (
+        200,
+        {
+          'items': [
+            {
+              'fileId': 'srv1',
+              'status': 'ready',
+              'failure': null,
+              'thumbUrl': null,
+              'width': 1,
+              'height': 1,
+            },
+          ],
+        },
+      ),
+    });
+    final repo = make(mock);
+    await repo
+        .uploadSample(
+          bookingId: 'b1',
+          uploaderId: 'p1',
+          fileId: 'local1',
+          image: const PickedImage(path: '/tmp/a.jpg', name: 'a.jpg'),
+        )
+        .toList()
+        .then<void>((_) {}, onError: (Object _) {});
+    expect((await repo.watchStagedSamples('b1').first).single.fileId, 'srv1');
   });
 
   test('discardSample → DELETE .../samples/f1', () async {

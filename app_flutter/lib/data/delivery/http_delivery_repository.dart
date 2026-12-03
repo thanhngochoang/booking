@@ -130,11 +130,19 @@ class HttpDeliveryRepository implements DeliveryRepository {
         continue;
       }
       final serverId = media.fileId ?? media.storagePath;
-      await _guard(() async {
-        await api.put(ApiPaths.deliverySample(bookingId, serverId), const {});
-      });
+      // Known before the attach: its own realtime event can refetch the staged
+      // samples before the PUT answers, and that read must find the tile.
       _serverOf[fileId] = serverId;
       _localOf[serverId] = fileId;
+      try {
+        await _guard(() async {
+          await api.put(ApiPaths.deliverySample(bookingId, serverId), const {});
+        });
+      } catch (_) {
+        _serverOf.remove(fileId);
+        _localOf.remove(serverId);
+        rethrow;
+      }
       yield event;
     }
   }
