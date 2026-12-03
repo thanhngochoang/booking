@@ -612,6 +612,301 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/bookings/{bookingId}/delivery/answer-extra-round:
+    post:
+      operationId: answerExtraRound
+      summary: The provider grants or declines an extra round
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerExtraRoundRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryStatusResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/delivery/approve:
+    post:
+      operationId: approveDelivery
+      summary: The customer approves the delivery (unlocks the link)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryStatusResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/delivery/cancel-late:
+    post:
+      operationId: cancelLateDelivery
+      summary: The customer cancels a late delivery and is refunded
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelLateDeliveryResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/delivery/link:
+    get:
+      operationId: getDeliveryLink
+      summary: The original-set link (the customer only after approval)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The link or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryLinkView"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/delivery/request-revision:
+    post:
+      operationId: requestRevision
+      summary: The customer asks for changes (or an extra round)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestRevisionRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryStatusResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/delivery/rounds:
+    get:
+      operationId: listDeliveryRounds
+      summary: The last five delivery rounds, newest first (samples carry presigned urls)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The rounds
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryRoundList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/delivery/samples:
+    get:
+      operationId: listDeliverySamples
+      summary: The provider's staged samples of this booking
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The staged samples
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StagedSampleList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/delivery/samples/{fileId}:
+    put:
+      operationId: attachDeliverySample
+      summary: The provider stages an uploaded delivery_sample file for this booking (idempotent)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: fileId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      responses:
+        "200":
+          description: The staged sample
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StagedSample"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: discardDeliverySample
+      summary: The provider discards a staged sample (the file itself stays)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: fileId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      responses:
+        "204":
+          description: Discarded
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/bookings/{bookingId}/delivery/submit:
+    post:
+      operationId: submitDelivery
+      summary: The provider submits a delivery round from staged samples
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitDeliveryRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryRoundResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/bookings/{bookingId}/events:
     get:
       operationId: listBookingEvents
@@ -775,6 +1070,66 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/review:
+    post:
+      operationId: submitReview
+      summary: The customer reviews a booking (tomato or brick), with optional real-shoot photos
+      description: |
+        Takes `Idempotency-Key`. Only the booking's customer, once the delivery is approved or the booking completed;
+        anyone else answers `permission_denied` like an unknown booking. A second review of the booking is `conflict`.
+        `photos` are ready `share` files of the caller (`invalid_argument` otherwise) and become a real-shoot post.
+        A studio booking sends the `studio` block too (and only a studio booking may). The verdict is counted into the
+        photographer's (and the studio's) stats in the same request.
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitReviewRequest"
+      responses:
+        "200":
+          description: The review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitReviewResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    get:
+      operationId: getBookingReview
+      summary: The review(s) of a booking (reviews are public); null when none or removed
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The photographer review and, for a studio booking, the studio review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingReviews"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/bookings/{bookingId}/shoot-answer:
     post:
       operationId: answerShootHappened
@@ -1097,8 +1452,7 @@ paths:
             pattern: ^[0-9]{4}-[0-9]{2}$
       responses:
         "200":
-          description: The jobs
-          latest shoot first: null
+          description: The jobs, latest shoot first
           content:
             application/json:
               schema:
@@ -1222,8 +1576,7 @@ paths:
             $ref: "#/components/schemas/Id"
       responses:
         "200":
-          description: The collaborations
-          newest first: null
+          description: The collaborations, newest first
           content:
             application/json:
               schema:
@@ -1533,6 +1886,78 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/disputes:
+    post:
+      operationId: openDispute
+      summary: The paying customer opens a dispute on a booking or a ticket (idempotent by disputeId)
+      description: |
+        `evidenceFileIds` are ready `document` files of the caller (`invalid_argument` for anyone else's or another purpose,
+        `not_ready` for an unfinished upload), at most 5. The same `disputeId` again by the same customer answers the same
+        dispute. A second open dispute on the same subject is `conflict`. Only the paying customer opens one: another customer's subject and an unknown subject answer `permission_denied` alike.
+        The money of the window is frozen and a three-party thread `dispute_{id}` is opened.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenDisputeRequest"
+      responses:
+        "200":
+          description: The dispute
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DisputeView"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    get:
+      operationId: listDisputes
+      summary: The caller's disputes (as customer or provider), newest first
+      description: Parties only. `next` is an opaque cursor over (createdAt, id).
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DisputePage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/disputes/{disputeId}:
+    get:
+      operationId: getDispute
+      summary: One dispute (its parties only)
+      description: Anyone else and an unknown dispute answer permission_denied alike. Evidence urls are presigned for the parties.
+      parameters:
+        - name: disputeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The dispute
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DisputeView"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/entry-events/{eventId}/days/{day}:
     get:
       operationId: getEntryDay
@@ -3597,6 +4022,26 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PriceRuleList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/photographers/{photographerId}/reviews:
+    get:
+      operationId: listPhotographerReviews
+      summary: A photographer's (or studio's) reviews, newest first (public; removed reviews are left out)
+      description: "`limit` defaults to 10 (max 100). `next` is an opaque cursor over (createdAt, bookingId, subjectType)."
+      parameters:
+        - $ref: "#/components/parameters/PhotographerId"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewPage"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -5683,8 +6128,7 @@ paths:
             maxLength: 80
       responses:
         "200":
-          description: The candidates
-          at most 20: null
+          description: The candidates, at most 20
           content:
             application/json:
               schema:
@@ -5908,8 +6352,7 @@ paths:
               - member
       responses:
         "200":
-          description: The relations
-          newest first: null
+          description: The relations, newest first
           content:
             application/json:
               schema:
@@ -5948,6 +6391,97 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/support/messages:
+    post:
+      operationId: sendSupportMessage
+      summary: Writes a message in a help thread (created on the first one) or in a dispute thread
+      description: |
+        Without `threadId` the message goes to the caller's own help thread `help_{uid}`. `clientId` is the message id: the
+        same `clientId` again answers the same message. At most 10 messages per 10 minutes per sender (`limit_exceeded`)
+        and 1000 graphemes of text (`invalid_argument`). A dispute thread takes messages from its parties while the dispute
+        is open (`not_eligible` after); anyone else gets `permission_denied`, and so does an unknown `threadId` (no thread is told apart from one the caller may not use).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendSupportMessageRequest"
+      responses:
+        "200":
+          description: The message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendSupportMessageResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          description: limit_exceeded (10 messages in 10 minutes)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/support/threads/{threadId}:
+    get:
+      operationId: getSupportThread
+      summary: A help or dispute thread of the caller
+      description: Participants only. Anyone else and an unknown thread answer permission_denied alike. A help thread help_{uid} exists only after its first message (until then this answers permission_denied). The view carries no staff field.
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      responses:
+        "200":
+          description: The thread
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportThreadView"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/support/threads/{threadId}/messages:
+    get:
+      operationId: listSupportMessages
+      summary: The messages of a thread (newest first and paged)
+      description: Newest first. `after` is the opaque `next` of the previous page and pages towards older messages (keyset over createdAt and id). `limit` defaults to 20 (max 100). `since` (ISO instant) keeps only messages created after it and pages the same way. Participants only. A help thread exists only after its first message (until then permission_denied).
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+        - $ref: "#/components/parameters/PageSince"
+      responses:
+        "200":
+          description: The messages newest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportMessageList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/tax-codes/{taxCode}:
     get:
       operationId: lookupTaxCode
@@ -6510,6 +7044,14 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Album"
+    AnswerExtraRoundRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - grant
+      properties:
+        grant:
+          type: boolean
     AnswerRescheduleRequest:
       type: object
       additionalProperties: false
@@ -7659,6 +8201,21 @@ components:
           type: number
           minimum: -180
           maximum: 180
+    BookingReviews:
+      type: object
+      additionalProperties: false
+      required:
+        - review
+        - studioReview
+      properties:
+        review:
+          allOf:
+            - $ref: "#/components/schemas/ReviewView"
+          nullable: true
+        studioReview:
+          allOf:
+            - $ref: "#/components/schemas/ReviewView"
+          nullable: true
     BookingServiceSnapshot:
       type: object
       additionalProperties: false
@@ -7728,6 +8285,14 @@ components:
           maxLength: 14
         docFileId:
           $ref: "#/components/schemas/Id"
+    CancelLateDeliveryResult:
+      type: object
+      additionalProperties: false
+      required:
+        - booking
+      properties:
+        booking:
+          $ref: "#/components/schemas/Booking"
     ChangeAssigneeRequest:
       type: object
       additionalProperties: false
@@ -8838,6 +9403,165 @@ components:
           type: string
           minLength: 1
           maxLength: 300
+    DeliveryDecision:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - note
+        - photoNotes
+        - at
+        - auto
+        - extra
+      properties:
+        kind:
+          type: string
+          enum:
+            - approve
+            - request_revision
+        note:
+          type: string
+          nullable: true
+        photoNotes:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeliveryPhotoNote"
+        at:
+          type: string
+          format: date-time
+        auto:
+          type: boolean
+        extra:
+          type: boolean
+    DeliveryLink:
+      type: object
+      additionalProperties: false
+      required:
+        - link
+        - round
+        - unlockedAt
+      properties:
+        link:
+          type: string
+        round:
+          type: integer
+        unlockedAt:
+          type: string
+          format: date-time
+          nullable: true
+    DeliveryLinkView:
+      type: object
+      additionalProperties: false
+      required:
+        - link
+      properties:
+        link:
+          allOf:
+            - $ref: "#/components/schemas/DeliveryLink"
+          nullable: true
+    DeliveryPhotoNote:
+      type: object
+      additionalProperties: false
+      required:
+        - sampleIndex
+        - note
+      properties:
+        sampleIndex:
+          type: integer
+          minimum: 0
+        note:
+          type: string
+          minLength: 1
+          maxLength: 400
+    DeliveryRound:
+      type: object
+      additionalProperties: false
+      required:
+        - bookingId
+        - round
+        - samples
+        - photoCount
+        - linkHost
+        - note
+        - submittedAt
+        - submittedBy
+        - decision
+      properties:
+        bookingId:
+          $ref: "#/components/schemas/Id"
+        round:
+          type: integer
+        samples:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeliverySampleView"
+        photoCount:
+          type: integer
+        linkHost:
+          type: string
+        note:
+          type: string
+          nullable: true
+        submittedAt:
+          type: string
+          format: date-time
+        submittedBy:
+          type: string
+        decision:
+          allOf:
+            - $ref: "#/components/schemas/DeliveryDecision"
+          nullable: true
+    DeliveryRoundList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeliveryRound"
+    DeliveryRoundResult:
+      type: object
+      additionalProperties: false
+      required:
+        - round
+      properties:
+        round:
+          type: integer
+    DeliverySampleView:
+      type: object
+      additionalProperties: false
+      required:
+        - fileId
+        - url
+        - thumbUrl
+        - width
+        - height
+      properties:
+        fileId:
+          type: string
+          maxLength: 128
+        url:
+          type: string
+          maxLength: 2048
+        thumbUrl:
+          type: string
+          nullable: true
+          maxLength: 2048
+        width:
+          type: integer
+        height:
+          type: integer
+    DeliveryStatusResult:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          maxLength: 32
     DirectoryEntry:
       type: object
       additionalProperties: false
@@ -8897,6 +9621,156 @@ components:
           type: integer
         upcomingEvents:
           type: integer
+    DisputeEvidenceFile:
+      type: object
+      additionalProperties: false
+      required:
+        - fileId
+        - url
+      properties:
+        fileId:
+          type: string
+        url:
+          type: string
+          nullable: true
+    DisputeOutcomeView:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - refundPercent
+        - refundAmount
+        - releaseAmount
+        - note
+        - decidedAt
+      properties:
+        kind:
+          type: string
+          enum:
+            - release
+            - refund
+            - split
+        refundPercent:
+          type: integer
+        refundAmount:
+          type: integer
+        releaseAmount:
+          type: integer
+        note:
+          type: string
+        decidedAt:
+          type: string
+          format: date-time
+    DisputePage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DisputeView"
+        next:
+          type: string
+          nullable: true
+    DisputeSnapshot:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - subtitle
+        - providerName
+        - thumbUrl
+      properties:
+        title:
+          type: string
+        subtitle:
+          type: string
+        providerName:
+          type: string
+          nullable: true
+        thumbUrl:
+          type: string
+          nullable: true
+    DisputeView:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - subjectType
+        - subjectId
+        - eventId
+        - customerId
+        - providerId
+        - reason
+        - description
+        - evidence
+        - snapshot
+        - amountHeld
+        - status
+        - outcome
+        - threadId
+        - createdAt
+        - resolvedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        subjectType:
+          type: string
+          enum:
+            - booking
+            - ticket
+        subjectId:
+          $ref: "#/components/schemas/Id"
+        eventId:
+          type: string
+          nullable: true
+        customerId:
+          $ref: "#/components/schemas/Id"
+        providerId:
+          type: string
+          description: The provider uid or platform for a platform-hosted event
+        reason:
+          type: string
+          enum:
+            - no_show
+            - not_as_agreed
+            - photos_missing
+            - not_as_sample
+            - link_broken
+            - event_not_held
+            - not_as_described
+            - other
+        description:
+          type: string
+        evidence:
+          type: array
+          items:
+            $ref: "#/components/schemas/DisputeEvidenceFile"
+        snapshot:
+          $ref: "#/components/schemas/DisputeSnapshot"
+        amountHeld:
+          type: integer
+        status:
+          type: string
+          enum:
+            - open
+            - resolved
+        outcome:
+          allOf:
+            - $ref: "#/components/schemas/DisputeOutcomeView"
+          nullable: true
+        threadId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
     EarnedBadge:
       type: object
       additionalProperties: false
@@ -10014,6 +10888,49 @@ components:
           $ref: "#/components/schemas/Id"
         collaboratorId:
           $ref: "#/components/schemas/Id"
+    OpenDisputeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - disputeId
+        - subjectType
+        - subjectId
+        - reason
+        - description
+      properties:
+        disputeId:
+          $ref: "#/components/schemas/Id"
+        subjectType:
+          type: string
+          enum:
+            - booking
+            - ticket
+        subjectId:
+          $ref: "#/components/schemas/Id"
+        eventId:
+          $ref: "#/components/schemas/Id"
+        reason:
+          type: string
+          enum:
+            - no_show
+            - not_as_agreed
+            - photos_missing
+            - not_as_sample
+            - link_broken
+            - event_not_held
+            - not_as_described
+            - other
+        description:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        evidenceFileIds:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
     OpenInquiryRequest:
       type: object
       additionalProperties: false
@@ -11686,6 +12603,21 @@ components:
           type: string
           enum:
             - pending
+    RequestRevisionRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        note:
+          type: string
+          nullable: true
+          maxLength: 2000
+        photoNotes:
+          type: array
+          maxItems: 40
+          items:
+            $ref: "#/components/schemas/DeliveryPhotoNote"
+        extra:
+          type: boolean
     RescheduleProposal:
       type: object
       additionalProperties: false
@@ -11765,6 +12697,62 @@ components:
       properties:
         status:
           $ref: "#/components/schemas/AwardStatus"
+    ReviewPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewView"
+        next:
+          type: string
+          nullable: true
+    ReviewPhoto:
+      type: object
+      additionalProperties: false
+      required:
+        - fileId
+        - url
+        - width
+        - height
+        - blurHash
+      properties:
+        fileId:
+          type: string
+        url:
+          type: string
+        width:
+          type: integer
+          nullable: true
+        height:
+          type: integer
+          nullable: true
+        blurHash:
+          type: string
+          nullable: true
+    ReviewPhotoInput:
+      type: object
+      additionalProperties: false
+      required:
+        - fileId
+      properties:
+        fileId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        w:
+          type: integer
+          minimum: 1
+        h:
+          type: integer
+          minimum: 1
+        blurHash:
+          type: string
+          maxLength: 64
     ReviewSpotClaimRequest:
       type: object
       additionalProperties: false
@@ -11796,6 +12784,71 @@ components:
         note:
           type: string
           maxLength: 500
+    ReviewView:
+      type: object
+      additionalProperties: false
+      required:
+        - bookingId
+        - subjectType
+        - subjectId
+        - customerId
+        - customerName
+        - serviceName
+        - bookingDay
+        - verdict
+        - hits
+        - reasons
+        - text
+        - photos
+        - createdAt
+      properties:
+        bookingId:
+          $ref: "#/components/schemas/Id"
+        subjectType:
+          type: string
+          enum:
+            - photographer
+            - studio
+        subjectId:
+          $ref: "#/components/schemas/Id"
+        customerId:
+          $ref: "#/components/schemas/Id"
+        customerName:
+          type: string
+          nullable: true
+        serviceName:
+          type: string
+        bookingDay:
+          type: string
+          description: yyyy-MM-dd
+        verdict:
+          type: string
+          enum:
+            - tomato
+            - brick
+        hits:
+          type: integer
+        reasons:
+          type: array
+          items:
+            type: string
+        text:
+          type: string
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewPhoto"
+        createdAt:
+          type: string
+          format: date-time
+        viaStudioId:
+          type: string
+        viaStudioName:
+          type: string
+        assigneeId:
+          type: string
+        assigneeName:
+          type: string
     SavePayoutAccountRequest:
       type: object
       additionalProperties: false
@@ -12136,6 +13189,37 @@ components:
           maxLength: 64
         message:
           $ref: "#/components/schemas/ChatMessage"
+    SendSupportMessageRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - clientId
+        - text
+      properties:
+        threadId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        clientId:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9_-]+$
+        text:
+          type: string
+          minLength: 1
+          maxLength: 8000
+    SendSupportMessageResult:
+      type: object
+      additionalProperties: false
+      required:
+        - threadId
+        - messageId
+      properties:
+        threadId:
+          type: string
+        messageId:
+          type: string
     ServiceArea:
       type: object
       additionalProperties: false
@@ -13189,6 +14273,55 @@ components:
         - finance
         - support
         - sales
+    StagedSample:
+      type: object
+      additionalProperties: false
+      required:
+        - fileId
+        - status
+        - failure
+        - thumbUrl
+        - width
+        - height
+      properties:
+        fileId:
+          type: string
+          maxLength: 128
+        status:
+          type: string
+          enum:
+            - processing
+            - ready
+            - failed
+        failure:
+          type: string
+          nullable: true
+          enum:
+            - unsupported
+            - too_large
+            - unreadable
+            - processing_error
+            - null
+        thumbUrl:
+          type: string
+          nullable: true
+          maxLength: 2048
+        width:
+          type: integer
+          nullable: true
+        height:
+          type: integer
+          nullable: true
+    StagedSampleList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StagedSample"
     StudioAddress:
       type: object
       additionalProperties: false
@@ -13330,6 +14463,64 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/StudioRelation"
+    StudioVerdictInput:
+      type: object
+      additionalProperties: false
+      required:
+        - verdict
+        - hits
+        - reasons
+        - text
+      properties:
+        verdict:
+          type: string
+          enum:
+            - tomato
+            - brick
+        hits:
+          type: integer
+          minimum: 1
+          maximum: 10
+        reasons:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            enum:
+              - late_assignment
+              - slow_response
+              - price_changed
+              - poor_assignment
+              - other
+        text:
+          type: string
+          maxLength: 4000
+    SubmitDeliveryRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - sampleIds
+        - link
+        - photoCount
+      properties:
+        sampleIds:
+          type: array
+          minItems: 1
+          maxItems: 40
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+        link:
+          type: string
+          minLength: 1
+          maxLength: 2100
+        photoCount:
+          type: integer
+        note:
+          type: string
+          nullable: true
+          maxLength: 2000
     SubmitReportRequest:
       type: object
       additionalProperties: false
@@ -13378,6 +14569,159 @@ components:
           type: boolean
         blocked:
           type: boolean
+    SubmitReviewRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - verdict
+        - hits
+        - text
+      properties:
+        verdict:
+          type: string
+          enum:
+            - tomato
+            - brick
+        hits:
+          type: integer
+          minimum: 1
+          maximum: 10
+        reasons:
+          type: array
+          maxItems: 6
+          items:
+            type: string
+            enum:
+              - late
+              - not_as_portfolio
+              - slow_delivery
+              - attitude
+              - price_changed
+              - other
+        text:
+          type: string
+          maxLength: 4000
+        photos:
+          type: array
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/ReviewPhotoInput"
+        studio:
+          $ref: "#/components/schemas/StudioVerdictInput"
+    SubmitReviewResult:
+      type: object
+      additionalProperties: false
+      required:
+        - review
+        - postId
+      properties:
+        review:
+          $ref: "#/components/schemas/ReviewView"
+        studioReview:
+          $ref: "#/components/schemas/ReviewView"
+        postId:
+          type: string
+          nullable: true
+    SupportMessageList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SupportMessageView"
+        next:
+          type: string
+          nullable: true
+    SupportMessageView:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - threadId
+        - senderId
+        - senderRole
+        - senderName
+        - body
+        - createdAt
+      properties:
+        id:
+          type: string
+        threadId:
+          type: string
+        senderId:
+          type: string
+          nullable: true
+          description: Null for staff and system messages
+        senderRole:
+          type: string
+          enum:
+            - customer
+            - provider
+            - user
+            - staff
+            - system
+        senderName:
+          type: string
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    SupportThreadView:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - disputeId
+        - status
+        - lastMessageAt
+        - lastMessagePreview
+        - lastSenderRole
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum:
+            - help
+            - dispute
+        disputeId:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum:
+            - open
+            - closed
+        lastMessageAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastMessagePreview:
+          type: string
+          nullable: true
+        lastSenderRole:
+          type: string
+          enum:
+            - customer
+            - provider
+            - user
+            - staff
+            - system
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     SystemPayload:
       type: object
       additionalProperties: false
