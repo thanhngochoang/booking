@@ -12,8 +12,9 @@ import 'package:photobooking/data/recruit/recruit_post.dart';
 
 /// `CollabRepository` over the booking-be API (#54). Lists follow
 /// `user:<uid>:collaborations` and `user:<uid>:collab_jobs`; every write
-/// refuses with [RecruitError]. [uid] is the signed-in user (null signed out): ending a
-/// collaboration names both parties in the path and the caller is one of them.
+/// refuses with [RecruitError]. [uid] is the signed-in user (null signed
+/// out): ending a collaboration names both parties in the path and the caller
+/// is one of them.
 class HttpCollabRepository implements CollabRepository {
   HttpCollabRepository(this._api, {required this.uid, this.channel});
   final ApiClient _api;
