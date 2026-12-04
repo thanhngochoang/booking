@@ -25,6 +25,10 @@ import 'package:photobooking/data/badges/http_badge_repository.dart';
 import 'package:photobooking/data/chat/http_chat_repository.dart';
 import 'package:photobooking/data/delivery/http_delivery_repository.dart';
 import 'package:photobooking/data/disputes/http_dispute_repository.dart';
+import 'package:photobooking/data/events/http_event_chat_repository.dart';
+import 'package:photobooking/data/events/http_event_repository.dart';
+import 'package:photobooking/data/events/http_event_timeline_repository.dart';
+import 'package:photobooking/data/payments/http_payments_repository.dart';
 import 'package:photobooking/data/media/http_media_uploader.dart';
 import 'package:photobooking/data/media/image_compressor.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
@@ -69,6 +73,9 @@ import 'contract_world.dart';
 import 'contact_link_contract.dart';
 import 'delivery_contract.dart';
 import 'dispute_contract.dart';
+import 'event_chat_contract.dart';
+import 'event_contract.dart';
+import 'event_timeline_contract.dart';
 import 'review_contract.dart';
 import 'support_contract.dart';
 import '../http/mock_api.dart' show FakeRealtimeChannel;
@@ -438,5 +445,61 @@ void main() {
             HttpSupportRepository(api: _api(uid), channel: FakeRealtimeChannel()),
       );
     });
+
+    // #56: the events cluster. The cases publish their own events (each on a
+    // day of its own), buy and cancel a ticket of the seeded priced event, send
+    // a message and an announcement in the seeded free event's chat and share
+    // to the seeded completed event: none of that needs a new seed. A real
+    // sample photo is the cover and the share (the stack's object store).
+    HttpEventRepository events(String uid) => HttpEventRepository(
+      api: _api(uid),
+      uploader: HttpMediaUploader(
+        api: _api(uid),
+        compressor: _SampleJpegCompressor(),
+      ),
+      uid: uid,
+      channel: FakeRealtimeChannel(),
+    );
+    final eventImage = PickedImage(path: sampleFile.path, name: 'sample.jpg');
+    eventRepositoryContract(
+      'HTTP',
+      (world) async => EventHarness(
+        as: events,
+        pay: (uid, paymentId) async {
+          await HttpPaymentsRepository(
+            _api(uid),
+            channel: FakeRealtimeChannel(),
+          ).confirmFake(paymentId);
+        },
+        image: eventImage,
+      ),
+    );
+    eventChatRepositoryContract(
+      'HTTP',
+      (world) async => EventChatHarness(
+        as: (uid) => HttpEventChatRepository(
+          api: _api(uid),
+          uid: uid,
+          uploader: FakeMediaUploader(),
+          channel: FakeRealtimeChannel(),
+        ),
+      ),
+    );
+    eventTimelineRepositoryContract(
+      'HTTP',
+      (world) async => EventTimelineHarness(
+        timeline: (uid) => HttpEventTimelineRepository(
+          api: _api(uid),
+          uploader: HttpMediaUploader(
+            api: _api(uid),
+            compressor: _SampleJpegCompressor(),
+          ),
+          uid: uid,
+          channel: FakeRealtimeChannel(),
+        ),
+        events: events,
+        image: eventImage,
+      ),
+    );
   });
 }

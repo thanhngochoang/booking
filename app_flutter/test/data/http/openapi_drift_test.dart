@@ -8,9 +8,11 @@ import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/delivery/delivery.dart';
 import 'package:photobooking/data/disputes/dispute.dart';
+import 'package:photobooking/data/events/event_chat.dart';
 import 'package:photobooking/data/events/event_detail.dart';
 import 'package:photobooking/data/events/event_draft.dart';
 import 'package:photobooking/data/events/event_summary.dart';
+import 'package:photobooking/data/events/event_timeline.dart';
 import 'package:photobooking/data/events/event_wire.dart';
 import 'package:photobooking/data/review/review.dart';
 import 'package:photobooking/data/pricing/price_rule_repository.dart';
@@ -373,6 +375,41 @@ void main() {
       );
       check('SaveEventDraftRequest', entryEventDraftToWire(entryDraft));
       check('UpdateEventRequest', entryEventUpdateToWire(entryDraft));
+      // #56 Task 19: the other event bodies (the adapters build them inline).
+      check('HostConsentRequest', {'accept': true});
+      check('RegisterEventRequest', {'quantity': 2, 'name': 'Lan', 'method': 'bank_qr'});
+      check('EntryRegistrationRequest', {
+        'visitDay': '2026-12-01',
+        'items': [const EntryItem(ticketTypeId: 't1', qty: 2).toCallable()],
+        'name': 'Lan',
+        'method': 'bank_qr',
+      });
+      check('VenueConsentRequest', {'accept': true, 'venueFeePerGuest': 1000});
+      check('CheckInRequest', {'ticketCode': 'VE-ABCD-0000'});
+      for (final action in const <ChatModeration>[
+        PinMessage('m1'),
+        UnpinMessage('m1'),
+        DeleteMessage('m1'),
+        MuteMember('u2', minutes: 60),
+        UnmuteMember('u2'),
+        RemoveMember('u2'),
+        RestoreMember('u2'),
+        SetModeratorsOnly(on: true),
+      ]) {
+        check('ModerateEventChatRequest', action.toCallable());
+      }
+      check('EventAnnouncementRequest', {'clientId': 'c1', 'text': 'Tập trung 7h'});
+      check('ShareEventPostRequest', {
+        'postId': 'p1',
+        'images': [
+          {'fileId': 'f1', 'w': 1, 'h': 1},
+        ],
+        'caption': 'c',
+      });
+      check('ModerateEventTimelineRequest', {
+        'postId': 'p1',
+        'action': TimelineAction.approve.code,
+      });
       check(
         'CreatePostRequest',
         createPostBody(
@@ -722,6 +759,14 @@ void main() {
       expect(() => spotScheduleFromJson(sample(schemas['SpotSchedule'])), returnsNormally);
       expect(() => slotOfferFromJson(sample(schemas['SlotOffer'])), returnsNormally);
       expect(() => spotDayFromJson(sample(schemas['SpotDayView'])), returnsNormally);
+      // #56 Task 19: the event mappers accept the contract's required fields.
+      expect(() => eventPageFromJson(sample(schemas['EventPage'])), returnsNormally);
+      expect(() => eventDetailFromJson(sample(schemas['EventDetail'])), returnsNormally);
+      expect(() => eventRegistrationFromJson(sample(schemas['Registration'])), returnsNormally);
+      expect(() => groupChatThreadFromJson(sample(schemas['GroupChat'])), returnsNormally);
+      expect(() => groupMemberFromJson(sample(schemas['GroupMember'])), returnsNormally);
+      expect(() => timelineItemFromJson(sample(schemas['TimelineItem'])), returnsNormally);
+      expect(() => timelinePageFromJson(sample(schemas['TimelinePage'])), returnsNormally);
     },
   );
 
@@ -984,5 +1029,62 @@ void main() {
     );
     expect((delivery['disputes'] as YamlMap).keys, containsAll(['open', 'resolved']));
     expect(((delivery['support'] as YamlMap)['helpThread'] as YamlMap).keys, containsAll(['ownerId', 'messages']));
+  });
+  test('snapshot has the event cluster operations the adapters use (#56)', () {
+    const eventOps = [
+      'saveEventDraft',
+      'listEvents',
+      'listNearbyEvents',
+      'countNearbyEvents',
+      'getEvent',
+      'updateEvent',
+      'publishEvent',
+      'cancelEvent',
+      'respondToHostConsent',
+      'listMyEvents',
+      'listHostInvitations',
+      'listVenueRequests',
+      'listEventRegistrations',
+      'registerEvent',
+      'getMyRegistration',
+      'cancelRegistration',
+      'checkTicketPayment',
+      'getRegistrationContact',
+      'checkInRegistration',
+      'listMyTickets',
+      'getEventChat',
+      'getEventChatMe',
+      'listEventChatMembers',
+      'sendEventMessage',
+      'moderateEventChat',
+      'postEventAnnouncement',
+      'listEventTimeline',
+      'getEventTimelinePendingCount',
+      'shareEventPost',
+      'moderateEventTimeline',
+    ];
+    final operationIds = <String>{
+      for (final pathItem in paths.values)
+        if (pathItem is YamlMap)
+          for (final op in pathItem.values)
+            if (op is YamlMap && op.containsKey('operationId'))
+              op['operationId'] as String,
+    };
+    for (final op in eventOps) {
+      expect(operationIds.contains(op), isTrue, reason: 'missing operation: $op');
+    }
+  });
+
+  test('the contract world has the events block the suites read (#56)', () {
+    final world = loadYaml(
+      File('test/data/contracts/contract-world.json').readAsStringSync(),
+    ) as YamlMap;
+    final events = world['events'] as YamlMap;
+    expect(
+      events.keys,
+      containsAll(['host', 'open', 'paid', 'draftInvitation', 'completedWithTimeline']),
+    );
+    final timeline = (events['completedWithTimeline'] as YamlMap)['timeline'] as YamlMap;
+    expect(timeline.keys, containsAll(['visible', 'pending']));
   });
 }

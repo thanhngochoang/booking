@@ -23,6 +23,10 @@ import 'delivery_contract.dart';
 import 'dispute_contract.dart';
 import 'fake_delivery_cluster_harness.dart';
 import 'fake_booking_cluster_harness.dart';
+import 'fake_event_cluster_harness.dart';
+import 'event_chat_contract.dart';
+import 'event_contract.dart';
+import 'event_timeline_contract.dart';
 import 'fake_studio_cluster_harness.dart';
 import 'organizer_contract.dart';
 import 'recruit_contract.dart';
@@ -209,4 +213,13 @@ void main() {
   reviewRepositoryContract('Fake', (w) async => fakeReviewHarness(w));
   disputeRepositoryContract('Fake', (w) async => fakeDisputeHarness(w));
   supportRepositoryContract('Fake', (w) async => fakeSupportHarness(w));
+
+  // #56: the events cluster of the contract world. The Fake models the
+  // server's checks by caller (`fake_event_cluster_harness.dart`).
+  eventRepositoryContract('Fake', (w) async => fakeEventHarness(w));
+  eventChatRepositoryContract('Fake', (w) async => fakeEventChatHarness(w));
+  eventTimelineRepositoryContract(
+    'Fake',
+    (w) async => fakeEventTimelineHarness(w),
+  );
 }

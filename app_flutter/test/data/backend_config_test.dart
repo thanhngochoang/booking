@@ -110,6 +110,23 @@ void main() {
     expect(const BackendConfig.firebase().uses(SelfhostedRepo.delivery), isFalse);
   });
 
+  test('SELFHOSTED_REPOS=events selects events alone; BACKEND=selfhosted selects it with the rest (#56)', () {
+    final alone = BackendConfig.parse(
+      backend: 'selfhosted',
+      baseUrl: 'https://api.example.vn',
+      repos: 'events',
+    );
+    expect(alone.uses(SelfhostedRepo.events), isTrue);
+    expect(alone.uses(SelfhostedRepo.booking), isFalse);
+    expect(alone.uses(SelfhostedRepo.platform), isFalse);
+    final all = BackendConfig.parse(
+      backend: 'selfhosted',
+      baseUrl: 'https://api.example.vn',
+    );
+    expect(all.uses(SelfhostedRepo.events), isTrue);
+    expect(const BackendConfig.firebase().uses(SelfhostedRepo.events), isFalse);
+  });
+
   test('default selfhosted selects platform', () {
     final c = BackendConfig.parse(
       backend: 'selfhosted',
