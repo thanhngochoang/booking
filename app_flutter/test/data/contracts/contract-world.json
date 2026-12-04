@@ -689,5 +689,255 @@
         ]
       }
     }
+  },
+  "viewpoints": {
+    "comment": "#77: viewpoints on the first content spot. Created by seed-staff-creator (staff role creator), reviewed by seed-staff-admin. Photo files are external placeholder URLs (test values); the path profile is stored as given, no elevation lookup; its elevations sit around the spot's ground elevation (about 6 m). ctr_viewpoint_approved_2 is on floor L1, so its elevationM is null by design (floor implies elevation_m null, R8).",
+    "spotId": "ctr_spot_nha_tho",
+    "creator": "seed-staff-creator",
+    "reviewer": "seed-staff-admin",
+    "zones": [
+      {
+        "id": "ctr_zone_front",
+        "name": "Quảng trường",
+        "color": "#E4572E",
+        "area": [
+          {
+            "lat": 10.7798,
+            "lng": 106.6984
+          },
+          {
+            "lat": 10.7798,
+            "lng": 106.6992
+          },
+          {
+            "lat": 10.7806,
+            "lng": 106.6992
+          },
+          {
+            "lat": 10.7806,
+            "lng": 106.6984
+          }
+        ]
+      },
+      {
+        "id": "ctr_zone_garden",
+        "name": "Công viên",
+        "color": "#2E86AB",
+        "area": [
+          {
+            "lat": 10.779,
+            "lng": 106.6989
+          },
+          {
+            "lat": 10.779,
+            "lng": 106.6997
+          },
+          {
+            "lat": 10.7798,
+            "lng": 106.6997
+          },
+          {
+            "lat": 10.7798,
+            "lng": 106.6989
+          }
+        ]
+      }
+    ],
+    "floors": [
+      {
+        "code": "G",
+        "name": "Tầng trệt",
+        "heightM": 0
+      },
+      {
+        "code": "L1",
+        "name": "Tầng 1",
+        "heightM": 4.5
+      }
+    ],
+    "paths": [
+      {
+        "id": "ctr_path_walk",
+        "name": "Lối đi bộ",
+        "line": [
+          {
+            "lat": 10.7796,
+            "lng": 106.6985
+          },
+          {
+            "lat": 10.7801,
+            "lng": 106.699
+          },
+          {
+            "lat": 10.7806,
+            "lng": 106.6995
+          }
+        ],
+        "profile": {
+          "samples": [
+            {
+              "distanceM": 0,
+              "lat": 10.7796,
+              "lng": 106.6985,
+              "elevationM": 6
+            },
+            {
+              "distanceM": 78,
+              "lat": 10.7801,
+              "lng": 106.699,
+              "elevationM": 8
+            },
+            {
+              "distanceM": 156,
+              "lat": 10.7806,
+              "lng": 106.6995,
+              "elevationM": 7
+            }
+          ],
+          "stats": {
+            "lengthM": 156,
+            "ascentM": 2,
+            "descentM": 1,
+            "minM": 6,
+            "maxM": 8
+          }
+        }
+      }
+    ],
+    "items": [
+      {
+        "id": "ctr_viewpoint_approved_1",
+        "status": "approved",
+        "name": "Hoàng hôn trước nhà thờ",
+        "description": "Góc nhìn thẳng vào mặt tiền, đẹp nhất lúc chiều muộn.",
+        "point": {
+          "lat": 10.7802,
+          "lng": 106.6988
+        },
+        "zoneId": "ctr_zone_front",
+        "floorCode": null,
+        "headingDeg": 90,
+        "bestTimes": [
+          "sunset"
+        ],
+        "bestMonths": [
+          11,
+          12,
+          1,
+          2
+        ],
+        "needsTicket": false,
+        "accessNote": null,
+        "groundElevationM": 6,
+        "elevationM": 6,
+        "clientId": "ctr_client_approved_1",
+        "photoFileIds": [
+          "01KFVP00000000000000000A01",
+          "01KFVP00000000000000000A02"
+        ]
+      },
+      {
+        "id": "ctr_viewpoint_approved_2",
+        "status": "approved",
+        "name": "Ban công tầng 1",
+        "description": null,
+        "point": {
+          "lat": 10.7794,
+          "lng": 106.6993
+        },
+        "zoneId": "ctr_zone_garden",
+        "floorCode": "L1",
+        "headingDeg": 270,
+        "bestTimes": [
+          "morning",
+          "afternoon"
+        ],
+        "bestMonths": [],
+        "needsTicket": true,
+        "accessNote": "Mua vé ở quầy tầng trệt.",
+        "groundElevationM": 6,
+        "elevationM": null,
+        "clientId": "ctr_client_approved_2",
+        "photoFileIds": [
+          "01KFVP00000000000000000B01"
+        ]
+      },
+      {
+        "id": "ctr_viewpoint_draft",
+        "status": "draft",
+        "name": "Góc phố buổi sáng",
+        "description": null,
+        "point": {
+          "lat": 10.7799,
+          "lng": 106.6996
+        },
+        "zoneId": null,
+        "floorCode": "G",
+        "headingDeg": null,
+        "bestTimes": [
+          "sunrise"
+        ],
+        "bestMonths": [],
+        "needsTicket": false,
+        "accessNote": null,
+        "groundElevationM": 6,
+        "elevationM": null,
+        "clientId": "ctr_client_draft",
+        "photoFileIds": [
+          "01KFVP00000000000000000C01"
+        ]
+      },
+      {
+        "id": "ctr_viewpoint_submitted",
+        "status": "submitted",
+        "name": "Lối vào công viên",
+        "description": "Chờ duyệt.",
+        "point": {
+          "lat": 10.7792,
+          "lng": 106.6991
+        },
+        "zoneId": "ctr_zone_garden",
+        "floorCode": null,
+        "headingDeg": 45,
+        "bestTimes": [
+          "noon"
+        ],
+        "bestMonths": [],
+        "needsTicket": false,
+        "accessNote": null,
+        "groundElevationM": 6,
+        "elevationM": 6,
+        "clientId": "ctr_client_submitted",
+        "photoFileIds": [
+          "01KFVP00000000000000000D01"
+        ]
+      },
+      {
+        "id": "ctr_viewpoint_rejected",
+        "status": "rejected",
+        "name": "Mái nhà đối diện",
+        "description": null,
+        "point": {
+          "lat": 10.7805,
+          "lng": 106.6984
+        },
+        "zoneId": null,
+        "floorCode": null,
+        "headingDeg": 180,
+        "bestTimes": [
+          "night"
+        ],
+        "bestMonths": [],
+        "needsTicket": false,
+        "accessNote": null,
+        "groundElevationM": 6,
+        "elevationM": 6,
+        "rejectReason": "Ảnh bị mờ, chụp lại giúp.",
+        "clientId": "ctr_client_rejected",
+        "photoFileIds": [
+          "01KFVP00000000000000000E01"
+        ]
+      }
+    ]
   }
 }

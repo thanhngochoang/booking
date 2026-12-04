@@ -2124,6 +2124,7 @@ paths:
   /v1/files:
     post:
       operationId: createFile
+      x-mcp-tool: file_upload_create
       summary: Request a presigned URL to upload a file
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
@@ -2144,6 +2145,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "409":
           $ref: "#/components/responses/Conflict"
   /v1/files/{fileId}:
@@ -2192,6 +2195,7 @@ paths:
   /v1/files/{fileId}/complete:
     post:
       operationId: completeFile
+      x-mcp-tool: file_upload_complete
       summary: Complete upload and enqueue processing
       parameters:
         - name: fileId
@@ -2245,6 +2249,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Health"
+  /v1/mcp:
+    post:
+      operationId: mcpPost
+      summary: Model Context Protocol endpoint (Streamable HTTP, stateless, staff only)
+      description: |
+        JSON-RPC 2.0 over HTTP for MCP clients (spec 2026-12-01 §7). Any staff role with the TOTP factor may
+        call it (403 `mfa_required` / `staff_forbidden` otherwise, as an ordinary HTTP error). `tools/list`
+        returns one tool per operation marked `x-mcp-tool`; its input schema is the operation's path
+        parameters, query parameters and body properties merged into one object. `tools/call` runs the
+        operation through the API with the caller's own bearer token, so every check of the real operation
+        applies; the result's `structuredContent` is the operation's 2xx JSON body or its error envelope
+        (`isError: true`). Request and response bodies follow the MCP specification.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/McpMessage"
+      responses:
+        "200":
+          description: The JSON-RPC response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/McpResponse"
+        "202":
+          description: A notification or response was accepted (no body)
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/me:
     put:
       operationId: ensureProfile
@@ -5443,6 +5478,35 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/spots/{spotId}/viewpoints:
+    parameters:
+      - name: spotId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getSpotViewpoints
+      summary: Approved viewpoints of a spot with its layout (public, no token)
+      security: []
+      description: |
+        Public and cacheable (`cache-control: public, max-age=300`). Only `approved` viewpoints, with the spot's
+        zones, floors and paths (with profiles) and the photos whose public copy exists. Not paginated. An unknown
+        or archived spot is 404 `not_found`.
+      responses:
+        "200":
+          description: The public payload
+          headers:
+            cache-control:
+              description: "`public, max-age=300`"
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotViewpoints"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/staff/approvals:
     get:
       operationId: listStaffApprovals
@@ -5898,6 +5962,40 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/staff/elevation:
+    get:
+      operationId: staffElevation
+      summary: Ground elevation of up to 100 points, not stored (spot.read_layout)
+      x-mcp-tool: elevation_at
+      description: |
+        `points` is "lat,lng;lat,lng". When the elevation source is unreachable the answer is still 200, every
+        `elevationM` is null and the header `x-elevation: unavailable` is set.
+      parameters:
+        - name: points
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 3
+            maxLength: 4000
+      responses:
+        "200":
+          description: One value per point, in order
+          headers:
+            x-elevation:
+              description: "`unavailable` when the source could not be reached."
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ElevationPoints"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/staff/me:
     get:
       operationId: getStaffMe
@@ -6029,6 +6127,191 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/staff/spots/search:
+    get:
+      operationId: staffSearchSpots
+      summary: Find a spot by name or city, nearest first (spot.read_layout)
+      x-mcp-tool: spots_search
+      description: |
+        Active spots whose name or city contains `q` (case and diacritics ignored), at most 20. With `near`
+        ("lat,lng") the nearest come first and `distanceM` is set; without it they sort by name.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 80
+        - name: near
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^-?\d+(\.\d+)?,-?\d+(\.\d+)?$
+            maxLength: 40
+      responses:
+        "200":
+          description: The matching spots
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSpotPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/spots/{spotId}/layout:
+    parameters:
+      - name: spotId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: staffGetSpotLayout
+      summary: Zones, floors and paths of a spot (spot.read_layout)
+      x-mcp-tool: spot_layout_get
+      responses:
+        "200":
+          description: The layout
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotLayout"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      operationId: staffPutSpotLayout
+      summary: Replace the whole layout of a spot (spot.layout_write)
+      description: |
+        Replaces zones (by `id`), floors (by `code`) and paths (by `id`) and recomputes every path profile from
+        the elevation source (60 samples). A new zone or path (no `id`, or an id the spot does not have) gets a
+        new id. Removing a zone or floor that a non-archived viewpoint still uses is 409 `conflict` with
+        `details.zoneIds` / `details.floorCodes`. When the elevation source is down the paths are stored
+        with `profile: null` and filled later. Last write wins; one `spot.layout_write` audit row with counts.
+        Body limit 512 KiB.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PutSpotLayoutRequest"
+      responses:
+        "200":
+          description: The stored layout
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotLayout"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          description: spot_archived
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/staff/spots/{spotId}/viewpoints:
+    parameters:
+      - name: spotId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: staffListSpotViewpoints
+      summary: Viewpoints of one spot, newest update first (viewpoint.draft)
+      x-mcp-tool: viewpoints_list
+      description: |
+        A caller without `viewpoint.review` sees own viewpoints and approved ones; a reviewer sees all.
+        `status` filters. Photo URLs are one-hour presigned links (null for a photo still processing).
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/ViewpointStatus"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffViewpointPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      operationId: staffCreateViewpoint
+      summary: Create a draft viewpoint (viewpoint.draft)
+      x-mcp-tool: viewpoint_create_draft
+      description: |
+        Creates a `draft` with 1–6 photos, source `staff_web` or `app` (`mcp` through MCP), and looks up the
+        elevation (a failed lookup stores nulls and queues a fill). `clientId` (or the `Idempotency-Key` header)
+        dedups: the first call answers 201, a repeat of `clientId` by the same caller answers 200 with the stored
+        viewpoint; a header repeat with the same body inside 48 hours replays the 201.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateViewpointRequest"
+      responses:
+        "200":
+          description: The viewpoint this caller already created with this `clientId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffViewpoint"
+        "201":
+          description: The new draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffViewpoint"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: A request with this `Idempotency-Key` is still running; retry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: outside_spot, spot_archived, contact_leak
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/staff/users/find:
     post:
       operationId: findUserForStaff
@@ -6091,6 +6374,216 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/staff/viewpoints:
+    get:
+      operationId: listStaffViewpoints
+      summary: Viewpoints of every spot (viewpoint.draft)
+      description: |
+        The collector's "Của tôi" (`mine=true`) and "Chờ duyệt" (`status=submitted`, `order=oldest`) lists.
+        Same visibility as the per-spot list. `order` defaults to `newest` (last update first); the cursor
+        follows the chosen direction.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/ViewpointStatus"
+        - name: mine
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+        - name: order
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - newest
+              - oldest
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffViewpointPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/viewpoints/{viewpointId}:
+    parameters:
+      - name: viewpointId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: staffGetViewpoint
+      summary: One viewpoint (viewpoint.draft)
+      description: A caller without `viewpoint.review` gets 404 for another user's viewpoint that is not approved.
+      responses:
+        "200":
+          description: The viewpoint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffViewpoint"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: staffUpdateViewpoint
+      summary: Edit a viewpoint (viewpoint.draft)
+      x-mcp-tool: viewpoint_update
+      description: |
+        `version` is required (409 `conflict` when stale). The author may edit while `draft`, `submitted` or
+        `rejected`; the result is `draft` (an edit of a rejected one clears `rejectReason`). A reviewer edits any
+        non-archived viewpoint, status unchanged; an edit of an approved one republishes the photos. Another
+        user's viewpoint is 403 `permission_denied`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateViewpointRequest"
+      responses:
+        "200":
+          description: The stored viewpoint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffViewpoint"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          description: outside_spot, spot_archived, contact_leak
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/staff/viewpoints/{viewpointId}/archive:
+    parameters:
+      - name: viewpointId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: staffArchiveViewpoint
+      summary: Archive an approved viewpoint (viewpoint.review)
+      description: From `approved` to `archived`; the public photo copies are removed and subscribers notified. Another state is 409 `conflict`.
+      responses:
+        "200":
+          description: The archived viewpoint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffViewpoint"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/viewpoints/{viewpointId}/review:
+    parameters:
+      - name: viewpointId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: staffReviewViewpoint
+      summary: Approve or reject a submitted viewpoint (viewpoint.review)
+      x-mcp-tool: viewpoint_review
+      description: |
+        `approve`: every photo `ready`; sets `reviewedBy/At`, queues the photo publication and notifies realtime
+        subscribers of the spot. `reject`: `reason` 5–300 characters. The author is notified of either result.
+        From any state but `submitted` it is 409 `conflict`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewViewpointRequest"
+      responses:
+        "200":
+          description: The reviewed viewpoint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffViewpoint"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          description: not_ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/staff/viewpoints/{viewpointId}/submit:
+    parameters:
+      - name: viewpointId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: staffSubmitViewpoint
+      summary: Send a draft for review (viewpoint.submit, author only)
+      x-mcp-tool: viewpoint_submit
+      description: From `draft` to `submitted`; every photo must be `ready` (422 `not_ready`). Another state is 409 `conflict`.
+      responses:
+        "200":
+          description: The submitted viewpoint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffViewpoint"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          description: not_ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/studio/bookings/{bookingId}/assignment-options:
     get:
       operationId: assignmentOptions
@@ -7544,6 +8037,15 @@ components:
           type: string
           nullable: true
           maxLength: 64
+    BestTime:
+      type: string
+      enum:
+        - sunrise
+        - morning
+        - noon
+        - afternoon
+        - sunset
+        - night
     BlockIndex:
       type: object
       additionalProperties: false
@@ -9334,6 +9836,90 @@ components:
           type: integer
           minimum: 0
           maximum: 999
+    CreateViewpointRequest:
+      type: object
+      additionalProperties: false
+      description: |
+        A draft viewpoint. Elevation is never sent (the server looks it up); a body with `elevationM` is refused.
+      required:
+        - name
+        - point
+        - capturedAt
+        - photos
+      properties:
+        clientId:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,128}$
+          description: |
+            Dedup key of the creating device. A repeat by the same caller answers 200 with the stored viewpoint,
+            whatever the spot or body. The `Idempotency-Key` header is accepted too (it becomes the `clientId`
+            when this field is absent; both present must be equal).
+        source:
+          type: string
+          enum:
+            - app
+            - staff_web
+          description: Default `staff_web`; calls made through MCP are stored as `mcp`.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+          description: 2–80 characters after trim; no phone, e-mail or link.
+        description:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: At most 500 characters after trim.
+        point:
+          $ref: "#/components/schemas/LatLng"
+        accuracyM:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 10000
+        floorCode:
+          type: string
+          nullable: true
+          maxLength: 24
+          description: Must be one of the spot's floor codes; absent on a spot without floors.
+        zoneId:
+          type: string
+          nullable: true
+          maxLength: 64
+        headingDeg:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 359.999
+        bestTimes:
+          type: array
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/BestTime"
+        bestMonths:
+          type: array
+          maxItems: 12
+          items:
+            type: integer
+            minimum: 1
+            maximum: 12
+          description: Empty means all year.
+        needsTicket:
+          type: boolean
+        accessNote:
+          type: string
+          nullable: true
+          maxLength: 400
+          description: At most 200 characters after trim.
+        capturedAt:
+          type: string
+          format: date-time
+        photos:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/ViewpointPhotoInput"
     DataExport:
       type: object
       additionalProperties: false
@@ -9944,6 +10530,34 @@ components:
         updatedAt:
           type: string
           format: date-time
+    ElevationPoint:
+      type: object
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+        - elevationM
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+        elevationM:
+          type: number
+          nullable: true
+    ElevationPoints:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - attribution
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ElevationPoint"
+        attribution:
+          type: string
     EnsureProfileRequest:
       type: object
       additionalProperties: false
@@ -10123,6 +10737,7 @@ components:
         - same_person
         - already_paid
         - fake_payments_disabled
+        - outside_spot
         - internal
     ExploreCatalog:
       type: object
@@ -10254,6 +10869,28 @@ components:
           type: string
           maxLength: 320
           description: Exact e-mail (trimmed, lower-cased); no fuzzy search.
+    FloorInput:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - name
+        - heightM
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 24
+          description: 1–12 characters after trim.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: 1–40 characters after trim.
+        heightM:
+          type: number
+          minimum: -100
+          maximum: 1000
     FollowState:
       type: object
       additionalProperties: false
@@ -10360,6 +10997,7 @@ components:
             - finance
             - support
             - sales
+            - creator
             - null
     GateInvite:
       type: object
@@ -10569,6 +11207,7 @@ components:
         - portfolio
         - document
         - claim_proof
+        - viewpoint_photo
     InviteCandidate:
       type: object
       additionalProperties: false
@@ -10652,6 +11291,21 @@ components:
       properties:
         memberId:
           $ref: "#/components/schemas/Id"
+    LatLng:
+      type: object
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+      properties:
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
     MarkChatReadResult:
       type: object
       additionalProperties: false
@@ -10683,6 +11337,27 @@ components:
         marked:
           type: integer
           minimum: 0
+    McpMessage:
+      type: object
+      required:
+        - jsonrpc
+        - method
+      properties:
+        jsonrpc:
+          type: string
+          enum:
+            - "2.0"
+        id:
+          oneOf:
+            - type: string
+            - type: integer
+        method:
+          type: string
+        params:
+          type: object
+    McpResponse:
+      type: object
+      description: A JSON-RPC 2.0 response (`result` or `error`), validated by the MCP SDK.
     MovePostsToAlbumRequest:
       type: object
       additionalProperties: false
@@ -11069,6 +11744,61 @@ components:
         createdAt:
           type: string
           format: date-time
+    PathInput:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - line
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: 1–60 characters after trim.
+        line:
+          type: array
+          minItems: 2
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/LatLng"
+    PathProfile:
+      type: object
+      additionalProperties: false
+      required:
+        - samples
+        - stats
+      properties:
+        samples:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProfileSample"
+        stats:
+          $ref: "#/components/schemas/PathProfileStats"
+    PathProfileStats:
+      type: object
+      additionalProperties: false
+      required:
+        - lengthM
+        - ascentM
+        - descentM
+        - minM
+        - maxM
+      properties:
+        lengthM:
+          type: number
+        ascentM:
+          type: number
+        descentM:
+          type: number
+        minM:
+          type: number
+          nullable: true
+        maxM:
+          type: number
+          nullable: true
     PayerPaymentPage:
       type: object
       additionalProperties: false
@@ -12002,6 +12732,24 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PriceRule"
+    ProfileSample:
+      type: object
+      additionalProperties: false
+      required:
+        - distanceM
+        - lat
+        - lng
+        - elevationM
+      properties:
+        distanceM:
+          type: number
+        lat:
+          type: number
+        lng:
+          type: number
+        elevationM:
+          type: number
+          nullable: true
     ProposeRescheduleRequest:
       type: object
       additionalProperties: false
@@ -12032,6 +12780,120 @@ components:
         chatId:
           type: string
           maxLength: 160
+    PublicViewpoint:
+      type: object
+      additionalProperties: false
+      description: An approved viewpoint; no author, review or client fields.
+      required:
+        - id
+        - name
+        - description
+        - point
+        - elevationM
+        - groundElevationM
+        - floorCode
+        - zoneId
+        - headingDeg
+        - bestTimes
+        - bestMonths
+        - needsTicket
+        - accessNote
+        - photos
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        point:
+          $ref: "#/components/schemas/LatLng"
+        elevationM:
+          type: number
+          nullable: true
+        groundElevationM:
+          type: number
+          nullable: true
+        floorCode:
+          type: string
+          nullable: true
+        zoneId:
+          type: string
+          nullable: true
+        headingDeg:
+          type: number
+          nullable: true
+        bestTimes:
+          type: array
+          items:
+            $ref: "#/components/schemas/BestTime"
+        bestMonths:
+          type: array
+          items:
+            type: integer
+        needsTicket:
+          type: boolean
+        accessNote:
+          type: string
+          nullable: true
+        photos:
+          type: array
+          description: Only photos whose public copy exists, in stored order.
+          items:
+            $ref: "#/components/schemas/PublicViewpointPhoto"
+    PublicViewpointPhoto:
+      type: object
+      additionalProperties: false
+      required:
+        - url
+        - thumbUrl
+        - width
+        - height
+        - blurhash
+        - headingDeg
+      properties:
+        url:
+          type: string
+          description: Public copy under `pub/` (an external URL for a seeded external file).
+        thumbUrl:
+          type: string
+          nullable: true
+        width:
+          type: integer
+          nullable: true
+        height:
+          type: integer
+          nullable: true
+        blurhash:
+          type: string
+          nullable: true
+        headingDeg:
+          type: number
+          nullable: true
+    PutSpotLayoutRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - zones
+        - floors
+        - paths
+      properties:
+        zones:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/ZoneInput"
+        floors:
+          type: array
+          maxItems: 30
+          items:
+            $ref: "#/components/schemas/FloorInput"
+        paths:
+          type: array
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/PathInput"
     RankingEntry:
       type: object
       additionalProperties: false
@@ -12854,6 +13716,21 @@ components:
           type: string
         assigneeName:
           type: string
+    ReviewViewpointRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - decision
+      properties:
+        decision:
+          type: string
+          enum:
+            - approve
+            - reject
+        reason:
+          type: string
+          maxLength: 600
+          description: Required for `reject` (5–300 characters after trim), refused for `approve`.
     SavePayoutAccountRequest:
       type: object
       additionalProperties: false
@@ -13398,6 +14275,7 @@ components:
             - finance
             - support
             - sales
+            - creator
             - null
         reason:
           type: string
@@ -13966,6 +14844,20 @@ components:
             - hide
             - unhide
             - archive
+    SpotFloor:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - name
+        - heightM
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        heightM:
+          type: number
     SpotInput:
       type: object
       additionalProperties: false
@@ -14026,6 +14918,55 @@ components:
             path:
               type: string
               maxLength: 300
+    SpotLayout:
+      type: object
+      additionalProperties: false
+      required:
+        - spotId
+        - zones
+        - floors
+        - paths
+        - attribution
+      properties:
+        spotId:
+          $ref: "#/components/schemas/Id"
+        zones:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotZone"
+        floors:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotFloor"
+        paths:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotPath"
+        attribution:
+          type: string
+          description: Map credit for the elevation data.
+    SpotPath:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - line
+        - profile
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        line:
+          type: array
+          items:
+            $ref: "#/components/schemas/LatLng"
+        profile:
+          allOf:
+            - $ref: "#/components/schemas/PathProfile"
+          nullable: true
+          description: Null until the elevation lookup succeeds (a `viewpoints.fillElevation` job is queued).
     SpotRankings:
       type: object
       additionalProperties: false
@@ -14217,6 +15158,38 @@ components:
           type: integer
         providersWeekend:
           type: integer
+    SpotViewpoints:
+      type: object
+      additionalProperties: false
+      required:
+        - spotId
+        - zones
+        - floors
+        - paths
+        - viewpoints
+        - attribution
+      properties:
+        spotId:
+          $ref: "#/components/schemas/Id"
+        zones:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotZone"
+        floors:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotFloor"
+        paths:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotPath"
+        viewpoints:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicViewpoint"
+        attribution:
+          type: string
+          description: Map credit for the elevation data.
     SpotWeights:
       type: object
       additionalProperties: false
@@ -14246,6 +15219,27 @@ components:
           $ref: "#/components/schemas/TimeOfDay"
         end:
           $ref: "#/components/schemas/TimeOfDay"
+    SpotZone:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - color
+        - area
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        color:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        area:
+          type: array
+          description: Polygon ring as stored (closed by the server).
+          items:
+            $ref: "#/components/schemas/LatLng"
     StaffEmpty:
       type: object
       additionalProperties: false
@@ -14278,6 +15272,213 @@ components:
         - finance
         - support
         - sales
+        - creator
+    StaffSpotHit:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - city
+        - areaCode
+        - point
+        - radiusM
+        - distanceM
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        city:
+          type: string
+        areaCode:
+          type: string
+        point:
+          $ref: "#/components/schemas/LatLng"
+        radiusM:
+          type: number
+        distanceM:
+          type: number
+          nullable: true
+          description: Metres from `near`; null without `near`.
+    StaffSpotPage:
+      description: A `Page` of `StaffSpotHit`; at most 20, so `next` is always null.
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffSpotHit"
+        next:
+          type: string
+          nullable: true
+    StaffViewpoint:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - spotId
+        - name
+        - description
+        - point
+        - accuracyM
+        - elevationM
+        - groundElevationM
+        - floorCode
+        - zoneId
+        - headingDeg
+        - bestTimes
+        - bestMonths
+        - needsTicket
+        - accessNote
+        - status
+        - source
+        - clientId
+        - createdBy
+        - reviewedBy
+        - reviewedAt
+        - rejectReason
+        - capturedAt
+        - version
+        - createdAt
+        - updatedAt
+        - photos
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        spotId:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        point:
+          $ref: "#/components/schemas/LatLng"
+        accuracyM:
+          type: number
+          nullable: true
+        elevationM:
+          type: number
+          nullable: true
+          description: Null when `floorCode` is set or the lookup has not succeeded yet.
+        groundElevationM:
+          type: number
+          nullable: true
+        floorCode:
+          type: string
+          nullable: true
+        zoneId:
+          type: string
+          nullable: true
+        headingDeg:
+          type: number
+          nullable: true
+        bestTimes:
+          type: array
+          items:
+            $ref: "#/components/schemas/BestTime"
+        bestMonths:
+          type: array
+          items:
+            type: integer
+        needsTicket:
+          type: boolean
+        accessNote:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/ViewpointStatus"
+        source:
+          $ref: "#/components/schemas/ViewpointSource"
+        clientId:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+        reviewedBy:
+          type: string
+          nullable: true
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+        rejectReason:
+          type: string
+          nullable: true
+        capturedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffViewpointPhoto"
+    StaffViewpointPage:
+      description: A `Page` of `StaffViewpoint`.
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffViewpoint"
+        next:
+          type: string
+          nullable: true
+    StaffViewpointPhoto:
+      type: object
+      additionalProperties: false
+      required:
+        - fileId
+        - position
+        - headingDeg
+        - capturedAt
+        - url
+        - thumbUrl
+        - expiresAt
+        - publishedAt
+      properties:
+        fileId:
+          $ref: "#/components/schemas/Id"
+        position:
+          type: integer
+        headingDeg:
+          type: number
+          nullable: true
+        capturedAt:
+          type: string
+          format: date-time
+        url:
+          type: string
+          nullable: true
+          description: One-hour presigned GET of the processed photo; null while the file is still `processing`.
+        thumbUrl:
+          type: string
+          nullable: true
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Set once the public copy exists (after approval).
     StagedSample:
       type: object
       additionalProperties: false
@@ -15077,6 +16278,73 @@ components:
           maxLength: 80
         avatarFileId:
           $ref: "#/components/schemas/Id"
+    UpdateViewpointRequest:
+      type: object
+      additionalProperties: false
+      description: |
+        The fields of `CreateViewpointRequest` (minus `clientId` and `source`), all optional; `photos` replaces the
+        whole list. `version` must equal the stored one (409 `conflict` otherwise).
+      required:
+        - version
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        description:
+          type: string
+          nullable: true
+          maxLength: 1000
+        point:
+          $ref: "#/components/schemas/LatLng"
+        accuracyM:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 10000
+        floorCode:
+          type: string
+          nullable: true
+          maxLength: 24
+        zoneId:
+          type: string
+          nullable: true
+          maxLength: 64
+        headingDeg:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 359.999
+        bestTimes:
+          type: array
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/BestTime"
+        bestMonths:
+          type: array
+          maxItems: 12
+          items:
+            type: integer
+            minimum: 1
+            maximum: 12
+        needsTicket:
+          type: boolean
+        accessNote:
+          type: string
+          nullable: true
+          maxLength: 400
+        capturedAt:
+          type: string
+          format: date-time
+        photos:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/ViewpointPhotoInput"
     UserContact:
       type: object
       additionalProperties: false
@@ -15455,7 +16723,64 @@ components:
         updatedAt:
           type: string
           format: date-time
+    ViewpointPhotoInput:
+      type: object
+      additionalProperties: false
+      required:
+        - fileId
+        - capturedAt
+      properties:
+        fileId:
+          allOf:
+            - $ref: "#/components/schemas/Id"
+          description: A `viewpoint_photo` file of the caller, `processing` or `ready`, not attached elsewhere.
+        headingDeg:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 359.999
+        capturedAt:
+          type: string
+          format: date-time
+    ViewpointSource:
+      type: string
+      enum:
+        - app
+        - staff_web
+        - mcp
+    ViewpointStatus:
+      type: string
+      enum:
+        - draft
+        - submitted
+        - approved
+        - rejected
+        - archived
     VnPhone:
       type: string
       description: Vietnamese mobile number, E.164
       pattern: ^\+84[35789][0-9]{8}$
+    ZoneInput:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - color
+        - area
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: 2–40 characters after trim.
+        color:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        area:
+          type: array
+          minItems: 3
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/LatLng"
