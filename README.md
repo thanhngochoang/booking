@@ -1,4 +1,4 @@
-# DartNow (trước đây: Cộng đồng nhiếp ảnh gia) — Android
+# DartPhoto (Cộng đồng nhiếp ảnh gia)
 
 Ứng dụng Android (Java) kết nối khách hàng với nhiếp ảnh gia: tìm theo vị trí và khoảng giá, đặt lịch (booking), đăng dự án mở, chat 1‑1, quản lý album và lịch làm việc. Backend hoàn toàn trên Firebase (Auth, Firestore, Realtime Database, Storage).
 
