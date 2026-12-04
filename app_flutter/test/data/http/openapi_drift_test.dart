@@ -8,6 +8,10 @@ import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/delivery/delivery.dart';
 import 'package:photobooking/data/disputes/dispute.dart';
+import 'package:photobooking/data/events/event_detail.dart';
+import 'package:photobooking/data/events/event_draft.dart';
+import 'package:photobooking/data/events/event_summary.dart';
+import 'package:photobooking/data/events/event_wire.dart';
 import 'package:photobooking/data/review/review.dart';
 import 'package:photobooking/data/pricing/price_rule_repository.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
@@ -314,6 +318,61 @@ void main() {
       );
       check('UpdateUserRequest', updateUserBody('Lan'));
       check('SetRoleRequest', setRoleBody(UserRole.photographer));
+      final eventDraft = EventDraft(
+        eventId: '01HZZZZZZZZZZZZZZZZZZZZZZZ',
+        title: 'Mini',
+        type: EventType.miniSession,
+        description: 'Mô tả',
+        coverUrl: 'https://media.test/share/f1',
+        coverPath: 'f1',
+        startsAt: DateTime.utc(2026, 12, 12, 1),
+        endsAt: DateTime.utc(2026, 12, 12, 3),
+        place: const EventPlace(
+          name: 'Hồ Tây',
+          lat: 21,
+          lng: 105.8,
+          meetingPoint: 'Cổng',
+          areaId: 'hn',
+        ),
+        capacity: 10,
+        priceVnd: 0,
+        registrationDeadline: DateTime.utc(2026, 12, 11),
+        hashtag: 'Mini',
+        faq: const [EventFaq(question: 'Q', answer: 'A')],
+        hostPhotographerId: 'ctr_photographer',
+        spotId: 'sp1',
+        spotDecided: true,
+        venue: EventVenue(
+          kind: VenueKind.paidPlace,
+          spotId: 'sp1',
+          entryFeeIncluded: false,
+          entryFeeVnd: 20000,
+          commitmentAt: DateTime.utc(2026, 12, 1),
+          termsVersion: organizerTermsVersion,
+        ),
+      );
+      check('SaveEventDraftRequest', eventDraftToWire(eventDraft));
+      check('UpdateEventRequest', eventUpdateToWire(eventDraft));
+      check(
+        'SaveEventDraftRequest',
+        eventDraftToWire(
+          const EventDraft(eventId: 'e1', cleared: {'cover', 'place', 'venue', 'deadline', 'schedule'}),
+        ),
+      );
+      const entryDraft = EntryEventDraft(
+        eventId: '01HZZZZZZZZZZZZZZZZZZZZZZZ',
+        spotId: 's1',
+        title: 'Vé vào cổng',
+        startDay: '2026-12-01',
+        endDay: '2026-12-10',
+        closedWeekdays: [1],
+        closedDays: ['2026-12-05'],
+        openHours: OpenHours(start: '08:00', end: '17:00'),
+        ticketTypes: [EntryTicketType(id: 't1', name: 'A', price: 1000)],
+        dailyCapacity: 100,
+      );
+      check('SaveEventDraftRequest', entryEventDraftToWire(entryDraft));
+      check('UpdateEventRequest', entryEventUpdateToWire(entryDraft));
       check(
         'CreatePostRequest',
         createPostBody(

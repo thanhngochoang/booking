@@ -10,6 +10,8 @@ import 'package:photobooking/data/events/event_wire.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 
+import 'openapi_schema_check.dart';
+
 /// Events of the backend's contract world (`events.open`, `events.paid`) as
 /// `api/schemas/events.yaml` `EventDetail` sends them.
 Map<String, Object?> _detail({
@@ -161,6 +163,14 @@ Map<String, Object?> _registration({bool eligible = true}) => {
   'createdAt': '2026-12-02T00:00:00.000Z',
   'updatedAt': '2026-12-02T00:00:00.000Z',
 };
+
+final _contract = OpenApiSchemaCheck();
+
+/// [json] after checking it against the snapshot schema [name].
+T _conforms<T extends Object>(String name, T json) {
+  expect(_contract.validate(name, json), isEmpty, reason: name);
+  return json;
+}
 
 void main() {
   group('EventDetail', () {
@@ -352,7 +362,7 @@ void main() {
 
   group('group chat', () {
     test('GroupChat and its members', () {
-      final c = groupChatThreadFromJson({
+      final c = groupChatThreadFromJson(_conforms('GroupChat', {
         'id': 'event_ctr_event_open',
         'eventId': 'ctr_event_open',
         'title': 'Chụp phố cổ buổi sáng',
@@ -365,25 +375,25 @@ void main() {
         'lastSenderId': null,
         'createdAt': '2026-12-01T00:00:00.000Z',
         'updatedAt': '2026-12-01T00:00:00.000Z',
-      });
+      }));
       expect(c.memberCount, 7);
       expect(c.moderators, ['ctr_photographer']);
       expect(c.moderatorsOnly, isTrue);
       expect(c.readOnlyAt!.isUtc, isTrue);
-      final m = groupMemberFromJson({
+      final m = groupMemberFromJson(_conforms('GroupMember', {
         'uid': 'u1',
         'role': 'moderator',
         'name': 'An',
         'avatarUrl': null,
         'mutedUntil': '2026-12-05T00:00:00.000Z',
         'removedByModerator': true,
-      });
+      }));
       expect(m.role, GroupRole.moderator);
       expect(m.mutedUntil!.isUtc, isTrue);
       expect(m.removedByModerator, isTrue);
-      final me = groupMemberStateFromJson({
+      final me = groupMemberStateFromJson(_conforms('EventChatMe', {
         'me': {'role': 'member', 'mutedUntil': null, 'removed': false},
-      });
+      }));
       expect(me!.role, GroupRole.member);
       expect(groupMemberStateFromJson({'me': null}), isNull);
     });
@@ -413,7 +423,7 @@ void main() {
 
   group('timeline', () {
     test('a row and its page', () {
-      final page = timelinePageFromJson({
+      final page = timelinePageFromJson(_conforms('TimelinePage', {
         'items': [
           {
             'postId': 'p1',
@@ -431,7 +441,7 @@ void main() {
           },
         ],
         'next': 'n1',
-      });
+      }));
       final t = page.items.single;
       expect(t.status, TimelineStatus.pending);
       expect(t.addedAt.isUtc, isTrue);
@@ -490,6 +500,125 @@ void main() {
       expect(body['type'], 'entry');
       expect(body['startAt'], '2026-12-01');
       expect(body['openHours'], {'start': '08:00', 'end': '17:00'});
+    });
+  });
+
+  group('fixtures against the contract snapshot', () {
+    test('the hand-built wire JSON conforms to its schemas', () {
+      _conforms('EventDetail', _open());
+      _conforms('EventDetail', _paid());
+      _conforms('EventSummary', _summaryOf(_open()));
+      _conforms('Registration', _registration());
+      _conforms('Registration', _registration(eligible: false));
+    });
+
+    test('the checker rejects a wrong key, a missing key and a null', () {
+      expect(
+        _contract.validate('Registration', _registration()..['userNam'] = 'x'),
+        isNotEmpty,
+      );
+      expect(
+        _contract.validate('Registration', _registration()..remove('userName')),
+        isNotEmpty,
+      );
+      expect(
+        _contract.validate('Registration', _registration()..['quantity'] = null),
+        isNotEmpty,
+      );
+    });
+
+    test('a registration with every nullable field set reads each of them', () {
+      final r = eventRegistrationFromJson(
+        _conforms('Registration', {
+          ..._registration(),
+          'userName': 'Lan Anh',
+          'userAvatarUrl': 'https://media.test/avatar/u.jpg',
+          'quantity': 3,
+          'amount': 750000,
+          'status': 'refunded',
+          'holdExpiresAt': '2026-12-02T00:10:00.000Z',
+          'ticketCode': 'VE-CTRB-0000',
+          'paymentId': 'ctr_pay_9',
+          'checkedInAt': '2026-12-12T01:05:00.000Z',
+          'gateCheckedInAt': '2026-12-12T01:06:00.000Z',
+          'cancelledAt': '2026-12-05T00:00:00.000Z',
+          'refundPercent': 100,
+          'refundDue': true,
+          'refundStatus': 'done',
+          'disputeId': 'ctr_disp_1',
+          'visitDay': '2026-12-12',
+          'bookingId': 'ctr_b_1',
+          'event': {
+            ...(_registration()['event']! as Map<String, Object?>),
+            'coverUrl': 'https://media.test/share/f9',
+          },
+        }),
+      );
+      expect(r.id, 'ctr_reg_event_paid');
+      expect(r.eventId, 'ctr_event_paid');
+      expect(r.userId, 'ctr_customer');
+      expect(r.userName, 'Lan Anh');
+      expect(r.userAvatarUrl, 'https://media.test/avatar/u.jpg');
+      expect(r.quantity, 3);
+      expect(r.amount, 750000);
+      expect(r.status, RegistrationStatus.refunded);
+      expect(r.holdExpiresAt, DateTime.utc(2026, 12, 2, 0, 10));
+      expect(r.ticketCode, 'VE-CTRB-0000');
+      expect(r.paymentId, 'ctr_pay_9');
+      expect(r.checkedInAt, DateTime.utc(2026, 12, 12, 1, 5));
+      expect(r.gateCheckedInAt, DateTime.utc(2026, 12, 12, 1, 6));
+      expect(r.cancelledAt, DateTime.utc(2026, 12, 5));
+      expect(r.refundPercent, 100);
+      expect(r.refundDue, isTrue);
+      expect(r.refundStatus, TicketRefundStatus.done);
+      expect(r.disputeId, 'ctr_disp_1');
+      expect(r.visitDay, '2026-12-12');
+      expect(r.bookingId, 'ctr_b_1');
+      expect(r.isCheckedIn, isTrue);
+      expect(r.event.title, 'Workshop chân dung ngoài trời');
+      expect(r.event.locationName, 'Công viên Thống Nhất');
+      expect(r.event.lat, 21.0245);
+      expect(r.event.lng, 105.8412);
+      expect(r.event.coverUrl, 'https://media.test/share/f9');
+    });
+
+    test('a summary and detail with every nullable field set read each of them', () {
+      final d = eventDetailFromJson(
+        _conforms('EventDetail', {
+          ..._open(),
+          'status': 'completed',
+          'hostConsent': 'pending',
+          'hostConsentExpiresAt': '2026-12-03T00:00:00.000Z',
+          'completedAt': '2026-12-12T03:30:00.000Z',
+          'cancelledAt': '2026-12-12T03:40:00.000Z',
+          'venueConsent': 'pending',
+          'venueConsentExpiresAt': '2026-12-04T00:00:00.000Z',
+          'venueManagerId': 'ctr_manager',
+        }),
+      );
+      expect(d.summary.status, EventStatus.completed);
+      expect(d.summary.hostName, 'Nhiếp ảnh gia');
+      expect(d.summary.hostId, 'ctr_photographer');
+      expect(d.summary.createdBy, 'ctr_photographer');
+      expect(d.createdBy, 'ctr_photographer');
+      expect(d.summary.createdAt, DateTime.utc(2026, 11, 30));
+      expect(d.hostConsent, HostConsent.pending);
+      expect(d.hostConsentExpiresAt, DateTime.utc(2026, 12, 3));
+      expect(d.completedAt, DateTime.utc(2026, 12, 12, 3, 30));
+      expect(d.venueConsent, HostConsent.pending);
+      expect(d.venueConsentExpiresAt, DateTime.utc(2026, 12, 4));
+      expect(d.summary.registeredCount, 3);
+      expect(d.summary.heldCount, 1);
+      expect(d.description, 'Mô tả');
+      expect(d.hashtag, 'CtrPhoGo01');
+      final s = eventSummaryFromJson(_conforms('EventSummary', _summaryOf(_open())));
+      expect(s.hostName, 'Nhiếp ảnh gia');
+      expect(s.hostId, 'ctr_photographer');
+      expect(s.createdBy, 'ctr_photographer');
+      expect(s.endsAt, DateTime.utc(2026, 12, 12, 3));
+      expect(s.locationName, 'Hồ Gươm');
+      expect(s.lat, 21.0245);
+      expect(s.lng, 105.8412);
     });
   });
 }
