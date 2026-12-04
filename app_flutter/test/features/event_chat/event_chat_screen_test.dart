@@ -35,6 +35,7 @@ ChatMessage _msg(
   int minutesAgo = 1,
   MessageType type = MessageType.text,
   String? imagePath,
+  String? imageUrl,
   DateTime? deletedAt,
   SystemPayload? system,
 }) => ChatMessage(
@@ -44,6 +45,7 @@ ChatMessage _msg(
   type: type,
   body: body.isEmpty ? null : body,
   imagePath: imagePath,
+  imageUrl: imageUrl,
   system: system,
   deletedAt: deletedAt,
   createdAt: eventNow.subtract(Duration(minutes: minutesAgo)),
@@ -203,6 +205,33 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Vị trí của Minh Khoa'), findsOneWidget);
+    });
+
+    testWidgets('an image message renders the url the server sent, with no '
+        'file lookup', (tester) async {
+      final w = _world(
+        messages: [
+          _msg(
+            'i2',
+            'u2',
+            'Lan Anh',
+            '',
+            type: MessageType.image,
+            imagePath: 'file_9',
+            imageUrl: 'https://img.test/file_9.jpg',
+            minutesAgo: 5,
+          ),
+        ],
+      );
+      await w.pump(tester, path: '/e/ev1/chat', size: _sw);
+      expect(
+        find.byKey(const ValueKey('photo:https://img.test/file_9.jpg')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('photo:https://storage.test/file_9')),
+        findsNothing,
+      );
     });
 
     testWidgets('a deleted message stays as a tombstone', (tester) async {
