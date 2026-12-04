@@ -73,7 +73,8 @@ class HttpEventRepository implements EventRepository {
       ? json
       : throw const ApiException(200, ApiException.malformed);
 
-  /// Every row of a paged list, following `next` until it is exhausted.
+  /// Every row of a paged list, following `next` until it is exhausted, in the
+  /// largest pages the server allows (100) so a long list costs few requests.
   Future<List<T>> _all<T>(
     String path,
     T Function(Object?) parse, {
@@ -84,7 +85,10 @@ class HttpEventRepository implements EventRepository {
     final seen = <String>{};
     do {
       final page = _object(
-        await api.get(path, query: {...query, 'after': ?after}),
+        await api.get(
+          path,
+          query: {...query, 'limit': '100', 'after': ?after},
+        ),
       );
       out.addAll(listFromJson(page['items'], parse));
       final next = page['next'];

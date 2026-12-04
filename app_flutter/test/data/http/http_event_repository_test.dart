@@ -255,6 +255,20 @@ void main() {
     await sub.cancel();
   });
 
+  test('paged lists ask for the largest page the server allows', () async {
+    final mock = MockApi({
+      'GET /v1/events/e1/registrations': (_) => (200, _page([_reg('r1')])),
+      'GET /v1/me/tickets': (_) => (200, _page([_reg('r1')])),
+    });
+    final repo = make(mock);
+    await repo.watchRegistrations('e1').first;
+    await repo.watchMyTickets().first;
+    expect(mock.requests.map((r) => r.url.queryParameters['limit']), [
+      '100',
+      '100',
+    ]);
+  });
+
   test('watchRegistrations and watchEntryRegistrations send visitDay or fromDay', () async {
     final mock = MockApi({
       'GET /v1/events/e1/registrations': (_) => (200, _page([_reg('r1')])),
