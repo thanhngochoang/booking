@@ -230,6 +230,47 @@ void main() {
     expect(pin?.senderName, 'Lan');
   });
 
+  test('watchLatestPin pages members once per pin, not per chat event', () async {
+    final mock = MockApi({
+      'GET /v1/chats/event_e1/pins': (_) => (
+        200,
+        {
+          'items': [_msg('m9', '2026-12-02T00:00:09.000Z', body: 'Tập trung')],
+        },
+      ),
+      'GET /v1/events/e1/chat/members': (_) => (
+        200,
+        _page([
+          {
+            'uid': 'u2',
+            'role': 'moderator',
+            'name': 'Lan',
+            'avatarUrl': null,
+            'mutedUntil': null,
+            'removedByModerator': false,
+          },
+        ]),
+      ),
+    });
+    final seen = <String?>[];
+    final sub = make(mock)
+        .watchLatestPin('e1')
+        .listen((p) => seen.add(p?.senderName));
+    await settle();
+    for (var i = 0; i < 3; i++) {
+      channel.emit(const ChangeEvent(topic: 'chat:event_e1', kind: 'changed'));
+      await settle();
+    }
+    await sub.cancel();
+    expect(seen, isNotEmpty);
+    expect(seen.every((n) => n == 'Lan'), isTrue);
+    final memberCalls = mock.requests
+        .where((r) => r.url.path == '/v1/events/e1/chat/members')
+        .toList();
+    expect(memberCalls, hasLength(1));
+    expect(memberCalls.single.url.queryParameters['limit'], '100');
+  });
+
   test('sendText posts clientId and body', () async {
     final mock = MockApi({
       'POST /v1/events/e1/chat/messages': (_) => (

@@ -101,7 +101,16 @@ class HttpEventChatRepository implements EventChatRepository {
   );
 
   Future<List<GroupMember>> _members(String eventId) =>
-      allPages(api, ApiPaths.eventChatMembers(eventId), groupMemberFromJson);
+      allPages(
+        api,
+        ApiPaths.eventChatMembers(eventId),
+        groupMemberFromJson,
+        query: const {'limit': '100'},
+      );
+
+  /// Sender name per pinned message id: the member list is read when the
+  /// pinned message changes, not on every chat event.
+  final Map<String, String> _pinNames = {};
 
   @override
   Stream<List<GroupMember>> watchMembers(String eventId) =>
@@ -131,14 +140,18 @@ class HttpEventChatRepository implements EventChatRepository {
         final pins = listFromJson(json?['items'], chatMessageFromJson);
         if (pins.isEmpty) return null;
         final pin = pins.first;
-        var name = '';
-        try {
-          name = [
-            for (final m in await _members(eventId))
-              if (m.uid == pin.senderId) m.name,
-          ].firstOrNull ?? '';
-        } on Object {
-          // The pin is still worth showing without a name.
+        var name = _pinNames[pin.id];
+        if (name == null) {
+          try {
+            name = [
+              for (final m in await _members(eventId))
+                if (m.uid == pin.senderId) m.name,
+            ].firstOrNull ?? '';
+            _pinNames[pin.id] = name;
+          } on Object {
+            // The pin is still worth showing without a name (not cached).
+            name = '';
+          }
         }
         return PinnedMessage(
           messageId: pin.id,
