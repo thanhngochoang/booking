@@ -24,7 +24,8 @@ abstract class ReviewRepository {
 
   Future<ReviewPage> forPhotographer(
     String photographerId, {
-    Object? after,
+    /// The `next` of the previous page (opaque).
+    String? after,
     int limit = 10,
   });
 

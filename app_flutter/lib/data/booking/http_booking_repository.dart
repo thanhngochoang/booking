@@ -279,15 +279,21 @@ class HttpBookingRepository implements BookingRepository {
     ).status,
   );
 
-  /// Not served by the API yet: `cancelLateDelivery` lands with be#55 (the
-  /// late-delivery refund, Ruling 6 of the be#54 plan). Until then the call
-  /// fails loudly instead of pretending: the screen offering it must stay off
-  /// on the self-hosted backend.
+  /// `cancelLateDelivery` (#55): the customer cancels a late delivery and the
+  /// second milestone is refunded; the answer is the customer's booking, whose
+  /// `deliveryCancel` carries the `refundedAmount`.
   @override
-  Future<Booking> cancelLateDelivery({required String bookingId}) async =>
-      throw UnsupportedError(
-        'cancelLateDelivery is not served by the API yet (be#55)',
-      );
+  Future<Booking> cancelLateDelivery({required String bookingId}) =>
+      _guard(() async {
+        final res = _object(
+          await _api.post(
+            ApiPaths.deliveryCancelLate(bookingId),
+            const {},
+            idempotencyKey: newUlid(),
+          ),
+        );
+        return bookingFromJson(res['booking']);
+      });
 
   Future<Booking> _studio(String path, Map<String, Object?> body) =>
       _guard(() async => bookingFromJson(await _api.post(path, body)));

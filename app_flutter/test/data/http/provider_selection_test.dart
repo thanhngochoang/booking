@@ -1,5 +1,6 @@
 // test/data/http/provider_selection_test.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/account/account_providers.dart';
 import 'package:photobooking/data/account/http_account_repository.dart';
@@ -8,10 +9,19 @@ import 'package:photobooking/data/auth/id_token_source.dart';
 import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/contact/contact_providers.dart';
 import 'package:photobooking/data/contact/http_contact_link_repository.dart';
+import 'package:photobooking/data/delivery/delivery_providers.dart';
+import 'package:photobooking/data/delivery/http_delivery_repository.dart';
+import 'package:photobooking/data/disputes/dispute_providers.dart';
+import 'package:photobooking/data/disputes/http_dispute_repository.dart';
+import 'package:photobooking/data/review/http_review_repository.dart';
+import 'package:photobooking/data/review/review_providers.dart';
+import 'package:photobooking/data/support/http_support_repository.dart';
+import 'package:photobooking/data/support/support_providers.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/media/http_media_uploader.dart';
 import 'package:photobooking/data/media/http_media_url_resolver.dart';
 import 'package:photobooking/data/media/media_providers.dart';
+import 'package:photobooking/data/media/media_uploader.dart';
 import 'package:photobooking/data/photographer/http_photographer_contact_repository.dart';
 import 'package:photobooking/data/photographer/http_provider_repository.dart';
 import 'package:photobooking/data/photographer/photographer_contact_providers.dart';
@@ -22,11 +32,15 @@ import 'package:photobooking/data/user/http_user_contact_repository.dart';
 import 'package:photobooking/data/user/http_user_repository.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
 
-ProviderContainer _container(BackendConfig config) {
+ProviderContainer _container(
+  BackendConfig config, {
+  List<Override> extra = const [],
+}) {
   final c = ProviderContainer(
     overrides: [
       backendConfigProvider.overrideWithValue(config),
       idTokenSourceProvider.overrideWithValue(const StaticIdTokenSource('t')),
+      ...extra,
     ],
   );
   addTearDown(c.dispose);
@@ -34,6 +48,9 @@ ProviderContainer _container(BackendConfig config) {
 }
 
 void main() {
+  // The realtime channel listens to the app lifecycle.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test(
     'BACKEND=selfhosted puts the four slice repositories on one ApiClient',
     () {
@@ -108,4 +125,44 @@ void main() {
       expect(c.read(safetyRepositoryProvider), isA<HttpSafetyRepository>());
     },
   );
+
+  test('BACKEND=selfhosted selects the four delivery-cluster HTTP repositories', () {
+    final c = _container(
+      BackendConfig.parse(
+        backend: 'selfhosted',
+        baseUrl: 'http://localhost:8787',
+      ),
+    );
+    expect(c.read(deliveryRepositoryProvider), isA<HttpDeliveryRepository>());
+    expect(c.read(reviewRepositoryProvider), isA<HttpReviewRepository>());
+    expect(c.read(disputeRepositoryProvider), isA<HttpDisputeRepository>());
+    expect(c.read(supportRepositoryProvider), isA<HttpSupportRepository>());
+  });
+
+  test('SELFHOSTED_REPOS=delivery selects them alone', () {
+    // Without `platform` the uploader stays on Firebase (as for chat), which
+    // needs a Firebase app: stand a fake in.
+    final c = _container(
+      BackendConfig.parse(
+        backend: 'selfhosted',
+        baseUrl: 'http://localhost:8787',
+        repos: 'delivery',
+      ),
+      extra: [mediaUploaderProvider.overrideWithValue(FakeMediaUploader())],
+    );
+    expect(c.read(deliveryRepositoryProvider), isA<HttpDeliveryRepository>());
+    expect(c.read(reviewRepositoryProvider), isA<HttpReviewRepository>());
+    expect(c.read(disputeRepositoryProvider), isA<HttpDisputeRepository>());
+    expect(c.read(supportRepositoryProvider), isA<HttpSupportRepository>());
+    // The Firestore adapters need a Firebase app, so the other side is only
+    // checked through the selection rule the providers read.
+    expect(
+      BackendConfig.parse(
+        backend: 'selfhosted',
+        baseUrl: 'http://localhost:8787',
+        repos: 'users',
+      ).uses(SelfhostedRepo.delivery),
+      isFalse,
+    );
+  });
 }

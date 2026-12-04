@@ -1,6 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:photobooking/data/chat/chat.dart';
+import 'package:photobooking/data/http/wire.dart';
 
 enum SupportThreadKind { help, dispute }
 
@@ -36,62 +36,10 @@ class SupportThread {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
-  factory SupportThread.fromFirestore(
-    DocumentSnapshot<Map<String, dynamic>> doc,
-  ) {
-    final data = doc.data() ?? <String, dynamic>{};
-    return SupportThread.fromMap(doc.id, data);
-  }
-
-  factory SupportThread.fromMap(String id, Map<String, dynamic> data) {
-    final kindStr = data['kind'] as String?;
-    final kind = switch (kindStr) {
-      'dispute' => SupportThreadKind.dispute,
-      _ => SupportThreadKind.help,
-    };
-
-    final roleStr = data['lastSenderRole'] as String?;
-    final lastSenderRole = roleStr != null ? _parseRole(roleStr) : null;
-
-    final rawParticipants = data['participants'];
-    final participants = rawParticipants is List
-        ? rawParticipants.map((e) => e.toString()).toList()
-        : <String>[];
-
-    return SupportThread(
-      id: id,
-      kind: kind,
-      ownerId: data['ownerId'] as String?,
-      disputeId: data['disputeId'] as String?,
-      participants: participants,
-      status: (data['status'] as String?) ?? 'open',
-      awaitingStaff: (data['awaitingStaff'] as bool?) ?? false,
-      lastMessageAt: _parseDateTime(data['lastMessageAt']),
-      lastMessagePreview: data['lastMessagePreview'] as String?,
-      lastSenderRole: lastSenderRole,
-      createdAt: _parseDateTime(data['createdAt']),
-      updatedAt: _parseDateTime(data['updatedAt']),
-    );
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'kind': kind.name,
-      'ownerId': ownerId,
-      'disputeId': disputeId,
-      'participants': participants,
-      'status': status,
-      'awaitingStaff': awaitingStaff,
-      'lastMessageAt': lastMessageAt != null
-          ? Timestamp.fromDate(lastMessageAt!)
-          : null,
-      'lastMessagePreview': lastMessagePreview,
-      'lastSenderRole': lastSenderRole?.name,
-      'createdAt': createdAt != null ? Timestamp.fromDate(createdAt!) : null,
-      'updatedAt': updatedAt != null ? Timestamp.fromDate(updatedAt!) : null,
-    };
-  }
+  /// The wire form (`SupportThreadView`); a missing required field is
+  /// `ApiException.malformed`. The view has no participants or `ownerId`.
+  factory SupportThread.fromJson(Map<String, dynamic> json) =>
+      supportThreadFromJson(json);
 }
 
 @immutable
@@ -138,51 +86,7 @@ class SupportMessage {
     );
   }
 
-  factory SupportMessage.fromFirestore(
-    DocumentSnapshot<Map<String, dynamic>> doc,
-  ) {
-    final data = doc.data() ?? <String, dynamic>{};
-    return SupportMessage.fromMap(doc.id, data);
-  }
-
-  factory SupportMessage.fromMap(String id, Map<String, dynamic> data) {
-    return SupportMessage(
-      id: id,
-      threadId: (data['threadId'] as String?) ?? '',
-      senderId: data['senderId'] as String?,
-      senderRole: _parseRole((data['senderRole'] as String?) ?? 'user'),
-      senderName: (data['senderName'] as String?) ?? '',
-      body: (data['body'] as String?) ?? '',
-      createdAt: _parseDateTime(data['createdAt']) ?? DateTime.now(),
-      sendState: MessageSendState.sent,
-    );
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'threadId': threadId,
-      'senderId': senderId,
-      'senderRole': senderRole.name,
-      'senderName': senderName,
-      'body': body,
-      'createdAt': Timestamp.fromDate(createdAt),
-    };
-  }
-}
-
-SupportSenderRole _parseRole(String role) => switch (role) {
-  'customer' => SupportSenderRole.customer,
-  'provider' => SupportSenderRole.provider,
-  'staff' => SupportSenderRole.staff,
-  'system' => SupportSenderRole.system,
-  _ => SupportSenderRole.user,
-};
-
-DateTime? _parseDateTime(dynamic v) {
-  if (v == null) return null;
-  if (v is Timestamp) return v.toDate().toUtc();
-  if (v is DateTime) return v.toUtc();
-  if (v is String) return DateTime.tryParse(v)?.toUtc();
-  return null;
+  /// The wire form (`SupportMessageView`).
+  factory SupportMessage.fromJson(Map<String, dynamic> json) =>
+      supportMessageFromJson(json);
 }

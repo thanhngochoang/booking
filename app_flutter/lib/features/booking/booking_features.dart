@@ -1,8 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/clock/clock.dart';
-import 'package:photobooking/data/http/api_providers.dart';
 
 @immutable
 class BookingFeatures {
@@ -17,17 +15,16 @@ class BookingFeatures {
   final bool reschedule;
   final bool review;
 
-  /// Offer the late-delivery cancel (S05.08). False when the booking cluster
-  /// is self-hosted: the API cannot serve it until be#55.
+  /// Offer the late-delivery cancel (S05.08). Both backends serve it (the API
+  /// since be#55: `POST /v1/bookings/{id}/delivery/cancel-late`).
   final bool lateCancel;
 }
 
 final bookingFeaturesProvider = Provider<BookingFeatures>(
-  (ref) => BookingFeatures(
+  (ref) => const BookingFeatures(
     chat: true,
     reschedule: true,
     review: true,
-    lateCancel: !ref.watch(backendConfigProvider).uses(SelfhostedRepo.booking),
   ),
 );
 

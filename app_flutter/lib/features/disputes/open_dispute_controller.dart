@@ -321,7 +321,7 @@ class OpenDisputeController extends Notifier<OpenDisputeState> {
     // A fresh file id for every attempt: Storage refuses overwrites.
     String? path;
     try {
-      path = _repo.evidencePath(args.disputeId, newUlid());
+      path = _repo.evidenceRef(args.disputeId, newUlid());
       var done = false;
       await for (final event in _repo.uploadEvidence(slot.picked, path)) {
         final media = event.media;

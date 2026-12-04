@@ -38,3 +38,14 @@ again, which starts the 3-day cooldown the seed does not clear: before another r
 booking and hands it to `ctr_collab`; the recruit case opens, applies to, withdraws from and closes a post (daily post actions are 5 and the seed does not reset them: set `post_actions=0, post_actions_day=null` of `ctr_studio` in `recruit_counters` after a few runs);
 the schedule case opens and cancels a schedule on a free future day. Uploads (avatar, claim proofs) are covered by the adapter tests over mock_api.
 
+
+`delivery_contract.dart`, `review_contract.dart`, `dispute_contract.dart` and `support_contract.dart` (#55) read the `delivery` block of
+`contract-world.json` (`DeliveryWorld` in `contract_world.dart`) and run against the Fake (`fake_delivery_cluster_harness.dart`: for delivery a viewer
+model of what the server decides by caller, over `FakeDeliveryRepository` and `FakeBookingRepository`) and, with `--tags selfhosted`, the HTTP adapters.
+They are not run against the Firestore adapters (as the booking and chat suites): the Firebase backend is frozen until be#60 and that runner is
+`fake_cloud_firestore` with hand-written callables. Run only these:
+`--name "(Delivery|Review|Dispute|Support)Repository contract"`. The delivery case uploads three real samples as the photographer (the stack's object store
+and its watermark job; the server takes at least three per round) and submits the shot-late booking; the next case approves the delivered booking; the
+review case reviews the booking with the open dispute; the dispute case opens a dispute on the approved booking. The seed inserts those rows once and does not
+undo what a run did: seed again (fresh volumes: `docker compose down -v` then `up`) before another run. The support case sends as a new user each time and
+needs no re-seed.

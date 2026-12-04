@@ -125,7 +125,7 @@ class PhotographerReviews extends AsyncNotifier<List<Review>> {
   PhotographerReviews(this.photographerId);
 
   final String photographerId;
-  Object? _cursor;
+  String? _cursor;
   bool _hasMore = false;
   bool _loadingMore = false;
   bool _loadMoreFailed = false;
@@ -143,7 +143,7 @@ class PhotographerReviews extends AsyncNotifier<List<Review>> {
     final page = await ref
         .watch(reviewRepositoryProvider)
         .forPhotographer(photographerId, limit: 10);
-    _cursor = page.cursor;
+    _cursor = page.next;
     _hasMore = page.hasMore;
     return page.items;
   }
@@ -163,7 +163,7 @@ class PhotographerReviews extends AsyncNotifier<List<Review>> {
       final page = await ref
           .read(reviewRepositoryProvider)
           .forPhotographer(photographerId, after: _cursor, limit: 10);
-      _cursor = page.cursor;
+      _cursor = page.next;
       _hasMore = page.hasMore;
       _loadingMore = false;
       state = AsyncData([...current, ...page.items]);

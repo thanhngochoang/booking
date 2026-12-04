@@ -1,7 +1,7 @@
 // S18 disputes (#142): the dispute as the app reads it (`disputes/{id}`,
 // server-written) and the draft S18.01 sends to `openDispute`.
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:photobooking/data/http/wire.dart';
 
 enum DisputeSubjectType {
   booking,
@@ -107,6 +107,7 @@ class Dispute {
     required this.reason,
     required this.description,
     this.evidencePaths = const [],
+    this.evidenceUrls = const {},
     required this.title,
     required this.subtitle,
     this.providerName,
@@ -119,38 +120,9 @@ class Dispute {
     this.resolvedAt,
   });
 
-  /// `disputes/{id}` → dispute. Tolerant like the server's mapping: a missing
-  /// field gets its empty value, an unknown code its fallback.
-  factory Dispute.fromFirestore(String id, Map<String, dynamic> d) {
-    final snap = d['snapshot'] is Map
-        ? (d['snapshot'] as Map).cast<String, dynamic>()
-        : const <String, dynamic>{};
-    return Dispute(
-      id: id,
-      subjectType: DisputeSubjectType.fromCode(d['subjectType']),
-      subjectId: _str(d['subjectId']) ?? '',
-      eventId: _str(d['eventId']),
-      customerId: _str(d['customerId']) ?? '',
-      providerId: _str(d['providerId']) ?? '',
-      reason: DisputeReason.fromCode(d['reason']),
-      description: _str(d['description']) ?? '',
-      evidencePaths: [
-        if (d['evidencePaths'] is List)
-          for (final p in d['evidencePaths'] as List)
-            if (p is String) p,
-      ],
-      title: _str(snap['title']) ?? '',
-      subtitle: _str(snap['subtitle']) ?? '',
-      providerName: _str(snap['providerName']),
-      thumbUrl: _str(snap['thumbUrl']),
-      amountHeld: _int(d['amountHeld']),
-      status: DisputeStatus.fromCode(d['status']),
-      outcome: _outcome(d['outcome']),
-      threadId: _str(d['threadId']) ?? 'dispute_$id',
-      createdAt: _time(d['createdAt']) ?? _epoch,
-      resolvedAt: _time(d['resolvedAt']),
-    );
-  }
+  /// The wire form (`DisputeView`); a missing required field is
+  /// `ApiException.malformed`.
+  factory Dispute.fromJson(Map<String, dynamic> json) => disputeFromJson(json);
 
   final String id;
   final DisputeSubjectType subjectType;
@@ -167,9 +139,14 @@ class Dispute {
   final DisputeReason reason;
   final String description;
 
-  /// Storage paths (`disputeEvidence/…`), never URLs: resolve them with
+  /// Opaque evidence references, never URLs: file ids over the API, storage
+  /// paths (`disputeEvidence/…`) on Firestore. Resolve them with
   /// `DisputeRepository.evidenceUrl`.
   final List<String> evidencePaths;
+
+  /// The urls the API resolved for [evidencePaths] (null when it could not);
+  /// empty on Firestore.
+  final Map<String, String?> evidenceUrls;
 
   /// Display copy taken when the dispute was opened.
   final String title;
@@ -235,30 +212,4 @@ class DisputeError implements Exception {
 
   @override
   String toString() => 'DisputeError($code)';
-}
-
-final _epoch = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
-
-String? _str(Object? v) => v is String && v.isNotEmpty ? v : null;
-
-int _int(Object? v) => v is num ? v.toInt() : 0;
-
-DateTime? _time(Object? v) => switch (v) {
-  Timestamp() => v.toDate().toUtc(),
-  DateTime() => v.toUtc(),
-  _ => null,
-};
-
-DisputeOutcome? _outcome(Object? v) {
-  if (v is! Map) {
-    return null;
-  }
-  return DisputeOutcome(
-    kind: DisputeOutcomeKind.fromCode(v['kind']),
-    refundPercent: _int(v['refundPercent']),
-    refundAmount: _int(v['refundAmount']),
-    releaseAmount: _int(v['releaseAmount']),
-    note: _str(v['note']) ?? '',
-    decidedAt: _time(v['decidedAt']) ?? _epoch,
-  );
 }

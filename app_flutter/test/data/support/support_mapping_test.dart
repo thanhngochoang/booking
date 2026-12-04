@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/support/firestore_support_repository.dart';
 import 'package:photobooking/data/support/support_thread.dart';
 import '../../support/fake_support_repository.dart';
 
@@ -24,14 +25,14 @@ void main() {
         'createdAt': Timestamp.fromDate(now),
       };
 
-      final msg = SupportMessage.fromMap('m1', raw);
+      final msg = supportMessageFromMap('m1', raw);
       expect(msg.id, 'm1');
       expect(msg.senderRole, SupportSenderRole.staff);
       expect(msg.senderName, 'Hỗ trợ');
       expect(msg.body, 'Chào bạn, chúng tôi đã nhận thông tin.');
       expect(msg.createdAt, now);
 
-      final mappedBack = msg.toMap();
+      final mappedBack = supportMessageToMap(msg);
       expect(mappedBack['senderRole'], 'staff');
       expect(mappedBack['senderName'], 'Hỗ trợ');
       expect(mappedBack['body'], 'Chào bạn, chúng tôi đã nhận thông tin.');
@@ -65,7 +66,7 @@ void main() {
         'updatedAt': Timestamp.fromDate(now),
       };
 
-      final thread = SupportThread.fromMap('help_u1', raw);
+      final thread = supportThreadFromMap('help_u1', raw);
       expect(thread.id, 'help_u1');
       expect(thread.kind, SupportThreadKind.help);
       expect(thread.ownerId, 'u1');
@@ -75,7 +76,7 @@ void main() {
       expect(thread.lastMessageAt, now);
       expect(thread.lastSenderRole, SupportSenderRole.customer);
 
-      final mappedBack = thread.toMap();
+      final mappedBack = supportThreadToMap(thread);
       expect(mappedBack['id'], 'help_u1');
       expect(mappedBack['kind'], 'help');
       expect(mappedBack['awaitingStaff'], isTrue);

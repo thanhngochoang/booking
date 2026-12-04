@@ -162,10 +162,10 @@ void main() {
     expect(organizerUid(), 'u2');
   });
 
-  test('the late-delivery cancel is hidden when booking is selfhosted', () {
+  test('the late-delivery cancel is offered in every backend mode', () {
     expect(
       _container(_config('booking')).read(bookingFeaturesProvider).lateCancel,
-      isFalse,
+      isTrue,
     );
     expect(
       _container(_config('chat')).read(bookingFeaturesProvider).lateCancel,

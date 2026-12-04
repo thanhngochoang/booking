@@ -6,6 +6,9 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/booking/booking.dart';
+import 'package:photobooking/data/delivery/delivery.dart';
+import 'package:photobooking/data/disputes/dispute.dart';
+import 'package:photobooking/data/review/review.dart';
 import 'package:photobooking/data/pricing/price_rule_repository.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/recruit/recruit_repository.dart';
@@ -224,6 +227,22 @@ void main() {
         ApiPaths.slotOffers,
         ApiPaths.slotOffer('id1'),
         ApiPaths.slotOfferClose('id1'),
+        ApiPaths.deliverySubmit('id1'),
+        ApiPaths.deliveryApprove('id1'),
+        ApiPaths.deliveryCancelLate('id1'),
+        ApiPaths.deliveryRequestRevision('id1'),
+        ApiPaths.deliveryAnswerExtraRound('id1'),
+        ApiPaths.deliveryRounds('id1'),
+        ApiPaths.deliveryLink('id1'),
+        ApiPaths.deliverySamples('id1'),
+        ApiPaths.deliverySample('id1', 'id1'),
+        ApiPaths.bookingReview('id1'),
+        ApiPaths.photographerReviews('id1'),
+        ApiPaths.disputes,
+        ApiPaths.dispute('id1'),
+        ApiPaths.supportMessages,
+        ApiPaths.supportThread('id1'),
+        ApiPaths.supportThreadMessages('id1'),
       },
       {for (final (_, p) in apiOperations) fill(p)},
     );
@@ -451,6 +470,65 @@ void main() {
         'contentType': 'image/jpeg',
         'size': 1000,
       });
+      check(
+        'SubmitDeliveryRequest',
+        submitDeliveryBody(
+          sampleIds: ['f1'],
+          link: 'https://x.test',
+          photoCount: 3,
+          note: 'n',
+        ),
+      );
+      check(
+        'RequestRevisionRequest',
+        requestRevisionBody(
+          note: 'n',
+          photoNotes: const [DeliveryPhotoNote(sampleIndex: 0, note: 'x')],
+          extra: true,
+        ),
+      );
+      check(
+        'SubmitReviewRequest',
+        submitReviewBody(
+          verdict: Verdict.brick,
+          hits: 2,
+          reasons: const [ReviewReason.late],
+          text: 't',
+          photos: const [
+            ReviewPhoto(
+              url: 'u',
+              storagePath: 'f1',
+              blurHash: 'h',
+              width: 1,
+              height: 2,
+            ),
+          ],
+          studio: const StudioReviewDraft(
+            verdict: Verdict.brick,
+            hits: 2,
+            reasons: [StudioReviewReason.slowResponse],
+            text: 't',
+          ),
+        ),
+      );
+      check(
+        'OpenDisputeRequest',
+        openDisputeBody(
+          const DisputeDraft(
+            disputeId: 'd1',
+            subjectType: DisputeSubjectType.ticket,
+            subjectId: 'b1',
+            eventId: 'e1',
+            reason: DisputeReason.noShow,
+            description: 'x',
+            evidencePaths: ['f1'],
+          ),
+        ),
+      );
+      check(
+        'SendSupportMessageRequest',
+        sendSupportBody(threadId: 't1', text: 'x', clientId: 'c1'),
+      );
     },
   );
 
@@ -719,5 +797,103 @@ void main() {
           .containsKey('algorithm'),
       isTrue,
     );
+  });
+
+  test('snapshot has the delivery cluster operations the adapters use (#55)', () {
+    // (method, path) -> operationId: the 19 operations of the cluster.
+    const cluster = <(String, String), String>{
+      ('POST', '/v1/bookings/{bookingId}/delivery/submit'): 'submitDelivery',
+      ('POST', '/v1/bookings/{bookingId}/delivery/approve'): 'approveDelivery',
+      ('POST', '/v1/bookings/{bookingId}/delivery/cancel-late'):
+          'cancelLateDelivery',
+      ('POST', '/v1/bookings/{bookingId}/delivery/request-revision'):
+          'requestRevision',
+      ('POST', '/v1/bookings/{bookingId}/delivery/answer-extra-round'):
+          'answerExtraRound',
+      ('GET', '/v1/bookings/{bookingId}/delivery/rounds'):
+          'listDeliveryRounds',
+      ('GET', '/v1/bookings/{bookingId}/delivery/link'): 'getDeliveryLink',
+      ('GET', '/v1/bookings/{bookingId}/delivery/samples'):
+          'listDeliverySamples',
+      ('PUT', '/v1/bookings/{bookingId}/delivery/samples/{fileId}'):
+          'attachDeliverySample',
+      ('DELETE', '/v1/bookings/{bookingId}/delivery/samples/{fileId}'):
+          'discardDeliverySample',
+      ('POST', '/v1/bookings/{bookingId}/review'): 'submitReview',
+      ('GET', '/v1/bookings/{bookingId}/review'): 'getBookingReview',
+      ('GET', '/v1/photographers/{photographerId}/reviews'):
+          'listPhotographerReviews',
+      ('POST', '/v1/disputes'): 'openDispute',
+      ('GET', '/v1/disputes'): 'listDisputes',
+      ('GET', '/v1/disputes/{disputeId}'): 'getDispute',
+      ('POST', '/v1/support/messages'): 'sendSupportMessage',
+      ('GET', '/v1/support/threads/{threadId}'): 'getSupportThread',
+      ('GET', '/v1/support/threads/{threadId}/messages'):
+          'listSupportMessages',
+    };
+    expect(cluster, hasLength(19));
+    cluster.forEach((call, operationId) {
+      final (method, path) = call;
+      expect(apiOperations, contains(call), reason: '$method $path');
+      final op = (paths[path] as YamlMap)[method.toLowerCase()] as YamlMap;
+      expect(op['operationId'], operationId, reason: '$method $path');
+    });
+    // The app calls nothing else of the delivery paths.
+    expect(
+      {
+        for (final (m, p) in apiOperations)
+          if (p.contains('/delivery/') ||
+              p.endsWith('/review') ||
+              p.endsWith('/reviews') ||
+              p.startsWith('/v1/disputes') ||
+              p.startsWith('/v1/support/'))
+            (m, p),
+      },
+      cluster.keys.toSet(),
+    );
+  });
+
+  test('snapshot: cancel-late answers the booking, submit takes sample ids (#55)', () {
+    final result = schemas['CancelLateDeliveryResult'] as YamlMap;
+    expect(result['required'], ['booking']);
+    expect((result['properties'] as YamlMap).keys, ['booking']);
+    final submit = schemas['SubmitDeliveryRequest'] as YamlMap;
+    expect(
+      submit['required'],
+      containsAll(['sampleIds', 'link', 'photoCount']),
+    );
+    final round = schemas['DeliveryRoundResult'] as YamlMap;
+    expect((round['properties'] as YamlMap).keys, ['round']);
+    final help = schemas['SendSupportMessageResult'] as YamlMap;
+    expect((help['properties'] as YamlMap).keys, containsAll(['threadId']));
+  });
+
+  test('snapshot: submit sampleIds carry the domain bounds 3..20 (#55)', () {
+    // The app has no constant for these bounds (the controller compares
+    // against a literal 3), so the test pins the domain's values.
+    final submit = schemas['SubmitDeliveryRequest'] as YamlMap;
+    final ids = (submit['properties'] as YamlMap)['sampleIds'] as YamlMap;
+    expect(ids['minItems'], 3);
+    expect(ids['maxItems'], 20);
+  });
+
+  test('the contract world has the delivery block the suites read (#55)', () {
+    final world = loadYaml(
+      File('test/data/contracts/contract-world.json').readAsStringSync(),
+    ) as YamlMap;
+    final delivery = world['delivery'] as YamlMap;
+    expect(
+      (delivery['bookings'] as YamlMap).keys,
+      containsAll([
+        'delivered',
+        'approved',
+        'shotLate',
+        'disputed',
+        'disputeResolved',
+        'reviewed',
+      ]),
+    );
+    expect((delivery['disputes'] as YamlMap).keys, containsAll(['open', 'resolved']));
+    expect(((delivery['support'] as YamlMap)['helpThread'] as YamlMap).keys, containsAll(['ownerId', 'messages']));
   });
 }

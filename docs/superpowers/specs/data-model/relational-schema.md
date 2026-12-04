@@ -298,6 +298,12 @@ create table follows             (follower_id text not null references users(id)
 > - Cột `bookings` ngoài DDL, để tài liệu `Booking` của domain vào-ra nguyên vẹn (**be#55 không thêm lại các cột giao hàng**): `service_price_kind`, `service_rule_name` (giá chốt theo ngày, #316); `escrow_status`, `deposit_refunded`, `refund_account_needed`; `completed_at`; `dispute_id` (không khoá ngoại: `disputes` chưa có bảng trên API, be#55); `source`, `job_id`, `quote_id` (không khoá ngoại: be#57), `terms`; giao hàng `revisions_included`, `revisions_used`, `revisions_granted`, `delivery_round`, `delivery_days` (nullable, không default vì vắng ≠ 7 trong tài liệu), `delivery_cancelled_at`, `delivery_cancel_due_at`, `delivery_cancel_refunded`, `shot_at`, `delivered_at`, `approved_at`, `check_until`, `auto_approve_at`, `auto_approve_notice_at`, `extra_round`, `samples_purge_after`, `samples_purged`; điểm chụp `spot_id`, `spot_schedule_id`, `slot_offer_id`; vé vào cửa `entry_event_id`, `entry_visit_day`, `entry_items`, `entry_provider_ticket`, `entry_waived_provider`, `entry_waived_guests`, `entry_waived_guest_count`, `entry_amount`, `entry_registration_id`, `group_id`; vé và hỏi chụp `pass_code4`, `checked_in_at`, `shoot_question_at`, `shoot_question_until`, `shoot_denied_at`; studio `is_studio`, `assignee_*`, `assign_*`, `assigned_at`, `assign_reminders_sent`, `studio_fault`, `assignment_returned`.
 > - Yêu cầu đổi thợ của khách là sáu cột `change_at`, `change_note`, `change_respond_by`, `change_status`, `change_decline_reason`, `change_answered_at`, không phải `change_request jsonb`: job quét lọc theo trạng thái và hạn trả lời (`ix_bookings_change_due`). Chỉ `studio_fault`, `assignment_returned`, `terms`, `extra_round`, `entry_items`, `checkout`, `pickup_point` còn là `jsonb`.
 > - `ux_bookings_active_day` thu hẹp thành chỉ mục một phần cho booking cá nhân không thuộc điểm chụp: `where not is_studio and spot_schedule_id is null and status in ('requested','accepted','upcoming','shooting')`. Lý do: domain đặt nhiều booking một ngày cho một studio (sức chứa giữ ở `studio_day_load_bookings`) và nhiều khung giờ một ngày cho một điểm chụp (giữ ở `spot_day_intervals`); khoá chính `availability_days` vẫn chặn trùng ngày của thợ cá nhân.
+
+> **Chỉnh theo be#55 (API tự host, migration `1796400000001_delivery_tables`: giao hàng S05, đánh giá, khiếu nại và luồng hỗ trợ S18).** DDL bên dưới giữ bản gốc; khi lệch, migration là nguồn đúng:
+> - **Không thêm lại** cột giao hàng của `bookings` và `bookings.dispute_id` / `event_registrations.dispute_id`: be#54 đã tạo (không khoá). be#55 chỉ thêm hai khoá muộn `fk_bookings_dispute` (`bookings.dispute_id` → `disputes`) và `fk_event_registrations_dispute` (`event_registrations.dispute_id` → `disputes`), cùng `fk_payments_dispute`, `fk_support_threads_dispute`, `fk_disputes_thread`, `fk_disputes_registration`, `fk_disputes_event` (mọi khoá `deferrable initially deferred`).
+> - Chỉ mục cho job đồng hồ: `ix_bookings_auto_approve (auto_approve_at) where status = 'delivered'`, `ix_bookings_check_until (check_until) where status = 'approved'`, `ix_bookings_samples_purge (samples_purge_after) where samples_purged is not true and samples_purge_after is not null and status in ('completed','reviewed')` (`samples_purged` để NULL khi hoàn tất nên vị ngữ là "is not true"; phủ cả booking đã đánh giá: lời hứa 90 ngày vẫn đúng sau khi đánh giá).
+> - Bảng mới: `booking_delivery_staged` (mẫu đã tải lên, chưa thuộc vòng nào; §2.9), `reviews` (§2.4, kèm cột studio), `support_threads`, `support_thread_participants`, `support_messages`, `disputes`, `dispute_evidence` (§2.5). Cột mới `photographers.punctual_mentions` (§4).
+> - `disputes.opened_by` nhận `'customer'` và `'system'` ngay từ migration này (`ck_disputes_opened_by`; `'system'` do mục 2.14: câu trả lời "Không diễn ra" bị bỏ 48 giờ); `disputes.payment_id` có khoá `fk_disputes_payment`, `provider_id` null = sự kiện nền tảng.
 > - `booking_milestones` không tạo ở be#54: là view của be#53 trên `payment_milestones`.
 > - `booking_addons` thêm `position` (giữ thứ tự dịch vụ khách chọn, `ux_booking_addons_position`). `availability_days` thêm `schedule_id`, `spot_id` (bản ghi ngày của domain, điểm chụp #194) và trạng thái `spot`, `full`.
 > - `service_addon_services` thêm `position` (thứ tự gói nhà cung cấp đã chọn) và `ix_service_addons_provider` là `(provider_id, id)` không có điều kiện `active`, vì chủ đọc cả dịch vụ đã tắt; giới hạn 10 dịch vụ đang bật do use case kiểm dưới khoá hàng của nhà cung cấp.
@@ -632,10 +638,16 @@ create table reviews (
   created_at      timestamptz not null default now(),
   counted_at      timestamptz,
   deleted_at      timestamptz,
+  via_studio_id   text references photographers(user_id),  -- be#55: studio của booking studio (§2.12)
+  via_studio_name text,
+  assignee_id     text references photographers(user_id),  -- be#55: thợ được giao của booking studio
+  assignee_name   text,
   primary key (booking_id, subject_type)
 );
--- Bảng này chưa có trong services/api: migration 1791676800001_tomato_brick.sql chỉ đổi cột của photographers.
--- Bảng reviews do lát cắt thêm posts tạo (Phase 2, #90); khoá (booking_id, subject_type) khớp reviewDocId.
+-- Bảng reviews do be#55 tạo (migration 1796400000001_delivery_tables) cùng bốn cột studio ở trên (§2.12 không thêm lại).
+-- Khoá (booking_id, subject_type) khớp reviewDocId; ràng buộc đặt tên ck_reviews_subject_type, ck_reviews_verdict, ck_reviews_hits,
+-- ck_reviews_brick_reasons và các khoá fk_reviews_{booking,subject,customer,photographer,service,photo_post,via_studio,assignee},
+-- tất cả deferrable initially deferred.
 create index ix_reviews_photographer on reviews (photographer_id, created_at desc) where deleted_at is null;
 ```
 
@@ -762,6 +774,9 @@ create table chat_pins (
   constraint fk_chat_pins_message foreign key (chat_id, message_id) references messages(chat_id, id) on delete cascade
 );
 
+-- be#55 (migration 1796400000001_delivery_tables): ba bảng luồng hỗ trợ và hai bảng khiếu nại dưới đây được tạo đúng như DDL, với ràng buộc đặt tên
+-- (ck_support_threads_kind/status, ck_support_messages_sender_role, ck_disputes_*), khoá deferrable initially deferred và trigger set_updated_at trên
+-- support_threads và disputes. Khác DDL: disputes.opened_by nhận 'customer' và 'system' (ck_disputes_opened_by); mọi khoá muộn xem §2.4.
 create table support_threads (
   id              text primary key,                   -- 'help_{uid}' hoặc 'dispute_{id}'
   kind            text not null check (kind in ('help', 'dispute')),
@@ -1225,7 +1240,7 @@ Tiền của chụp ngay đi qua `payments` và sổ cái (mục 2.4) với `sub
 
 ### 2.9 Loại nhà cung cấp, album, giải thưởng, hợp đồng và Đăng việc (2026-10-05)
 
-Theo `domain-model.md` mục 2.8. Bảng của phần hợp đồng (`booking_milestones`, `booking_deliveries`, cột mới của `bookings`) là đề xuất, chỉ tạo khi chốt. Từ be#53 `booking_milestones` là view trên `payment_milestones` (§2.4), không phải bảng.
+Theo `domain-model.md` mục 2.8. Bảng của phần hợp đồng (`booking_milestones`, cột mới của `bookings`) là đề xuất, chỉ tạo khi chốt; `booking_deliveries`, `booking_delivery_samples`, `booking_delivery_links` và `booking_delivery_staged` do be#55 tạo (migration `1796400000001_delivery_tables`, xem ghi chú dưới DDL giao hàng). Từ be#53 `booking_milestones` là view trên `payment_milestones` (§2.4), không phải bảng.
 
 ```sql
 alter table photographers
@@ -1443,15 +1458,14 @@ create table booking_deliveries (
   decision_extra boolean default false,
   decision_auto boolean default false,
   decided_at    timestamptz,
+  decision_photo_notes jsonb not null default '[]',  -- be#55: DeliveryDecision.photoNotes (tài liệu không có cột)
   unique (booking_id, round)
 );
 create table booking_delivery_samples (
   id            text primary key,
   delivery_id   text not null references booking_deliveries(id) on delete cascade,
   position      smallint not null,
-  file_id       text not null,                    -- tham chiếu files(id) của tệp delivery_sample; path và thumb_path được thay thế hoàn toàn bởi file_id (thay đổi schema thuộc về #55)
-  path          text not null,                    -- đường dẫn ảnh watermark 1600 px (legacy)
-  thumb_path    text not null,                    -- đường dẫn thumbnail 400 px (legacy)
+  file_id       text references files(id),        -- be#55: tệp delivery_sample; thay hẳn path và thumb_path (không còn hai cột đó, URL suy từ files.storage_key / thumb_key khi đọc); nullable chỉ để job xoá sau 90 ngày bỏ tham chiếu trước khi xoá tệp; NO ACTION: tệp đang được tham chiếu không xoá được
   width         int not null,
   height        int not null,
   unique (delivery_id, position)
@@ -1462,7 +1476,20 @@ create table booking_delivery_links (             -- 🔒 bảo mật, mở khi 
   link          text not null check (link like 'https://%'),
   unlocked_at   timestamptz
 );
+-- be#55: mẫu đã tải lên cho một booking, chưa thuộc vòng nào đã nộp (Firestore bookings/{id}/deliverySamples/{fileId}).
+create table booking_delivery_staged (
+  booking_id  text not null references bookings(id) on delete cascade,
+  file_id     text not null references files(id),
+  uploader_id text not null references users(id),
+  created_at  timestamptz not null default now(),
+  primary key (booking_id, file_id)
+);
+create index ix_booking_delivery_staged_uploader on booking_delivery_staged (uploader_id);
+create index ix_booking_delivery_staged_file on booking_delivery_staged (file_id);
+create index ix_booking_delivery_samples_file on booking_delivery_samples (file_id) where file_id is not null;
 ```
+
+> **Chỉnh theo be#55 (`1796400000001_delivery_tables`).** Tên ràng buộc: `pk_`, `ux_booking_deliveries_round`, `ux_booking_delivery_samples_position`, `ck_booking_deliveries_decision`, `ck_booking_delivery_links_https`, khoá `fk_booking_deliveries_{booking,submitted_by}`, `fk_booking_delivery_samples_{delivery,file}`, `fk_booking_delivery_links_booking`, `fk_booking_delivery_staged_{booking,file,uploader}`, tất cả `deferrable initially deferred`. `booking_delivery_previews` của đề xuất cũ không được tạo: mẫu đã đóng dấu nằm ở `booking_delivery_samples.file_id` (tệp `files` có `thumb_key`).
 
 ### 2.10 Xác minh nhận đơn (S21, #135, 2026-10-08)
 
@@ -1697,7 +1724,7 @@ alter table bookings
 > - `studio_day_load_bookings.updated_at` là **mốc do domain sở hữu**: domain vào-ra `updatedAt` của chính nó, nên ứng dụng ghi cột này, không có trigger `set_updated_at` (quy tắc trigger của `AGENTS.md` chỉ bao hàng bookkeeping của hàng). Cùng quy tắc cho `studio_collaborations.updated_at` và `collab_jobs.updated_at` (mục 2.13). Giá nếu sai: một lần đổi tên cột ở migration sau.
 > - `ix_studio_day_load_bookings_booking` thêm vì xoá hoặc đổi booking tra theo `booking_id`; `studio_quotas` chỉ giữ ngày mới nhất mỗi người (tài liệu Firestore là một bản mỗi người).
 > - `photographers` thêm `studio_joined_at`, `studio_cooldown_until`, `member_count` (`ck_photographers_member_count >= 0`), `assignable_members` và các bộ đếm `late_assign_count`, `change_declined_count`, `late_reassign_count`, `late_delivery_count` do use case ghi.
-> - Cột studio của `reviews` (`via_studio_id`, `via_studio_name`, `assignee_id`, `assignee_name`) **chưa thêm**: bảng `reviews` chưa có trên API, be#55 thêm cùng bảng.
+> - Cột studio của `reviews` (`via_studio_id`, `via_studio_name`, `assignee_id`, `assignee_name`) **be#55 thêm cùng bảng `reviews`** (migration `1796400000001_delivery_tables`, §2.4), không phải `alter` riêng.
 
 Theo `domain-model.md` mục 2.12. Chỉ là chuẩn đích: `services/api` chưa có migration cho phần này (không có route đặt lịch ở đó).
 
@@ -2256,7 +2283,7 @@ create unique index ux_bookings_active_day on bookings (photographer_id, day) wh
 | `awardProofs/{uid}/{awardId}/{ulid}.jpg` | `award_proof_files.file_id` | `document` | Riêng tư, cạnh dài 2048, tối đa 3 MiB |
 | `disputeEvidence/{uid}/{disputeId}/{fileId}.jpg` | `dispute_evidence.file_id` | `document` | Riêng tư, cạnh dài 2048, tối đa 3 MiB |
 | `businessDocs/{uid}/{ulid}.jpg` | `verifications.business_doc_file_id` | `document` | Riêng tư, cạnh dài 2048, tối đa 3 MiB |
-| `deliveries/{bookingId}/{round}/{ulid}.jpg` | `booking_delivery_samples.file_id` | `delivery_sample` | Riêng tư, đóng dấu mờ .w.jpg và thumbnail .t.jpg, tối đa 2 MiB |
+| `deliveries/{bookingId}/{round}/{ulid}.jpg`, `deliveryUploads/{bookingId}/{uploaderId}/{fileId}.jpg` | `booking_delivery_samples.file_id`, `booking_delivery_staged.file_id` | `delivery_sample` | Riêng tư, đóng dấu mờ .w.jpg và thumbnail .t.jpg, tối đa 2 MiB |
 | `claimProofs/{uid}/{ulid}.(jpg\|png\|pdf)` | `spot_claims.proof_file_ids` | `claim_proof` | Riêng tư, tối đa 10 MiB, hỗ trợ PDF/PNG/JPEG |
 | `serviceCovers/{uid}/{serviceId}/{ulid}.jpg` | `services.cover_file_id` | `portfolio` | Công khai, cạnh dài 2048, tối đa 3 MiB |
 | `photographerCovers/{uid}/{ulid}.jpg` | `photographers.cover_file_id` | `portfolio` | Công khai, cạnh dài 2048, tối đa 3 MiB |
@@ -2462,7 +2489,10 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `awards/{id}`, `awardProofs/{id}` | `awards`, `award_proofs` + `award_proof_files` | `proof.files[]`→`award_proof_files` |
 | `albums/{id}`; `posts/{id}.albumId/albumPosition` | `albums`; `posts.album_id`, `album_position` | `cover.{postId,position}`→`cover_post_id`, `cover_position` |
 | `jobs/{id}`, `jobs/{id}/quotes/{photographerId}`, `jobs/{id}/invites/{photographerId}`, `jobs/{id}/matches/{photographerId}` | `jobs` + `job_references`, `quotes`, `job_invites`, `job_matches` | `schedule.*`, `area.*`, `budget.*`, `wants.*`, `checkout.*` → cột phẳng; id báo giá Firestore là uid, bảng dùng `id` riêng + `unique (job_id, photographer_id)`; `job_matches` lưu danh sách match tự động (tối đa 30 thợ) |
-| `bookings/{id}/milestones/{kind}`, `bookings/{id}/deliveries/{round}` | `booking_milestones`, `booking_deliveries` + `booking_delivery_previews` | Đề xuất (spec 10-05) |
+| `bookings/{id}/milestones/{kind}` | `booking_milestones` (view trên `payment_milestones`) | be#53 (§2.4) |
+| `bookings/{id}/deliveries/{round}` | `booking_deliveries` + `booking_delivery_samples` | be#55. `samples[]` → `booking_delivery_samples` (một dòng mỗi mẫu, `position`); `path`/`thumbPath` bỏ, thay bằng `file_id` (URL ký suy từ `files` khi đọc); `decision.{kind,note,at,auto,extra}` → `decision`, `decision_note`, `decided_at`, `decision_auto`, `decision_extra`; `decision.photoNotes[]` → `decision_photo_notes jsonb`; `linkHost` → `link_host` |
+| `bookings/{id}/private/delivery` | `booking_delivery_links` | be#55. `link`, `round`, `unlockedAt` → `link`, `round`, `unlocked_at`; khoá chính `booking_id` |
+| `bookings/{id}/deliverySamples/{fileId}` | `booking_delivery_staged` | be#55. Mẫu của thợ chờ nộp: `(booking_id, file_id)`, `uploader_id`; trạng thái `processing`/`ready`/`failed` suy từ `files.status` |
 | `bookings/{id}` + `bookings/{id}/private/contact` | `bookings` + `booking_events` + `booking_contacts` | `service.*`→`service_*`; `deposit.*`→`deposit_*`; `cancel.*`→`cancelled_*`; `timeline[]`→`booking_events`; `bookings/{id}/private/contact`→`booking_contacts` |
 | `payments/{id}` | `payments`, `refunds`, `ledger_entries` | `raw`→`jsonb`; thêm cột escrow; bút toán sinh từ lịch sử; `deposit_received` cũ đổi thành `payment_received`; (đề xuất) tài khoản nền tảng của Firestore (`platform_escrow`, `platform_revenue` ở `accountOwnerId`) thành `account_owner_id` null, phân biệt bằng `type` (`fee_charged` là doanh thu) |
 | `refunds/{id}` | `refunds` | #342: `transferRecordId` → `transfer_record_id`, `manualBy`/`manualPaidAt`/`manualNote` → `manual_by`/`manual_paid_at`/`manual_note`; `paymentId` `''` → cột `payment_id` giữ `''` (khoản hoàn chuyển khoản chưa khớp); `destination.*` → `destination_*`; `candidate.*` → `candidate_*` (#141); `accountLookups.{day,count}` → `account_lookups_day`, `account_lookups_count` (#141); `confirmBy` → `confirm_by` |
@@ -2489,12 +2519,12 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `audit_log/{ulid}` | `audit_log` | Chỉ server; thêm `actorRole`→`actor_role`, `reason` (#162); `actorId` có thể là `system` hoặc `cli:<user>` |
 | `bookings/{id}.assigneeKind`, `.assigneeAccepted`; `assignments[].offerExpiresAt/acceptedAt/declinedAt` | `bookings.assignee_kind`, `assignee_accepted`; cột cùng tên của `booking_assignments` | Booking không có `assigneeAccepted` đọc là `true` (thành viên S26) |
 | `chats/collab_{studioId}_{uid}` | `chats` (kind `collab`), `chat_members` | Studio ở `customer_id`, CTV ở `photographer_id`; `readOnlyAt`→cột |
-| `reviews/{reviewId}` (`reviewId = reviewDocId(bookingId, subjectType)`: `bookingId` hoặc `{bookingId}_studio`) | `reviews` | Khoá `(booking_id, subject_type)`; `reviewId` không thành cột |
+| `reviews/{reviewId}` (`reviewId = reviewDocId(bookingId, subjectType)`: `bookingId` hoặc `{bookingId}_studio`) | `reviews` | Khoá `(booking_id, subject_type)`; `reviewId` không thành cột. be#55: `viaStudioId`, `viaStudioName`, `assigneeId`, `assigneeName` → `via_studio_id`, `via_studio_name`, `assignee_id`, `assignee_name`; `reasons[]` → `reasons text[]`; đánh giá bị gỡ có `deleted_at` (bị bỏ khỏi mọi truy vấn đọc) |
 | `chats/{id}` + `chats/{id}/messages/{id}` | `chats`, `chat_members`, `messages`, `chat_pins` | `members[]`→`chat_members`; `unread{}`→`chat_members.unread_count`; `lastMessage`→cột; `chats.bookingStatus`→không có cột, suy ra từ `bookings.status` qua `chats.booking_id` (join; trường Firestore chỉ là read model cho danh sách S07.02) |
 | `support_threads/{id}` + `support_threads/{id}/messages/{id}` | `support_threads`, `support_thread_participants`, `support_messages` | `participants[]`→`support_thread_participants`; `lastMessageAt`, `lastMessagePreview`, `lastSenderRole`→jsonb cột `last_message`; `rate{}` (hạn mức gửi) không thành cột (tính lại từ `support_messages`); tin hệ thống `senderId` null; `opening` chỉ có khi true → `opening = true` |
 | `disputes/{id}` | `disputes` + `dispute_evidence` | #142. `subjectId` → `booking_id` hoặc `registration_id` theo `subjectType`; `providerId = 'platform'` → `provider_id` null; `parties[]` không thành bảng (= `customer_id` + `provider_id`); `snapshot.*` → `snapshot_*`; `outcome.*` → `outcome_*`, `decided_by`, `decided_at`, `refund_id`; `evidencePaths[]` → `dispute_evidence` (tạo `files`, giữ thứ tự ở `position`) |
 | `payments/{id}.dispute` | `payments.dispute_reason`, `disputed_at`, `dispute_id`, `dispute_milestone`, `dispute_prev_escrow_status` | #142. `openedAt` → `disputed_at`; bản ghi trước S18 chỉ có `reason`, `openedAt`; `milestone: null` → `dispute_milestone` null |
-| `bookings/{id}.disputeId`, `events/{e}/registrations/{r}.disputeId` | (không có cột) | #142. Bản sao cho app (banner S05.02, ẩn nút "Báo vấn đề"): khiếu nại mới nhất của chủ thể, lấy bằng `disputes` theo `booking_id` / `registration_id` sắp `created_at desc` |
+| `bookings/{id}.disputeId`, `events/{e}/registrations/{r}.disputeId` | `bookings.dispute_id`, `event_registrations.dispute_id` (be#55: có khoá `fk_bookings_dispute`, `fk_event_registrations_dispute`) | #142. Bản sao cho app (banner S05.02, ẩn nút "Báo vấn đề"): khiếu nại mới nhất của chủ thể, lấy bằng `disputes` theo `booking_id` / `registration_id` sắp `created_at desc` |
 | Storage `disputeEvidence/{uid}/{disputeId}/{fileId}` | `files` (qua `dispute_evidence`) | #142. Mục đích `document` (JPEG ≤ 3 MiB), giữ sau khi có kết quả (xoá theo tài khoản, hoặc job sau) |
 | `users/{uid}/notifications/{id}` | `notifications` | `actors[]`→`actors jsonb`; `users/{uid}/private/inbox.unreadCount` không có cột (đếm `read_at is null`) |
 | `users/{uid}/private/notification_prefs` | `notification_prefs` | `quietHours.*`→`quiet_*`, `reminders.*`→`reminder_*` |
@@ -2551,7 +2581,8 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | Giá trị | Nguồn sự thật | Cách giữ |
 |---------|---------------|----------|
 | `posts.like_count`, `save_count` | `likes`, `saves` | Use case/trigger cập nhật (`onLikeWrite`, `onSaveWrite`); có job đối soát |
-| `photographers.tomato_count`, `brick_count`, `signed_sum`, `tomato_pct`, `score`, `review_count`, `completed_count` | `reviews`, `bookings` | `onReviewWrite`, `onBookingWrite` (#130, #132) |
+| `photographers.tomato_count`, `brick_count`, `signed_sum`, `tomato_pct`, `score`, `review_count`, `completed_count` | `reviews`, `bookings` | `onReviewWrite`, `onBookingWrite` (#130, #132); be#55: use case gửi đánh giá cộng vào chỉ số trong cùng giao dịch, job `reconcileReviewStats` đếm lại |
+| `photographers.punctual_mentions` (be#55, `int not null default 0`) | `reviews` (đánh giá nhắc đúng giờ) | job `reconcileReviewStats` đếm lại; chỉ số huy hiệu `punctualMentions` |
 | `photographers.starting_price` | `min(services.price) where active` | `onServiceWrite` (#132) |
 | `photographers.next_free_date` | `availability_days`, `bookings` | Hướng sự kiện (`onAvailabilityWrite`) + rollover hằng ngày 00:10 (#132) |
 | `explore_specialty_stats` (view) | `services` active | View `(specialty, service_count, cover_url)` phản chiếu `catalog/explore` (#132) |

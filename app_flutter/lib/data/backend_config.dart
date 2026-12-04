@@ -26,7 +26,13 @@ enum SelfhostedRepo {
   /// #54: bookings, add-ons, price rules, availability, passes, studios,
   /// collaborations, recruiting and organizers. Spot schedules stay on
   /// `content` (they belong to the spot repository).
-  booking('booking');
+  booking('booking'),
+
+  /// #55: delivery rounds and staged samples, reviews, disputes and support
+  /// threads; one code per cluster, so the four always move together.
+  /// Its uploads (samples, evidence, review photos) go through the `platform`
+  /// uploader: select `delivery,platform` (or leave SELFHOSTED_REPOS empty).
+  delivery('delivery');
 
   const SelfhostedRepo(this.code);
   final String code;

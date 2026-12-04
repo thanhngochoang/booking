@@ -30,7 +30,7 @@ class _DelayReviewRepository implements ReviewRepository {
   @override
   Future<ReviewPage> forPhotographer(
     String photographerId, {
-    Object? after,
+    String? after,
     int limit = 10,
   }) => completer.future;
 
@@ -65,17 +65,17 @@ class _PagingReviewRepository implements ReviewRepository {
   @override
   Future<ReviewPage> forPhotographer(
     String photographerId, {
-    Object? after,
+    String? after,
     int limit = 10,
   }) async {
     if (after == null) {
-      return ReviewPage(items: firstPage, cursor: 'cursor-1', hasMore: true);
+      return ReviewPage(items: firstPage, next: 'cursor-1', hasMore: true);
     }
     secondPageRequested = true;
     if (secondPageCompleter != null) {
       await secondPageCompleter!.future;
     }
-    return ReviewPage(items: secondPage, cursor: null, hasMore: false);
+    return ReviewPage(items: secondPage, next: null, hasMore: false);
   }
 
   @override
@@ -102,7 +102,7 @@ class _FlakyPagingRepository extends _PagingReviewRepository {
   @override
   Future<ReviewPage> forPhotographer(
     String photographerId, {
-    Object? after,
+    String? after,
     int limit = 10,
   }) async {
     if (after != null) {

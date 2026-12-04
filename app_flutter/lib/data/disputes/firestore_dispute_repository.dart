@@ -48,20 +48,19 @@ class FirestoreDisputeRepository implements DisputeRepository {
   }
 
   @override
-  String evidencePath(String disputeId, String fileId) =>
+  String evidenceRef(String disputeId, String fileId) =>
       'disputeEvidence/${_me()}/$disputeId/$fileId.jpg';
 
   @override
-  Stream<UploadEvent> uploadEvidence(PickedImage image, String storagePath) =>
+  Stream<UploadEvent> uploadEvidence(PickedImage image, String ref) =>
       uploader.upload(
         image,
-        storagePath: storagePath,
+        storagePath: ref,
         purpose: ImagePurpose.document,
       );
 
   @override
-  Future<void> deleteEvidence(String storagePath) =>
-      uploader.delete(storagePath);
+  Future<void> deleteEvidence(String ref) => uploader.delete(ref);
 
   @override
   Future<String> open(DisputeDraft draft) async {
@@ -97,12 +96,11 @@ class FirestoreDisputeRepository implements DisputeRepository {
         .orderBy('createdAt', descending: true)
         .limit(limit)
         .get();
-    return [for (final d in snap.docs) Dispute.fromFirestore(d.id, d.data())];
+    return [for (final d in snap.docs) disputeFromFirestore(d.id, d.data())];
   }
 
   @override
-  Future<String> evidenceUrl(String storagePath) =>
-      urls.downloadUrl(storagePath);
+  Future<String> evidenceUrl(String ref) => urls.downloadUrl(ref);
 
   /// `openDispute` runs with the payment options (30 s on the server): the
   /// client waits a little longer, so a slow commit is not reported as a
@@ -146,7 +144,7 @@ Stream<Dispute?> disputeSnapshots(
   >.fromHandlers(
     handleData: (snap, sink) {
       final d = snap.data();
-      sink.add(d == null ? null : Dispute.fromFirestore(snap.id, d));
+      sink.add(d == null ? null : disputeFromFirestore(snap.id, d));
     },
     handleError: (e, st, sink) {
       if (e is FirebaseException && e.code == 'permission-denied') {
@@ -159,3 +157,63 @@ Stream<Dispute?> disputeSnapshots(
 );
 
 bool _validId(String id) => id.isNotEmpty && !id.contains('/');
+
+/// `disputes/{id}` → dispute. Tolerant like the server's mapping: a missing
+/// field gets its empty value, an unknown code its fallback.
+@visibleForTesting
+Dispute disputeFromFirestore(String id, Map<String, dynamic> d) {
+  final snap = d['snapshot'] is Map
+      ? (d['snapshot'] as Map).cast<String, dynamic>()
+      : const <String, dynamic>{};
+  return Dispute(
+    id: id,
+    subjectType: DisputeSubjectType.fromCode(d['subjectType']),
+    subjectId: _str(d['subjectId']) ?? '',
+    eventId: _str(d['eventId']),
+    customerId: _str(d['customerId']) ?? '',
+    providerId: _str(d['providerId']) ?? '',
+    reason: DisputeReason.fromCode(d['reason']),
+    description: _str(d['description']) ?? '',
+    evidencePaths: [
+      if (d['evidencePaths'] is List)
+        for (final p in d['evidencePaths'] as List)
+          if (p is String) p,
+    ],
+    title: _str(snap['title']) ?? '',
+    subtitle: _str(snap['subtitle']) ?? '',
+    providerName: _str(snap['providerName']),
+    thumbUrl: _str(snap['thumbUrl']),
+    amountHeld: _int(d['amountHeld']),
+    status: DisputeStatus.fromCode(d['status']),
+    outcome: _outcome(d['outcome']),
+    threadId: _str(d['threadId']) ?? 'dispute_$id',
+    createdAt: _time(d['createdAt']) ?? _epoch,
+    resolvedAt: _time(d['resolvedAt']),
+  );
+}
+
+final _epoch = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+
+String? _str(Object? v) => v is String && v.isNotEmpty ? v : null;
+
+int _int(Object? v) => v is num ? v.toInt() : 0;
+
+DateTime? _time(Object? v) => switch (v) {
+  Timestamp() => v.toDate().toUtc(),
+  DateTime() => v.toUtc(),
+  _ => null,
+};
+
+DisputeOutcome? _outcome(Object? v) {
+  if (v is! Map) {
+    return null;
+  }
+  return DisputeOutcome(
+    kind: DisputeOutcomeKind.fromCode(v['kind']),
+    refundPercent: _int(v['refundPercent']),
+    refundAmount: _int(v['refundAmount']),
+    releaseAmount: _int(v['releaseAmount']),
+    note: _str(v['note']) ?? '',
+    decidedAt: _time(v['decidedAt']) ?? _epoch,
+  );
+}

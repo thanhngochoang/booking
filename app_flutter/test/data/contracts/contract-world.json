@@ -565,6 +565,131 @@
       "day": "2026-11-08"
     }
   },
+  "delivery": {
+    "comment": "#55: the delivery cluster's part of the world. Lan (ctr_customer) and An (ctr_photographer), as firebase/functions/seed/README.md: delivered, approved and shot-late bookings, the two bookings behind the open and the resolved dispute, and the reviewed ones. Hours are relative to the seed time; rows are inserted once, so a decision taken later survives a re-seed. Test values only.",
+    "photographerId": "ctr_photographer",
+    "serviceId": "ctr_photographer_service",
+    "price": 1000000,
+    "samples": 3,
+    "bookings": {
+      "delivered": {
+        "id": "ctr_b_delivered",
+        "status": "delivered",
+        "shotHoursAgo": 60,
+        "deliveredHoursAgo": 20,
+        "approvedHoursAgo": null,
+        "completedHoursAgo": null,
+        "reviewedHoursAgo": null
+      },
+      "approved": {
+        "id": "ctr_b_approved",
+        "status": "approved",
+        "shotHoursAgo": 100,
+        "deliveredHoursAgo": 60,
+        "approvedHoursAgo": 1,
+        "completedHoursAgo": null,
+        "reviewedHoursAgo": null
+      },
+      "shotLate": {
+        "id": "ctr_b_shot_late",
+        "status": "shot",
+        "shotHoursAgo": 240,
+        "deliveredHoursAgo": null,
+        "approvedHoursAgo": null,
+        "completedHoursAgo": null,
+        "reviewedHoursAgo": null,
+        "deliveryDays": 5
+      },
+      "disputed": {
+        "id": "ctr_b_disputed",
+        "status": "approved",
+        "shotHoursAgo": 90,
+        "deliveredHoursAgo": 50,
+        "approvedHoursAgo": 3,
+        "completedHoursAgo": null,
+        "reviewedHoursAgo": null
+      },
+      "disputeResolved": {
+        "id": "ctr_b_dispute_resolved",
+        "status": "reviewed",
+        "shotHoursAgo": 500,
+        "deliveredHoursAgo": 480,
+        "approvedHoursAgo": 470,
+        "completedHoursAgo": 438,
+        "reviewedHoursAgo": 300
+      },
+      "reviewed": {
+        "id": "ctr_b_reviewed",
+        "status": "reviewed",
+        "shotHoursAgo": 700,
+        "deliveredHoursAgo": 680,
+        "approvedHoursAgo": 670,
+        "completedHoursAgo": 622,
+        "reviewedHoursAgo": 500
+      }
+    },
+    "reviews": [
+      {
+        "bookingId": "ctr_b_reviewed",
+        "verdict": "tomato",
+        "hits": 5,
+        "reasons": [],
+        "text": "Chụp rất đẹp, thợ ảnh đến đúng giờ và nhiệt tình hướng dẫn tạo dáng."
+      },
+      {
+        "bookingId": "ctr_b_dispute_resolved",
+        "verdict": "brick",
+        "hits": 2,
+        "reasons": [
+          "not_as_portfolio"
+        ],
+        "text": "Ảnh nhận được chưa giống ảnh mẫu trong hồ sơ của thợ ảnh."
+      }
+    ],
+    "disputes": {
+      "open": {
+        "id": "ctr_dispute_open",
+        "bookingId": "ctr_b_disputed",
+        "reason": "photos_missing",
+        "description": "Thợ ảnh giao thiếu nhiều ảnh so với gói đã đặt.",
+        "openedHoursAgo": 2,
+        "evidenceFileId": "ctr_file_dispute_evidence"
+      },
+      "resolved": {
+        "id": "ctr_dispute_resolved",
+        "bookingId": "ctr_b_dispute_resolved",
+        "reason": "not_as_sample",
+        "description": "Ảnh giao không giống ảnh mẫu đã xem trước.",
+        "openedHoursAgo": 460,
+        "resolvedHoursAgo": 440,
+        "decidedBy": "seed-staff-admin",
+        "note": "Ảnh giao đúng như mẫu, chuyển tiền cho thợ ảnh"
+      }
+    },
+    "support": {
+      "staff": {
+        "admin": "seed-staff-admin",
+        "support": "seed-staff-support"
+      },
+      "helpThread": {
+        "ownerId": "ctr_customer",
+        "messages": [
+          {
+            "id": "ctr_msg_help_1",
+            "body": "Mình muốn hỏi khi nào tiền hoàn của buổi chụp bị huỷ về tài khoản?",
+            "hoursAgo": 30,
+            "from": "owner"
+          },
+          {
+            "id": "ctr_msg_help_2",
+            "body": "Chào bạn, tiền hoàn về trong 1-3 ngày làm việc sau khi bạn chọn tài khoản nhận.",
+            "hoursAgo": 29,
+            "from": "staff"
+          }
+        ]
+      }
+    }
+  },
   "viewpoints": {
     "comment": "#77: viewpoints on the first content spot. Created by seed-staff-creator (staff role creator), reviewed by seed-staff-admin. Photo files are external placeholder URLs (test values); the path profile is stored as given, no elevation lookup; its elevations sit around the spot's ground elevation (about 6 m). ctr_viewpoint_approved_2 is on floor L1, so its elevationM is null by design (floor implies elevation_m null, R8).",
     "spotId": "ctr_spot_nha_tho",

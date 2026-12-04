@@ -2,6 +2,7 @@
 @Tags(['selfhosted'])
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +23,15 @@ import 'package:photobooking/data/album/http_album_repository.dart';
 import 'package:photobooking/data/award/http_award_repository.dart';
 import 'package:photobooking/data/badges/http_badge_repository.dart';
 import 'package:photobooking/data/chat/http_chat_repository.dart';
+import 'package:photobooking/data/delivery/http_delivery_repository.dart';
+import 'package:photobooking/data/disputes/http_dispute_repository.dart';
+import 'package:photobooking/data/media/http_media_uploader.dart';
+import 'package:photobooking/data/media/image_compressor.dart';
+import 'package:photobooking/data/media/image_picker_port.dart';
+import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
+import 'package:photobooking/data/review/http_review_repository.dart';
+import 'package:photobooking/data/support/http_support_repository.dart';
 import 'package:photobooking/data/notifications/http_notification_prefs_repository.dart';
 import 'package:photobooking/data/notifications/http_notification_repository.dart';
 import 'package:photobooking/data/content/http_photographer_repository.dart';
@@ -58,6 +67,10 @@ import 'chat_contract.dart';
 import 'content_world_contract.dart';
 import 'contract_world.dart';
 import 'contact_link_contract.dart';
+import 'delivery_contract.dart';
+import 'dispute_contract.dart';
+import 'review_contract.dart';
+import 'support_contract.dart';
 import '../http/mock_api.dart' show FakeRealtimeChannel;
 import 'emulator_token.dart';
 import 'notification_contract.dart';
@@ -86,6 +99,31 @@ ApiClient _api(String uid) => ApiClient(
   baseUrl: Uri.parse(_base),
   tokens: StaticIdTokenSource(emulatorIdToken(uid, projectId: _project)),
 );
+
+/// A real 64x48 JPEG: the server watermarks the delivery samples, so the bytes
+/// have to decode.
+const _sampleJpeg =
+    '/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAAMAAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/8AAEQgAMABAAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/bAEMABAQEBAQEBgQEBgkGBgYJDAkJCQkMDwwMDAwMDxIPDw8PDw8SEhISEhISEhUVFRUVFRkZGRkZHBwcHBwcHBwcHP/bAEMBBAUFBwcHDAcHDB0UEBQdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHf/dAAQABP/aAAwDAQACEQMRAD8A+IYLD2rYgsPatyCw6cVswWHtXXRZzYLMdtTDgsPatmCw9q24LD2rZgsPavaos+5wWY7amHBYe1bMFh7VuQWHtWxBYe1e1RZ9xgsx21MOCw9q2YLD2rcgsPatiCw9q9uiz7jBZjtqf//Q8KgsPatiCw9q3ILDpxWzBYe1bUWflmCzHbUw4LD2rYgsPatyCw9q2YLD2r2qLPuMFmO2phwWHTitmCw6cVtwWHtWzBYe1e3RZ9xgsx21MOCw9q2IbEKNzcAckmtyGxCjc3AHJJqjcZuT5UQxEP8Ax7/61eZxBxPhslw3taus38Merf6JdX+tkff5Zi5VGknof//RpQWHtWzBYe1bkFh04rYgsPanRZ/MOCzHbUxILDpxWxBYdOK3ILD2rZgsPavaos+4wWY7amHBYdOK2IbEKNzcAckmtuGxCjc3AHJJqlcZuT5UQxEP/Hvf6e1eZxBxPhslw3taus38Merf6JdX+tkfoGWYuVSSSZh3Gbk+VEMRD/x7/wCtUsFh7VuQWHtWzBYe1fy5j82xOZYmWLxcryf3JdEl0S/4L1P1fL8coRUYn//Z';
+
+/// Hands the sample JPEG on as the compressed image of any purpose (the
+/// compressor of the app is native). The uploader deletes the compressed file
+/// when it is done, so every call makes a copy.
+class _SampleJpegCompressor implements ImageCompressor {
+  @override
+  Future<CompressedImage> compress(
+    PickedImage source,
+    ImagePurpose purpose,
+  ) async {
+    final dir = await Directory.systemTemp.createTemp('delivery_upload_');
+    final copy = await File(source.path).copy('${dir.path}/upload.jpg');
+    return CompressedImage(
+      path: copy.path,
+      width: 64,
+      height: 48,
+      sizeBytes: copy.lengthSync(),
+    );
+  }
+}
 
 void main() {
   // Real sockets: no widget-test HTTP override in this file.
@@ -340,5 +378,65 @@ void main() {
             HttpSpotRepository(_api(uid), channel: FakeRealtimeChannel()),
       ),
     );
+
+    // #55: the delivery cluster. The delivery case uploads a real sample as
+    // the photographer (the stack's object store and watermark job), submits
+    // the shot-late booking and approves the delivered one; the review and
+    // dispute cases review and dispute seeded bookings: seed the world again to
+    // re-run.
+    final sampleDir = Directory.systemTemp.createTempSync('delivery_contract_');
+    final sampleFile = File('${sampleDir.path}/sample.jpg')
+      ..writeAsBytesSync(base64Decode(_sampleJpeg));
+    tearDownAll(() => sampleDir.deleteSync(recursive: true));
+    deliveryRepositoryContract('HTTP', (world) async {
+      // One repository per user: it remembers which local sample id is which
+      // server file.
+      final repos = <String, HttpDeliveryRepository>{};
+      return DeliveryHarness(
+        delivery: (uid) => repos.putIfAbsent(
+          uid,
+          () => HttpDeliveryRepository(
+            api: _api(uid),
+            uploader: HttpMediaUploader(
+              api: _api(uid),
+              compressor: _SampleJpegCompressor(),
+            ),
+            channel: FakeRealtimeChannel(),
+          ),
+        ),
+        bookings: (uid) =>
+            HttpBookingRepository(_api(uid), channel: FakeRealtimeChannel()),
+        image: PickedImage(path: sampleFile.path, name: 'sample.jpg'),
+      );
+    });
+    reviewRepositoryContract(
+      'HTTP',
+      (world) async => ReviewHarness(
+        as: (uid) =>
+            HttpReviewRepository(api: _api(uid), channel: FakeRealtimeChannel()),
+      ),
+    );
+    disputeRepositoryContract(
+      'HTTP',
+      (world) async => DisputeHarness(
+        as: (uid) => HttpDisputeRepository(
+          api: _api(uid),
+          uid: uid,
+          uploader: FakeMediaUploader(),
+          channel: FakeRealtimeChannel(),
+        ),
+      ),
+    );
+    supportRepositoryContract('HTTP', (world) async {
+      // A new user per case, so a run leaves no help thread behind to clash.
+      final uid = _freshUid();
+      await HttpUserRepository(api: _api(uid))
+          .ensureProfile(AuthUser(uid: uid, displayName: 'User Support'));
+      return SupportHarness(
+        freshUid: () => uid,
+        as: (uid) =>
+            HttpSupportRepository(api: _api(uid), channel: FakeRealtimeChannel()),
+      );
+    });
   });
 }
