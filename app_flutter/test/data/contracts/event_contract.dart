@@ -1,4 +1,6 @@
 // test/data/contracts/event_contract.dart
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/payments.dart';
 import 'package:photobooking/core/ulid.dart';
@@ -25,11 +27,14 @@ class EventHarness {
   final PickedImage image;
 }
 
-var _published = 0;
+final _random = Random();
 
 /// A host publishes an event on a day of its own: the host's availability is
-/// booked per day, so two events never share one, and a re-run on another
-/// second picks other days. Returns the event id. Free unless [price] is set.
+/// booked per day, so two events never share one. The first day is random; a
+/// refused publish (`day_taken`: an earlier run on the same database holds
+/// it) moves the event to the next day, up to 60 days on, so repeated runs
+/// without a new seed do not fail. Returns the event id. Free unless [price]
+/// is set.
 Future<String> publishOwnEvent(
   EventRepository host,
   EventWorld world,
@@ -38,42 +43,49 @@ Future<String> publishOwnEvent(
   int capacity = 10,
 }) async {
   final now = DateTime.now().toUtc();
-  final day =
-      20 + ((now.millisecondsSinceEpoch ~/ 1000) + 13 * _published++) % 340;
-  // 09:00 to 12:00 in Việt Nam (UTC+7), on one local day.
-  final start = DateTime.utc(now.year, now.month, now.day, 2).add(Duration(days: day));
+  final first = 20 + _random.nextInt(300);
   final id = newUlid();
   final url = await host.uploadCover(id, cover);
-  final saved = await host.saveDraft(
-    EventDraft(
-      eventId: id,
-      title: 'Buổi chụp thử ${id.substring(id.length - 6)}',
-      type: EventType.photoWalk,
-      description: 'Đi bộ chụp ảnh cùng nhau.',
-      coverUrl: url,
-      coverPath: host.coverPathOf(url),
-      startsAt: start,
-      endsAt: start.add(const Duration(hours: 3)),
-      place: const EventPlace(
-        name: 'Hồ Gươm',
-        lat: 21.0285,
-        lng: 105.8542,
-        meetingPoint: 'Cổng đền Ngọc Sơn',
-        areaId: 'hn',
+  for (var attempt = 0; attempt < 60; attempt++) {
+    // 09:00 to 12:00 in Việt Nam (UTC+7), on one local day.
+    final start = DateTime.utc(now.year, now.month, now.day, 2)
+        .add(Duration(days: first + attempt));
+    final saved = await host.saveDraft(
+      EventDraft(
+        eventId: id,
+        title: 'Buổi chụp thử ${id.substring(id.length - 6)}',
+        type: EventType.photoWalk,
+        description: 'Đi bộ chụp ảnh cùng nhau.',
+        coverUrl: url,
+        coverPath: host.coverPathOf(url),
+        startsAt: start,
+        endsAt: start.add(const Duration(hours: 3)),
+        place: const EventPlace(
+          name: 'Hồ Gươm',
+          lat: 21.0285,
+          lng: 105.8542,
+          meetingPoint: 'Cổng đền Ngọc Sơn',
+          areaId: 'hn',
+        ),
+        capacity: capacity,
+        priceVnd: price,
+        spotDecided: true,
+        venue: EventVenue(
+          kind: VenueKind.publicPlace,
+          commitmentAt: now.subtract(const Duration(minutes: 5)),
+          termsVersion: organizerTermsVersion,
+        ),
       ),
-      capacity: capacity,
-      priceVnd: price,
-      spotDecided: true,
-      venue: EventVenue(
-        kind: VenueKind.publicPlace,
-        commitmentAt: now.subtract(const Duration(minutes: 5)),
-        termsVersion: organizerTermsVersion,
-      ),
-    ),
-  );
-  expect(saved.eventId, id);
-  await host.publish(id);
-  return id;
+    );
+    expect(saved.eventId, id);
+    try {
+      await host.publish(id);
+      return id;
+    } on EventError catch (e) {
+      if (e.code != 'day_taken') rethrow;
+    }
+  }
+  fail('no free day for the host in 60 days');
 }
 
 Future<List<String>> _listedIds(EventRepository repo) async {

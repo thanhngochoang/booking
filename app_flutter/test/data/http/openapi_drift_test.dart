@@ -1,4 +1,5 @@
 // test/data/http/openapi_drift_test.dart
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +31,38 @@ import 'package:photobooking/data/notifications/notification_prefs.dart';
 import 'package:photobooking/data/notifications/notification_wire.dart';
 import 'package:photobooking/data/photographer/photographer_contact.dart';
 import 'package:photobooking/data/user/user_profile.dart';
+import 'package:photobooking/data/events/http_event_chat_repository.dart';
+import 'package:photobooking/data/events/http_event_repository.dart';
+import 'package:photobooking/data/events/http_event_timeline_repository.dart';
+import 'package:photobooking/data/media/image_picker_port.dart';
+import 'package:photobooking/data/media/image_purpose.dart';
+import 'package:photobooking/data/media/media_uploader.dart';
 import 'package:yaml/yaml.dart';
+
+import 'mock_api.dart';
+
+/// Hands every upload back as a ready file, so a share reaches the API.
+class _FileIdUploader implements MediaUploader {
+  @override
+  Stream<UploadEvent> upload(
+    PickedImage image, {
+    required String storagePath,
+    required ImagePurpose purpose,
+  }) async* {
+    yield UploadEvent.done(
+      UploadedMedia(
+        url: 'https://cdn.test/$storagePath',
+        storagePath: storagePath,
+        fileId: 'f1',
+        width: 800,
+        height: 600,
+      ),
+    );
+  }
+
+  @override
+  Future<void> delete(String storagePath) async {}
+}
 
 /// The hand-written client against the booking-be contract (snapshot in
 /// test/data/contracts/openapi.yaml): if the contract changes, this fails
@@ -286,7 +318,7 @@ void main() {
 
   test(
     'request bodies use only contract properties, and all required ones',
-    () {
+    () async {
       void check(String name, Map<String, Object?> body) {
         final s = resolve(schemas[name]);
         final props = s['properties'] as YamlMap;
@@ -375,17 +407,68 @@ void main() {
       );
       check('SaveEventDraftRequest', entryEventDraftToWire(entryDraft));
       check('UpdateEventRequest', entryEventUpdateToWire(entryDraft));
-      // #56 Task 19: the other event bodies (the adapters build them inline).
-      check('HostConsentRequest', {'accept': true});
-      check('RegisterEventRequest', {'quantity': 2, 'name': 'Lan', 'method': 'bank_qr'});
-      check('EntryRegistrationRequest', {
-        'visitDay': '2026-12-01',
-        'items': [const EntryItem(ticketTypeId: 't1', qty: 2).toCallable()],
-        'name': 'Lan',
-        'method': 'bank_qr',
-      });
-      check('VenueConsentRequest', {'accept': true, 'venueFeePerGuest': 1000});
-      check('CheckInRequest', {'ticketCode': 'VE-ABCD-0000'});
+      // #56 Task 19: the other event bodies, as the real adapters send them
+      // (captured at a mock API; every route answers not_found, which the
+      // adapters raise after the request left).
+      final mock = MockApi();
+      final api = mock.api();
+      final events = HttpEventRepository(
+        api: api,
+        uploader: _FileIdUploader(),
+        uid: 'u1',
+        channel: FakeRealtimeChannel(),
+      );
+      final chat = HttpEventChatRepository(
+        api: api,
+        uid: 'u1',
+        uploader: _FileIdUploader(),
+        channel: FakeRealtimeChannel(),
+      );
+      final timeline = HttpEventTimelineRepository(
+        api: api,
+        uploader: _FileIdUploader(),
+        uid: 'u1',
+        channel: FakeRealtimeChannel(),
+      );
+      Future<void> sent(
+        String schema,
+        String pathEnd,
+        Future<Object?> Function() call,
+      ) async {
+        final before = mock.requests.length;
+        try {
+          await call();
+        } on Object {
+          // The mock refuses every route.
+        }
+        final writes = mock.requests
+            .skip(before)
+            .where(
+              (r) =>
+                  (r.method == 'POST' || r.method == 'PATCH') &&
+                  r.url.path.endsWith(pathEnd),
+            )
+            .toList();
+        expect(writes, hasLength(1), reason: '$schema was not sent to $pathEnd');
+        check(schema, jsonDecode(utf8.decode(writes.single.bodyBytes)) as Map<String, Object?>);
+      }
+
+      await sent('HostConsentRequest', '/host-consent', () => events.respondToHostConsent('e1', accept: true));
+      await sent('RegisterEventRequest', '/registrations', () => events.register('e1', quantity: 2, name: 'Lan', method: PayMethod.bankQr));
+      await sent('RegisterEventRequest', '/registrations', () => events.register('e1', quantity: 1, name: 'Lan'));
+      await sent(
+        'EntryRegistrationRequest',
+        '/v1/entry-events/e1/registrations',
+        () => events.registerEntry(
+          eventId: 'e1',
+          visitDay: '2026-12-01',
+          items: const [EntryItem(ticketTypeId: 't1', qty: 2)],
+          name: 'Lan',
+        ),
+      );
+      await sent('VenueConsentRequest', '/venue-consent', () => events.respondVenueConsent('e1', accept: true, venueFeePerGuest: 1000));
+      await sent('VenueConsentRequest', '/venue-consent', () => events.respondVenueConsent('e1', accept: false));
+      await sent('CheckInRequest', '/check-in', () => events.checkIn('e1', 'VE-ABCD-0000'));
       for (final action in const <ChatModeration>[
         PinMessage('m1'),
         UnpinMessage('m1'),
@@ -396,20 +479,17 @@ void main() {
         RestoreMember('u2'),
         SetModeratorsOnly(on: true),
       ]) {
-        check('ModerateEventChatRequest', action.toCallable());
+        await sent('ModerateEventChatRequest', '/chat/moderation', () => chat.moderate('e1', action));
       }
-      check('EventAnnouncementRequest', {'clientId': 'c1', 'text': 'Tập trung 7h'});
-      check('ShareEventPostRequest', {
-        'postId': 'p1',
-        'images': [
-          {'fileId': 'f1', 'w': 1, 'h': 1},
-        ],
-        'caption': 'c',
-      });
-      check('ModerateEventTimelineRequest', {
-        'postId': 'p1',
-        'action': TimelineAction.approve.code,
-      });
+      await sent('EventAnnouncementRequest', '/chat/announcements', () => chat.announce('e1', 'Tập trung 7h', clientId: 'c1'));
+      await sent(
+        'ShareEventPostRequest',
+        '/timeline/posts',
+        () => timeline.share('e1', images: const [PickedImage(path: '/tmp/a.jpg', name: 'a.jpg')], caption: 'c'),
+      );
+      for (final action in TimelineAction.values) {
+        await sent('ModerateEventTimelineRequest', '/timeline/moderation', () => timeline.moderate('e1', 'p1', action));
+      }
       check(
         'CreatePostRequest',
         createPostBody(
