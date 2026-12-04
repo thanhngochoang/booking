@@ -235,9 +235,33 @@ void main() {
       expect(next.map((p) => p.id), ['p3']);
     });
 
-    test('events at a spot stay empty until be#56 (schedules, offers, residents: http_spot_repository_schedules_test)', () async {
-      final repo = HttpSpotRepository(MockApi().api());
-      expect(await repo.eventsAt('s1'), isEmpty);
+    test('events at a spot are the upcoming events of that spot', () async {
+      final api = MockApi({
+        'GET /v1/events/upcoming': (_) => (
+          200,
+          {
+            'items': [
+              {
+                'id': 'e1',
+                'title': 'Đi chụp',
+                'type': 'photo_walk',
+                'status': 'open',
+                'host': {'type': 'platform'},
+                'startAt': '2026-12-12T01:00:00.000Z',
+                'createdAt': '2026-11-30T00:00:00.000Z',
+              },
+            ],
+            'next': null,
+          },
+        ),
+      });
+      final repo = HttpSpotRepository(api.api());
+      final events = await repo.eventsAt('s1', limit: 5);
+      expect(events.map((e) => e.id), ['e1']);
+      expect(api.requests.single.url.queryParameters, {
+        'spotId': 's1',
+        'limit': '5',
+      });
     });
   });
 

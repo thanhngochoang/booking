@@ -12,6 +12,8 @@ import 'package:photobooking/data/contact/http_contact_link_repository.dart';
 import 'package:photobooking/data/delivery/delivery_providers.dart';
 import 'package:photobooking/data/delivery/http_delivery_repository.dart';
 import 'package:photobooking/data/disputes/dispute_providers.dart';
+import 'package:photobooking/data/events/event_providers.dart';
+import 'package:photobooking/data/events/http_event_repository.dart';
 import 'package:photobooking/data/disputes/http_dispute_repository.dart';
 import 'package:photobooking/data/review/http_review_repository.dart';
 import 'package:photobooking/data/review/review_providers.dart';
@@ -164,5 +166,15 @@ void main() {
       ).uses(SelfhostedRepo.delivery),
       isFalse,
     );
+  });
+
+  test('BACKEND=selfhosted selects the HTTP event repository', () {
+    final c = _container(
+      BackendConfig.parse(
+        backend: 'selfhosted',
+        baseUrl: 'http://localhost:8787',
+      ),
+    );
+    expect(c.read(eventRepositoryProvider), isA<HttpEventRepository>());
   });
 }
