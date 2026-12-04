@@ -299,7 +299,7 @@ create table follows             (follower_id text not null references users(id)
 > - Yêu cầu đổi thợ của khách là sáu cột `change_at`, `change_note`, `change_respond_by`, `change_status`, `change_decline_reason`, `change_answered_at`, không phải `change_request jsonb`: job quét lọc theo trạng thái và hạn trả lời (`ix_bookings_change_due`). Chỉ `studio_fault`, `assignment_returned`, `terms`, `extra_round`, `entry_items`, `checkout`, `pickup_point` còn là `jsonb`.
 > - `ux_bookings_active_day` thu hẹp thành chỉ mục một phần cho booking cá nhân không thuộc điểm chụp: `where not is_studio and spot_schedule_id is null and status in ('requested','accepted','upcoming','shooting')`. Lý do: domain đặt nhiều booking một ngày cho một studio (sức chứa giữ ở `studio_day_load_bookings`) và nhiều khung giờ một ngày cho một điểm chụp (giữ ở `spot_day_intervals`); khoá chính `availability_days` vẫn chặn trùng ngày của thợ cá nhân.
 
-> **Chỉnh theo be#55 (API tự host, migration `1795900000001_delivery_tables`: giao hàng S05, đánh giá, khiếu nại và luồng hỗ trợ S18).** DDL bên dưới giữ bản gốc; khi lệch, migration là nguồn đúng:
+> **Chỉnh theo be#55 (API tự host, migration `1796400000001_delivery_tables`: giao hàng S05, đánh giá, khiếu nại và luồng hỗ trợ S18).** DDL bên dưới giữ bản gốc; khi lệch, migration là nguồn đúng:
 > - **Không thêm lại** cột giao hàng của `bookings` và `bookings.dispute_id` / `event_registrations.dispute_id`: be#54 đã tạo (không khoá). be#55 chỉ thêm hai khoá muộn `fk_bookings_dispute` (`bookings.dispute_id` → `disputes`) và `fk_event_registrations_dispute` (`event_registrations.dispute_id` → `disputes`), cùng `fk_payments_dispute`, `fk_support_threads_dispute`, `fk_disputes_thread`, `fk_disputes_registration`, `fk_disputes_event` (mọi khoá `deferrable initially deferred`).
 > - Chỉ mục cho job đồng hồ: `ix_bookings_auto_approve (auto_approve_at) where status = 'delivered'`, `ix_bookings_check_until (check_until) where status = 'approved'`, `ix_bookings_samples_purge (samples_purge_after) where samples_purged is not true and samples_purge_after is not null and status in ('completed','reviewed')` (`samples_purged` để NULL khi hoàn tất nên vị ngữ là "is not true"; phủ cả booking đã đánh giá: lời hứa 90 ngày vẫn đúng sau khi đánh giá).
 > - Bảng mới: `booking_delivery_staged` (mẫu đã tải lên, chưa thuộc vòng nào; §2.9), `reviews` (§2.4, kèm cột studio), `support_threads`, `support_thread_participants`, `support_messages`, `disputes`, `dispute_evidence` (§2.5). Cột mới `photographers.punctual_mentions` (§4).
@@ -644,7 +644,7 @@ create table reviews (
   assignee_name   text,
   primary key (booking_id, subject_type)
 );
--- Bảng reviews do be#55 tạo (migration 1795900000001_delivery_tables) cùng bốn cột studio ở trên (§2.12 không thêm lại).
+-- Bảng reviews do be#55 tạo (migration 1796400000001_delivery_tables) cùng bốn cột studio ở trên (§2.12 không thêm lại).
 -- Khoá (booking_id, subject_type) khớp reviewDocId; ràng buộc đặt tên ck_reviews_subject_type, ck_reviews_verdict, ck_reviews_hits,
 -- ck_reviews_brick_reasons và các khoá fk_reviews_{booking,subject,customer,photographer,service,photo_post,via_studio,assignee},
 -- tất cả deferrable initially deferred.
@@ -774,7 +774,7 @@ create table chat_pins (
   constraint fk_chat_pins_message foreign key (chat_id, message_id) references messages(chat_id, id) on delete cascade
 );
 
--- be#55 (migration 1795900000001_delivery_tables): ba bảng luồng hỗ trợ và hai bảng khiếu nại dưới đây được tạo đúng như DDL, với ràng buộc đặt tên
+-- be#55 (migration 1796400000001_delivery_tables): ba bảng luồng hỗ trợ và hai bảng khiếu nại dưới đây được tạo đúng như DDL, với ràng buộc đặt tên
 -- (ck_support_threads_kind/status, ck_support_messages_sender_role, ck_disputes_*), khoá deferrable initially deferred và trigger set_updated_at trên
 -- support_threads và disputes. Khác DDL: disputes.opened_by nhận 'customer' và 'system' (ck_disputes_opened_by); mọi khoá muộn xem §2.4.
 create table support_threads (
@@ -1240,7 +1240,7 @@ Tiền của chụp ngay đi qua `payments` và sổ cái (mục 2.4) với `sub
 
 ### 2.9 Loại nhà cung cấp, album, giải thưởng, hợp đồng và Đăng việc (2026-10-05)
 
-Theo `domain-model.md` mục 2.8. Bảng của phần hợp đồng (`booking_milestones`, cột mới của `bookings`) là đề xuất, chỉ tạo khi chốt; `booking_deliveries`, `booking_delivery_samples`, `booking_delivery_links` và `booking_delivery_staged` do be#55 tạo (migration `1795900000001_delivery_tables`, xem ghi chú dưới DDL giao hàng). Từ be#53 `booking_milestones` là view trên `payment_milestones` (§2.4), không phải bảng.
+Theo `domain-model.md` mục 2.8. Bảng của phần hợp đồng (`booking_milestones`, cột mới của `bookings`) là đề xuất, chỉ tạo khi chốt; `booking_deliveries`, `booking_delivery_samples`, `booking_delivery_links` và `booking_delivery_staged` do be#55 tạo (migration `1796400000001_delivery_tables`, xem ghi chú dưới DDL giao hàng). Từ be#53 `booking_milestones` là view trên `payment_milestones` (§2.4), không phải bảng.
 
 ```sql
 alter table photographers
@@ -1489,7 +1489,7 @@ create index ix_booking_delivery_staged_file on booking_delivery_staged (file_id
 create index ix_booking_delivery_samples_file on booking_delivery_samples (file_id) where file_id is not null;
 ```
 
-> **Chỉnh theo be#55 (`1795900000001_delivery_tables`).** Tên ràng buộc: `pk_`, `ux_booking_deliveries_round`, `ux_booking_delivery_samples_position`, `ck_booking_deliveries_decision`, `ck_booking_delivery_links_https`, khoá `fk_booking_deliveries_{booking,submitted_by}`, `fk_booking_delivery_samples_{delivery,file}`, `fk_booking_delivery_links_booking`, `fk_booking_delivery_staged_{booking,file,uploader}`, tất cả `deferrable initially deferred`. `booking_delivery_previews` của đề xuất cũ không được tạo: mẫu đã đóng dấu nằm ở `booking_delivery_samples.file_id` (tệp `files` có `thumb_key`).
+> **Chỉnh theo be#55 (`1796400000001_delivery_tables`).** Tên ràng buộc: `pk_`, `ux_booking_deliveries_round`, `ux_booking_delivery_samples_position`, `ck_booking_deliveries_decision`, `ck_booking_delivery_links_https`, khoá `fk_booking_deliveries_{booking,submitted_by}`, `fk_booking_delivery_samples_{delivery,file}`, `fk_booking_delivery_links_booking`, `fk_booking_delivery_staged_{booking,file,uploader}`, tất cả `deferrable initially deferred`. `booking_delivery_previews` của đề xuất cũ không được tạo: mẫu đã đóng dấu nằm ở `booking_delivery_samples.file_id` (tệp `files` có `thumb_key`).
 
 ### 2.10 Xác minh nhận đơn (S21, #135, 2026-10-08)
 
@@ -1724,7 +1724,7 @@ alter table bookings
 > - `studio_day_load_bookings.updated_at` là **mốc do domain sở hữu**: domain vào-ra `updatedAt` của chính nó, nên ứng dụng ghi cột này, không có trigger `set_updated_at` (quy tắc trigger của `AGENTS.md` chỉ bao hàng bookkeeping của hàng). Cùng quy tắc cho `studio_collaborations.updated_at` và `collab_jobs.updated_at` (mục 2.13). Giá nếu sai: một lần đổi tên cột ở migration sau.
 > - `ix_studio_day_load_bookings_booking` thêm vì xoá hoặc đổi booking tra theo `booking_id`; `studio_quotas` chỉ giữ ngày mới nhất mỗi người (tài liệu Firestore là một bản mỗi người).
 > - `photographers` thêm `studio_joined_at`, `studio_cooldown_until`, `member_count` (`ck_photographers_member_count >= 0`), `assignable_members` và các bộ đếm `late_assign_count`, `change_declined_count`, `late_reassign_count`, `late_delivery_count` do use case ghi.
-> - Cột studio của `reviews` (`via_studio_id`, `via_studio_name`, `assignee_id`, `assignee_name`) **be#55 thêm cùng bảng `reviews`** (migration `1795900000001_delivery_tables`, §2.4), không phải `alter` riêng.
+> - Cột studio của `reviews` (`via_studio_id`, `via_studio_name`, `assignee_id`, `assignee_name`) **be#55 thêm cùng bảng `reviews`** (migration `1796400000001_delivery_tables`, §2.4), không phải `alter` riêng.
 
 Theo `domain-model.md` mục 2.12. Chỉ là chuẩn đích: `services/api` chưa có migration cho phần này (không có route đặt lịch ở đó).
 
