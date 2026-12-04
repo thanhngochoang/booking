@@ -939,5 +939,115 @@
         ]
       }
     ]
+  },
+  "events": {
+    "host": "ctr_photographer",
+    "staff": "seed-staff-admin",
+    "open": {
+      "id": "ctr_event_open",
+      "title": "Chụp phố cổ buổi sáng",
+      "description": "Đi bộ chụp ảnh phố cổ cùng nhiếp ảnh gia.",
+      "type": "photo_walk",
+      "hashtag": "CtrPhoGo01",
+      "startsInDays": 8,
+      "capacity": 20,
+      "location": {
+        "name": "Hồ Gươm",
+        "meetingPoint": "Cổng đền Ngọc Sơn",
+        "lat": 21.0245,
+        "lng": 105.8412,
+        "areaCode": "hn"
+      },
+      "registration": {
+        "id": "ctr_reg_event_open",
+        "ticketCode": "VE-CTRA-0000"
+      }
+    },
+    "paid": {
+      "id": "ctr_event_paid",
+      "title": "Workshop chân dung ngoài trời",
+      "description": "Thực hành ánh sáng tự nhiên và tạo dáng.",
+      "type": "workshop",
+      "hashtag": "CtrWorkshop02",
+      "startsInDays": 15,
+      "capacity": 12,
+      "price": 250000,
+      "location": {
+        "name": "Công viên Thống Nhất",
+        "meetingPoint": "Cổng chính",
+        "lat": 21.0245,
+        "lng": 105.8412,
+        "areaCode": "hn"
+      },
+      "held": {
+        "registrationId": "ctr_reg_event_paid_held",
+        "userId": "ctr_other",
+        "ticketCode": "VE-CTRB-0000",
+        "paymentId": "ctr_pay_event_paid_held"
+      }
+    },
+    "draftInvitation": {
+      "id": "ctr_event_draft",
+      "title": "Mini session mùa thu",
+      "description": "Buổi chụp mini nhóm nhỏ.",
+      "type": "mini_session",
+      "hashtag": "CtrMiniAutumn03",
+      "startsInDays": 20,
+      "capacity": 8,
+      "price": 300000,
+      "location": {
+        "name": "Hồ Tây",
+        "meetingPoint": "Quán cà phê đầu đường Thanh Niên",
+        "lat": 21.0245,
+        "lng": 105.8412,
+        "areaCode": "hn"
+      }
+    },
+    "completedWithTimeline": {
+      "id": "ctr_event_completed",
+      "title": "Workshop chân dung đã diễn ra",
+      "description": "Workshop đã kết thúc, ảnh chia sẻ ở dòng thời gian.",
+      "type": "workshop",
+      "hashtag": "CtrPastWorkshop04",
+      "startedHoursAgo": 5,
+      "endedHoursAgo": 3,
+      "price": 250000,
+      "location": {
+        "name": "Văn Miếu",
+        "meetingPoint": "Cổng Văn Miếu",
+        "lat": 21.0245,
+        "lng": 105.8412,
+        "areaCode": "hn"
+      },
+      "registration": {
+        "id": "ctr_reg_event_completed",
+        "ticketCode": "VE-CTRC-0000",
+        "paymentId": "ctr_pay_event_completed"
+      },
+      "timeline": {
+        "visible": [
+          {
+            "postId": "ctr_post_event_share_1",
+            "author": "customer",
+            "caption": "Buổi chiều đáng nhớ #CtrPastWorkshop04",
+            "hoursAgo": 2
+          },
+          {
+            "postId": "ctr_post_event_share_2",
+            "author": "host",
+            "caption": "Cảm ơn mọi người đã đến #CtrPastWorkshop04",
+            "hoursAgo": 1
+          }
+        ],
+        "pending": [
+          {
+            "postId": "ctr_post_event_share_3",
+            "author": "otherCustomer",
+            "caption": "Ảnh chờ duyệt #CtrPastWorkshop04",
+            "hoursAgo": 1
+          }
+        ]
+      }
+    }
   }
 }

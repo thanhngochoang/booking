@@ -308,6 +308,49 @@ abstract final class ApiPaths {
       '/v1/support/threads/${Uri.encodeComponent(id)}';
   static String supportThreadMessages(String id) =>
       '${supportThread(id)}/messages';
+
+  // #56 events (S11, S12, S30).
+  static const eventsUpcoming = '/v1/events/upcoming';
+  static const eventsNearby = '/v1/events/nearby';
+  static const eventsNearbyCount = '/v1/events/nearby/count';
+  static const eventDrafts = '/v1/events/drafts';
+  static String event(String id) => '/v1/events/${Uri.encodeComponent(id)}';
+  static String eventPublish(String id) => '${event(id)}/publish';
+  static String eventCancel(String id) => '${event(id)}/cancel';
+  static String eventHostConsent(String id) => '${event(id)}/host-consent';
+  static String eventVenueConsent(String id) => '${event(id)}/venue-consent';
+  static const myEvents = '/v1/me/events';
+  static const myEventInvitations = '/v1/me/event-invitations';
+  static const myTickets = '/v1/me/tickets';
+  static const venueRequests = '/v1/venue-requests';
+  static String eventRegistrations(String id) => '${event(id)}/registrations';
+  static String eventMyRegistration(String id) =>
+      '${eventRegistrations(id)}/me';
+  static String _eventRegistration(String id, String regId) =>
+      '${eventRegistrations(id)}/${Uri.encodeComponent(regId)}';
+  static String eventRegistrationCancel(String id, String regId) =>
+      '${_eventRegistration(id, regId)}/cancel';
+  static String eventRegistrationCheckPayment(String id, String regId) =>
+      '${_eventRegistration(id, regId)}/check-payment';
+  static String eventRegistrationContact(String id, String regId) =>
+      '${_eventRegistration(id, regId)}/contact';
+  static String eventCheckIn(String id) => '${event(id)}/check-in';
+  static String entryEventRegistrations(String id) =>
+      '/v1/entry-events/${Uri.encodeComponent(id)}/registrations';
+  static String eventChat(String id) => '${event(id)}/chat';
+  static String eventChatMe(String id) => '${eventChat(id)}/me';
+  static String eventChatMembers(String id) => '${eventChat(id)}/members';
+  static String eventChatMessages(String id) => '${eventChat(id)}/messages';
+  static String eventChatModeration(String id) =>
+      '${eventChat(id)}/moderation';
+  static String eventChatAnnouncements(String id) =>
+      '${eventChat(id)}/announcements';
+  static String eventTimeline(String id) => '${event(id)}/timeline';
+  static String eventTimelinePendingCount(String id) =>
+      '${eventTimeline(id)}/pending-count';
+  static String eventTimelinePosts(String id) => '${eventTimeline(id)}/posts';
+  static String eventTimelineModeration(String id) =>
+      '${eventTimeline(id)}/moderation';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
@@ -538,6 +581,39 @@ const apiOperations = <(String, String)>[
   ('POST', '/v1/support/messages'),
   ('GET', '/v1/support/threads/{threadId}'),
   ('GET', '/v1/support/threads/{threadId}/messages'),
+  // #56 events.
+  ('GET', '/v1/events/upcoming'),
+  ('GET', '/v1/events/nearby'),
+  ('GET', '/v1/events/nearby/count'),
+  ('POST', '/v1/events/drafts'),
+  ('GET', '/v1/events/{eventId}'),
+  ('PATCH', '/v1/events/{eventId}'),
+  ('POST', '/v1/events/{eventId}/publish'),
+  ('POST', '/v1/events/{eventId}/cancel'),
+  ('POST', '/v1/events/{eventId}/host-consent'),
+  ('POST', '/v1/events/{eventId}/venue-consent'),
+  ('GET', '/v1/me/events'),
+  ('GET', '/v1/me/event-invitations'),
+  ('GET', '/v1/me/tickets'),
+  ('GET', '/v1/venue-requests'),
+  ('GET', '/v1/events/{eventId}/registrations'),
+  ('POST', '/v1/events/{eventId}/registrations'),
+  ('GET', '/v1/events/{eventId}/registrations/me'),
+  ('POST', '/v1/events/{eventId}/registrations/{registrationId}/cancel'),
+  ('POST', '/v1/events/{eventId}/registrations/{registrationId}/check-payment'),
+  ('GET', '/v1/events/{eventId}/registrations/{registrationId}/contact'),
+  ('POST', '/v1/events/{eventId}/check-in'),
+  ('POST', '/v1/entry-events/{eventId}/registrations'),
+  ('GET', '/v1/events/{eventId}/chat'),
+  ('GET', '/v1/events/{eventId}/chat/me'),
+  ('GET', '/v1/events/{eventId}/chat/members'),
+  ('POST', '/v1/events/{eventId}/chat/messages'),
+  ('POST', '/v1/events/{eventId}/chat/moderation'),
+  ('POST', '/v1/events/{eventId}/chat/announcements'),
+  ('GET', '/v1/events/{eventId}/timeline'),
+  ('GET', '/v1/events/{eventId}/timeline/pending-count'),
+  ('POST', '/v1/events/{eventId}/timeline/posts'),
+  ('POST', '/v1/events/{eventId}/timeline/moderation'),
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);
