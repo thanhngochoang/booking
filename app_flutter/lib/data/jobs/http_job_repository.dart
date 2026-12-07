@@ -32,8 +32,9 @@ import 'package:photobooking/data/media/media_uploader.dart';
 /// A reference photo is a file id both ways: [uploadReference] uploads a
 /// `share` file and returns a [JobReference] whose `path` is that file id (and
 /// `url` the upload's); `createJob` and `updateJob` send the ids as
-/// `referenceFileIds`. The server keeps the files until the job's references
-/// are purged, so [deleteReference] does nothing (ruling 12).
+/// `referenceFileIds`. [deleteReference] deletes the file on the server
+/// (a file still attached to a saved job is refused and kept; the server deletes
+/// it when `updateJob` drops the reference).
 class HttpJobRepository implements JobRepository {
   HttpJobRepository({
     required this.api,
