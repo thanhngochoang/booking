@@ -182,22 +182,32 @@ void jobRepositoryContract(
       // counts against Lan's limit of three open jobs, two of which are the
       // seeded ones. So the case keeps one job of its own and reuses it on the
       // next run (accepting again replaces the held checkout) instead of
-      // piling up jobs; it posts a new one only when the old is gone or about
-      // to expire.
-      var jobId = (await lan.watchMyJobs().first)
-          .where(
-            (j) =>
-                j.title == title &&
-                j.status == JobStatus.open &&
-                j.quoteDeadline.isAfter(now.add(const Duration(hours: 2))),
-          )
-          .map((j) => j.id)
+      // piling up jobs. When the old one is about to expire it tries to close
+      // it (refused while a checkout is held) and posts a new one.
+      final marker = (await lan.watchMyJobs().first)
+          .where((j) => j.title == title && j.status == JobStatus.open)
           .firstOrNull;
+      String? jobId;
+      if (marker != null) {
+        if (marker.quoteDeadline.isAfter(now.add(const Duration(minutes: 5)))) {
+          jobId = marker.id;
+        } else {
+          try {
+            await lan.closeJob(marker.id);
+          } on JobError catch (e) {
+            if (e.code != 'conflict') rethrow;
+          }
+        }
+      }
       if (jobId == null) {
+        // The shoot day is far ahead so An's day is free; a seed that books
+        // her that day would make her quote `day_taken`.
         final vn = now.add(const Duration(hours: 7, days: 40));
         final day =
             '${vn.year}-${vn.month.toString().padLeft(2, '0')}-${vn.day.toString().padLeft(2, '0')}';
-        final created = await lan.createJob(
+        final ({String jobId, int matched}) created;
+        try {
+          created = await lan.createJob(
           JobDraft(
             specialtyId: 'portrait',
             title: title,
@@ -219,7 +229,15 @@ void jobRepositoryContract(
             wants: const JobWants(editedCount: 30, deliveryDays: 7),
             deadlineDays: 7,
           ),
-        );
+          );
+        } on JobError catch (e) {
+          if (e.code != 'limit_exceeded') rethrow;
+          fail(
+            'Lan already has three open jobs: the previous contract job is '
+            'about to expire but still holds a checkout (30 minutes). Wait '
+            'for it to lapse, then run the suite again.',
+          );
+        }
         expect(created.jobId, isNotEmpty);
         jobId = created.jobId;
       }
@@ -230,17 +248,22 @@ void jobRepositoryContract(
 
       // An has no match row on this job: a quote needs only the service area
       // (Hà Nội) and the provider type, not a seeded fit.
-      final sent = await an.submitQuote(
-        QuoteDraft(
-          jobId: jobId,
-          price: 1700000,
-          editedCount: 30,
-          deliveryDays: 7,
-          revisions: 1,
-          message: 'Mình nhận chụp, giao ảnh chỉnh trong một tuần.',
-        ),
-      );
-      expect(sent.fit, isNonNegative);
+      // A quote that is still submitted is reused: the backend refuses a
+      // resubmit while a checkout is held on it (`conflict`).
+      final existing = await an.myQuote(jobId);
+      if (existing == null || existing.status == QuoteStatus.withdrawn) {
+        final sent = await an.submitQuote(
+          QuoteDraft(
+            jobId: jobId,
+            price: 1700000,
+            editedCount: 30,
+            deliveryDays: 7,
+            revisions: 1,
+            message: 'Mình nhận chụp, giao ảnh chỉnh trong một tuần.',
+          ),
+        );
+        expect(sent.fit, isNonNegative);
+      }
 
       final seen = (await lan.watchQuotes(jobId).first).where(
         (q) => q.photographerId == world.photographer,
