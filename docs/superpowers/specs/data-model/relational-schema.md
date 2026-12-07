@@ -1150,100 +1150,87 @@ create trigger trg_app_config_updated_at before update on app_config for each ro
 
 ### 2.8 Chụp ngay (schema `dispatch`)
 
-Đặc tả ở [`../2026-10-01-instant-booking-design.md`](../2026-10-01-instant-booking-design.md) mục 7. Vị trí "đang sẵn sàng" chỉ nằm trong Redis (TTL 10 phút), không có bảng.
+Đặc tả ở [`../2026-10-01-instant-booking-design.md`](../2026-10-01-instant-booking-design.md) mục 7. Từ be#57 (migration `1796600000001_instant_dispatch`) các bảng dưới đây chạy trên PostgreSQL và **thay thế giả định Redis** (spec thanhngochoang/booking#170): vị trí "đang sẵn sàng" nằm ở `dispatch.instant_presence` với cửa sổ tươi 30 phút, không có Redis. Domain (`InstantRequest`, `InstantOffer`, `InstantPresence`, `InstantTrackDoc`) quyết định cột; DDL cũ (`cities`, `instant_packages`, `photographer_instant_settings`, `photographer_reliability`, `instant_candidates`) không được tạo: gói, thành phố, khu và phí nằm trong một dòng `app_config` khoá `instant` (be#57 Task 10 nạp), độ tin cậy là các cột `rel_*` của presence, ứng viên và lời mời của lượt hiện tại là jsonb trên yêu cầu (không lưu lịch sử các lượt).
 
-**Đích giai đoạn 2.** Giai đoạn 1 (#140, 2026-10-07) chạy trên Firestore, không có schema `dispatch`: các bộ sưu tập `instant_*` ở mục 3 ánh xạ vào các bảng dưới đây khi chuyển sang backend tự chạy (#90). Khác biệt cần nhớ khi chuyển: gói, thành phố và khu nằm trong một tài liệu cấu hình (`instant_config/current`), presence (vị trí sẵn sàng) nằm ở Firestore với cửa sổ tươi 30 phút thay cho Redis TTL, độ tin cậy là một map trên presence, ứng viên và lời mời của lượt hiện tại là mảng trên yêu cầu (không lưu lịch sử các lượt), và chưa có `photographer_instant_settings` riêng (bản bảng giá đã đồng ý và `helpReady` ở presence). DDL dưới đây viết trước mô hình "match" (2026-10-02): danh sách `status` và `round in (1,2)` phải theo `InstantStatus` của domain (mô hình miền mục 2.13), và bảng `instant_candidates` (spec mục 7) chưa có DDL; chỉnh khi viết backend giai đoạn 2.
+Quy ước: chỉ các bảng `instant_*` ở schema `dispatch` (khoá Kysely có tiền tố `dispatch.`); `geography` lấy từ `public` (PostGIS tạo ở `content_postgis`); `geog` là cột sinh từ `lng`/`lat`, không ghi. Khoá ngoại `deferrable initially deferred`.
 
 ```sql
 create schema if not exists dispatch;
-create extension if not exists postgis;
-
-create table dispatch.cities (
-  id          text primary key,
-  name        text not null,
-  boundary    geography(Polygon, 4326) not null,
-  surge       numeric(3,2) not null default 1.00 check (surge >= 1.00 and surge <= 3.00),
-  active      boolean not null default false
-);
-
-create table dispatch.instant_packages (
-  id                 text primary key,           -- ULID
-  code               text not null,              -- 'p30' | 'p60' | 'p120'
-  duration_min       integer not null check (duration_min > 0),
-  photos             integer not null check (photos >= 0),
-  price_vnd          bigint not null check (price_vnd > 0),
-  price_list_version integer not null,
-  active             boolean not null default true,
-  unique (code, price_list_version)
-);
 
 create table dispatch.instant_requests (
-  id              text primary key,
-  customer_id     text not null references users(id),
-  package_id      text not null references dispatch.instant_packages(id),
-  city_id         text not null references dispatch.cities(id),
-  genre           text not null,
-  meet_point      geography(Point, 4326) not null,
-  meet_address    text not null,
-  note            text check (char_length(note) <= 140),
-  expand          boolean not null default false,
-  amount_vnd      bigint not null check (amount_vnd > 0),
-  payout_vnd      bigint not null check (payout_vnd >= 0 and payout_vnd <= amount_vnd),
-  status          text not null check (status in ('pending_payment','payment_failed','searching','assigned','en_route','arrived','in_progress','completed','no_match','cancelled_by_customer','no_show_customer','disputed')),
-  photographer_id text references photographers(id),
-  round           smallint not null default 1 check (round in (1,2)),
-  requested_at    timestamptz not null,
-  assigned_at     timestamptz,
-  arrived_at      timestamptz,
-  started_at      timestamptz,
-  finished_at     timestamptz,
-  completed_at    timestamptz,
-  cancelled_at    timestamptz,
-  cancel_reason   text,
-  version         integer not null default 0
+  id text primary key, customer_id text not null references users(id), customer_name text not null, customer_avatar_url text,
+  status text not null,        -- 13 trạng thái của INSTANT_STATUSES (ck_instant_requests_status)
+  active boolean not null,     -- luôn = isInstantActive(status)
+  package_code text not null, duration_min int not null, photos int not null, genre text not null, note text not null default '',
+  city_id text not null, meet_lat double precision not null, meet_lng double precision not null, meet_name text not null,
+  geog geography(Point,4326) generated always as (...) stored, area_label text not null,
+  amount_vnd bigint not null, earning_vnd bigint not null,
+  price_list_version int not null, platform_fee_bp int not null, arrived_cancel_photographer_percent int not null,
+  committed_at timestamptz,
+  pay_method text, provider text, payment_id text, paid_at timestamptz, payment_deadline_at timestamptz,
+  refund_id text, refund_status text,                 -- không FK: một yêu cầu có thể có nhiều khoản thanh toán
+  round int not null default 0, invited_total int not null default 0, rounds_with_invites int not null default 0,
+  candidates jsonb not null default '[]', offers jsonb not null default '[]',
+  pending_invite_ids text[] not null default '{}', round_ended boolean not null default false,
+  photographer_id text references photographers(user_id), photographer jsonb,   -- ảnh chụp tên/ảnh (InstantParty)
+  chat_id text references chats(id) on delete set null,
+  eta_minutes int, assigned_at timestamptz, free_cancel_until timestamptz, late_deadline_at timestamptz,
+  started_route_at timestamptz, arrived_at timestamptz, forced_arrival_accuracy_m double precision,
+  started_at timestamptz, shoot_ends_at timestamptz, finished_at timestamptz, completed_at timestamptz,
+  cancelled_at timestamptz, cancelled_by text, cancel_rule text, refund_percent int, fee_vnd bigint,
+  search_deadline_at timestamptz, last_activity_at timestamptz not null, next_deadline_at timestamptz,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now(), version int not null default 1
 );
-create index instant_requests_status_city on dispatch.instant_requests (status, city_id);
-create index instant_requests_status_search_deadline on dispatch.instant_requests (status, search_deadline_at);   -- #342: tab "Giữ lâu" của S23.03 (no_match quá 7 ngày); Firestore: `(status, searchDeadlineAt)`
-create index instant_requests_meet_point on dispatch.instant_requests using gist (meet_point);
--- One open job per photographer.
-create unique index instant_requests_one_open_job on dispatch.instant_requests (photographer_id)
-  where status in ('assigned','en_route','arrived','in_progress');
+create unique index ux_instant_requests_customer_active on dispatch.instant_requests (customer_id) where active;
+create unique index ux_instant_requests_photographer_open on dispatch.instant_requests (photographer_id)
+  where status in ('assigned','en_route','arrived','in_progress');            -- một việc đang mở mỗi thợ
+create index ix_instant_requests_due on dispatch.instant_requests (next_deadline_at) where active;
+create index ix_instant_requests_long_hold on dispatch.instant_requests (search_deadline_at) where status = 'no_match';   -- S23.03 "Giữ lâu"
+create index ix_instant_requests_photographer on dispatch.instant_requests (photographer_id, created_at desc);
+create index ix_instant_requests_geog on dispatch.instant_requests using gist (geog);
+create index ix_instant_requests_customer on dispatch.instant_requests (customer_id, created_at desc);
 
-create table dispatch.instant_offers (
-  id              text primary key,
-  request_id      text not null references dispatch.instant_requests(id),
-  photographer_id text not null references photographers(id),
-  round           smallint not null check (round in (1,2)),
-  score           numeric(5,4) not null,
-  reasons         jsonb not null default '[]',
-  offered_at      timestamptz not null,
-  expires_at      timestamptz not null,
-  outcome         text not null check (outcome in ('pending','accepted','declined','expired','withdrawn')),
-  decided_at      timestamptz,
-  unique (request_id, photographer_id)
+create table dispatch.instant_request_dispatch (          -- 🔒 excludedIds, không bao giờ trả cho thợ
+  request_id text primary key references dispatch.instant_requests(id) on delete cascade, excluded_ids text[] not null default '{}'
 );
-create index instant_offers_request on dispatch.instant_offers (request_id);
-create index instant_offers_photographer_outcome on dispatch.instant_offers (photographer_id, outcome);
-
-create table dispatch.photographer_instant_settings (
-  photographer_id            text primary key references photographers(id),
-  price_list_version_accepted integer,
-  help_ready                 boolean not null default false,
-  home_city_id               text references dispatch.cities(id),
-  updated_at                 timestamptz not null
+create table dispatch.instant_request_contacts (          -- 🔒 bản sao liên hệ khách cho thợ đã nhận (như booking_contacts)
+  request_id text primary key references dispatch.instant_requests(id) on delete cascade,
+  name text not null, phone_e164 text, allow_zalo boolean not null default true, allow_whatsapp boolean not null default false, redacted_at timestamptz
 );
-
-create table dispatch.photographer_reliability (
-  photographer_id text primary key references photographers(id),
-  offers          integer not null default 0,
-  accepted        integer not null default 0,
-  cancelled       integer not null default 0,
-  no_show         integer not null default 0,
-  updated_at      timestamptz not null
+create table dispatch.instant_offers (                    -- instant_offers/{uid}/offers/{offerId}; không có điểm hẹn, chỉ khu và khoảng cách
+  photographer_id text not null references photographers(user_id), id text not null,
+  request_id text not null references dispatch.instant_requests(id) on delete cascade, round int not null,
+  offered_at timestamptz not null, expires_at timestamptz not null,
+  outcome text not null,       -- pending | accepted | declined | expired | withdrawn
+  decided_at timestamptz, package_code text not null, duration_min int not null, photos int not null, genre text not null,
+  area_label text not null, distance_km double precision not null, eta_minutes int not null, earning_vnd bigint not null,
+  note text not null default '', invited_count int not null,
+  primary key (photographer_id, id)
+);
+create index ix_instant_offers_pending on dispatch.instant_offers (photographer_id, expires_at) where outcome = 'pending';
+create index ix_instant_offers_request on dispatch.instant_offers (request_id);
+create table dispatch.instant_presence (                  -- instant_presence/{uid}
+  user_id text primary key references photographers(user_id) on delete cascade,
+  online boolean not null default false, help_ready boolean not null default false, price_list_version int, city_id text,
+  lat double precision, lng double precision, accuracy_m double precision, geog geography(Point,4326) generated always as (...) stored,
+  geohash5 text, geohash4 text, heartbeat_at timestamptz, active_request_id text,
+  pending_offers jsonb not null default '[]', profile jsonb not null,
+  rel_offers int not null default 0, rel_accepted int not null default 0, rel_declined int not null default 0, rel_expired int not null default 0,
+  rel_cancelled int not null default 0, rel_late int not null default 0, rel_no_show int not null default 0,
+  updated_at timestamptz not null default now()
+);
+create index ix_instant_presence_g5 on dispatch.instant_presence (geohash5) where online;
+create index ix_instant_presence_g4 on dispatch.instant_presence (geohash4) where online;
+create index ix_instant_presence_geog on dispatch.instant_presence using gist (geog) where online;
+create table dispatch.instant_tracks (                    -- vị trí cuối của thợ khi đang đến; không lưu lịch sử
+  request_id text primary key references dispatch.instant_requests(id) on delete cascade,
+  customer_id text not null references users(id), photographer_id text not null references photographers(user_id),
+  active boolean not null, lat double precision not null, lng double precision not null, accuracy_m double precision not null,
+  heading double precision, at timestamptz not null
 );
 ```
 
-Tiền của chụp ngay đi qua `payments` và sổ cái (mục 2.4) với `subject_type = 'instant_request'`.
+`set_updated_at` chỉ gắn vào `instant_requests` và `instant_presence`. Tiền của chụp ngay đi qua `payments` và sổ cái (mục 2.4) với `subject_type = 'instant_request'`; `payment_id`/`refund_id` trên yêu cầu là con trỏ tới khoản hiện hành (một yêu cầu có thể có nhiều khoản, adapter đọc `paymentsOfRequest` từ `payments`).
 
 ### 2.9 Loại nhà cung cấp, album, giải thưởng, hợp đồng và Đăng việc (2026-10-05)
 
@@ -1327,114 +1314,94 @@ alter table albums add constraint fk_albums_cover foreign key (cover_post_id) re
 alter table services add column revisions smallint not null default 1 check (revisions between 0 and 5);
 -- Khi bật video: post_images → post_media (kind text check (kind in ('image','video')), duration_ms int, poster_file_id text references files(id)).
 
+-- be#57 (migration 1796600000002_instant_jobs): các bảng dưới đây theo JobRecord / QuoteRecord / JobInviteRecord / JobMatchRecord
+-- của domain. Khác bản đề xuất cũ: jobs thêm customer_name, customer_avatar_url, customer_hire_count, customer_phone_verified
+-- (ảnh chụp JobCustomer), area_id, area_name, geohash5 (JobArea; bỏ district, geohash); specialty_id không FK (taxonomy_items có khoá (grp, id)
+-- và domain nhận 'other'); recent_quoters, awarded_to dẫn xuất bằng truy vấn, không là cột; quotes thêm photographer_snapshot,
+-- album_snapshot (ảnh chụp, không bao giờ truy vấn), photo_count nullable (BookingTerms.photoCount).
 create table jobs (
-  id                text primary key,
-  customer_id       text not null references users(id),
-  specialty_id      text not null references taxonomy_items(id),
-  title             text not null check (char_length(title) between 10 and 60),
-  description       text not null default '' check (char_length(description) <= 1000),
-  schedule_kind     text not null check (schedule_kind in ('fixed','flexible')),
+  id text primary key, customer_id text not null references users(id),
+  customer_name text not null, customer_avatar_url text, customer_hire_count int not null default 0, customer_phone_verified boolean not null default false,
+  specialty_id text not null,                -- không FK (R0.14)
+  title text not null check (char_length(title) between 10 and 60), description text not null default '' check (char_length(description) <= 1000),
+  schedule_kind text not null check (schedule_kind in ('fixed','flexible')),
   day date, start_time time, end_time time, from_day date, to_day date,
-  day_from          date not null,
-  day_to            date not null,
-  duration_minutes  int not null check (duration_minutes > 0),
-  city text not null, city_key text not null, district text not null, geohash text not null,
-  lat double precision, lng double precision,
-  budget_min        bigint check (budget_min > 0),
-  budget_max        bigint check (budget_max >= budget_min),
+  day_from date not null, day_to date not null, duration_minutes int not null check (duration_minutes > 0),
+  area_id text not null, area_name text not null, city text not null, city_key text not null, geohash5 text not null,
+  lat double precision not null, lng double precision not null,
+  budget_min bigint, budget_max bigint,      -- cả hai hoặc không có (ck_jobs_budget)
   wants_edited_count int, wants_delivery_days int,
   allowed_providers text not null default 'all' check (allowed_providers in ('all','artist','studio')),
-  quote_deadline    timestamptz not null,
-  extended          boolean not null default false,
-  status            text not null default 'draft' check (status in ('draft','open','awarded','expired','closed')),
-  quote_count       int not null default 0,
-  new_quote_count   int not null default 0,
-  view_count        int not null default 0,
-  invite_count      int not null default 0,
-  match_count       int not null default 0,
-  awarded_quote_id  text,                    -- fk quotes, đặt sau
-  booking_id        text references bookings(id),
-  checkout_quote_id text,
-  checkout_booking_id text references bookings(id),
-  checkout_expires_at timestamptz,
-  expiring_notified_at timestamptz,
-  closed_at         timestamptz,
-  references_purge_after timestamptz,
-  quotes_seen_at    timestamptz,
-  version           int not null default 1,
-  created_at        timestamptz not null default now(),
-  updated_at        timestamptz not null default now(),
+  quote_deadline timestamptz not null, extended boolean not null default false,
+  status text not null default 'draft' check (status in ('draft','open','awarded','expired','closed')),
+  quote_count int not null default 0, new_quote_count int not null default 0, view_count int not null default 0,
+  invite_count int not null default 0, match_count int not null default 0,
+  awarded_quote_id text,                     -- id ULID của báo giá (quotes.id), không phải uid thợ
+  booking_id text references bookings(id) on delete set null,
+  checkout_quote_id text,                    -- id ULID của báo giá
+  checkout_booking_id text,                  -- không FK: checkout {quoteId, bookingId, expiresAt} là một khối và bản nháp hết hạn bị xoá cứng
+  checkout_expires_at timestamptz, expiring_notified_at timestamptz, closed_at timestamptz,
+  references_purge_after timestamptz, quotes_seen_at timestamptz,
+  version int not null default 1, created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
   check ((schedule_kind = 'fixed' and day is not null) or (schedule_kind = 'flexible' and from_day is not null and to_day is not null))
 );
-create index ix_jobs_open on jobs (status, geohash, quote_deadline) where status = 'open';
+create index ix_jobs_open on jobs (status, geohash5, quote_deadline) where status = 'open';
+create index ix_jobs_deadline on jobs (quote_deadline) where status = 'open';
 create index ix_jobs_customer on jobs (customer_id, created_at desc);
-create table job_references (
-  job_id   text not null references jobs(id) on delete cascade,
-  position smallint not null,
-  file_id  text not null references files(id),
+create index ix_jobs_purge on jobs (references_purge_after) where references_purge_after is not null;
+create table job_references (                -- lưu file_id (be#56 F5); domain đọc ra {url, path = storage_key}
+  job_id text not null references jobs(id) on delete cascade, position smallint not null, file_id text not null references files(id),
   primary key (job_id, position)
 );
 create table quotes (
-  id                  text primary key,
-  job_id              text not null references jobs(id) on delete cascade,
-  photographer_id     text not null references photographers(user_id),
-  customer_id         text not null references users(id),
-  job_title           text not null,
+  id text primary key, job_id text not null references jobs(id) on delete cascade,
+  photographer_id text not null references photographers(user_id), customer_id text not null references users(id),
+  job_title text not null, photographer_snapshot jsonb not null, album_snapshot jsonb,
   based_on_service_id text references services(id) on delete set null,
-  price               bigint not null check (price > 0),
-  duration_minutes    int not null,
-  photo_count         int not null default 0,
-  edited_count        int not null,
-  delivery_days       int not null check (delivery_days between 1 and 60),
-  revisions           smallint not null check (revisions between 0 and 5),
-  milestones          jsonb not null,           -- [{kind, percent}], tổng 100
-  milestone_shoot     bigint not null,
-  milestone_delivery  bigint not null,
-  proposal_day        date not null,
-  proposal_start      time not null,
-  proposal_end        time not null,
-  message             text not null check (char_length(message) between 20 and 500),
-  album_id            text references albums(id) on delete set null,
-  invited             boolean not null default false,
-  fit                 int not null default 0 check (fit between 0 and 100),
-  status              text not null default 'submitted' check (status in ('submitted','withdrawn','accepted','not_selected','declined')),
+  price bigint not null check (price > 0), duration_minutes int not null, photo_count int, edited_count int not null,
+  delivery_days int not null check (delivery_days between 1 and 60), revisions smallint not null check (revisions between 0 and 5),
+  milestones jsonb not null, milestone_shoot bigint not null, milestone_delivery bigint not null,
+  proposal_day date not null, proposal_start time not null, proposal_end time not null,
+  message text not null check (char_length(message) between 20 and 500),
+  album_id text references albums(id) on delete set null, invited boolean not null default false,
+  fit int not null default 0 check (fit between 0 and 100),
+  status text not null default 'submitted' check (status in ('submitted','withdrawn','accepted','not_selected','declined')),
   not_selected_reason text check (not_selected_reason in ('awarded','expired','closed')),
-  auto_withdrawn      boolean not null default false,
-  decline_reason      text,
-  booking_id          text references bookings(id),
-  withdrawn_at        timestamptz,
-  version             int not null default 1,
-  created_at          timestamptz not null default now(),
-  updated_at          timestamptz not null default now(),
-  unique (job_id, photographer_id)
+  auto_withdrawn boolean not null default false, decline_reason text,
+  booking_id text references bookings(id) on delete set null,
+  withdrawn_at timestamptz, version int not null default 1,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+  constraint ux_quotes_job_photographer unique (job_id, photographer_id)      -- cũng là đích của fk_bookings_quote
 );
 alter table jobs add constraint fk_jobs_awarded_quote foreign key (awarded_quote_id) references quotes(id);
 alter table jobs add constraint fk_jobs_checkout_quote foreign key (checkout_quote_id) references quotes(id);
 create table job_invites (
-  job_id          text not null references jobs(id) on delete cascade,
-  photographer_id text not null references photographers(user_id) on delete cascade,
-  customer_id     text not null references users(id),
-  fit             int not null default 0 check (fit between 0 and 100),
-  job_status      text not null default 'open' check (job_status in ('open','closed')),
-  created_at      timestamptz not null default now(),
-  seen_at         timestamptz,
-  primary key (job_id, photographer_id)
+  job_id text not null references jobs(id) on delete cascade, photographer_id text not null references photographers(user_id) on delete cascade,
+  customer_id text not null references users(id), fit int not null default 0 check (fit between 0 and 100),
+  job_status text not null default 'open' check (job_status in ('open','closed')),
+  created_at timestamptz not null default now(), seen_at timestamptz, primary key (job_id, photographer_id)
 );
 create table job_matches (
-  job_id          text not null references jobs(id) on delete cascade,
-  photographer_id text not null references photographers(user_id) on delete cascade,
-  fit             int not null default 0 check (fit between 0 and 100),
-  job_status      text not null default 'open' check (job_status in ('open','closed')),
-  created_at      timestamptz not null default now(),
-  primary key (job_id, photographer_id)
+  job_id text not null references jobs(id) on delete cascade, photographer_id text not null references photographers(user_id) on delete cascade,
+  fit int not null default 0 check (fit between 0 and 100), job_status text not null default 'open' check (job_status in ('open','closed')),
+  created_at timestamptz not null default now(), primary key (job_id, photographer_id)
 );
+create table job_views (                     -- ai đã xem việc (view_count dẫn xuất)
+  job_id text not null references jobs(id) on delete cascade, user_id text not null references users(id) on delete cascade,
+  at timestamptz not null, primary key (job_id, user_id)
+);
+alter table chats add constraint fk_chats_job foreign key (job_id) references jobs(id) on delete set null;
+-- bookings.quote_id giữ id của domain (= uid thợ, createQuoteBookingDraft đặt quoteId = quote.id), nên KHÔNG khoá tới quotes(id)
+-- (mọi booking báo giá sẽ bị từ chối lúc COMMIT). Khoá thay thế, đều deferrable (be#57, ruling R0.12):
+alter table bookings add constraint fk_bookings_job foreign key (job_id) references jobs(id);
+alter table bookings add constraint fk_bookings_quote foreign key (job_id, quote_id) references quotes(job_id, photographer_id);
 
 -- Hợp đồng (đề xuất)
 alter table bookings
   add column source          text not null default 'package' check (source in ('package','quote','instant','spot','spot_slot')),
   add column terms           jsonb,              -- BookingTerms; null với booking cũ (đọc service_snapshot)
-  add column job_id          text references jobs(id),
-  add column quote_id        text references quotes(id),
+  add column job_id          text,               -- be#57: fk_bookings_job
+  add column quote_id        text,               -- be#57: giữ uid thợ; fk_bookings_quote (job_id, quote_id) → quotes(job_id, photographer_id), xem trên
   add column revisions_used  smallint not null default 0,
   add column delivery_days   smallint not null default 7 check (delivery_days between 1 and 90),   -- #207: snapshot lúc đặt; delivery_due_at dẫn xuất = shot_at + delivery_days * interval '1 day'
   add column delivery_cancelled_at timestamptz,                                                    -- #207: từ deliveryCancel.at; dueAt dẫn xuất từ shot_at + delivery_days, refundedAmount từ refunds (reason = 'late_delivery')
@@ -2596,7 +2563,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `likes/{uid}_{postId}`, `saves/…`, `follows/{uid}_{photographerId}` | `likes`, `saves`, `follows` | Khoá ghép thay id ghép chuỗi |
 | `awards/{id}`, `awardProofs/{id}` | `awards`, `award_proofs` + `award_proof_files` | `proof.files[]`→`award_proof_files` |
 | `albums/{id}`; `posts/{id}.albumId/albumPosition` | `albums`; `posts.album_id`, `album_position` | `cover.{postId,position}`→`cover_post_id`, `cover_position` |
-| `jobs/{id}`, `jobs/{id}/quotes/{photographerId}`, `jobs/{id}/invites/{photographerId}`, `jobs/{id}/matches/{photographerId}` | `jobs` + `job_references`, `quotes`, `job_invites`, `job_matches` | `schedule.*`, `area.*`, `budget.*`, `wants.*`, `checkout.*` → cột phẳng; id báo giá Firestore là uid, bảng dùng `id` riêng + `unique (job_id, photographer_id)`; `job_matches` lưu danh sách match tự động (tối đa 30 thợ) |
+| `jobs/{id}`, `jobs/{id}/quotes/{photographerId}`, `jobs/{id}/invites/{photographerId}`, `jobs/{id}/matches/{photographerId}` | `jobs` + `job_references`, `quotes`, `job_invites`, `job_matches`, `job_views` | `schedule.*`, `area.*`, `budget.*`, `wants.*`, `checkout.*`, `customer.*` → cột phẳng; `references[]` → `job_references.file_id`; `recentQuoters`, `awardedTo` dẫn xuất bằng truy vấn; id báo giá Firestore là uid, bảng dùng `id` ULID riêng + `unique (job_id, photographer_id)` (`jobs.awarded_quote_id`/`checkout_quote_id` giữ ULID, `bookings.quote_id` giữ uid); `photographer`, `album` của báo giá → `photographer_snapshot`, `album_snapshot` jsonb; `job_matches` lưu danh sách match tự động (tối đa 30 thợ) |
 | `bookings/{id}/milestones/{kind}` | `booking_milestones` (view trên `payment_milestones`) | be#53 (§2.4) |
 | `bookings/{id}/deliveries/{round}` | `booking_deliveries` + `booking_delivery_samples` | be#55. `samples[]` → `booking_delivery_samples` (một dòng mỗi mẫu, `position`); `path`/`thumbPath` bỏ, thay bằng `file_id` (URL ký suy từ `files` khi đọc); `decision.{kind,note,at,auto,extra}` → `decision`, `decision_note`, `decided_at`, `decision_auto`, `decision_extra`; `decision.photoNotes[]` → `decision_photo_notes jsonb`; `linkHost` → `link_host` |
 | `bookings/{id}/private/delivery` | `booking_delivery_links` | be#55. `link`, `round`, `unlockedAt` → `link`, `round`, `unlocked_at`; khoá chính `booking_id` |
@@ -2667,14 +2634,14 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `spot_schedules/{id}` | `spot_schedules` + `spot_schedule_days` | `days[]` → `spot_schedule_days` |
 | `spot_slot_offers/{id}` | `spot_slot_offers` | Gói chia suất tại điểm |
 | `spot_days/{id}` | `spot_day_intervals` | Hình chiếu công khai của các khoảng giờ đã kín trong ngày; doc id `{scheduleId}_{day}`, không lưu `booking_id` |
-| `instant_config/current` | `dispatch.cities`, `dispatch.instant_packages` (+ khu: chưa có bảng, đề xuất `dispatch.areas`) | `cities[]` → `cities` (`south/west/north/east` → `boundary` hình chữ nhật, `surgeBp` → `surge = surgeBp / 10000`); `packages[]` → `instant_packages` (cùng `priceListVersion`); `platformFeeBp`, `instantArrivedCancelPhotographerPercent`, `enabled` → `app_config` (khoá `instant`) |
-| `instant_requests/{id}` | `dispatch.instant_requests` | `meetPoint.{lat,lng}` → `meet_point`, `meetPoint.name` → `meet_address`; `packageCode` → `package_id` (theo `priceListVersion`); `amountVnd`/`earningVnd` → `amount_vnd`/`payout_vnd`; `cancelRule`, `cancelledBy`, `refundPercent`, `feeVnd` → `cancel_reason` + cột mới; `candidates[]` → `instant_candidates` (`round` hiện tại); `offers[]` không thành cột (lấy từ `instant_offers`); `photographer` (ảnh chụp tên, ảnh) không thành cột; `active`, `nextDeadlineAt`, `lastActivityAt`, `committedAt` → cột (phục vụ quét hẹn giờ); tiền (`paymentId`, `paidAt`, `refundId`, …) → `payments`/`refunds` (`subject_type = 'instant_request'`) |
-| `instant_requests/{id}/private/dispatch` | `dispatch.instant_candidates` (spec mục 7, chưa có DDL) | 🔒 `excludedIds[]` → các dòng `customer_choice = 'skipped'` hoặc lời mời đã từ chối/hết hạn; không bảng riêng |
-| `instant_requests/{id}/private/contact` | (không có bảng) | 🔒 Bản sao liên hệ khách cho thợ đã nhận (dạng `booking_contacts`); dẫn xuất từ `user_contacts` khi đã trả |
-| `instant_customers/{uid}` | (không có bảng) | 🔒 Khoá "một yêu cầu đang chạy mỗi khách" của Firestore; bảng dùng chỉ mục duy nhất một phần `instant_requests (customer_id) where status in (…đang chạy)` |
-| `instant_offers/{uid}/offers/{offerId}` | `dispatch.instant_offers` | `photographerId` lấy từ đường dẫn; ảnh chụp gói, khu, khoảng cách, ETA, thu nhập, `note`, `invitedCount` không thành cột (dẫn xuất từ yêu cầu) |
-| `instant_presence/{uid}` | `dispatch.photographer_instant_settings`, `dispatch.photographer_reliability` (+ vị trí: Redis ở giai đoạn 2) | 🔒 `priceListVersion` → `price_list_version_accepted`, `helpReady` → `help_ready`, `cityId` → `home_city_id`; `reliability.*` → `photographer_reliability` (thêm `declined`, `expired`, `late`); `lat/lng/geohash*/heartbeatAt/online/pendingOffers/activeRequestId` không thành bảng (trạng thái sống); `profile` là ảnh chụp từ `photographers` |
-| `instant_tracks/{requestId}` | (không có bảng) | Chỉ tồn tại khi đang đến, chỉ điểm cuối; không lưu lịch sử |
+| `instant_config/current` | `app_config` (khoá `instant`) | Cả tài liệu cấu hình là một dòng `app_config` (be#57 Task 10 nạp); không còn `dispatch.cities`, `dispatch.instant_packages`: `cities[]`, `packages[]`, `areas[]`, `platformFeeBp`, `instantArrivedCancelPhotographerPercent`, `enabled` nằm trong `value` jsonb, `priceListVersion` ở cùng đó |
+| `instant_requests/{id}` | `dispatch.instant_requests` | Mọi trường vô hướng thành cột phẳng: `meetPoint.{lat,lng,name}` → `meet_lat`, `meet_lng`, `meet_name` (+ `geog` sinh), `packageCode` → `package_code`, tiền (`payMethod`, `provider`, `paymentId`, `paidAt`, `paymentDeadlineAt`, `refundId`, `refundStatus`) và `chatId` là cột; `candidates[]`, `offers[]`, `photographer` → jsonb; `pendingInviteIds` → `text[]`; `excludedIds` → `instant_request_dispatch`; `active`, `nextDeadlineAt`, `lastActivityAt`, `committedAt`, `searchDeadlineAt` → cột phục vụ quét hẹn giờ |
+| `instant_requests/{id}/private/dispatch` | `dispatch.instant_request_dispatch` | 🔒 `excludedIds[]` → `excluded_ids text[]` |
+| `instant_requests/{id}/private/contact` | `dispatch.instant_request_contacts` | 🔒 Bản sao liên hệ khách cho thợ đã nhận (như `booking_contacts`); `phone` → `phone_e164`, `redactedAt` → `redacted_at` |
+| `instant_customers/{uid}` | (không có bảng) | 🔒 Khoá "một yêu cầu đang chạy mỗi khách" của Firestore; bảng dùng chỉ mục duy nhất một phần `ux_instant_requests_customer_active (customer_id) where active` |
+| `instant_offers/{uid}/offers/{offerId}` | `dispatch.instant_offers` | `photographerId` lấy từ đường dẫn, khoá `(photographer_id, id)`; ảnh chụp gói, khu, khoảng cách, ETA, thu nhập, `note`, `invitedCount` là cột (offer không đọc lại yêu cầu) |
+| `instant_presence/{uid}` | `dispatch.instant_presence` | 🔒 Một dòng mỗi thợ: `priceListVersion`, `helpReady`, `cityId`, `lat/lng` (+ `geog` sinh), `geohash5/4`, `heartbeatAt`, `activeRequestId`, `online` là cột; `pendingOffers`, `profile` jsonb; `reliability.*` → `rel_*` |
+| `instant_tracks/{requestId}` | `dispatch.instant_tracks` | Chỉ tồn tại khi đang đến, chỉ điểm cuối; xoá khi hết đường đi, không lưu lịch sử |
 | `config/{key}` | `app_config` | |
 | `blocks/{blockerId}_{blockedId}` | `blocks` | Id ghép `blockerId_blockedId`; `source`, `createdAt` |
 | `users/{uid}/private/blocks` | (dẫn xuất từ `blocks`) | Chỉ mục hai chiều do server duy trì; không có bảng riêng (được tạo bởi query/trigger trên `blocks`) |
