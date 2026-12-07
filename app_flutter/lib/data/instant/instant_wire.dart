@@ -178,16 +178,14 @@ InstantOffer? instantOfferFromJson(Object? json) {
   );
 }
 
-/// The presence row (`InstantPresence`); null for none. Accepts the
-/// `{presence}` answer of `getInstantPresence`, a bare row, or null.
+/// `InstantPresenceState`: `{presence: null}` is null, `{presence: row}` the
+/// state; anything else is malformed.
 LiveShutterState? liveShutterStateFromJson(Object? json) {
-  if (json is! Map) return null;
-  var d = _map(json);
-  if (d.containsKey('presence')) {
-    final inner = d['presence'];
-    if (inner is! Map) return null;
-    d = _map(inner);
-  }
+  if (json is! Map || !json.containsKey('presence')) _malformed();
+  final inner = json['presence'];
+  if (inner == null) return null;
+  if (inner is! Map) _malformed();
+  final d = _map(inner);
   return LiveShutterState(
     online: _bool(d['online']),
     helpReady: _bool(d['helpReady']),

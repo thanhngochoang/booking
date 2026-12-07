@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/firestore_booking_mapping.dart';
+import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/instant/firestore_instant_mapping.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_wire.dart';
@@ -240,7 +241,7 @@ void main() {
     expect(instantOfferFromJson({...wire, 'genre': 'wedding'}), isNull);
   });
 
-  test('the presence maps like the Firestore mapper, bare or wrapped', () {
+  test('the presence maps like the Firestore mapper and is strict', () {
     final row = {
       'online': true,
       'helpReady': true,
@@ -286,9 +287,15 @@ void main() {
       'activeRequestId': 'req1',
     });
     expect(liveShutterStateFromJson({'presence': row}), fs);
-    expect(liveShutterStateFromJson(row), fs);
     expect(liveShutterStateFromJson({'presence': null}), isNull);
-    expect(liveShutterStateFromJson(null), isNull);
+    // Strict to the contract: no bare row, no bare null.
+    for (final bad in <Object?>[row, null, 'x', {'presence': 3}]) {
+      expect(
+        () => liveShutterStateFromJson(bad),
+        throwsA(isA<ApiException>()),
+        reason: '$bad',
+      );
+    }
   });
 
   test('a track maps like the Firestore mapper (heading is not kept)', () {

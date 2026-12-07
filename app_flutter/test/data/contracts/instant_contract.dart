@@ -37,8 +37,8 @@ class InstantHarness {
   final InstantRepository Function(String uid) as;
 }
 
-/// Read-only against the seeded world (no case changes it), so it can run any
-/// number of times. Runs on the HTTP adapter (`--tags selfhosted`); the fake
+/// Reads the seeded world, and one round trip creates and cancels a request of
+/// its own (leaving none active), so it can run any number of times. Runs on the HTTP adapter (`--tags selfhosted`); the fake
 /// repository has no server to agree with.
 void instantRepositoryContract(
   String name,
@@ -103,6 +103,34 @@ void instantRepositoryContract(
       );
       expect(reasons, everyElement(isA<LiveShutterReason>()));
       expect((await repo.watchPresence().first)?.online, before?.online);
+    });
+
+    test('write round trip: the customer creates a request and cancels it', () async {
+      final h = await make(world);
+      final repo = h.as(customer);
+      // The case leaves nothing active: an earlier active request would make
+      // the create `conflict`.
+      expect(await repo.myActiveRequestId(), isNull);
+      final pkg = world.packages.first;
+      final id = await repo.createRequest(
+        packageCode: pkg['code'] as String,
+        genre: InstantGenre.portrait,
+        lat: 10.7769,
+        lng: 106.7009,
+        meetPointName: 'Công viên Tao Đàn',
+      );
+      expect(id, isNotEmpty);
+      expect(await repo.myActiveRequestId(), id);
+      final created = await repo.watchRequest(id).first;
+      expect(created?.status, InstantStatus.choosing);
+      expect(created?.amountVnd, pkg['priceVnd']);
+
+      final quote = await repo.cancel(id, dryRun: true);
+      final done = await repo.cancel(id, dryRun: false, expected: quote);
+      expect(done.rule, quote.rule);
+      final after = await repo.watchRequest(id).first;
+      expect(after?.status, InstantStatus.cancelledByCustomer);
+      expect(await repo.myActiveRequestId(), isNull);
     });
 
     test('a request nobody can read is null, an unknown id too', () async {

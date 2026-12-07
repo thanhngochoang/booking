@@ -40,9 +40,9 @@ class HttpInstantRepository implements InstantRepository {
   final RealtimeChannel? channel;
   final String Function() _newKey;
 
-  /// Idempotency keys of actions that ended in a transport failure: the same
-  /// action (same path and body) sent again reuses its key, so the server
-  /// replays instead of running twice. Dropped once the server answered.
+  /// Idempotency keys of actions not yet answered 2xx: the same action (same
+  /// path and body) sent again reuses its key, so the server replays instead
+  /// of running twice. Dropped on success or a definitive 4xx answer.
   final Map<String, String> _pendingKeys = {};
 
   Future<T> _guard<T>(Future<T> Function() run) async {
@@ -52,6 +52,7 @@ class HttpInstantRepository implements InstantRepository {
       throw InstantError(switch (e.code) {
         ApiException.network => 'network',
         ApiException.malformed => 'unknown',
+        ApiException.unauthenticated => 'permission_denied',
         final code => code,
       });
     } on InstantError {
@@ -75,7 +76,12 @@ class HttpInstantRepository implements InstantRepository {
         _pendingKeys.remove(id);
         return r;
       } on ApiException catch (e) {
-        if (e.code != ApiException.network) _pendingKeys.remove(id);
+        // The server forgets a key on any non-2xx, so the same action sent
+        // again with it is safe; only a definitive 4xx (not `conflict`, which
+        // can mean "still running") ends the action.
+        final definitive =
+            e.status >= 400 && e.status < 500 && e.code != 'conflict';
+        if (definitive) _pendingKeys.remove(id);
         rethrow;
       }
     });

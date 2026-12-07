@@ -269,6 +269,157 @@ void main() {
     expect(keys[2], isNot(keys[0]));
   });
 
+  /// An API that answers [statuses] in turn (then 200 with [ok]) and records
+  /// each request's Idempotency-Key.
+  ApiClient statusApi(List<(int, String)> statuses, List<String?> keys, Object ok) {
+    var i = 0;
+    return ApiClient(
+      baseUrl: Uri.parse('http://api.test'),
+      tokens: const StaticIdTokenSource('t0'),
+      client: MockClient((request) async {
+        keys.add(request.headers['idempotency-key']);
+        if (i < statuses.length) {
+          final (status, code) = statuses[i++];
+          return jsonResponse(status, apiError(code));
+        }
+        return jsonResponse(200, ok);
+      }),
+    );
+  }
+
+  const createOk = {
+    'requestId': 'req1',
+    'amountVnd': 1,
+    'round': 1,
+    'candidateCount': 1,
+  };
+  const inviteOk = {
+    'kind': 'invited',
+    'invited': ['ph1'],
+    'unavailable': <String>[],
+  };
+  const cancelOk = {
+    'rule': 'full_refund',
+    'refundPercent': 100,
+    'refundVnd': 1,
+    'feeVnd': 0,
+    'amountVnd': 1,
+    'status': 'cancelled_by_customer',
+  };
+
+  final retryActions = <String, (Object, Future<void> Function(HttpInstantRepository))>{
+    'invite': (
+      inviteOk,
+      (r) => r.invite(
+        'req1',
+        photographerIds: ['ph1'],
+        skipped: [],
+        expectedAmountVnd: 1,
+        payMethod: PayMethod.momo,
+      ),
+    ),
+    'createRequest': (
+      createOk,
+      (r) => r.createRequest(
+        packageCode: 'p60',
+        genre: InstantGenre.portrait,
+        lat: 10.7,
+        lng: 106.7,
+        meetPointName: 'x',
+      ),
+    ),
+    'cancel': (
+      cancelOk,
+      (r) async {
+        await r.cancel(
+          'req1',
+          dryRun: false,
+          expected: const InstantCancelQuote(
+            rule: InstantCancelRule.fullRefund,
+            ruleCode: 'full_refund',
+            refundVnd: 1,
+          ),
+        );
+      },
+    ),
+  };
+
+  for (final MapEntry(key: action, value: (ok, run)) in retryActions.entries) {
+    for (final (status, code) in const [
+      (409, 'conflict'),
+      (500, 'unknown'),
+      (503, 'unavailable'),
+    ]) {
+      test('$action retried after $status $code reuses the same key', () async {
+        final keys = <String?>[];
+        final repo = HttpInstantRepository(
+          api: statusApi([(status, code)], keys, ok),
+          uid: 'u1',
+          channel: channel,
+          newKey: () => 'k${n++}',
+        );
+        await expectLater(run(repo), throwsA(isA<InstantError>()));
+        await run(repo);
+        expect(keys.length, 2);
+        expect(keys[0], isNotEmpty);
+        expect(keys[0], keys[1]);
+        // The 2xx ended the action: the next one is a new key.
+        await run(repo);
+        expect(keys[2], isNot(keys[0]));
+      });
+    }
+
+    test('$action after a definitive 4xx answer gets a fresh key', () async {
+      final keys = <String?>[];
+      final repo = HttpInstantRepository(
+        api: statusApi([(409, 'not_eligible')], keys, ok),
+        uid: 'u1',
+        channel: channel,
+        newKey: () => 'k${n++}',
+      );
+      await expectLater(run(repo), throwsA(const InstantError('not_eligible')));
+      await run(repo);
+      expect(keys[1], isNot(keys[0]));
+    });
+  }
+
+  test('an unauthenticated answer is permission_denied', () async {
+    final mock = MockApi({
+      'POST /v1/instant/offers/o1/answer': (_) =>
+          (401, apiError('unauthenticated')),
+    });
+    await expectLater(
+      make(mock).answerOffer('o1', accept: true),
+      throwsA(const InstantError('permission_denied')),
+    );
+  });
+
+  test('shareTrack rethrows an error other than not_eligible', () async {
+    final mock = MockApi({
+      'PUT /v1/instant/requests/req1/track': (_) =>
+          (403, apiError('permission_denied')),
+    });
+    await expectLater(
+      make(mock).shareTrack('req1', lat: 1, lng: 1, accuracyM: 1),
+      throwsA(const InstantError('permission_denied')),
+    );
+  });
+
+  test('presence must be {presence: null|row}; anything else is malformed', () async {
+    for (final body in <Object?>[
+      null,
+      {'online': true},
+      {'other': 1},
+    ]) {
+      final repo = make(MockApi({'GET /v1/instant/presence': (_) => (200, body)}));
+      await expectLater(
+        repo.watchPresence().first,
+        throwsA(const InstantError('unknown')),
+        reason: '$body',
+      );
+    }
+  });
+
   test('cancel dryRun returns the quote and sends dryRun:true', () async {
     final mock = MockApi({
       'POST /v1/instant/requests/req1/cancel': (_) => (
@@ -407,7 +558,7 @@ void main() {
     expect(contract.validate('UpdateInstantJobRequest', bodyOf(mock, 1)), isEmpty);
   });
 
-  test('watchPresence reads null, the wrapped row and a bare null body', () async {
+  test('watchPresence reads null and the wrapped row, on user:<uid>:instant', () async {
     var body = <String, Object?>{'presence': null};
     final mock = MockApi({'GET /v1/instant/presence': (_) => (200, body)});
     final repo = make(mock);
@@ -416,8 +567,10 @@ void main() {
       'presence': {'online': true, 'helpReady': false, 'priceListVersion': 1},
     };
     expect((await repo.watchPresence().first)?.online, isTrue);
-    final bare = make(MockApi({'GET /v1/instant/presence': (_) => (200, null)}));
-    expect(await bare.watchPresence().first, isNull);
+    final sub = repo.watchPresence().listen((_) {});
+    await settle();
+    expect(channel.listenersFor('user:u1:instant'), 1);
+    await sub.cancel();
   });
 
   test('watchPendingOffers sorts by expiry, drops unreadable rows, uses user:<uid>:instant', () async {
@@ -452,6 +605,12 @@ void main() {
     final repo = make(mock);
     final job = await repo.watchMyActiveJob().first;
     expect(job?.id, 'req1');
+    final jobSub = repo.watchMyActiveJob().listen((_) {});
+    await settle();
+    expect(channel.listenersFor('user:u1:instant'), 1);
+    await jobSub.cancel();
+    mock.requests.clear();
+    await repo.watchMyActiveJob().first;
     expect(mock.calls, [
       'GET /v1/instant/jobs/active',
       'GET /v1/instant/requests/req1',
@@ -462,10 +621,6 @@ void main() {
       }),
     );
     expect(await none.watchMyActiveJob().first, isNull);
-    final nullBody = make(
-      MockApi({'GET /v1/instant/jobs/active': (_) => (200, null)}),
-    );
-    expect(await nullBody.watchMyActiveJob().first, isNull);
     id = 'x';
   });
 
@@ -486,6 +641,10 @@ void main() {
     });
     final repo = make(mock);
     expect((await repo.watchCustomerContact('req1').first)?.phone, '+84903123456');
+    final sub = repo.watchCustomerContact('req1').listen((_) {});
+    await settle();
+    expect(channel.listenersFor('instant:req1'), 1);
+    await sub.cancel();
     found = false;
     expect(await repo.watchCustomerContact('req1').first, isNull);
   });

@@ -61,5 +61,4 @@ registration works; the case settles the payment through the stack's fake gatewa
 and share photos) and the worker.
 
 `instant_contract.dart` (#57) reads the `instant` block of `contract-world.json` (price list, the customer's cancelled request
-`ctr_instant_cancelled`) and runs against the HTTP adapter only (`--tags selfhosted`; the fake has no server to agree with). Its cases only
-read the world, so they can run again without seeding. Run only these: `--name "InstantRepository contract"`.
+`ctr_instant_cancelled`) and runs against the HTTP adapter only (`--tags selfhosted`; the fake has no server to agree with). Its cases read the world and create then cancel one request of their own (nothing stays active), so they can run again without seeding. Run only these: `--name "InstantRepository contract"`. The fake's own unit cases (`fake_instant_repository_test.dart`) stay on the fake: they test the fake, not a server.
