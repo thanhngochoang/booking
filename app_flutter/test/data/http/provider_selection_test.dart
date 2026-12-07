@@ -12,6 +12,13 @@ import 'package:photobooking/data/contact/http_contact_link_repository.dart';
 import 'package:photobooking/data/delivery/delivery_providers.dart';
 import 'package:photobooking/data/delivery/http_delivery_repository.dart';
 import 'package:photobooking/data/disputes/dispute_providers.dart';
+import 'package:photobooking/data/events/event_providers.dart';
+import 'package:photobooking/data/events/event_social_providers.dart';
+import 'package:photobooking/data/events/http_event_chat_repository.dart';
+import 'package:photobooking/data/events/http_event_repository.dart';
+import 'package:photobooking/data/events/http_event_timeline_repository.dart';
+import 'package:photobooking/data/events/http_nearby_events_repository.dart';
+import 'package:photobooking/data/events/nearby_events_repository.dart';
 import 'package:photobooking/data/disputes/http_dispute_repository.dart';
 import 'package:photobooking/data/review/http_review_repository.dart';
 import 'package:photobooking/data/review/review_providers.dart';
@@ -162,6 +169,62 @@ void main() {
         baseUrl: 'http://localhost:8787',
         repos: 'users',
       ).uses(SelfhostedRepo.delivery),
+      isFalse,
+    );
+  });
+
+  test('BACKEND=selfhosted selects the four HTTP event adapters (#56)', () {
+    final c = _container(
+      BackendConfig.parse(
+        backend: 'selfhosted',
+        baseUrl: 'http://localhost:8787',
+      ),
+    );
+    expect(c.read(eventRepositoryProvider), isA<HttpEventRepository>());
+    expect(c.read(eventChatRepositoryProvider), isA<HttpEventChatRepository>());
+    expect(
+      c.read(eventTimelineRepositoryProvider),
+      isA<HttpEventTimelineRepository>(),
+    );
+    expect(
+      c.read(nearbyEventsRepositoryProvider),
+      isA<HttpNearbyEventsRepository>(),
+    );
+  });
+
+  test('SELFHOSTED_REPOS=events alone selects the four HTTP event adapters (#56)', () {
+    final c = _container(
+      BackendConfig.parse(
+        backend: 'selfhosted',
+        baseUrl: 'http://localhost:8787',
+        repos: 'events',
+      ),
+      // Uploads and photo URLs go through the `platform` uploader and
+      // resolver, which `events` alone does not select (the enum's note):
+      // stand in for them.
+      extra: [
+        mediaUploaderProvider.overrideWithValue(FakeMediaUploader()),
+        mediaUrlResolverProvider.overrideWithValue(FakeMediaUrlResolver()),
+      ],
+    );
+    expect(c.read(eventRepositoryProvider), isA<HttpEventRepository>());
+    expect(c.read(eventChatRepositoryProvider), isA<HttpEventChatRepository>());
+    expect(
+      c.read(eventTimelineRepositoryProvider),
+      isA<HttpEventTimelineRepository>(),
+    );
+    expect(
+      c.read(nearbyEventsRepositoryProvider),
+      isA<HttpNearbyEventsRepository>(),
+    );
+    // The Firestore adapters need a Firebase app, so the other side is only
+    // checked through the selection rule the providers read.
+    expect(
+      BackendConfig.parse(
+        backend: 'selfhosted',
+        baseUrl: 'http://localhost:8787',
+        repos: 'delivery',
+      ).uses(SelfhostedRepo.events),
       isFalse,
     );
   });

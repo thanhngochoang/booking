@@ -4,6 +4,7 @@ import 'package:photobooking/data/content/wire_post.dart';
 import 'package:photobooking/data/events/event_summary.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking_topics.dart';
+import 'package:photobooking/data/events/event_wire.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/http/list_report.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
@@ -190,10 +191,18 @@ class HttpSpotRepository implements SpotRepository {
     ),
   );
 
-  // be#56: events at a spot are not served yet.
+  /// `listEvents` of one spot (be#56): open or full events from now on, soonest
+  /// first; the server leaves entry events out.
   @override
-  Future<List<EventSummary>> eventsAt(String spotId, {int limit = 10}) async =>
-      const [];
+  Future<List<EventSummary>> eventsAt(String spotId, {int limit = 10}) =>
+      _guard(
+        () async => eventPageFromJson(
+          await _api.get(
+            ApiPaths.eventsUpcoming,
+            query: {'spotId': spotId, 'limit': '$limit'},
+          ),
+        ).events,
+      );
 
   @override
   Stream<List<Resident>> watchResidents(String spotId) => watchQuery(

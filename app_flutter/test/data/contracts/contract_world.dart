@@ -137,3 +137,94 @@ class DeliveryWorld {
       (id: m['id'] as String, body: m['body'] as String, from: m['from'] as String),
   ];
 }
+
+/// One event of the `events` block (#56): the fields the world seeds, as the
+/// suites and the Fake harness read them.
+class WorldEvent {
+  WorldEvent._(this._m);
+  final Map<String, dynamic> _m;
+
+  String get id => _m['id'] as String;
+  String get title => _m['title'] as String;
+  String get description => _m['description'] as String;
+  String get type => _m['type'] as String;
+  String get hashtag => _m['hashtag'] as String;
+
+  /// Whole days from the seed's "now" to the start; null for the past event.
+  int? get startsInDays => _m['startsInDays'] as int?;
+  int? get startedHoursAgo => _m['startedHoursAgo'] as int?;
+  int? get endedHoursAgo => _m['endedHoursAgo'] as int?;
+
+  /// Integer VND; null on the free event.
+  int? get price => _m['price'] as int?;
+  int? get capacity => _m['capacity'] as int?;
+
+  Map<String, dynamic> get location => _m['location'] as Map<String, dynamic>;
+  String get locationName => location['name'] as String;
+  double get lat => (location['lat'] as num).toDouble();
+  double get lng => (location['lng'] as num).toDouble();
+
+  Map<String, dynamic>? get registration =>
+      _m['registration'] as Map<String, dynamic>?;
+  Map<String, dynamic>? get held => _m['held'] as Map<String, dynamic>?;
+  Map<String, dynamic>? get timeline => _m['timeline'] as Map<String, dynamic>?;
+}
+
+/// The events cluster of the contract world (`events` block of
+/// contract-world.json, #56): the photographer host `ctr_photographer`, a free
+/// open photo walk where the customer holds a paid free ticket and chats, a
+/// priced open workshop with another customer's held ticket, a staff draft
+/// naming the host (waiting for the host's consent) and a completed workshop
+/// whose timeline has two visible posts and one pending. The block is seeded
+/// in booking-be by `seedContractWorld`; the cases publish their own events
+/// (one per case, on a day of their own) and only add messages, tickets and
+/// shares to the seeded ones, so they re-run without a new seed.
+class EventWorld {
+  EventWorld._(this._j);
+
+  factory EventWorld.load() => EventWorld._(
+    jsonDecode(File(contractWorldPath).readAsStringSync())
+        as Map<String, dynamic>,
+  );
+
+  final Map<String, dynamic> _j;
+
+  Map<String, dynamic> get _e => _j['events'] as Map<String, dynamic>;
+  WorldEvent _event(String key) =>
+      WorldEvent._(_e[key] as Map<String, dynamic>);
+
+  /// Buys tickets and chats; has a contact, so a paid registration works.
+  String get customer => _j['customer'] as String;
+
+  /// Holds a held ticket of the priced event; in no chat; authored the pending
+  /// timeline post.
+  String get otherCustomer => _j['otherCustomer'] as String;
+
+  /// The photographer who hosts every event of the block.
+  String get host => _e['host'] as String;
+  String get staff => _e['staff'] as String;
+
+  WorldEvent get open => _event('open');
+  WorldEvent get paid => _event('paid');
+  WorldEvent get draftInvitation => _event('draftInvitation');
+  WorldEvent get completed => _event('completedWithTimeline');
+
+  List<Map<String, dynamic>> _posts(String key) =>
+      ((completed.timeline![key]) as List).cast<Map<String, dynamic>>();
+
+  /// The completed event's timeline rows: post ids of the visible and pending.
+  List<String> get visiblePostIds => [
+    for (final p in _posts('visible')) p['postId'] as String,
+  ];
+  List<String> get pendingPostIds => [
+    for (final p in _posts('pending')) p['postId'] as String,
+  ];
+
+  /// The user a timeline row's `author` key names.
+  String authorOf(String key) => switch (key) {
+    'customer' => customer,
+    'host' => host,
+    'otherCustomer' => otherCustomer,
+    _ => throw ArgumentError.value(key, 'author'),
+  };
+}

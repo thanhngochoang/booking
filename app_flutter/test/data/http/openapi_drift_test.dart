@@ -1,4 +1,5 @@
 // test/data/http/openapi_drift_test.dart
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,12 @@ import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/delivery/delivery.dart';
 import 'package:photobooking/data/disputes/dispute.dart';
+import 'package:photobooking/data/events/event_chat.dart';
+import 'package:photobooking/data/events/event_detail.dart';
+import 'package:photobooking/data/events/event_draft.dart';
+import 'package:photobooking/data/events/event_summary.dart';
+import 'package:photobooking/data/events/event_timeline.dart';
+import 'package:photobooking/data/events/event_wire.dart';
 import 'package:photobooking/data/review/review.dart';
 import 'package:photobooking/data/pricing/price_rule_repository.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
@@ -24,7 +31,38 @@ import 'package:photobooking/data/notifications/notification_prefs.dart';
 import 'package:photobooking/data/notifications/notification_wire.dart';
 import 'package:photobooking/data/photographer/photographer_contact.dart';
 import 'package:photobooking/data/user/user_profile.dart';
+import 'package:photobooking/data/events/http_event_chat_repository.dart';
+import 'package:photobooking/data/events/http_event_repository.dart';
+import 'package:photobooking/data/events/http_event_timeline_repository.dart';
+import 'package:photobooking/data/media/image_picker_port.dart';
+import 'package:photobooking/data/media/image_purpose.dart';
+import 'package:photobooking/data/media/media_uploader.dart';
 import 'package:yaml/yaml.dart';
+
+import 'mock_api.dart';
+
+/// Hands every upload back as a ready file, so a share reaches the API.
+class _FileIdUploader implements MediaUploader {
+  @override
+  Stream<UploadEvent> upload(
+    PickedImage image, {
+    required String storagePath,
+    required ImagePurpose purpose,
+  }) async* {
+    yield UploadEvent.done(
+      UploadedMedia(
+        url: 'https://cdn.test/$storagePath',
+        storagePath: storagePath,
+        fileId: 'f1',
+        width: 800,
+        height: 600,
+      ),
+    );
+  }
+
+  @override
+  Future<void> delete(String storagePath) async {}
+}
 
 /// The hand-written client against the booking-be contract (snapshot in
 /// test/data/contracts/openapi.yaml): if the contract changes, this fails
@@ -243,6 +281,36 @@ void main() {
         ApiPaths.supportMessages,
         ApiPaths.supportThread('id1'),
         ApiPaths.supportThreadMessages('id1'),
+        ApiPaths.eventsUpcoming,
+        ApiPaths.eventsNearby,
+        ApiPaths.eventsNearbyCount,
+        ApiPaths.eventDrafts,
+        ApiPaths.myEvents,
+        ApiPaths.myEventInvitations,
+        ApiPaths.myTickets,
+        ApiPaths.venueRequests,
+        ApiPaths.event('id1'),
+        ApiPaths.eventPublish('id1'),
+        ApiPaths.eventCancel('id1'),
+        ApiPaths.eventHostConsent('id1'),
+        ApiPaths.eventVenueConsent('id1'),
+        ApiPaths.eventRegistrations('id1'),
+        ApiPaths.eventMyRegistration('id1'),
+        ApiPaths.eventRegistrationCancel('id1', 'id1'),
+        ApiPaths.eventRegistrationCheckPayment('id1', 'id1'),
+        ApiPaths.eventRegistrationContact('id1', 'id1'),
+        ApiPaths.eventCheckIn('id1'),
+        ApiPaths.entryEventRegistrations('id1'),
+        ApiPaths.eventChat('id1'),
+        ApiPaths.eventChatMe('id1'),
+        ApiPaths.eventChatMembers('id1'),
+        ApiPaths.eventChatMessages('id1'),
+        ApiPaths.eventChatModeration('id1'),
+        ApiPaths.eventChatAnnouncements('id1'),
+        ApiPaths.eventTimeline('id1'),
+        ApiPaths.eventTimelinePendingCount('id1'),
+        ApiPaths.eventTimelinePosts('id1'),
+        ApiPaths.eventTimelineModeration('id1'),
       },
       {for (final (_, p) in apiOperations) fill(p)},
     );
@@ -250,7 +318,7 @@ void main() {
 
   test(
     'request bodies use only contract properties, and all required ones',
-    () {
+    () async {
       void check(String name, Map<String, Object?> body) {
         final s = resolve(schemas[name]);
         final props = s['properties'] as YamlMap;
@@ -284,6 +352,144 @@ void main() {
       );
       check('UpdateUserRequest', updateUserBody('Lan'));
       check('SetRoleRequest', setRoleBody(UserRole.photographer));
+      final eventDraft = EventDraft(
+        eventId: '01HZZZZZZZZZZZZZZZZZZZZZZZ',
+        title: 'Mini',
+        type: EventType.miniSession,
+        description: 'Mô tả',
+        coverUrl: 'https://media.test/share/f1',
+        coverPath: 'f1',
+        startsAt: DateTime.utc(2026, 12, 12, 1),
+        endsAt: DateTime.utc(2026, 12, 12, 3),
+        place: const EventPlace(
+          name: 'Hồ Tây',
+          lat: 21,
+          lng: 105.8,
+          meetingPoint: 'Cổng',
+          areaId: 'hn',
+        ),
+        capacity: 10,
+        priceVnd: 0,
+        registrationDeadline: DateTime.utc(2026, 12, 11),
+        hashtag: 'Mini',
+        faq: const [EventFaq(question: 'Q', answer: 'A')],
+        hostPhotographerId: 'ctr_photographer',
+        spotId: 'sp1',
+        spotDecided: true,
+        venue: EventVenue(
+          kind: VenueKind.paidPlace,
+          spotId: 'sp1',
+          entryFeeIncluded: false,
+          entryFeeVnd: 20000,
+          commitmentAt: DateTime.utc(2026, 12, 1),
+          termsVersion: organizerTermsVersion,
+        ),
+      );
+      check('SaveEventDraftRequest', eventDraftToWire(eventDraft));
+      check('UpdateEventRequest', eventUpdateToWire(eventDraft));
+      check(
+        'SaveEventDraftRequest',
+        eventDraftToWire(
+          const EventDraft(eventId: 'e1', cleared: {'cover', 'place', 'venue', 'deadline', 'schedule'}),
+        ),
+      );
+      const entryDraft = EntryEventDraft(
+        eventId: '01HZZZZZZZZZZZZZZZZZZZZZZZ',
+        spotId: 's1',
+        title: 'Vé vào cổng',
+        startDay: '2026-12-01',
+        endDay: '2026-12-10',
+        closedWeekdays: [1],
+        closedDays: ['2026-12-05'],
+        openHours: OpenHours(start: '08:00', end: '17:00'),
+        ticketTypes: [EntryTicketType(id: 't1', name: 'A', price: 1000)],
+        dailyCapacity: 100,
+      );
+      check('SaveEventDraftRequest', entryEventDraftToWire(entryDraft));
+      check('UpdateEventRequest', entryEventUpdateToWire(entryDraft));
+      // #56 Task 19: the other event bodies, as the real adapters send them
+      // (captured at a mock API; every route answers not_found, which the
+      // adapters raise after the request left).
+      final mock = MockApi();
+      final api = mock.api();
+      final events = HttpEventRepository(
+        api: api,
+        uploader: _FileIdUploader(),
+        uid: 'u1',
+        channel: FakeRealtimeChannel(),
+      );
+      final chat = HttpEventChatRepository(
+        api: api,
+        uid: 'u1',
+        uploader: _FileIdUploader(),
+        channel: FakeRealtimeChannel(),
+      );
+      final timeline = HttpEventTimelineRepository(
+        api: api,
+        uploader: _FileIdUploader(),
+        uid: 'u1',
+        channel: FakeRealtimeChannel(),
+      );
+      Future<void> sent(
+        String schema,
+        String pathEnd,
+        Future<Object?> Function() call,
+      ) async {
+        final before = mock.requests.length;
+        try {
+          await call();
+        } on Object {
+          // The mock refuses every route.
+        }
+        final writes = mock.requests
+            .skip(before)
+            .where(
+              (r) =>
+                  (r.method == 'POST' || r.method == 'PATCH') &&
+                  r.url.path.endsWith(pathEnd),
+            )
+            .toList();
+        expect(writes, hasLength(1), reason: '$schema was not sent to $pathEnd');
+        check(schema, jsonDecode(utf8.decode(writes.single.bodyBytes)) as Map<String, Object?>);
+      }
+
+      await sent('HostConsentRequest', '/host-consent', () => events.respondToHostConsent('e1', accept: true));
+      await sent('RegisterEventRequest', '/registrations', () => events.register('e1', quantity: 2, name: 'Lan', method: PayMethod.bankQr));
+      await sent('RegisterEventRequest', '/registrations', () => events.register('e1', quantity: 1, name: 'Lan'));
+      await sent(
+        'EntryRegistrationRequest',
+        '/v1/entry-events/e1/registrations',
+        () => events.registerEntry(
+          eventId: 'e1',
+          visitDay: '2026-12-01',
+          items: const [EntryItem(ticketTypeId: 't1', qty: 2)],
+          name: 'Lan',
+        ),
+      );
+      await sent('VenueConsentRequest', '/venue-consent', () => events.respondVenueConsent('e1', accept: true, venueFeePerGuest: 1000));
+      await sent('VenueConsentRequest', '/venue-consent', () => events.respondVenueConsent('e1', accept: false));
+      await sent('CheckInRequest', '/check-in', () => events.checkIn('e1', 'VE-ABCD-0000'));
+      for (final action in const <ChatModeration>[
+        PinMessage('m1'),
+        UnpinMessage('m1'),
+        DeleteMessage('m1'),
+        MuteMember('u2', minutes: 60),
+        UnmuteMember('u2'),
+        RemoveMember('u2'),
+        RestoreMember('u2'),
+        SetModeratorsOnly(on: true),
+      ]) {
+        await sent('ModerateEventChatRequest', '/chat/moderation', () => chat.moderate('e1', action));
+      }
+      await sent('EventAnnouncementRequest', '/chat/announcements', () => chat.announce('e1', 'Tập trung 7h', clientId: 'c1'));
+      await sent(
+        'ShareEventPostRequest',
+        '/timeline/posts',
+        () => timeline.share('e1', images: const [PickedImage(path: '/tmp/a.jpg', name: 'a.jpg')], caption: 'c'),
+      );
+      for (final action in TimelineAction.values) {
+        await sent('ModerateEventTimelineRequest', '/timeline/moderation', () => timeline.moderate('e1', 'p1', action));
+      }
       check(
         'CreatePostRequest',
         createPostBody(
@@ -633,6 +839,14 @@ void main() {
       expect(() => spotScheduleFromJson(sample(schemas['SpotSchedule'])), returnsNormally);
       expect(() => slotOfferFromJson(sample(schemas['SlotOffer'])), returnsNormally);
       expect(() => spotDayFromJson(sample(schemas['SpotDayView'])), returnsNormally);
+      // #56 Task 19: the event mappers accept the contract's required fields.
+      expect(() => eventPageFromJson(sample(schemas['EventPage'])), returnsNormally);
+      expect(() => eventDetailFromJson(sample(schemas['EventDetail'])), returnsNormally);
+      expect(() => eventRegistrationFromJson(sample(schemas['Registration'])), returnsNormally);
+      expect(() => groupChatThreadFromJson(sample(schemas['GroupChat'])), returnsNormally);
+      expect(() => groupMemberFromJson(sample(schemas['GroupMember'])), returnsNormally);
+      expect(() => timelineItemFromJson(sample(schemas['TimelineItem'])), returnsNormally);
+      expect(() => timelinePageFromJson(sample(schemas['TimelinePage'])), returnsNormally);
     },
   );
 
@@ -895,5 +1109,62 @@ void main() {
     );
     expect((delivery['disputes'] as YamlMap).keys, containsAll(['open', 'resolved']));
     expect(((delivery['support'] as YamlMap)['helpThread'] as YamlMap).keys, containsAll(['ownerId', 'messages']));
+  });
+  test('snapshot has the event cluster operations the adapters use (#56)', () {
+    const eventOps = [
+      'saveEventDraft',
+      'listEvents',
+      'listNearbyEvents',
+      'countNearbyEvents',
+      'getEvent',
+      'updateEvent',
+      'publishEvent',
+      'cancelEvent',
+      'respondToHostConsent',
+      'listMyEvents',
+      'listHostInvitations',
+      'listVenueRequests',
+      'listEventRegistrations',
+      'registerEvent',
+      'getMyRegistration',
+      'cancelRegistration',
+      'checkTicketPayment',
+      'getRegistrationContact',
+      'checkInRegistration',
+      'listMyTickets',
+      'getEventChat',
+      'getEventChatMe',
+      'listEventChatMembers',
+      'sendEventMessage',
+      'moderateEventChat',
+      'postEventAnnouncement',
+      'listEventTimeline',
+      'getEventTimelinePendingCount',
+      'shareEventPost',
+      'moderateEventTimeline',
+    ];
+    final operationIds = <String>{
+      for (final pathItem in paths.values)
+        if (pathItem is YamlMap)
+          for (final op in pathItem.values)
+            if (op is YamlMap && op.containsKey('operationId'))
+              op['operationId'] as String,
+    };
+    for (final op in eventOps) {
+      expect(operationIds.contains(op), isTrue, reason: 'missing operation: $op');
+    }
+  });
+
+  test('the contract world has the events block the suites read (#56)', () {
+    final world = loadYaml(
+      File('test/data/contracts/contract-world.json').readAsStringSync(),
+    ) as YamlMap;
+    final events = world['events'] as YamlMap;
+    expect(
+      events.keys,
+      containsAll(['host', 'open', 'paid', 'draftInvitation', 'completedWithTimeline']),
+    );
+    final timeline = (events['completedWithTimeline'] as YamlMap)['timeline'] as YamlMap;
+    expect(timeline.keys, containsAll(['visible', 'pending']));
   });
 }

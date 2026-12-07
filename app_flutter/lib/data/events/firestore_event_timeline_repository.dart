@@ -8,7 +8,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 
 import 'package:photobooking/core/ulid.dart';
 import 'package:photobooking/data/backend/backend_config.dart';
-import 'package:photobooking/data/events/event_callable.dart';
+import 'package:photobooking/data/events/firebase_event_callable.dart';
 import 'package:photobooking/data/events/event_repository.dart';
 import 'package:photobooking/data/events/event_timeline.dart';
 import 'package:photobooking/data/events/event_timeline_repository.dart';

@@ -2066,6 +2066,690 @@ paths:
                 type: string
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/events/drafts:
+    post:
+      operationId: saveEventDraft
+      summary: Creates or edits a draft (an entry event with `type` entry)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveEventDraftRequest"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventDraftSaved"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/events/nearby:
+    get:
+      operationId: listNearbyEvents
+      summary: Public events from `from` in geohash cells (prefixes of 2 to 5) or within `radiusM` of a point
+      description: Exactly one form, `cells` or `lat` + `lng` + `radiusM`. Soonest first, paged.
+      parameters:
+        - name: cells
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/GeohashCells"
+        - name: lat
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^-?[0-9]{1,2}(\.[0-9]{1,8})?$
+        - name: lng
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^-?[0-9]{1,3}(\.[0-9]{1,8})?$
+        - name: radiusM
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^[0-9]{1,6}$
+        - name: from
+          in: query
+          required: false
+          description: Default now
+          schema:
+            type: string
+            format: date-time
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/events/nearby/count:
+    get:
+      operationId: countNearbyEvents
+      summary: Public events created after `since` (all when absent), optionally in `cells`, at most `cap` (default 10)
+      parameters:
+        - name: cells
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/GeohashCells"
+        - name: since
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: cap
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^[0-9]{1,3}$
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventCount"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/events/upcoming:
+    get:
+      operationId: listEvents
+      summary: Public events (open or full) starting at or after `from`, soonest first; never entry events
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/ListedEventType"
+        - name: freeOnly
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+        - name: from
+          in: query
+          required: false
+          description: Default now
+          schema:
+            type: string
+            format: date-time
+        - name: spotId
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/events/{eventId}:
+    get:
+      operationId: getEvent
+      summary: The event; a draft only for its creator, host, staff managers and the venue spot's manager (404 otherwise)
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventDetail"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateEvent
+      summary: Edits a published event (host or staff manager)
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEventRequest"
+      responses:
+        "204":
+          description: Done
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/events/{eventId}/cancel:
+    post:
+      operationId: cancelEvent
+      summary: Cancels the event and refunds every ticket whose money is held (100%)
+      description: |
+        A refund that fails here keeps `refundDue` and is retried by the event clock. A second call answers
+        `not_eligible`; the same Idempotency-Key replays the first answer. No ticket is refunded twice.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelEventResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/events/{eventId}/chat:
+    get:
+      operationId: getEventChat
+      summary: The event's group chat as its members see it (title, member count, moderators, read-only time)
+      description: |
+        Current members only (a moderator is a member). Anyone else, a removed member and a cancelled registrant included, is `permission_denied`, as is an event without a chat. Messages, pins and the read marker are #58's `GET /v1/chats/event_{eventId}/messages`, `…/pins` and `PUT …/read`.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupChat"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/events/{eventId}/chat/announcements:
+    post:
+      operationId: postEventAnnouncement
+      summary: A moderator posts a group message that is pinned at once (S12.03 "Nhắn nhóm"); a repeated `clientId` posts it once
+      description: |
+        Moderators (host, creator) and admin staff with TOTP only. At most 500 characters; past the read-only time `not_eligible`.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventAnnouncementRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventAnnouncementResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/events/{eventId}/chat/me:
+    get:
+      operationId: getEventChatMe
+      summary: My own member row of the group chat (role, mute, removed); null when I have none
+      description: |
+        Answers for anyone: a removed member reads `removed: true` (how the app learns it was removed); a stranger, and staff without a member row, read `null`.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventChatMe"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/events/{eventId}/chat/members:
+    get:
+      operationId: listEventChatMembers
+      summary: The people in the group chat, names and avatars only, in order of joining
+      description: |
+        Current members only. Lists the current members; the moderators also see those a moderator removed (`removedByModerator`, so they can restore them). Someone who left by cancelling is not listed. Never a phone.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupMemberPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/events/{eventId}/chat/messages:
+    post:
+      operationId: sendEventMessage
+      summary: A member sends a text, image or location message to the group; `clientId` makes a retry return the same message
+      description: |
+        An image takes `fileId`, the caller's own ready `chat` file. Not a member or removed → `permission_denied`; past the read-only time or muted → `not_eligible`; a moderators-only chat refuses a member (`permission_denied`); the 21st message within a minute is `limit_exceeded`.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageRequest"
+      responses:
+        "200":
+          description: The message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendMessageResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          description: limit_exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/events/{eventId}/chat/moderation:
+    post:
+      operationId: moderateEventChat
+      summary: A moderator (host, creator, or admin staff with TOTP) pins, deletes, mutes, removes, restores, or closes the chat to members
+      description: |
+        `pin`/`unpin`/`delete` take `messageId` (a deleted message stays as a tombstone); `mute`/`unmute`/`remove`/`restore` take `userId` (a mute lasts `minutes`, default 24 h, at most 7 days); `moderatorsOnly` takes `on`. A moderator cannot be the target. A removed member stays out until a moderator restores them or they buy a new ticket.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModerateEventChatRequest"
+      responses:
+        "204":
+          description: Done
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/events/{eventId}/check-in:
+    post:
+      operationId: checkInRegistration
+      summary: The event's manager checks a ticket in by its code (old clients; gate staff scan passes instead)
+      description: |
+        Managers only (gate staff are `permission_denied`). A ticket already in is `conflict`; outside the window or on a cancelled event `not_eligible`; another event's, an unpaid or a refunded ticket `not_found`.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckInRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckInResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/events/{eventId}/host-consent:
+    post:
+      operationId: respondToHostConsent
+      summary: The photographer staff named as host accepts or declines (24 h)
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HostConsentRequest"
+      responses:
+        "204":
+          description: Done
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/events/{eventId}/publish:
+    post:
+      operationId: publishEvent
+      summary: Publishes a draft (or asks the venue spot's manager first)
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "204":
+          description: Done
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/events/{eventId}/registrations:
+    get:
+      operationId: listEventRegistrations
+      summary: The event's registrations, newest first (its managers only)
+      description: |
+        Managers are the host, an admin, or the sales staff who created the event; anyone else is `permission_denied`. An entry event's list takes one visit day (`visitDay`) or the days from one on (`fromDay`), not both. Rows carry no phone number: a contact is read one ticket at a time through `getRegistrationContact`.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: visitDay
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/DayKey"
+        - name: fromDay
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/DayKey"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      operationId: registerEvent
+      summary: Takes 1 to 4 tickets; a free ticket is paid at once, a paid one is held 10 minutes while the customer pays
+      description: |
+        Takes `Idempotency-Key`: a retry returns the first answer. A second registration of the same customer returns their live ticket. The last seat goes to one caller; the others are `sold_out`. More than 4 tickets is `limit_exceeded`; after the deadline `deadline_passed`; a blocked pair `blocked`.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterEventRequest"
+      responses:
+        "201":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterEventResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/events/{eventId}/registrations/me:
+    get:
+      operationId: getMyRegistration
+      summary: My live (held or paid) registration of the event, else my latest, else null
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyRegistration"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/events/{eventId}/registrations/{registrationId}/cancel:
+    post:
+      operationId: cancelRegistration
+      summary: The attendee cancels; a paid ticket at least 48 h before the start is refunded in full, later not at all
+      description: |
+        Takes `Idempotency-Key`. A cancelled or refunded ticket answers its status again; no ticket is refunded twice.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: registrationId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelRegistrationResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/events/{eventId}/registrations/{registrationId}/check-payment:
+    post:
+      operationId: checkTicketPayment
+      summary: Back from the gateway; asks it for the held ticket's payment and applies a transfer it reports
+      description: A payment that lands after the hold ended is refunded, not seated.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: registrationId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketPaymentCheck"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/events/{eventId}/registrations/{registrationId}/contact:
+    get:
+      operationId: getRegistrationContact
+      summary: The attendee's contact for the event's managers; null unless the ticket is paid and contact-eligible
+      description: |
+        The only place an attendee's phone number appears (O3). Anyone but the host, an admin or the sales staff who created the event is `permission_denied`. A free ticket never has a contact.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: registrationId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationContactResult"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/events/{eventId}/registrations/{registrationId}/pass:
     get:
       operationId: getRegistrationPass
@@ -2092,6 +2776,129 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/events/{eventId}/timeline:
+    get:
+      operationId: listEventTimeline
+      summary: The event's timeline (posts shared to it or tagged with its hashtag), newest first
+      description: |
+        Anyone signed in reads the `visible` rows (the default). `status=pending` or `hidden` is for the event's managers (host, creator, admin staff with TOTP) only; anyone else gets `permission_denied`. An event that is a draft reads `not_found` to non-managers. Keyset paged on `(addedAt, postId)`.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/TimelineStatus"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimelinePage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/events/{eventId}/timeline/moderation:
+    post:
+      operationId: moderateEventTimeline
+      summary: A manager hides, shows or approves a timeline post
+      description: |
+        Managers only (host, creator, admin staff with TOTP). `approve` makes a pending post visible, `show` brings a hidden one back (a pending post is approved, not shown: `conflict`); repeating an action is a no-op. The event's `postCount` follows the visible rows.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModerateEventTimelineRequest"
+      responses:
+        "204":
+          description: Done
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/events/{eventId}/timeline/pending-count:
+    get:
+      operationId: getEventTimelinePendingCount
+      summary: How many timeline posts wait for approval (managers only)
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimelinePendingCount"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/events/{eventId}/timeline/posts:
+    post:
+      operationId: shareEventPost
+      summary: A paid attendee (or a manager) shares 1 to 10 photos to the event; `postId` makes a retry return the same post
+      description: |
+        `images` are the caller's own ready `share` files. The post is `event_share`; its caption gets the event hashtag when it lacks it. Visible at once for a paid attendee, a photographer or a manager. Not a ticket holder or manager is `permission_denied`; a closed timeline is `not_eligible`; a `postId` of someone else's post is `conflict`.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShareEventPostRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShareEventPostResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/events/{eventId}/venue-consent:
     post:
       operationId: respondVenueConsent
@@ -2681,6 +3488,42 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/me/event-invitations:
+    get:
+      operationId: listHostInvitations
+      summary: Drafts staff created naming me as host that wait for my answer, soonest expiry first
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventDetailPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/events:
+    get:
+      operationId: listMyEvents
+      summary: Events I created or host, drafts without a date first, then latest start first; an invitation is not listed
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/me/following:
     get:
       operationId: listFollowing
@@ -3158,6 +4001,24 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/me/tickets:
+    get:
+      operationId: listMyTickets
+      summary: All my registrations (event and entry tickets), newest first
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/me/verification:
     get:
       operationId: getMyVerification
@@ -7177,6 +8038,29 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/venue-requests:
+    get:
+      operationId: listVenueRequests
+      summary: Drafts asking to take place at the spot, waiting for its manager (soonest expiry first); empty for anyone else
+      parameters:
+        - name: spotId
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventDetailPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/webhooks/{provider}:
     post:
       operationId: paymentWebhook
@@ -8787,6 +9671,24 @@ components:
           maxLength: 14
         docFileId:
           $ref: "#/components/schemas/Id"
+    CancelEventResult:
+      type: object
+      additionalProperties: false
+      required:
+        - paidRegistrationIds
+        - refunded
+        - failed
+      properties:
+        paidRegistrationIds:
+          type: array
+          items:
+            type: string
+        refunded:
+          type: integer
+          description: Refunds opened now
+        failed:
+          type: integer
+          description: Left for the event clock (refundDue stays set)
     CancelLateDeliveryResult:
       type: object
       additionalProperties: false
@@ -8795,6 +9697,19 @@ components:
       properties:
         booking:
           $ref: "#/components/schemas/Booking"
+    CancelRegistrationResult:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - refundPercent
+      properties:
+        status:
+          $ref: "#/components/schemas/RegistrationStatus"
+        refundPercent:
+          type: integer
+          nullable: true
+          description: 100 refunded, 0 late cancel of a paid ticket, null otherwise
     ChangeAssigneeRequest:
       type: object
       additionalProperties: false
@@ -9053,6 +9968,26 @@ components:
           type: number
           minimum: -180
           maximum: 180
+    CheckInRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - ticketCode
+      properties:
+        ticketCode:
+          type: string
+          maxLength: 64
+    CheckInResult:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - quantity
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
     CheckPaymentResult:
       type: object
       additionalProperties: false
@@ -10739,6 +11674,578 @@ components:
         - fake_payments_disabled
         - outside_spot
         - internal
+    EventAnnouncementRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - clientId
+        - text
+      properties:
+        clientId:
+          $ref: "#/components/schemas/Id"
+        text:
+          type: string
+          maxLength: 4000
+          description: At most 500 characters after trimming (the domain's rule)
+    EventAnnouncementResult:
+      type: object
+      additionalProperties: false
+      required:
+        - messageId
+      properties:
+        messageId:
+          type: string
+    EventChatMe:
+      type: object
+      additionalProperties: false
+      required:
+        - me
+      properties:
+        me:
+          allOf:
+            - $ref: "#/components/schemas/GroupMemberState"
+          nullable: true
+    EventConsent:
+      type: string
+      enum:
+        - not_required
+        - pending
+        - accepted
+        - declined
+        - expired
+    EventCount:
+      type: object
+      additionalProperties: false
+      required:
+        - count
+      properties:
+        count:
+          type: integer
+    EventDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - description
+        - type
+        - status
+        - host
+        - createdBy
+        - createdByRole
+        - hostConsent
+        - hostConsentExpiresAt
+        - coverUrl
+        - coverPath
+        - startAt
+        - endAt
+        - dayKey
+        - location
+        - capacity
+        - price
+        - registrationDeadline
+        - faq
+        - hashtag
+        - hashtagLocked
+        - spotId
+        - spotDecided
+        - registeredCount
+        - heldCount
+        - chatId
+        - postCount
+        - version
+        - publishedAt
+        - completedAt
+        - cancelledAt
+        - venue
+        - venueConsent
+        - venueConsentExpiresAt
+        - venueFeePerGuest
+        - venueManagerId
+        - entry
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          $ref: "#/components/schemas/EventType"
+        status:
+          $ref: "#/components/schemas/EventStatus"
+        host:
+          $ref: "#/components/schemas/EventHost"
+        createdBy:
+          type: string
+        createdByRole:
+          type: string
+          enum:
+            - photographer
+            - admin
+            - sales
+        hostConsent:
+          $ref: "#/components/schemas/EventConsent"
+        hostConsentExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        coverUrl:
+          type: string
+          nullable: true
+        coverPath:
+          type: string
+          nullable: true
+          description: The cover's file id (null for a spot's photo or none)
+        startAt:
+          type: string
+          format: date-time
+          nullable: true
+        endAt:
+          type: string
+          format: date-time
+          nullable: true
+        dayKey:
+          type: string
+          nullable: true
+        location:
+          allOf:
+            - $ref: "#/components/schemas/EventLocation"
+          nullable: true
+        capacity:
+          type: integer
+          nullable: true
+        price:
+          type: integer
+          nullable: true
+        registrationDeadline:
+          type: string
+          format: date-time
+          nullable: true
+        faq:
+          type: array
+          items:
+            $ref: "#/components/schemas/EventFaqItem"
+        hashtag:
+          type: string
+        hashtagLocked:
+          type: boolean
+          description: The hashtag can no longer be edited (tickets or posts exist)
+        spotId:
+          type: string
+          nullable: true
+        spotDecided:
+          type: boolean
+        registeredCount:
+          type: integer
+        heldCount:
+          type: integer
+        chatId:
+          type: string
+          nullable: true
+        postCount:
+          type: integer
+        version:
+          type: integer
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        cancelledAt:
+          type: string
+          format: date-time
+          nullable: true
+        venue:
+          allOf:
+            - $ref: "#/components/schemas/EventVenue"
+          nullable: true
+        venueConsent:
+          $ref: "#/components/schemas/EventConsent"
+        venueConsentExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        venueFeePerGuest:
+          type: integer
+        venueManagerId:
+          type: string
+          nullable: true
+        entry:
+          allOf:
+            - $ref: "#/components/schemas/EventEntryRules"
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    EventDetailPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/EventDetail"
+        next:
+          type: string
+          nullable: true
+    EventDraftSaved:
+      type: object
+      additionalProperties: false
+      required:
+        - eventId
+        - hashtag
+      properties:
+        eventId:
+          $ref: "#/components/schemas/Id"
+        hashtag:
+          type: string
+          description: Empty for an entry event
+    EventEntryRules:
+      type: object
+      additionalProperties: false
+      description: An entry event's per-day rules (`startAt`/`endAt` of the event hold the sale range).
+      required:
+        - closedWeekdays
+        - closedDays
+        - openHours
+        - ticketTypes
+        - dailyCapacity
+        - refundCutoffHours
+      properties:
+        closedWeekdays:
+          type: array
+          items:
+            type: integer
+        closedDays:
+          type: array
+          items:
+            $ref: "#/components/schemas/DayKey"
+        openHours:
+          $ref: "#/components/schemas/EventOpenHours"
+        ticketTypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/EventTicketType"
+        dailyCapacity:
+          type: integer
+          nullable: true
+        refundCutoffHours:
+          type: integer
+    EventFaqItem:
+      type: object
+      additionalProperties: false
+      required:
+        - question
+        - answer
+      properties:
+        question:
+          type: string
+          maxLength: 1000
+        answer:
+          type: string
+          maxLength: 2000
+    EventHost:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - id
+        - name
+        - avatarUrl
+        - verified
+      properties:
+        type:
+          type: string
+          enum:
+            - photographer
+            - platform
+            - organizer
+        id:
+          type: string
+          nullable: true
+          description: Null for a platform-hosted event
+        name:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        verified:
+          type: boolean
+    EventLocation:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - meetingPoint
+        - lat
+        - lng
+        - geohash
+        - areaId
+      properties:
+        name:
+          type: string
+        meetingPoint:
+          type: string
+          nullable: true
+        lat:
+          type: number
+        lng:
+          type: number
+        geohash:
+          type: string
+        areaId:
+          type: string
+          nullable: true
+    EventLocationInput:
+      type: object
+      nullable: true
+      additionalProperties: false
+      required:
+        - name
+        - lat
+        - lng
+      properties:
+        name:
+          type: string
+          maxLength: 400
+        meetingPoint:
+          type: string
+          nullable: true
+          maxLength: 400
+        lat:
+          type: number
+        lng:
+          type: number
+        areaId:
+          type: string
+          nullable: true
+          maxLength: 64
+    EventOpenHours:
+      type: object
+      additionalProperties: false
+      required:
+        - start
+        - end
+      properties:
+        start:
+          $ref: "#/components/schemas/TimeOfDay"
+        end:
+          $ref: "#/components/schemas/TimeOfDay"
+    EventPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/EventSummary"
+        next:
+          type: string
+          nullable: true
+    EventStatus:
+      type: string
+      enum:
+        - draft
+        - open
+        - full
+        - closed
+        - cancelled
+        - completed
+    EventSummary:
+      type: object
+      additionalProperties: false
+      description: What a list or card shows. `startAt` null = a draft without a date.
+      required:
+        - id
+        - title
+        - type
+        - status
+        - host
+        - createdBy
+        - startAt
+        - endAt
+        - location
+        - price
+        - capacity
+        - registeredCount
+        - heldCount
+        - coverUrl
+        - createdAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        title:
+          type: string
+        type:
+          $ref: "#/components/schemas/EventType"
+        status:
+          $ref: "#/components/schemas/EventStatus"
+        host:
+          $ref: "#/components/schemas/EventHost"
+        createdBy:
+          type: string
+        startAt:
+          type: string
+          format: date-time
+          nullable: true
+        endAt:
+          type: string
+          format: date-time
+          nullable: true
+        location:
+          allOf:
+            - $ref: "#/components/schemas/EventLocation"
+          nullable: true
+        price:
+          type: integer
+          nullable: true
+          description: Integer VND; 0 is free, null not chosen yet (draft)
+        capacity:
+          type: integer
+          nullable: true
+        registeredCount:
+          type: integer
+        heldCount:
+          type: integer
+        coverUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    EventTicketType:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - price
+        - hidden
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        price:
+          type: integer
+        hidden:
+          type: boolean
+    EventTicketTypeInput:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - price
+      properties:
+        id:
+          type: string
+          maxLength: 64
+        name:
+          type: string
+          maxLength: 200
+        price:
+          type: integer
+        hidden:
+          type: boolean
+    EventType:
+      type: string
+      enum:
+        - photo_walk
+        - mini_session
+        - workshop
+        - cosplay
+        - other
+        - entry
+    EventVenue:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - spotId
+        - entryFee
+        - commitmentAt
+        - termsVersion
+      properties:
+        kind:
+          type: string
+          enum:
+            - managed_spot
+            - paid_place
+            - public
+        spotId:
+          type: string
+          nullable: true
+        entryFee:
+          $ref: "#/components/schemas/EventVenueFee"
+        commitmentAt:
+          type: string
+          format: date-time
+          nullable: true
+        termsVersion:
+          type: string
+    EventVenueFee:
+      type: object
+      additionalProperties: false
+      required:
+        - included
+      properties:
+        included:
+          type: boolean
+        amountVnd:
+          type: integer
+          nullable: true
+    EventVenueInput:
+      type: object
+      nullable: true
+      additionalProperties: false
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - managed_spot
+            - paid_place
+            - public
+        spotId:
+          type: string
+          nullable: true
+          maxLength: 64
+        entryFee:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - included
+          properties:
+            included:
+              type: boolean
+            amountVnd:
+              type: integer
+              nullable: true
+        commitmentAt:
+          type: string
+          nullable: true
+          maxLength: 40
+        termsVersion:
+          type: string
+          maxLength: 40
     ExploreCatalog:
       type: object
       additionalProperties: false
@@ -11066,6 +12573,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/GateStaff"
+    GeohashCells:
+      type: string
+      description: Comma-separated geohash prefixes of 2 to 5 characters (at most 32)
+      pattern: ^[0-9b-hjkmnp-z]{2,5}(,[0-9b-hjkmnp-z]{2,5}){0,31}$
     GetSensitiveFileUrlRequest:
       type: object
       required:
@@ -11088,6 +12599,60 @@ components:
         url:
           type: string
         expiresAt:
+          type: string
+          format: date-time
+    GroupChat:
+      type: object
+      additionalProperties: false
+      description: An event's group chat (`chats/event_{eventId}`), without its member list.
+      required:
+        - id
+        - eventId
+        - title
+        - memberCount
+        - moderators
+        - moderatorsOnly
+        - readOnlyAt
+        - lastMessageAt
+        - lastMessagePreview
+        - lastSenderId
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+        eventId:
+          type: string
+        title:
+          type: string
+        memberCount:
+          type: integer
+        moderators:
+          type: array
+          items:
+            type: string
+          description: Uids of the host and the creator
+        moderatorsOnly:
+          type: boolean
+        readOnlyAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: From this instant nobody sends
+        lastMessageAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastMessagePreview:
+          type: string
+          nullable: true
+        lastSenderId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
           type: string
           format: date-time
     GroupLine:
@@ -11118,6 +12683,69 @@ components:
           type: string
         amount:
           type: integer
+    GroupMember:
+      type: object
+      additionalProperties: false
+      description: A row of the member list; names and avatars only, never a phone or an e-mail.
+      required:
+        - uid
+        - role
+        - name
+        - avatarUrl
+        - mutedUntil
+        - removedByModerator
+      properties:
+        uid:
+          type: string
+        role:
+          $ref: "#/components/schemas/GroupRole"
+        name:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        mutedUntil:
+          type: string
+          format: date-time
+          nullable: true
+        removedByModerator:
+          type: boolean
+    GroupMemberPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GroupMember"
+        next:
+          type: string
+          nullable: true
+    GroupMemberState:
+      type: object
+      additionalProperties: false
+      description: The caller's own member row.
+      required:
+        - role
+        - mutedUntil
+        - removed
+      properties:
+        role:
+          $ref: "#/components/schemas/GroupRole"
+        mutedUntil:
+          type: string
+          format: date-time
+          nullable: true
+        removed:
+          type: boolean
+    GroupRole:
+      type: string
+      enum:
+        - member
+        - moderator
     Health:
       type: object
       required:
@@ -11134,6 +12762,14 @@ components:
           enum:
             - ok
             - down
+    HostConsentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - accept
+      properties:
+        accept:
+          type: boolean
     HotWeights:
       type: object
       additionalProperties: false
@@ -11306,6 +12942,14 @@ components:
           type: number
           minimum: -180
           maximum: 180
+    ListedEventType:
+      type: string
+      enum:
+        - photo_walk
+        - mini_session
+        - workshop
+        - cosplay
+        - other
     MarkChatReadResult:
       type: object
       additionalProperties: false
@@ -11358,6 +13002,50 @@ components:
     McpResponse:
       type: object
       description: A JSON-RPC 2.0 response (`result` or `error`), validated by the MCP SDK.
+    ModerateEventChatRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum:
+            - pin
+            - unpin
+            - delete
+            - mute
+            - unmute
+            - remove
+            - restore
+            - moderatorsOnly
+        messageId:
+          $ref: "#/components/schemas/Id"
+        userId:
+          $ref: "#/components/schemas/Id"
+        minutes:
+          type: integer
+          minimum: 1
+          maximum: 10080
+          description: mute only; default 1440 (24 h), at most 7 days
+        on:
+          type: boolean
+          description: moderatorsOnly only
+    ModerateEventTimelineRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - postId
+        - action
+      properties:
+        postId:
+          $ref: "#/components/schemas/Id"
+        action:
+          type: string
+          enum:
+            - hide
+            - show
+            - approve
     MovePostsToAlbumRequest:
       type: object
       additionalProperties: false
@@ -11389,6 +13077,16 @@ components:
             - deletion_pending
         restoreUntil:
           type: string
+          nullable: true
+    MyRegistration:
+      type: object
+      additionalProperties: false
+      required:
+        - registration
+      properties:
+        registration:
+          allOf:
+            - $ref: "#/components/schemas/Registration"
           nullable: true
     Notification:
       description: One inbox row (the app's AppNotification); a grouped row counts its events in `count`.
@@ -13356,6 +15054,258 @@ components:
           enum:
             - android
             - ios
+    RegisterEventRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - quantity
+        - name
+      properties:
+        quantity:
+          type: integer
+          description: 1 to 4 (more is limit_exceeded)
+        name:
+          type: string
+          maxLength: 200
+        method:
+          $ref: "#/components/schemas/PaymentMethod"
+    RegisterEventResult:
+      type: object
+      additionalProperties: false
+      required:
+        - registrationId
+        - status
+        - paymentId
+        - instructions
+        - holdExpiresAt
+      properties:
+        registrationId:
+          $ref: "#/components/schemas/Id"
+        status:
+          $ref: "#/components/schemas/RegistrationStatus"
+        paymentId:
+          type: string
+          nullable: true
+          description: Null for a free ticket
+        instructions:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/PaymentInstructions"
+        holdExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
+    Registration:
+      type: object
+      additionalProperties: false
+      description: |
+        A ticket as its holder and the event's managers see it. Never a phone number (`getRegistrationContact`). `ticketCode` is empty on an entry ticket (its code is the pass); `ticketCodeLast4` is what lists show.
+      required:
+        - id
+        - eventId
+        - userId
+        - userName
+        - userAvatarUrl
+        - quantity
+        - amount
+        - status
+        - holdExpiresAt
+        - ticketCode
+        - ticketCodeLast4
+        - paymentId
+        - contactEligible
+        - checkedInAt
+        - gateCheckedInAt
+        - cancelledAt
+        - refundPercent
+        - refundDue
+        - refundStatus
+        - disputeId
+        - visitDay
+        - items
+        - bookingId
+        - event
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        eventId:
+          type: string
+        userId:
+          type: string
+        userName:
+          type: string
+        userAvatarUrl:
+          type: string
+          nullable: true
+        quantity:
+          type: integer
+        amount:
+          type: integer
+          description: Integer VND; 0 for a free ticket
+        status:
+          $ref: "#/components/schemas/RegistrationStatus"
+        holdExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        ticketCode:
+          type: string
+        ticketCodeLast4:
+          type: string
+        paymentId:
+          type: string
+          nullable: true
+        contactEligible:
+          type: boolean
+        checkedInAt:
+          type: string
+          format: date-time
+          nullable: true
+        gateCheckedInAt:
+          type: string
+          format: date-time
+          nullable: true
+        cancelledAt:
+          type: string
+          format: date-time
+          nullable: true
+        refundPercent:
+          type: integer
+          nullable: true
+        refundDue:
+          type: boolean
+        refundStatus:
+          type: string
+          enum:
+            - awaiting_account
+            - pending
+            - done
+            - failed
+          nullable: true
+        disputeId:
+          type: string
+          nullable: true
+        visitDay:
+          type: string
+          nullable: true
+          description: An entry ticket's visit day (yyyy-MM-dd); null for an event ticket
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RegistrationEntryLine"
+        bookingId:
+          type: string
+          nullable: true
+        event:
+          $ref: "#/components/schemas/RegistrationEvent"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    RegistrationContact:
+      type: object
+      additionalProperties: false
+      description: Private (O3). An attendee's contact, read by the event's managers through `getRegistrationContact` only.
+      required:
+        - name
+        - phone
+        - allowZalo
+        - allowWhatsApp
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+          maxLength: 32
+        allowZalo:
+          type: boolean
+        allowWhatsApp:
+          type: boolean
+    RegistrationContactResult:
+      type: object
+      additionalProperties: false
+      required:
+        - contact
+      properties:
+        contact:
+          allOf:
+            - $ref: "#/components/schemas/RegistrationContact"
+          nullable: true
+    RegistrationEntryLine:
+      type: object
+      additionalProperties: false
+      required:
+        - ticketTypeId
+        - name
+        - price
+        - qty
+      properties:
+        ticketTypeId:
+          type: string
+        name:
+          type: string
+        price:
+          type: integer
+        qty:
+          type: integer
+    RegistrationEvent:
+      type: object
+      additionalProperties: false
+      description: The event as it was when the ticket was bought.
+      required:
+        - title
+        - type
+        - startAt
+        - endAt
+        - locationName
+        - lat
+        - lng
+        - coverUrl
+      properties:
+        title:
+          type: string
+        type:
+          $ref: "#/components/schemas/EventType"
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        locationName:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        coverUrl:
+          type: string
+          nullable: true
+    RegistrationPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Registration"
+        next:
+          type: string
+          nullable: true
+    RegistrationStatus:
+      type: string
+      enum:
+        - held
+        - paid
+        - cancelled
+        - refunded
     RelationCreated:
       type: object
       additionalProperties: false
@@ -13731,6 +15681,99 @@ components:
           type: string
           maxLength: 600
           description: Required for `reject` (5–300 characters after trim), refused for `approve`.
+    SaveEventDraftRequest:
+      type: object
+      additionalProperties: false
+      description: |
+        The callable's `data`. Without `eventId` a new draft is created; with it, that draft is edited (a new id the
+        client chooses must look like a ULID). `type: entry` saves an organizer's entry-ticket event (the entry fields).
+        `hostPhotographerId` (staff only) names a photographer who must accept within 24 h.
+      properties:
+        eventId:
+          type: string
+          maxLength: 64
+        title:
+          type: string
+          maxLength: 400
+        description:
+          type: string
+          maxLength: 4000
+        type:
+          $ref: "#/components/schemas/EventType"
+        coverPath:
+          type: string
+          nullable: true
+          maxLength: 64
+          description: The cover's `share` file id; null removes it
+        startAt:
+          type: string
+          nullable: true
+          maxLength: 40
+          description: An instant, or a day for an entry event
+        endAt:
+          type: string
+          nullable: true
+          maxLength: 40
+        location:
+          $ref: "#/components/schemas/EventLocationInput"
+        capacity:
+          type: integer
+          nullable: true
+        price:
+          type: integer
+          nullable: true
+        registrationDeadline:
+          type: string
+          nullable: true
+          maxLength: 40
+        faq:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/EventFaqItem"
+        hashtag:
+          type: string
+          maxLength: 100
+        spotId:
+          type: string
+          nullable: true
+          maxLength: 64
+        hostPhotographerId:
+          type: string
+          nullable: true
+          maxLength: 128
+        hostAs:
+          type: string
+          nullable: true
+          enum:
+            - photographer
+            - organizer
+            - null
+        venue:
+          $ref: "#/components/schemas/EventVenueInput"
+        closedWeekdays:
+          type: array
+          maxItems: 7
+          items:
+            type: integer
+        closedDays:
+          type: array
+          maxItems: 400
+          items:
+            type: string
+            maxLength: 10
+        openHours:
+          $ref: "#/components/schemas/EventOpenHours"
+        ticketTypes:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/EventTicketTypeInput"
+        dailyCapacity:
+          type: integer
+          nullable: true
+        refundCutoffHours:
+          type: integer
     SavePayoutAccountRequest:
       type: object
       additionalProperties: false
@@ -14290,6 +16333,52 @@ components:
         changed:
           type: boolean
           description: False when the member already had this role (nothing written).
+    ShareEventPostImage:
+      type: object
+      additionalProperties: false
+      required:
+        - fileId
+      properties:
+        fileId:
+          $ref: "#/components/schemas/Id"
+        w:
+          type: integer
+          minimum: 1
+          maximum: 20000
+        h:
+          type: integer
+          minimum: 1
+          maximum: 20000
+        blurHash:
+          type: string
+          maxLength: 64
+    ShareEventPostRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - postId
+        - images
+      properties:
+        postId:
+          $ref: "#/components/schemas/Id"
+        caption:
+          type: string
+          maxLength: 4000
+          description: At most 2000 characters with the hashtag (the domain's rule)
+        images:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/ShareEventPostImage"
+    ShareEventPostResult:
+      type: object
+      additionalProperties: false
+      required:
+        - postId
+      properties:
+        postId:
+          type: string
     SlotOffer:
       type: object
       additionalProperties: false
@@ -15939,6 +18028,13 @@ components:
           enum:
             - booking_status
             - reschedule_proposal
+            - member_joined
+        userId:
+          type: string
+          maxLength: 128
+        name:
+          type: string
+          maxLength: 160
         status:
           type: string
           maxLength: 64
@@ -16036,9 +18132,100 @@ components:
         grantedAt:
           type: string
           format: date-time
+    TicketPaymentCheck:
+      type: object
+      additionalProperties: false
+      required:
+        - paid
+        - status
+      properties:
+        paid:
+          type: boolean
+        status:
+          $ref: "#/components/schemas/RegistrationStatus"
     TimeOfDay:
       type: string
       pattern: ^[0-9]{2}:[0-9]{2}$
+    TimelineItem:
+      type: object
+      additionalProperties: false
+      description: A row of an event's timeline (the post's first image and the author as they were when it was added).
+      required:
+        - postId
+        - source
+        - status
+        - authorId
+        - authorName
+        - isHost
+        - imageUrl
+        - imageW
+        - imageH
+        - imageCount
+        - addedAt
+        - moderatedBy
+      properties:
+        postId:
+          type: string
+        source:
+          type: string
+          enum:
+            - hashtag
+            - explicit
+        status:
+          $ref: "#/components/schemas/TimelineStatus"
+        authorId:
+          type: string
+          nullable: true
+        authorName:
+          type: string
+        isHost:
+          type: boolean
+        imageUrl:
+          type: string
+          nullable: true
+        imageW:
+          type: integer
+          nullable: true
+        imageH:
+          type: integer
+          nullable: true
+        imageCount:
+          type: integer
+        addedAt:
+          type: string
+          format: date-time
+        moderatedBy:
+          type: string
+          nullable: true
+    TimelinePage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelineItem"
+        next:
+          type: string
+          nullable: true
+    TimelinePendingCount:
+      type: object
+      additionalProperties: false
+      required:
+        - count
+      properties:
+        count:
+          type: integer
+          minimum: 0
+    TimelineStatus:
+      type: string
+      enum:
+        - visible
+        - pending
+        - hidden
     TransitionBookingRequest:
       type: object
       additionalProperties: false
@@ -16131,6 +18318,81 @@ components:
           items:
             type: string
             maxLength: 300
+    UpdateEventRequest:
+      type: object
+      additionalProperties: false
+      description: The fields of a published event to change (the callable's `data` without `eventId`).
+      properties:
+        title:
+          type: string
+          maxLength: 400
+        description:
+          type: string
+          maxLength: 4000
+        type:
+          $ref: "#/components/schemas/EventType"
+        coverPath:
+          type: string
+          nullable: true
+          maxLength: 64
+          description: The cover's `share` file id
+        startAt:
+          type: string
+          nullable: true
+          maxLength: 40
+        endAt:
+          type: string
+          nullable: true
+          maxLength: 40
+        location:
+          $ref: "#/components/schemas/EventLocationInput"
+        capacity:
+          type: integer
+          nullable: true
+        price:
+          type: integer
+          nullable: true
+        registrationDeadline:
+          type: string
+          nullable: true
+          maxLength: 40
+        faq:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/EventFaqItem"
+        hashtag:
+          type: string
+          maxLength: 100
+        spotId:
+          type: string
+          nullable: true
+          maxLength: 64
+        venue:
+          $ref: "#/components/schemas/EventVenueInput"
+        closedWeekdays:
+          type: array
+          maxItems: 7
+          items:
+            type: integer
+        closedDays:
+          type: array
+          maxItems: 400
+          items:
+            type: string
+            maxLength: 10
+        openHours:
+          $ref: "#/components/schemas/EventOpenHours"
+        ticketTypes:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/EventTicketTypeInput"
+        dailyCapacity:
+          type: integer
+          nullable: true
+        refundCutoffHours:
+          type: integer
     UpdateManagedSpotRequest:
       type: object
       additionalProperties: false

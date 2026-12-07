@@ -32,7 +32,12 @@ enum SelfhostedRepo {
   /// threads; one code per cluster, so the four always move together.
   /// Its uploads (samples, evidence, review photos) go through the `platform`
   /// uploader: select `delivery,platform` (or leave SELFHOSTED_REPOS empty).
-  delivery('delivery');
+  delivery('delivery'),
+
+  /// #56: events and their registrations, tickets and cover (S11, S12, S30
+  /// events at a spot). Covers upload through the `platform` uploader: select
+  /// `events,platform` (or leave SELFHOSTED_REPOS empty).
+  events('events');
 
   const SelfhostedRepo(this.code);
   final String code;

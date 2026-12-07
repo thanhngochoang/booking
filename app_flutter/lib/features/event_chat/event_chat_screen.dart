@@ -245,9 +245,11 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
         if (pending) {
           return ImageContent('', localPath: m.imagePath);
         }
-        final url = m.imagePath == null
-            ? ''
-            : ref.watch(groupImageUrlProvider(m.imagePath!)).value ?? '';
+        final url =
+            m.imageUrl ??
+            (m.imagePath == null
+                ? ''
+                : ref.watch(groupImageUrlProvider(m.imagePath!)).value ?? '');
         return ImageContent(url);
       case MessageType.location:
         final p = m.point;

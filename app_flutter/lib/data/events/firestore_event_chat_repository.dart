@@ -10,7 +10,7 @@ import 'package:photobooking/data/chat/chat_photo_upload.dart';
 import 'package:photobooking/data/chat/chat_repository.dart';
 import 'package:photobooking/data/chat/firestore_chat_repository.dart'
     show chatMessageFromFirestore;
-import 'package:photobooking/data/events/event_callable.dart';
+import 'package:photobooking/data/events/firebase_event_callable.dart';
 import 'package:photobooking/data/events/event_chat.dart';
 import 'package:photobooking/data/events/event_chat_repository.dart';
 import 'package:photobooking/data/events/event_repository.dart';
