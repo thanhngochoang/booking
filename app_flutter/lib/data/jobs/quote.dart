@@ -1,7 +1,6 @@
 // lib/data/jobs/quote.dart
 //
 // Dart models for quotes, invites, matches and open jobs.
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:photobooking/data/jobs/job.dart';
 
@@ -326,13 +325,6 @@ class QuoteAlbum {
   int get hashCode => Object.hash(title, coverUrl, postCount);
 }
 
-DateTime? _parseQuoteDate(Object? val) {
-  if (val is Timestamp) return val.toDate().toUtc();
-  if (val is DateTime) return val.toUtc();
-  if (val is String) return DateTime.tryParse(val)?.toUtc();
-  return null;
-}
-
 @immutable
 class Quote {
   const Quote({
@@ -386,94 +378,6 @@ class Quote {
   final int version;
   final DateTime createdAt;
   final DateTime updatedAt;
-
-  static Quote? fromFirestore(String id, Map<String, dynamic>? data) {
-    if (data == null) return null;
-    try {
-      final pRaw = data['photographer'];
-      final photographer = pRaw is Map<String, dynamic>
-          ? QuoteProvider.fromJson(pRaw)
-          : const QuoteProvider(name: '', providerType: ProviderType.individual);
-
-      final termsRaw = data['terms'];
-      final terms = termsRaw is Map<String, dynamic>
-          ? QuoteTerms.fromJson(termsRaw)
-          : const QuoteTerms(price: 0, durationMinutes: 60);
-
-      final maRaw = data['milestoneAmounts'];
-      final milestoneAmounts = maRaw is Map<String, dynamic>
-          ? QuoteMilestoneAmounts.fromJson(maRaw)
-          : const QuoteMilestoneAmounts(shoot: 0, delivery: 0);
-
-      final propRaw = data['proposal'];
-      final proposal = propRaw is Map<String, dynamic>
-          ? QuoteProposal.fromJson(propRaw)
-          : const QuoteProposal(day: '', start: '', end: '');
-
-      final albumRaw = data['album'];
-      final album = albumRaw is Map<String, dynamic>
-          ? QuoteAlbum.fromJson(albumRaw)
-          : null;
-
-      final createdAt = _parseQuoteDate(data['createdAt']) ?? DateTime.now().toUtc();
-      final updatedAt = _parseQuoteDate(data['updatedAt']) ?? createdAt;
-
-      return Quote(
-        id: id,
-        jobId: data['jobId'] as String? ?? '',
-        photographerId: data['photographerId'] as String? ?? id,
-        customerId: data['customerId'] as String? ?? '',
-        jobTitle: data['jobTitle'] as String? ?? '',
-        photographer: photographer,
-        basedOnServiceId: data['basedOnServiceId'] as String?,
-        terms: terms,
-        milestoneAmounts: milestoneAmounts,
-        proposal: proposal,
-        message: data['message'] as String? ?? '',
-        albumId: data['albumId'] as String?,
-        album: album,
-        invited: data['invited'] == true,
-        fit: (data['fit'] as num?)?.toInt() ?? 0,
-        status: QuoteStatus.fromCode(data['status'] as String?),
-        notSelectedReason: data['notSelectedReason'] as String?,
-        autoWithdrawn: data['autoWithdrawn'] == true,
-        declineReason: data['declineReason'] as String?,
-        bookingId: data['bookingId'] as String?,
-        withdrawnAt: _parseQuoteDate(data['withdrawnAt']),
-        version: (data['version'] as num?)?.toInt() ?? 1,
-        createdAt: createdAt,
-        updatedAt: updatedAt,
-      );
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Map<String, dynamic> toFirestore() => {
-    'jobId': jobId,
-    'photographerId': photographerId,
-    'customerId': customerId,
-    'jobTitle': jobTitle,
-    'photographer': photographer.toJson(),
-    'basedOnServiceId': basedOnServiceId,
-    'terms': terms.toJson(),
-    'milestoneAmounts': milestoneAmounts.toJson(),
-    'proposal': proposal.toJson(),
-    'message': message,
-    'albumId': albumId,
-    'album': album?.toJson(),
-    'invited': invited,
-    'fit': fit,
-    'status': status.code,
-    'notSelectedReason': notSelectedReason,
-    'autoWithdrawn': autoWithdrawn,
-    'declineReason': declineReason,
-    'bookingId': bookingId,
-    'withdrawnAt': withdrawnAt != null ? Timestamp.fromDate(withdrawnAt!) : null,
-    'version': version,
-    'createdAt': Timestamp.fromDate(createdAt),
-    'updatedAt': Timestamp.fromDate(updatedAt),
-  };
 }
 
 @immutable
@@ -497,20 +401,6 @@ class JobInvite {
   final String jobStatus; // 'open' | 'closed'
   final DateTime createdAt;
   final DateTime? seenAt;
-
-  static JobInvite? fromFirestore(String id, Map<String, dynamic>? data) {
-    if (data == null) return null;
-    return JobInvite(
-      id: id,
-      jobId: data['jobId'] as String? ?? '',
-      photographerId: data['photographerId'] as String? ?? id,
-      customerId: data['customerId'] as String? ?? '',
-      fit: (data['fit'] as num?)?.toInt() ?? 0,
-      jobStatus: data['jobStatus'] as String? ?? 'open',
-      createdAt: _parseQuoteDate(data['createdAt']) ?? DateTime.now().toUtc(),
-      seenAt: _parseQuoteDate(data['seenAt']),
-    );
-  }
 }
 
 @immutable
@@ -530,18 +420,6 @@ class JobMatch {
   final int fit;
   final String jobStatus; // 'open' | 'closed'
   final DateTime createdAt;
-
-  static JobMatch? fromFirestore(String id, Map<String, dynamic>? data) {
-    if (data == null) return null;
-    return JobMatch(
-      id: id,
-      jobId: data['jobId'] as String? ?? '',
-      photographerId: data['photographerId'] as String? ?? id,
-      fit: (data['fit'] as num?)?.toInt() ?? 0,
-      jobStatus: data['jobStatus'] as String? ?? 'open',
-      createdAt: _parseQuoteDate(data['createdAt']) ?? DateTime.now().toUtc(),
-    );
-  }
 }
 
 /// One item in the photographer's open jobs list (S16.02).

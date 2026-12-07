@@ -339,6 +339,23 @@ void main() {
         ApiPaths.instantOffers,
         ApiPaths.instantOfferAnswer('id1'),
         ApiPaths.instantActiveJob,
+        ApiPaths.jobs,
+        ApiPaths.job('id1'),
+        ApiPaths.jobExtend('id1'),
+        ApiPaths.jobClose('id1'),
+        ApiPaths.jobInvites('id1'),
+        ApiPaths.jobQuotes('id1'),
+        ApiPaths.jobMyQuote('id1'),
+        ApiPaths.jobMyQuoteWithdraw('id1'),
+        ApiPaths.jobQuoteDecline('id1', 'id1'),
+        ApiPaths.jobQuoteAccept('id1', 'id1'),
+        ApiPaths.jobInquiries('id1'),
+        ApiPaths.myJobs,
+        ApiPaths.myQuotes,
+        ApiPaths.unseenJobInviteCount,
+        ApiPaths.jobQuotesSeen('id1'),
+        ApiPaths.jobInviteSeen('id1'),
+        ApiPaths.jobViews('id1'),
       },
       {for (final (_, p) in apiOperations) fill(p)},
     );
@@ -1256,6 +1273,49 @@ void main() {
     expect({
       for (final (m, p) in apiOperations)
         if (p.startsWith('/v1/instant/') || p.startsWith('/v1/staff/instant'))
+          (m, p),
+    }, cluster.keys.toSet());
+  });
+
+  test('snapshot has the job cluster operations the adapter uses (#57)', () {
+    const cluster = <(String, String), String>{
+      ('POST', '/v1/jobs'): 'createJob',
+      ('GET', '/v1/jobs'): 'listOpenJobs',
+      ('GET', '/v1/jobs/{jobId}'): 'getJob',
+      ('PATCH', '/v1/jobs/{jobId}'): 'updateJob',
+      ('POST', '/v1/jobs/{jobId}/extend'): 'extendJob',
+      ('POST', '/v1/jobs/{jobId}/close'): 'closeJob',
+      ('POST', '/v1/jobs/{jobId}/invites'): 'inviteToJob',
+      ('GET', '/v1/jobs/{jobId}/invites'): 'listJobInvites',
+      ('GET', '/v1/jobs/{jobId}/quotes'): 'listJobQuotes',
+      ('PUT', '/v1/jobs/{jobId}/quotes/me'): 'submitQuote',
+      ('GET', '/v1/jobs/{jobId}/quotes/me'): 'getMyQuote',
+      ('POST', '/v1/jobs/{jobId}/quotes/me/withdraw'): 'withdrawQuote',
+      ('POST', '/v1/jobs/{jobId}/quotes/{photographerId}/decline'):
+          'declineQuote',
+      ('POST', '/v1/jobs/{jobId}/quotes/{photographerId}/accept'):
+          'acceptQuote',
+      ('POST', '/v1/jobs/{jobId}/inquiries'): 'openJobInquiry',
+      ('GET', '/v1/me/jobs'): 'listMyJobs',
+      ('GET', '/v1/me/quotes'): 'listMyQuotes',
+      ('GET', '/v1/me/job-invites/unseen-count'): 'getUnseenJobInviteCount',
+      ('POST', '/v1/jobs/{jobId}/quotes-seen'): 'markQuotesSeen',
+      ('POST', '/v1/jobs/{jobId}/invites/me/seen'): 'markJobInviteSeen',
+      ('POST', '/v1/jobs/{jobId}/views'): 'recordJobView',
+    };
+    expect(cluster, hasLength(21));
+    cluster.forEach((call, operationId) {
+      final (method, path) = call;
+      expect(apiOperations, contains(call), reason: '$method $path');
+      final op = (paths[path] as YamlMap)[method.toLowerCase()] as YamlMap;
+      expect(op['operationId'], operationId, reason: '$method $path');
+    });
+    expect({
+      for (final (m, p) in apiOperations)
+        if (p.startsWith('/v1/jobs') ||
+            p == '/v1/me/jobs' ||
+            p == '/v1/me/quotes' ||
+            p == '/v1/me/job-invites/unseen-count')
           (m, p),
     }, cluster.keys.toSet());
   });

@@ -29,6 +29,7 @@ import 'package:photobooking/data/events/http_event_chat_repository.dart';
 import 'package:photobooking/data/events/http_event_repository.dart';
 import 'package:photobooking/data/events/http_event_timeline_repository.dart';
 import 'package:photobooking/data/instant/http_instant_repository.dart';
+import 'package:photobooking/data/jobs/http_job_repository.dart';
 import 'package:photobooking/data/payments/http_payments_repository.dart';
 import 'package:photobooking/data/media/http_media_uploader.dart';
 import 'package:photobooking/data/media/image_compressor.dart';
@@ -78,6 +79,7 @@ import 'event_chat_contract.dart';
 import 'event_contract.dart';
 import 'event_timeline_contract.dart';
 import 'instant_contract.dart';
+import 'job_contract.dart';
 import 'review_contract.dart';
 import 'support_contract.dart';
 import '../http/mock_api.dart' show FakeRealtimeChannel;
@@ -513,6 +515,21 @@ void main() {
         as: (uid) => HttpInstantRepository(
           api: _api(uid),
           uid: uid,
+          channel: FakeRealtimeChannel(),
+        ),
+      ),
+    );
+
+    // #57: Đăng việc. Reads the seeded jobs and quote; the one write is Dũng
+    // submitting a quote on the Hà Nội job and withdrawing it, so it can run
+    // again without seeding.
+    jobRepositoryContract(
+      'HTTP',
+      (world) async => JobHarness(
+        as: (uid) => HttpJobRepository(
+          api: _api(uid),
+          uid: uid,
+          mediaUploader: FakeMediaUploader(),
           channel: FakeRealtimeChannel(),
         ),
       ),

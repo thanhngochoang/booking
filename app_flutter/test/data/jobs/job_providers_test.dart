@@ -1,0 +1,92 @@
+// test/data/jobs/job_providers_test.dart
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/auth/auth_repository.dart';
+import 'package:photobooking/data/backend_config.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
+import 'package:photobooking/data/jobs/firestore_job_repository.dart';
+import 'package:photobooking/data/jobs/http_job_repository.dart';
+import 'package:photobooking/data/jobs/job_providers.dart';
+import 'package:photobooking/data/media/media_providers.dart';
+import 'package:photobooking/data/media/media_uploader.dart';
+
+import '../http/mock_api.dart';
+
+ProviderContainer _container(BackendConfig config) {
+  final mock = MockApi();
+  final container = ProviderContainer(
+    overrides: [
+      backendConfigProvider.overrideWithValue(config),
+      authStateProvider.overrideWith(
+        (ref) => Stream.value(const AuthUser(uid: 'u1')),
+      ),
+      apiClientProvider.overrideWithValue(mock.api()),
+      realtimeChannelProvider.overrideWithValue(FakeRealtimeChannel()),
+      mediaUploaderProvider.overrideWithValue(FakeMediaUploader()),
+    ],
+  );
+  addTearDown(container.dispose);
+  return container;
+}
+
+/// Listens to the auth stream (a plain read does not start it) until the user
+/// is in.
+Future<void> _signedIn(ProviderContainer container) async {
+  container.listen(authStateProvider, (_, _) {});
+  await pumpEventQueue();
+}
+
+void main() {
+  test('the job repository is the HTTP one when the instant cluster is self-hosted', () async {
+    final container = _container(
+      BackendConfig.parse(
+        backend: 'selfhosted',
+        baseUrl: 'http://api.test',
+        repos: 'instant,platform',
+      ),
+    );
+    await _signedIn(container);
+    expect(container.read(jobRepositoryProvider), isA<HttpJobRepository>());
+    expect(
+      (container.read(jobRepositoryProvider) as HttpJobRepository).uid,
+      'u1',
+    );
+  });
+
+  test('a different cluster, or Firebase, leaves it on Firestore', () async {
+    for (final config in [
+      BackendConfig.parse(
+        backend: 'selfhosted',
+        baseUrl: 'http://api.test',
+        repos: 'events',
+      ),
+      const BackendConfig.firebase(),
+    ]) {
+      final container = _container(config);
+      await _signedIn(container);
+      expect(
+        container.read(jobRepositoryProvider),
+        isA<FirestoreJobRepository>(),
+        reason: '$config',
+      );
+    }
+  });
+
+  test('the repository follows the signed-in user', () async {
+    final container = _container(
+      BackendConfig.parse(
+        backend: 'selfhosted',
+        baseUrl: 'http://api.test',
+        repos: 'instant',
+      ),
+    );
+    expect(container.read(authStateProvider).value, isNull);
+    final signedOut = container.read(jobRepositoryProvider);
+    expect((signedOut as HttpJobRepository).uid, isNull);
+    await _signedIn(container);
+    final signedIn = container.read(jobRepositoryProvider);
+    expect((signedIn as HttpJobRepository).uid, 'u1');
+  });
+}

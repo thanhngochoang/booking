@@ -393,6 +393,27 @@ abstract final class ApiPaths {
   static String instantOfferAnswer(String id) =>
       '$instantOffers/${Uri.encodeComponent(id)}/answer';
   static const instantActiveJob = '/v1/instant/jobs/active';
+
+  // #57 job posts and quotes (S15, S16).
+  static const jobs = '/v1/jobs';
+  static String job(String id) => '$jobs/${Uri.encodeComponent(id)}';
+  static String jobExtend(String id) => '${job(id)}/extend';
+  static String jobClose(String id) => '${job(id)}/close';
+  static String jobInvites(String id) => '${job(id)}/invites';
+  static String jobQuotes(String id) => '${job(id)}/quotes';
+  static String jobMyQuote(String id) => '${jobQuotes(id)}/me';
+  static String jobMyQuoteWithdraw(String id) => '${jobMyQuote(id)}/withdraw';
+  static String jobQuoteDecline(String id, String photographerId) =>
+      '${jobQuotes(id)}/${Uri.encodeComponent(photographerId)}/decline';
+  static String jobQuoteAccept(String id, String photographerId) =>
+      '${jobQuotes(id)}/${Uri.encodeComponent(photographerId)}/accept';
+  static String jobInquiries(String id) => '${job(id)}/inquiries';
+  static const myJobs = '/v1/me/jobs';
+  static const myQuotes = '/v1/me/quotes';
+  static const unseenJobInviteCount = '/v1/me/job-invites/unseen-count';
+  static String jobQuotesSeen(String id) => '${job(id)}/quotes-seen';
+  static String jobInviteSeen(String id) => '${jobInvites(id)}/me/seen';
+  static String jobViews(String id) => '${job(id)}/views';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
@@ -689,6 +710,28 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/instant/requests/{requestId}/track'),
   ('PUT', '/v1/instant/requests/{requestId}/track'),
   ('GET', '/v1/instant/requests/{requestId}/contact'),
+  // #57 job posts and quotes.
+  ('POST', '/v1/jobs'),
+  ('GET', '/v1/jobs'),
+  ('GET', '/v1/jobs/{jobId}'),
+  ('PATCH', '/v1/jobs/{jobId}'),
+  ('POST', '/v1/jobs/{jobId}/extend'),
+  ('POST', '/v1/jobs/{jobId}/close'),
+  ('POST', '/v1/jobs/{jobId}/invites'),
+  ('GET', '/v1/jobs/{jobId}/invites'),
+  ('GET', '/v1/jobs/{jobId}/quotes'),
+  ('PUT', '/v1/jobs/{jobId}/quotes/me'),
+  ('GET', '/v1/jobs/{jobId}/quotes/me'),
+  ('POST', '/v1/jobs/{jobId}/quotes/me/withdraw'),
+  ('POST', '/v1/jobs/{jobId}/quotes/{photographerId}/decline'),
+  ('POST', '/v1/jobs/{jobId}/quotes/{photographerId}/accept'),
+  ('POST', '/v1/jobs/{jobId}/inquiries'),
+  ('GET', '/v1/me/jobs'),
+  ('GET', '/v1/me/quotes'),
+  ('GET', '/v1/me/job-invites/unseen-count'),
+  ('POST', '/v1/jobs/{jobId}/quotes-seen'),
+  ('POST', '/v1/jobs/{jobId}/invites/me/seen'),
+  ('POST', '/v1/jobs/{jobId}/views'),
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);
