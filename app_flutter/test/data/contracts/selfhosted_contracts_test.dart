@@ -520,9 +520,10 @@ void main() {
       ),
     );
 
-    // #57: Đăng việc. Reads the seeded jobs and quote; the one write is Dũng
-    // submitting a quote on the Hà Nội job and withdrawing it, so it can run
-    // again without seeding.
+    // #57: Đăng việc. Reads the seeded jobs and quote; the writes are Dũng
+    // submitting and withdrawing a quote on the Hà Nội job, and Lan's own job
+    // of the contract (posted once, then reused) that An quotes and Lan
+    // accepts, so it can run again without seeding.
     jobRepositoryContract(
       'HTTP',
       (world) async => JobHarness(

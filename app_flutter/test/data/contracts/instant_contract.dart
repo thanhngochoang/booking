@@ -54,6 +54,7 @@ void instantRepositoryContract(
       expect(cfg.enabled, isTrue);
       expect(cfg.priceListVersion, world.config['priceListVersion']);
       expect(cfg.platformFeeBp, world.config['platformFeeBp']);
+      expect(cfg.packages, hasLength(3));
       expect(cfg.packages.map((p) => p.code), [
         for (final p in world.packages) p['code'],
       ]);
@@ -125,9 +126,15 @@ void instantRepositoryContract(
       expect(created?.status, InstantStatus.choosing);
       expect(created?.amountVnd, pkg['priceVnd']);
 
+      // Before any assignment the request is unpaid: the quote is the plain
+      // `unpaid` rule with nothing to refund (the server's, not the app's).
       final quote = await repo.cancel(id, dryRun: true);
+      expect(quote.rule, InstantCancelRule.unpaid);
+      expect(quote.refundVnd, 0);
+      expect(quote.amountVnd, 0);
       final done = await repo.cancel(id, dryRun: false, expected: quote);
       expect(done.rule, quote.rule);
+      expect(done.refundVnd, 0);
       final after = await repo.watchRequest(id).first;
       expect(after?.status, InstantStatus.cancelledByCustomer);
       expect(await repo.myActiveRequestId(), isNull);

@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/core/payments.dart';
 import 'package:photobooking/data/jobs/job.dart';
+import 'package:photobooking/data/jobs/job_draft.dart';
 import 'package:photobooking/data/jobs/job_repository.dart';
 import 'package:photobooking/data/jobs/job_rules.dart';
 import 'package:photobooking/data/jobs/quote.dart';
@@ -41,7 +43,8 @@ class JobHarness {
 }
 
 /// Reads the seeded world (the two jobs, An's quote, who sees what) and runs
-/// one round trip that leaves the world as it found it: Dũng submits a quote
+/// two writes that can run any number of times. The first leaves the world as
+/// it found it: Dũng submits a quote
 /// on the Hà Nội job and withdraws it (a withdrawn quote can be submitted
 /// again, so the case runs any number of times). Cúc cannot take part: her
 /// service area is TP.HCM, so the Hà Nội job is `not_eligible` to her. Runs on
@@ -165,6 +168,99 @@ void jobRepositoryContract(
         dung.withdrawQuote(world.hnId),
         throwsA(const JobError('conflict')),
       );
+    });
+
+    test('write flow: Lan posts a job open to all, An quotes, Lan accepts and gets a checkout', () async {
+      final h = await make(world);
+      final lan = h.as(customer);
+      final an = h.as(world.photographer);
+      const title = 'Hợp đồng thử: chụp chân dung Hà Nội';
+      final now = DateTime.now().toUtc();
+
+      // Accepting does not award the job: it only holds a checkout for 30
+      // minutes (the award follows the payment), and the job stays open and
+      // counts against Lan's limit of three open jobs, two of which are the
+      // seeded ones. So the case keeps one job of its own and reuses it on the
+      // next run (accepting again replaces the held checkout) instead of
+      // piling up jobs; it posts a new one only when the old is gone or about
+      // to expire.
+      var jobId = (await lan.watchMyJobs().first)
+          .where(
+            (j) =>
+                j.title == title &&
+                j.status == JobStatus.open &&
+                j.quoteDeadline.isAfter(now.add(const Duration(hours: 2))),
+          )
+          .map((j) => j.id)
+          .firstOrNull;
+      if (jobId == null) {
+        final vn = now.add(const Duration(hours: 7, days: 40));
+        final day =
+            '${vn.year}-${vn.month.toString().padLeft(2, '0')}-${vn.day.toString().padLeft(2, '0')}';
+        final created = await lan.createJob(
+          JobDraft(
+            specialtyId: 'portrait',
+            title: title,
+            description: 'Chạy thử hợp đồng, không phải việc thật.',
+            schedule: JobSchedule(
+              kind: ScheduleKind.fixed,
+              day: day,
+              start: '08:00',
+              end: '10:00',
+              durationMinutes: 120,
+            ),
+            area: const JobDraftArea(
+              areaId: 'hoan_kiem',
+              name: 'Hoàn Kiếm, Hà Nội',
+              lat: 21.0285,
+              lng: 105.8542,
+            ),
+            budget: const JobBudget(min: 1000000, max: 2000000),
+            wants: const JobWants(editedCount: 30, deliveryDays: 7),
+            deadlineDays: 7,
+          ),
+        );
+        expect(created.jobId, isNotEmpty);
+        jobId = created.jobId;
+      }
+      final fresh = await lan.getJob(jobId);
+      expect(fresh?.status, JobStatus.open);
+      expect(fresh?.allowedProviders, AllowedProviders.all);
+      expect(fresh?.customerId, customer);
+
+      // An has no match row on this job: a quote needs only the service area
+      // (Hà Nội) and the provider type, not a seeded fit.
+      final sent = await an.submitQuote(
+        QuoteDraft(
+          jobId: jobId,
+          price: 1700000,
+          editedCount: 30,
+          deliveryDays: 7,
+          revisions: 1,
+          message: 'Mình nhận chụp, giao ảnh chỉnh trong một tuần.',
+        ),
+      );
+      expect(sent.fit, isNonNegative);
+
+      final seen = (await lan.watchQuotes(jobId).first).where(
+        (q) => q.photographerId == world.photographer,
+      );
+      expect(seen, hasLength(1));
+      expect(seen.single.status, QuoteStatus.submitted);
+      expect(seen.single.terms.price, 1700000);
+
+      final accepted = await lan.acceptQuote(
+        jobId: jobId,
+        photographerId: world.photographer,
+        placeName: 'Hồ Hoàn Kiếm',
+        method: PayMethod.momo,
+      );
+      expect(accepted.bookingId, isNotEmpty);
+      expect(accepted.checkout.paymentId, isNotEmpty);
+      expect(accepted.checkout.method, PayMethod.momo);
+      expect(accepted.checkout.amount, greaterThan(0));
+      // The job is still open: the award waits for the payment.
+      expect((await lan.getJob(jobId))?.status, JobStatus.open);
     });
   });
 }
