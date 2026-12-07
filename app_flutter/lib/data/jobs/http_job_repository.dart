@@ -290,10 +290,21 @@ class HttpJobRepository implements JobRepository {
     return JobReference(url: media.url, path: fileId);
   });
 
-  /// Ruling 12: an uploaded reference stays on the server until the job's
-  /// references are purged; there is nothing to delete from here.
+  /// Deletes the uploaded file of a reference the customer removed (the path is
+  /// the file id). Plan ruling 12 was wrong: `platform.sweepFiles` only removes
+  /// files that are not ready, so a `ready` reference nobody deletes would stay
+  /// on the server. A file that is already gone (`not_found`) or is still in use
+  /// by a saved job (`conflict`: the server saves the job first and removes the
+  /// files the job dropped itself) is left alone, not an error.
   @override
-  Future<void> deleteReference(JobReference ref) async {}
+  Future<void> deleteReference(JobReference ref) async {
+    try {
+      await _guard(() => mediaUploader.delete(ref.path));
+    } on JobError catch (e) {
+      if (e.code == 'not_found' || e.code == 'conflict') return;
+      rethrow;
+    }
+  }
 
   // ---- customer commands -----------------------------------------------------
 

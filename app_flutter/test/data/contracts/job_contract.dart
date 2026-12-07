@@ -82,13 +82,27 @@ void jobRepositoryContract(
       );
     });
 
-    test('Dũng sees the Huế job, which is for artists, and Cúc does not', () async {
+    test('Dũng sees the Huế job, which is for artists, in his fit list; Cúc never does', () async {
       final h = await make(world);
+      // Near is the photographer's service area (the city, or the radius around
+      // a center), not the whole country: Dũng works in Hà Nội, so the Huế job
+      // is in his fit list only (his match) and the Hà Nội job is in both.
+      final dungFit = await h
+          .as(world.artist)
+          .openJobs(const OpenJobsFilter(mode: OpenJobsMode.fit));
+      final hue = dungFit.where((i) => i.job.id == world.hueId);
+      expect(hue, hasLength(1), reason: 'Dũng, fit');
+      expect(hue.single.locked, isFalse);
+      final dungNear = await h
+          .as(world.artist)
+          .openJobs(const OpenJobsFilter(mode: OpenJobsMode.near));
+      expect(
+        dungNear.map((i) => i.job.id),
+        isNot(contains(world.hueId)),
+        reason: 'Dũng, near',
+      );
+      expect(dungNear.map((i) => i.job.id), contains(world.hnId));
       for (final mode in OpenJobsMode.values) {
-        final dung = await h.as(world.artist).openJobs(OpenJobsFilter(mode: mode));
-        final hue = dung.where((i) => i.job.id == world.hueId);
-        expect(hue, hasLength(1), reason: 'Dũng, ${mode.name}');
-        expect(hue.single.locked, isFalse);
         final cuc = await h.as(world.studio).openJobs(OpenJobsFilter(mode: mode));
         expect(
           cuc.map((i) => i.job.id),

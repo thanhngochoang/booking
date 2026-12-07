@@ -49,9 +49,14 @@ class _FileIdUploader implements MediaUploader {
     );
   }
 
+  final deleted = <String>[];
+  Object? deleteFailure;
+
   @override
-  Future<void> delete(String storagePath) async =>
-      throw StateError('a job reference is never deleted by the app');
+  Future<void> delete(String storagePath) async {
+    deleted.add(storagePath);
+    if (deleteFailure != null) throw deleteFailure!;
+  }
 }
 
 Map<String, Object?> _page(List<Object?> items, [String? next]) => {
@@ -696,12 +701,40 @@ void main() {
       );
     });
 
-    test('deleteReference is a local no-op', () async {
+    test('deleteReference deletes the file named by the reference path', () async {
       final mock = MockApi();
       await make(mock).deleteReference(
         const JobReference(url: 'https://cdn.test/x.jpg', path: 'f9'),
       );
-      expect(mock.requests, isEmpty);
+      expect(uploader.deleted, ['f9']);
+      expect(mock.requests, isEmpty); // the uploader makes the call, not the repository
+    });
+
+    test('deleteReference ignores a file that is gone or still in use', () async {
+      for (final code in ['not_found', 'conflict']) {
+        uploader.deleteFailure = ApiException(code == 'conflict' ? 409 : 404, code);
+        await make(MockApi()).deleteReference(
+          const JobReference(url: 'https://cdn.test/x.jpg', path: 'f9'),
+        );
+      }
+      expect(uploader.deleted, ['f9', 'f9']);
+    });
+
+    test('deleteReference reports any other failure as a JobError', () async {
+      uploader.deleteFailure = const ApiException(500, 'internal');
+      await expectLater(
+        make(MockApi()).deleteReference(
+          const JobReference(url: 'https://cdn.test/x.jpg', path: 'f9'),
+        ),
+        throwsA(const JobError('internal')),
+      );
+      uploader.deleteFailure = const ApiException(0, ApiException.network);
+      await expectLater(
+        make(MockApi()).deleteReference(
+          const JobReference(url: 'https://cdn.test/x.jpg', path: 'f9'),
+        ),
+        throwsA(const JobError('network')),
+      );
     });
   });
 
