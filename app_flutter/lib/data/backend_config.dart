@@ -40,7 +40,11 @@ enum SelfhostedRepo {
   events('events'),
 
   /// #61: partner profiles, links, earnings and booking partner lines.
-  partner('partner');
+  partner('partner'),
+
+  /// #57: instant booking "Chụp ngay" (S13, S14): requests, offers, presence,
+  /// job steps and track. One code per cluster.
+  instant('instant');
 
   const SelfhostedRepo(this.code);
   final String code;

@@ -59,3 +59,7 @@ They are not run against the Firestore adapters (as the other cluster suites, an
 a message and an announcement to the seeded free event's chat and shares to the seeded completed event. The world's customer has a contact, so a paid
 registration works; the case settles the payment through the stack's fake gateway (`confirmFake`). The HTTP suites need the stack's object store (cover
 and share photos) and the worker.
+
+`instant_contract.dart` (#57) reads the `instant` block of `contract-world.json` (price list, the customer's cancelled request
+`ctr_instant_cancelled`) and runs against the HTTP adapter only (`--tags selfhosted`; the fake has no server to agree with). Its cases only
+read the world, so they can run again without seeding. Run only these: `--name "InstantRepository contract"`.

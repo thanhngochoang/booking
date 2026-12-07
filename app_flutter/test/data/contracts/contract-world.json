@@ -1049,5 +1049,151 @@
         ]
       }
     }
+  },
+  "instant": {
+    "comment": "#57: the instant and job cluster of the world. Accounts follow firebase/functions/seed/README.md (Chụp ngay, Đăng việc) mapped to the contract users: ctr_customer is Lan, ctr_photographer is An, ctr_collab is Dũng (an artist), ctr_studio is Cúc. The config is `instant_config/current` as the `app_config` row `instant`. No searching or assigned request is seeded (it would start the live clock). Test values only.",
+    "photographer": "ctr_photographer",
+    "artist": "ctr_collab",
+    "studio": "ctr_studio",
+    "config": {
+      "enabled": true,
+      "priceListVersion": 1,
+      "platformFeeBp": 0,
+      "instantArrivedCancelPhotographerPercent": 50,
+      "packages": [
+        {
+          "code": "p30",
+          "durationMin": 30,
+          "photos": 15,
+          "priceVnd": 390000
+        },
+        {
+          "code": "p60",
+          "durationMin": 60,
+          "photos": 30,
+          "priceVnd": 690000
+        },
+        {
+          "code": "p120",
+          "durationMin": 120,
+          "photos": 60,
+          "priceVnd": 1190000
+        }
+      ],
+      "cities": [
+        {
+          "id": "hcm",
+          "name": "TP.HCM",
+          "south": 10.35,
+          "west": 106.36,
+          "north": 11.17,
+          "east": 107.03,
+          "surgeBp": 10000
+        },
+        {
+          "id": "hn",
+          "name": "Hà Nội",
+          "south": 20.56,
+          "west": 105.28,
+          "north": 21.39,
+          "east": 106.02,
+          "surgeBp": 10000
+        },
+        {
+          "id": "dn",
+          "name": "Đà Nẵng",
+          "south": 15.92,
+          "west": 107.82,
+          "north": 16.2,
+          "east": 108.33,
+          "surgeBp": 10000
+        }
+      ],
+      "areas": [
+        {
+          "name": "Quận 1, TP.HCM",
+          "lat": 10.7769,
+          "lng": 106.7009
+        },
+        {
+          "name": "Quận 3, TP.HCM",
+          "lat": 10.784,
+          "lng": 106.6842
+        },
+        {
+          "name": "Quận 7, TP.HCM",
+          "lat": 10.734,
+          "lng": 106.7219
+        },
+        {
+          "name": "Bình Thạnh, TP.HCM",
+          "lat": 10.8106,
+          "lng": 106.7091
+        },
+        {
+          "name": "Thủ Đức, TP.HCM",
+          "lat": 10.8494,
+          "lng": 106.7537
+        },
+        {
+          "name": "Hoàn Kiếm, Hà Nội",
+          "lat": 21.0285,
+          "lng": 105.8542
+        },
+        {
+          "name": "Ba Đình, Hà Nội",
+          "lat": 21.034,
+          "lng": 105.819
+        },
+        {
+          "name": "Cầu Giấy, Hà Nội",
+          "lat": 21.0333,
+          "lng": 105.794
+        },
+        {
+          "name": "Hải Châu, Đà Nẵng",
+          "lat": 16.0471,
+          "lng": 108.2208
+        },
+        {
+          "name": "Huế",
+          "lat": 16.4637,
+          "lng": 107.5909
+        },
+        {
+          "name": "Đà Lạt",
+          "lat": 11.9404,
+          "lng": 108.4583
+        },
+        {
+          "name": "Nha Trang",
+          "lat": 12.2388,
+          "lng": 109.1967
+        }
+      ]
+    },
+    "cancelled": {
+      "requestId": "ctr_instant_cancelled",
+      "paymentId": "ctr_pay_instant_cancelled",
+      "refundId": "ctr_refund_instant_cancelled",
+      "packageCode": "p60",
+      "genre": "portrait",
+      "cityId": "hcm",
+      "areaLabel": "Quận 1, TP.HCM",
+      "meetPoint": {
+        "name": "Cổng Trương Định, Công viên Tao Đàn",
+        "lat": 10.7746,
+        "lng": 106.6924
+      },
+      "cancelledHoursAgo": 30
+    },
+    "hn": {
+      "id": "ctr_job_hn",
+      "quoteId": "ctr_quote_hn",
+      "quotePrice": 1800000
+    },
+    "hue": {
+      "id": "ctr_job_hue"
+    }
   }
 }

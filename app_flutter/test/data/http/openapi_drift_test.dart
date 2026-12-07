@@ -320,6 +320,25 @@ void main() {
         ApiPaths.photographerPartners('id1'),
         ApiPaths.bookingPartnerLines('id1'),
         ApiPaths.bookingPartnerLineCancel('id1', 'id1'),
+        ApiPaths.instantConfig,
+        ApiPaths.instantRequests,
+        ApiPaths.instantActiveRequest,
+        ApiPaths.instantRequest('id1'),
+        ApiPaths.instantCandidates('id1'),
+        ApiPaths.instantInvites('id1'),
+        ApiPaths.instantPaymentCheck('id1'),
+        ApiPaths.instantCancel('id1'),
+        ApiPaths.instantComplete('id1'),
+        ApiPaths.instantTick('id1'),
+        ApiPaths.instantJobActions('id1'),
+        ApiPaths.instantTrack('id1'),
+        ApiPaths.instantContact('id1'),
+        ApiPaths.instantPresence,
+        ApiPaths.instantHeartbeat,
+        ApiPaths.instantSettings,
+        ApiPaths.instantOffers,
+        ApiPaths.instantOfferAnswer('id1'),
+        ApiPaths.instantActiveJob,
       },
       {for (final (_, p) in apiOperations) fill(p)},
     );
@@ -1194,5 +1213,50 @@ void main() {
     );
     final timeline = (events['completedWithTimeline'] as YamlMap)['timeline'] as YamlMap;
     expect(timeline.keys, containsAll(['visible', 'pending']));
+  });
+
+  test('snapshot has the instant cluster operations the adapter uses (#57)', () {
+    const cluster = <(String, String), String>{
+      ('GET', '/v1/instant/config'): 'getInstantConfig',
+      ('POST', '/v1/instant/requests'): 'createInstantRequest',
+      ('GET', '/v1/instant/requests/active'): 'getMyActiveInstantRequest',
+      ('GET', '/v1/instant/requests/{requestId}'): 'getInstantRequest',
+      ('POST', '/v1/instant/requests/{requestId}/candidates'):
+          'nextInstantCandidates',
+      ('POST', '/v1/instant/requests/{requestId}/invites'): 'inviteInstant',
+      ('POST', '/v1/instant/requests/{requestId}/payment-check'):
+          'checkInstantPayment',
+      ('POST', '/v1/instant/requests/{requestId}/cancel'):
+          'cancelInstantRequest',
+      ('POST', '/v1/instant/requests/{requestId}/complete'):
+          'confirmInstantComplete',
+      ('POST', '/v1/instant/requests/{requestId}/tick'): 'tickInstantRequest',
+      ('PUT', '/v1/instant/presence'): 'setLiveShutter',
+      ('GET', '/v1/instant/presence'): 'getInstantPresence',
+      ('PUT', '/v1/instant/settings'): 'saveInstantSettings',
+      ('PUT', '/v1/instant/presence/heartbeat'): 'heartbeatInstantPresence',
+      ('GET', '/v1/instant/offers'): 'listInstantOffers',
+      ('POST', '/v1/instant/offers/{offerId}/answer'): 'answerInstantOffer',
+      ('GET', '/v1/instant/jobs/active'): 'getMyActiveInstantJob',
+      ('POST', '/v1/instant/requests/{requestId}/job-actions'):
+          'updateInstantJob',
+      ('GET', '/v1/instant/requests/{requestId}/track'): 'getInstantTrack',
+      ('PUT', '/v1/instant/requests/{requestId}/track'): 'shareInstantTrack',
+      ('GET', '/v1/instant/requests/{requestId}/contact'):
+          'getInstantRequestContact',
+    };
+    expect(cluster, hasLength(21));
+    cluster.forEach((call, operationId) {
+      final (method, path) = call;
+      expect(apiOperations, contains(call), reason: '$method $path');
+      final op = (paths[path] as YamlMap)[method.toLowerCase()] as YamlMap;
+      expect(op['operationId'], operationId, reason: '$method $path');
+    });
+    // The staff routes are the dashboard's: the app calls none of them.
+    expect({
+      for (final (m, p) in apiOperations)
+        if (p.startsWith('/v1/instant/') || p.startsWith('/v1/staff/instant'))
+          (m, p),
+    }, cluster.keys.toSet());
   });
 }
