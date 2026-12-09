@@ -41,6 +41,7 @@ import 'package:photobooking/data/notifications/http_notification_repository.dar
 import 'package:photobooking/data/content/http_photographer_repository.dart';
 import 'package:photobooking/data/content/http_post_engagement_repository.dart';
 import 'package:photobooking/data/content/http_post_repository.dart';
+import 'package:photobooking/data/content/http_saved_follow_repository.dart';
 import 'package:photobooking/data/spots/http_spot_repository.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/auth/id_token_source.dart';
@@ -217,6 +218,10 @@ void main() {
         badges: HttpBadgeRepository(api, channel: channel),
         spots: HttpSpotRepository(api),
         photographers: HttpPhotographerRepository(api),
+        saved: HttpSavedFollowRepository(
+          api,
+          photographers: HttpPhotographerRepository(api),
+        ),
         viewer: viewer,
       );
     });
@@ -419,8 +424,10 @@ void main() {
     reviewRepositoryContract(
       'HTTP',
       (world) async => ReviewHarness(
-        as: (uid) =>
-            HttpReviewRepository(api: _api(uid), channel: FakeRealtimeChannel()),
+        as: (uid) => HttpReviewRepository(
+          api: _api(uid),
+          channel: FakeRealtimeChannel(),
+        ),
       ),
     );
     disputeRepositoryContract(
@@ -441,8 +448,10 @@ void main() {
           .ensureProfile(AuthUser(uid: uid, displayName: 'User Support'));
       return SupportHarness(
         freshUid: () => uid,
-        as: (uid) =>
-            HttpSupportRepository(api: _api(uid), channel: FakeRealtimeChannel()),
+        as: (uid) => HttpSupportRepository(
+          api: _api(uid),
+          channel: FakeRealtimeChannel(),
+        ),
       );
     });
 
