@@ -1,7 +1,7 @@
 // lib/data/jobs/job.dart
 //
-// Dart models for jobs/{jobId}.
-import 'package:cloud_firestore/cloud_firestore.dart';
+// Dart models for jobs/{jobId}. No Firestore type here: the document reading
+// and writing live in firestore_job_mapping.dart, the wire in job_wire.dart.
 import 'package:flutter/foundation.dart';
 
 export 'package:photobooking/data/content/provider_type.dart';
@@ -415,7 +415,6 @@ class AwardedTo {
 }
 
 DateTime? _parseDateTime(Object? val) {
-  if (val is Timestamp) return val.toDate().toUtc();
   if (val is DateTime) return val.toUtc();
   if (val is String) return DateTime.tryParse(val)?.toUtc();
   return null;
@@ -494,158 +493,4 @@ class Job {
   final int version;
   final DateTime createdAt;
   final DateTime updatedAt;
-
-  /// Safe deserialization from Firestore data.
-  static Job? fromFirestore(String id, Map<String, dynamic>? data) {
-    if (data == null) return null;
-    try {
-      final customerRaw = data['customer'];
-      final customer = customerRaw is Map<String, dynamic>
-          ? JobCustomer.fromJson(customerRaw)
-          : const JobCustomer(name: '');
-
-      final scheduleRaw = data['schedule'];
-      final schedule = scheduleRaw is Map<String, dynamic>
-          ? JobSchedule.fromJson(scheduleRaw)
-          : const JobSchedule(kind: ScheduleKind.fixed, durationMinutes: 60);
-
-      final areaRaw = data['area'];
-      final area = areaRaw is Map<String, dynamic>
-          ? JobArea.fromJson(areaRaw)
-          : const JobArea(
-              areaId: '',
-              name: '',
-              city: '',
-              cityKey: '',
-              lat: 0.0,
-              lng: 0.0,
-              geohash5: '',
-            );
-
-      final budgetRaw = data['budget'];
-      final budget = budgetRaw is Map<String, dynamic>
-          ? JobBudget.fromJson(budgetRaw)
-          : null;
-
-      final wantsRaw = data['wants'];
-      final wants = wantsRaw is Map<String, dynamic>
-          ? JobWants.fromJson(wantsRaw)
-          : const JobWants();
-
-      final referencesRaw = data['references'];
-      final references = <JobReference>[];
-      if (referencesRaw is List) {
-        for (final r in referencesRaw) {
-          if (r is Map<String, dynamic>) {
-            references.add(JobReference.fromJson(r));
-          }
-        }
-      }
-
-      final recentRaw = data['recentQuoters'];
-      final recentQuoters = <RecentQuoter>[];
-      if (recentRaw is List) {
-        for (final r in recentRaw) {
-          if (r is Map<String, dynamic>) {
-            recentQuoters.add(RecentQuoter.fromJson(r));
-          }
-        }
-      }
-
-      final checkoutRaw = data['checkout'];
-      final checkout = checkoutRaw is Map<String, dynamic>
-          ? JobCheckout.fromJson(checkoutRaw)
-          : null;
-
-      final awardedToRaw = data['awardedTo'];
-      final awardedTo = awardedToRaw is Map<String, dynamic>
-          ? AwardedTo.fromJson(awardedToRaw)
-          : null;
-
-      final quoteDeadline =
-          _parseDateTime(data['quoteDeadline']) ?? DateTime.now().toUtc();
-      final createdAt =
-          _parseDateTime(data['createdAt']) ?? DateTime.now().toUtc();
-      final updatedAt = _parseDateTime(data['updatedAt']) ?? createdAt;
-
-      return Job(
-        id: id,
-        customerId: data['customerId'] as String? ?? '',
-        customer: customer,
-        specialtyId: data['specialtyId'] as String? ?? '',
-        title: data['title'] as String? ?? '',
-        description: data['description'] as String? ?? '',
-        references: references,
-        schedule: schedule,
-        dayFrom: data['dayFrom'] as String? ?? '',
-        dayTo: data['dayTo'] as String? ?? '',
-        area: area,
-        budget: budget,
-        wants: wants,
-        allowedProviders: AllowedProviders.fromCode(data['allowedProviders'] as String?),
-        quoteDeadline: quoteDeadline,
-        extended: data['extended'] == true,
-        status: JobStatus.fromCode(data['status'] as String?),
-        quoteCount: (data['quoteCount'] as num?)?.toInt() ?? 0,
-        newQuoteCount: (data['newQuoteCount'] as num?)?.toInt() ?? 0,
-        viewCount: (data['viewCount'] as num?)?.toInt() ?? 0,
-        inviteCount: (data['inviteCount'] as num?)?.toInt() ?? 0,
-        matchCount: (data['matchCount'] as num?)?.toInt() ?? 0,
-        recentQuoters: recentQuoters,
-        awardedQuoteId: data['awardedQuoteId'] as String?,
-        bookingId: data['bookingId'] as String?,
-        awardedTo: awardedTo,
-        checkout: checkout,
-        expiringNotifiedAt: _parseDateTime(data['expiringNotifiedAt']),
-        closedAt: _parseDateTime(data['closedAt']),
-        referencesPurgeAfter: _parseDateTime(data['referencesPurgeAfter']),
-        quotesSeenAt: _parseDateTime(data['quotesSeenAt']),
-        version: (data['version'] as num?)?.toInt() ?? 1,
-        createdAt: createdAt,
-        updatedAt: updatedAt,
-      );
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Map<String, dynamic> toFirestore() => {
-    'customerId': customerId,
-    'customer': customer.toJson(),
-    'specialtyId': specialtyId,
-    'title': title,
-    'description': description,
-    'references': references.map((r) => r.toJson()).toList(),
-    'schedule': schedule.toJson(),
-    'dayFrom': dayFrom,
-    'dayTo': dayTo,
-    'area': area.toJson(),
-    if (budget != null) 'budget': budget!.toJson() else 'budget': null,
-    'wants': wants.toJson(),
-    'allowedProviders': allowedProviders.code,
-    'quoteDeadline': Timestamp.fromDate(quoteDeadline),
-    'extended': extended,
-    'status': status.code,
-    'quoteCount': quoteCount,
-    'newQuoteCount': newQuoteCount,
-    'viewCount': viewCount,
-    'inviteCount': inviteCount,
-    'matchCount': matchCount,
-    'recentQuoters': recentQuoters.map((r) => r.toJson()).toList(),
-    'awardedQuoteId': awardedQuoteId,
-    'bookingId': bookingId,
-    if (awardedTo != null) 'awardedTo': awardedTo!.toJson() else 'awardedTo': null,
-    if (checkout != null) 'checkout': {
-      'quoteId': checkout!.quoteId,
-      'bookingId': checkout!.bookingId,
-      'expiresAt': Timestamp.fromDate(checkout!.expiresAt),
-    } else 'checkout': null,
-    'expiringNotifiedAt': expiringNotifiedAt != null ? Timestamp.fromDate(expiringNotifiedAt!) : null,
-    'closedAt': closedAt != null ? Timestamp.fromDate(closedAt!) : null,
-    'referencesPurgeAfter': referencesPurgeAfter != null ? Timestamp.fromDate(referencesPurgeAfter!) : null,
-    'quotesSeenAt': quotesSeenAt != null ? Timestamp.fromDate(quotesSeenAt!) : null,
-    'version': version,
-    'createdAt': Timestamp.fromDate(createdAt),
-    'updatedAt': Timestamp.fromDate(updatedAt),
-  };
 }

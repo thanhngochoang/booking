@@ -2,6 +2,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/booking/firestore_booking_mapping.dart';
+import 'package:photobooking/data/jobs/firestore_job_mapping.dart';
 import 'package:photobooking/data/jobs/job.dart';
 import 'package:photobooking/data/jobs/quote.dart';
 
@@ -78,7 +79,7 @@ void main() {
         'updatedAt': Timestamp.fromDate(now),
       };
 
-      final job = Job.fromFirestore('job_123', docData);
+      final job = jobFromFirestore('job_123', docData);
       expect(job, isNotNull);
       expect(job!.id, 'job_123');
       expect(job.customerId, 'cust_1');
@@ -104,7 +105,7 @@ void main() {
         'durationMinutes': 60,
       };
       flexData['budget'] = null;
-      final flexJob = Job.fromFirestore('job_flex', flexData);
+      final flexJob = jobFromFirestore('job_flex', flexData);
       expect(flexJob, isNotNull);
       expect(flexJob!.schedule.kind, ScheduleKind.flexible);
       expect(flexJob.schedule.from, '2026-10-25');
@@ -173,7 +174,7 @@ void main() {
         'updatedAt': Timestamp.fromDate(now),
       };
 
-      final quote = Quote.fromFirestore('photo_1', docData);
+      final quote = quoteFromFirestore('photo_1', docData);
       expect(quote, isNotNull);
       expect(quote!.photographer.providerType, ProviderType.studio);
       expect(quote.terms.price, 1500000);
@@ -190,7 +191,7 @@ void main() {
         'status': 'unknown_future_status',
         'allowedProviders': 'unknown_provider_code',
       };
-      final job = Job.fromFirestore('job_safe', docData);
+      final job = jobFromFirestore('job_safe', docData);
       expect(job, isNotNull);
       expect(job!.status, JobStatus.closed);
       expect(job.allowedProviders, AllowedProviders.all);
@@ -201,7 +202,7 @@ void main() {
         },
         'status': 'future_quote_status',
       };
-      final quote = Quote.fromFirestore('photo_safe', qData);
+      final quote = quoteFromFirestore('photo_safe', qData);
       expect(quote, isNotNull);
       expect(quote!.photographer.providerType, ProviderType.individual);
       expect(quote.status, QuoteStatus.submitted);

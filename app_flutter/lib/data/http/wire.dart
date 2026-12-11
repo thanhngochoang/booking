@@ -367,6 +367,53 @@ abstract final class ApiPaths {
       '${_booking(bookingId)}/partner-lines';
   static String bookingPartnerLineCancel(String bookingId, String partnerId) =>
       '${bookingPartnerLines(bookingId)}/${Uri.encodeComponent(partnerId)}/cancel';
+
+  // #57 instant booking "Chụp ngay" (S13, S14).
+  static const instantConfig = '/v1/instant/config';
+  static const instantRequests = '/v1/instant/requests';
+  static const instantActiveRequest = '/v1/instant/requests/active';
+  static String instantRequest(String id) =>
+      '$instantRequests/${Uri.encodeComponent(id)}';
+  static String instantCandidates(String id) =>
+      '${instantRequest(id)}/candidates';
+  static String instantInvites(String id) => '${instantRequest(id)}/invites';
+  static String instantPaymentCheck(String id) =>
+      '${instantRequest(id)}/payment-check';
+  static String instantCancel(String id) => '${instantRequest(id)}/cancel';
+  static String instantComplete(String id) => '${instantRequest(id)}/complete';
+  static String instantTick(String id) => '${instantRequest(id)}/tick';
+  static String instantJobActions(String id) =>
+      '${instantRequest(id)}/job-actions';
+  static String instantTrack(String id) => '${instantRequest(id)}/track';
+  static String instantContact(String id) => '${instantRequest(id)}/contact';
+  static const instantPresence = '/v1/instant/presence';
+  static const instantHeartbeat = '/v1/instant/presence/heartbeat';
+  static const instantSettings = '/v1/instant/settings';
+  static const instantOffers = '/v1/instant/offers';
+  static String instantOfferAnswer(String id) =>
+      '$instantOffers/${Uri.encodeComponent(id)}/answer';
+  static const instantActiveJob = '/v1/instant/jobs/active';
+
+  // #57 job posts and quotes (S15, S16).
+  static const jobs = '/v1/jobs';
+  static String job(String id) => '$jobs/${Uri.encodeComponent(id)}';
+  static String jobExtend(String id) => '${job(id)}/extend';
+  static String jobClose(String id) => '${job(id)}/close';
+  static String jobInvites(String id) => '${job(id)}/invites';
+  static String jobQuotes(String id) => '${job(id)}/quotes';
+  static String jobMyQuote(String id) => '${jobQuotes(id)}/me';
+  static String jobMyQuoteWithdraw(String id) => '${jobMyQuote(id)}/withdraw';
+  static String jobQuoteDecline(String id, String photographerId) =>
+      '${jobQuotes(id)}/${Uri.encodeComponent(photographerId)}/decline';
+  static String jobQuoteAccept(String id, String photographerId) =>
+      '${jobQuotes(id)}/${Uri.encodeComponent(photographerId)}/accept';
+  static String jobInquiries(String id) => '${job(id)}/inquiries';
+  static const myJobs = '/v1/me/jobs';
+  static const myQuotes = '/v1/me/quotes';
+  static const unseenJobInviteCount = '/v1/me/job-invites/unseen-count';
+  static String jobQuotesSeen(String id) => '${job(id)}/quotes-seen';
+  static String jobInviteSeen(String id) => '${jobInvites(id)}/me/seen';
+  static String jobViews(String id) => '${job(id)}/views';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
@@ -641,6 +688,50 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/photographers/{photographerId}/partners'),
   ('POST', '/v1/bookings/{bookingId}/partner-lines/{partnerId}/cancel'),
   ('POST', '/v1/bookings/{bookingId}/partner-lines'),
+  // #57 instant booking.
+  ('GET', '/v1/instant/config'),
+  ('POST', '/v1/instant/requests'),
+  ('GET', '/v1/instant/requests/active'),
+  ('GET', '/v1/instant/requests/{requestId}'),
+  ('POST', '/v1/instant/requests/{requestId}/candidates'),
+  ('POST', '/v1/instant/requests/{requestId}/invites'),
+  ('POST', '/v1/instant/requests/{requestId}/payment-check'),
+  ('POST', '/v1/instant/requests/{requestId}/cancel'),
+  ('POST', '/v1/instant/requests/{requestId}/complete'),
+  ('POST', '/v1/instant/requests/{requestId}/tick'),
+  ('PUT', '/v1/instant/presence'),
+  ('GET', '/v1/instant/presence'),
+  ('PUT', '/v1/instant/settings'),
+  ('PUT', '/v1/instant/presence/heartbeat'),
+  ('GET', '/v1/instant/offers'),
+  ('POST', '/v1/instant/offers/{offerId}/answer'),
+  ('GET', '/v1/instant/jobs/active'),
+  ('POST', '/v1/instant/requests/{requestId}/job-actions'),
+  ('GET', '/v1/instant/requests/{requestId}/track'),
+  ('PUT', '/v1/instant/requests/{requestId}/track'),
+  ('GET', '/v1/instant/requests/{requestId}/contact'),
+  // #57 job posts and quotes.
+  ('POST', '/v1/jobs'),
+  ('GET', '/v1/jobs'),
+  ('GET', '/v1/jobs/{jobId}'),
+  ('PATCH', '/v1/jobs/{jobId}'),
+  ('POST', '/v1/jobs/{jobId}/extend'),
+  ('POST', '/v1/jobs/{jobId}/close'),
+  ('POST', '/v1/jobs/{jobId}/invites'),
+  ('GET', '/v1/jobs/{jobId}/invites'),
+  ('GET', '/v1/jobs/{jobId}/quotes'),
+  ('PUT', '/v1/jobs/{jobId}/quotes/me'),
+  ('GET', '/v1/jobs/{jobId}/quotes/me'),
+  ('POST', '/v1/jobs/{jobId}/quotes/me/withdraw'),
+  ('POST', '/v1/jobs/{jobId}/quotes/{photographerId}/decline'),
+  ('POST', '/v1/jobs/{jobId}/quotes/{photographerId}/accept'),
+  ('POST', '/v1/jobs/{jobId}/inquiries'),
+  ('GET', '/v1/me/jobs'),
+  ('GET', '/v1/me/quotes'),
+  ('GET', '/v1/me/job-invites/unseen-count'),
+  ('POST', '/v1/jobs/{jobId}/quotes-seen'),
+  ('POST', '/v1/jobs/{jobId}/invites/me/seen'),
+  ('POST', '/v1/jobs/{jobId}/views'),
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);

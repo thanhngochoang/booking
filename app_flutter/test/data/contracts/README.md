@@ -59,3 +59,8 @@ They are not run against the Firestore adapters (as the other cluster suites, an
 a message and an announcement to the seeded free event's chat and shares to the seeded completed event. The world's customer has a contact, so a paid
 registration works; the case settles the payment through the stack's fake gateway (`confirmFake`). The HTTP suites need the stack's object store (cover
 and share photos) and the worker.
+
+`instant_contract.dart` (#57) reads the `instant` block of `contract-world.json` (price list, the customer's cancelled request
+`ctr_instant_cancelled`) and runs against the HTTP adapter only (`--tags selfhosted`; the fake has no server to agree with). Its cases read the world and create then cancel one request of their own (nothing stays active), so they can run again without seeding. Run only these: `--name "InstantRepository contract"`. The fake's own unit cases (`fake_instant_repository_test.dart`) stay on the fake: they test the fake, not a server.
+
+`job_contract.dart` (#57) reads the two seeded jobs of the same block (`ctr_job_hn`, open to all with An's quote of 1 800 000; `ctr_job_hue`, artists only, Dũng is the artist) and runs against the HTTP adapter only (`--tags selfhosted`). Its cases read who sees what (An, Dũng, Cúc, the customer) and run one round trip that leaves the world as it was: Dũng (`ctr_collab`, a Hà Nội artist) submits a quote on the Hà Nội job and withdraws it; a withdrawn quote can be submitted again, so it runs any number of times. Cúc cannot take the round trip: her service area is TP.HCM, so a quote on the Hà Nội job is `not_eligible` for her. Run only these: `--name "JobRepository contract"`.

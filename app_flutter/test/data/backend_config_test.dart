@@ -84,7 +84,8 @@ void main() {
     expect(SelfhostedRepo.delivery.code, 'delivery');
     expect(SelfhostedRepo.events.code, 'events');
     expect(SelfhostedRepo.partner.code, 'partner');
-    expect(SelfhostedRepo.values, hasLength(13));
+    expect(SelfhostedRepo.instant.code, 'instant');
+    expect(SelfhostedRepo.values, hasLength(14));
     expect(
       () => BackendConfig.parse(
         backend: 'selfhosted',

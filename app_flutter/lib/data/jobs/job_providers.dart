@@ -2,15 +2,30 @@
 //
 // Riverpod providers for jobs, open jobs, quotes and drafts.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/clock/clock.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/jobs/firestore_job_repository.dart';
+import 'package:photobooking/data/jobs/http_job_repository.dart';
 import 'package:photobooking/data/jobs/job.dart';
 import 'package:photobooking/data/jobs/job_repository.dart';
 import 'package:photobooking/data/jobs/quote.dart';
 import 'package:photobooking/data/media/media_providers.dart';
 import 'package:photobooking/data/prefs/shared_preferences_provider.dart';
 
+/// Rebuilt when the signed-in user changes, so own-data streams follow it.
+/// The jobs ride on the instant cluster's code (#57): one code per cluster.
 final jobRepositoryProvider = Provider<JobRepository>((ref) {
+  if (ref.watch(backendConfigProvider).uses(SelfhostedRepo.instant)) {
+    return HttpJobRepository(
+      api: ref.watch(apiClientProvider),
+      uid: ref.watch(authStateProvider).value?.uid,
+      mediaUploader: ref.watch(mediaUploaderProvider),
+      channel: ref.watch(realtimeChannelProvider),
+    );
+  }
   return FirestoreJobRepository(
     mediaUploader: ref.watch(mediaUploaderProvider),
   );

@@ -28,6 +28,8 @@ import 'package:photobooking/data/disputes/http_dispute_repository.dart';
 import 'package:photobooking/data/events/http_event_chat_repository.dart';
 import 'package:photobooking/data/events/http_event_repository.dart';
 import 'package:photobooking/data/events/http_event_timeline_repository.dart';
+import 'package:photobooking/data/instant/http_instant_repository.dart';
+import 'package:photobooking/data/jobs/http_job_repository.dart';
 import 'package:photobooking/data/payments/http_payments_repository.dart';
 import 'package:photobooking/data/media/http_media_uploader.dart';
 import 'package:photobooking/data/media/image_compressor.dart';
@@ -76,6 +78,8 @@ import 'dispute_contract.dart';
 import 'event_chat_contract.dart';
 import 'event_contract.dart';
 import 'event_timeline_contract.dart';
+import 'instant_contract.dart';
+import 'job_contract.dart';
 import 'review_contract.dart';
 import 'support_contract.dart';
 import '../http/mock_api.dart' show FakeRealtimeChannel;
@@ -499,6 +503,36 @@ void main() {
         ),
         events: events,
         image: eventImage,
+      ),
+    );
+
+    // #57: Chụp ngay. The cases only read the seeded world (the price list, the
+    // customer's cancelled request) and dry-run Live Shutter, so they can run
+    // again without seeding.
+    instantRepositoryContract(
+      'HTTP',
+      (world) async => InstantHarness(
+        as: (uid) => HttpInstantRepository(
+          api: _api(uid),
+          uid: uid,
+          channel: FakeRealtimeChannel(),
+        ),
+      ),
+    );
+
+    // #57: Đăng việc. Reads the seeded jobs and quote; the writes are Dũng
+    // submitting and withdrawing a quote on the Hà Nội job, and Lan's own job
+    // of the contract (posted once, then reused) that An quotes and Lan
+    // accepts, so it can run again without seeding.
+    jobRepositoryContract(
+      'HTTP',
+      (world) async => JobHarness(
+        as: (uid) => HttpJobRepository(
+          api: _api(uid),
+          uid: uid,
+          mediaUploader: FakeMediaUploader(),
+          channel: FakeRealtimeChannel(),
+        ),
       ),
     );
   });

@@ -12,6 +12,7 @@ import 'package:photobooking/core/ulid.dart';
 import 'package:photobooking/data/backend/backend_config.dart';
 import 'package:photobooking/data/booking/booking_checkout.dart';
 import 'package:photobooking/data/content/photographer_summary.dart';
+import 'package:photobooking/data/jobs/firestore_job_mapping.dart';
 import 'package:photobooking/data/jobs/job.dart';
 import 'package:photobooking/data/jobs/job_draft.dart';
 import 'package:photobooking/data/jobs/job_repository.dart';
@@ -218,7 +219,7 @@ class FirestoreJobRepository implements JobRepository {
         .limit(limit)
         .snapshots()
         .map((snap) => snap.docs
-            .map((doc) => Job.fromFirestore(doc.id, doc.data()))
+            .map((doc) => jobFromFirestore(doc.id, doc.data()))
             .whereType<Job>()
             .toList());
   }
@@ -227,7 +228,7 @@ class FirestoreJobRepository implements JobRepository {
   Stream<Job?> watchJob(String jobId) {
     return _firestore.collection('jobs').doc(jobId).snapshots().map((doc) {
       if (!doc.exists) return null;
-      return Job.fromFirestore(doc.id, doc.data());
+      return jobFromFirestore(doc.id, doc.data());
     });
   }
 
@@ -235,7 +236,7 @@ class FirestoreJobRepository implements JobRepository {
   Future<Job?> getJob(String jobId) async {
     final doc = await _firestore.collection('jobs').doc(jobId).get();
     if (!doc.exists) return null;
-    return Job.fromFirestore(doc.id, doc.data());
+    return jobFromFirestore(doc.id, doc.data());
   }
 
   @override
@@ -247,7 +248,7 @@ class FirestoreJobRepository implements JobRepository {
         .limit(limit)
         .snapshots()
         .map((snap) => snap.docs
-            .map((doc) => Quote.fromFirestore(doc.id, doc.data()))
+            .map((doc) => quoteFromFirestore(doc.id, doc.data()))
             .whereType<Quote>()
             .toList());
   }
@@ -424,12 +425,12 @@ class FirestoreJobRepository implements JobRepository {
       final invitesSnap = results[1];
 
       matches = matchesSnap.docs
-          .map((d) => JobMatch.fromFirestore(d.id, d.data()))
+          .map((d) => jobMatchFromFirestore(d.id, d.data()))
           .whereType<JobMatch>()
           .toList();
 
       invites = invitesSnap.docs
-          .map((d) => JobInvite.fromFirestore(d.id, d.data()))
+          .map((d) => jobInviteFromFirestore(d.id, d.data()))
           .whereType<JobInvite>()
           .toList();
 
@@ -453,7 +454,7 @@ class FirestoreJobRepository implements JobRepository {
             .where(FieldPath.documentId, whereIn: candidateIds)
             .get();
         jobs = jobsSnap.docs
-            .map((d) => Job.fromFirestore(d.id, d.data()))
+            .map((d) => jobFromFirestore(d.id, d.data()))
             .whereType<Job>()
             .toList();
       }
@@ -469,7 +470,7 @@ class FirestoreJobRepository implements JobRepository {
           .get();
 
       jobs = jobsSnap.docs
-          .map((d) => Job.fromFirestore(d.id, d.data()))
+          .map((d) => jobFromFirestore(d.id, d.data()))
           .whereType<Job>()
           .toList();
     }
@@ -497,7 +498,7 @@ class FirestoreJobRepository implements JobRepository {
         .doc(uid)
         .get();
     if (!doc.exists) return null;
-    return Quote.fromFirestore(doc.id, doc.data());
+    return quoteFromFirestore(doc.id, doc.data());
   }
 
   @override
@@ -510,7 +511,7 @@ class FirestoreJobRepository implements JobRepository {
         .collection('quotes')
         .doc(uid)
         .snapshots()
-        .map((doc) => doc.exists ? Quote.fromFirestore(doc.id, doc.data()) : null);
+        .map((doc) => doc.exists ? quoteFromFirestore(doc.id, doc.data()) : null);
   }
 
   @override
@@ -524,7 +525,7 @@ class FirestoreJobRepository implements JobRepository {
         .limit(limit)
         .snapshots()
         .map((snap) => snap.docs
-            .map((doc) => Quote.fromFirestore(doc.id, doc.data()))
+            .map((doc) => quoteFromFirestore(doc.id, doc.data()))
             .whereType<Quote>()
             .toList());
   }

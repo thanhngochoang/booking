@@ -25,6 +25,8 @@ import 'package:photobooking/data/review/review_providers.dart';
 import 'package:photobooking/data/support/http_support_repository.dart';
 import 'package:photobooking/data/support/support_providers.dart';
 import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/instant/http_instant_repository.dart';
+import 'package:photobooking/data/instant/instant_providers.dart';
 import 'package:photobooking/data/media/http_media_uploader.dart';
 import 'package:photobooking/data/media/http_media_url_resolver.dart';
 import 'package:photobooking/data/media/media_providers.dart';
@@ -189,6 +191,27 @@ void main() {
     expect(
       c.read(nearbyEventsRepositoryProvider),
       isA<HttpNearbyEventsRepository>(),
+    );
+  });
+
+  test('BACKEND=selfhosted and SELFHOSTED_REPOS=instant select the HTTP instant adapter (#57)', () {
+    for (final repos in ['', 'instant']) {
+      final c = _container(
+        BackendConfig.parse(
+          backend: 'selfhosted',
+          baseUrl: 'http://localhost:8787',
+          repos: repos,
+        ),
+      );
+      expect(c.read(instantRepositoryProvider), isA<HttpInstantRepository>());
+    }
+    expect(
+      BackendConfig.parse(
+        backend: 'selfhosted',
+        baseUrl: 'http://localhost:8787',
+        repos: 'events',
+      ).uses(SelfhostedRepo.instant),
+      isFalse,
     );
   });
 

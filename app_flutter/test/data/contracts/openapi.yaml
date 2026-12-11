@@ -3121,6 +3121,1193 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Health"
+  /v1/instant/config:
+    get:
+      operationId: getInstantConfig
+      summary: "The server config of Chụp ngay: price list, fee, cities"
+      description: |
+        `not_eligible` while the config is missing or invalid (Chụp ngay is unavailable).
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantConfig"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/jobs/active:
+    get:
+      operationId: getMyActiveInstantJob
+      summary: The id of the photographer's current job (assigned, en route, arrived or in progress), or null
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyActiveInstantRequest"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/offers:
+    get:
+      operationId: listInstantOffers
+      summary: The caller's pending offers, soonest to expire first
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - pending
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantOfferList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/offers/{offerId}/answer:
+    post:
+      operationId: answerInstantOffer
+      summary: S14.02 take or decline an offer; the first accept wins
+      description: |
+        Refusals: `offer_expired`, `already_assigned`, `not_accepting_orders`, `blocked`, `not_eligible` (the day is held).
+      parameters:
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerInstantOfferRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnswerInstantOfferResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/presence:
+    put:
+      operationId: setLiveShutter
+      summary: S14.01 Live Shutter on or off; `dryRun` only answers the reasons
+      description: |
+        Reasons, in order: `not_accepting_orders`, `phone_required`, `price_list_not_accepted`, `outside_service_area` (only when switching on with a location). Any reason or a dry run writes nothing. Switching on needs `location` unless `dryRun`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetLiveShutterRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveShutterResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    get:
+      operationId: getInstantPresence
+      summary: The signed-in photographer's own Live Shutter row, or null
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantPresenceState"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/presence/heartbeat:
+    put:
+      operationId: heartbeatInstantPresence
+      summary: The photographer's position while online (at most one a minute)
+      description: |
+        `not_eligible` when the presence is offline, missing, or the last beat is not more than 60 seconds old. The server computes the geohash cells and the beat time.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HeartbeatInstantPresenceRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantEmpty"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/requests:
+    post:
+      operationId: createInstantRequest
+      summary: "S13.01 to S13.02: a request in choosing with up to 5 candidates"
+      description: |
+        Takes `Idempotency-Key`. Refuses `not_eligible`, `phone_required`, `outside_service_area`, and `conflict` while another request is active.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInstantRequest"
+      responses:
+        "201":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateInstantResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/requests/active:
+    get:
+      operationId: getMyActiveInstantRequest
+      summary: The id of the signed-in customer's active request, or null
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyActiveInstantRequest"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/requests/{requestId}:
+    get:
+      operationId: getInstantRequest
+      summary: The request, for its customer (all) or its assigned photographer (the job only)
+      description: |
+        Anyone else, an invited photographer included, is `permission_denied`; a photographer who cancelled loses the read.
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantRequest"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/requests/{requestId}/cancel:
+    post:
+      operationId: cancelInstantRequest
+      summary: Cancels (customer or assigned photographer); `dryRun` only quotes
+      description: |
+        Takes `Idempotency-Key`. `expectedRule` and `expectedRefundVnd` carry the dry run's quote; when it changed the answer is `conflict` and nothing moves. The refund goes out after the commit, once.
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelInstantRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantCancelQuote"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/requests/{requestId}/candidates:
+    post:
+      operationId: nextInstantCandidates
+      summary: A new round of up to 5 (Xem thêm); the skipped people are excluded from now on
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NextInstantCandidatesRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NextInstantCandidatesResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/requests/{requestId}/complete:
+    post:
+      operationId: confirmInstantComplete
+      summary: The customer confirms the shoot; the money is released 24 h later
+      description: |
+        Takes `Idempotency-Key`. Confirming a completed request answers its status again.
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantStatusResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/requests/{requestId}/contact:
+    get:
+      operationId: getInstantRequestContact
+      summary: The customer's contact, for the assigned photographer while the request is active and paid
+      description: |
+        `not_found` for everyone else and once the request ended.
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantContact"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/requests/{requestId}/invites:
+    post:
+      operationId: inviteInstant
+      summary: Invites 1 to 5 people of the round; the first round opens the payment
+      description: |
+        Takes `Idempotency-Key`. Where no checkout gateway is available the answer is `not_eligible`.
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteInstantRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantInviteResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/requests/{requestId}/job-actions:
+    post:
+      operationId: updateInstantJob
+      summary: "S14.03 a step of the job: start_route, arrive, start, finish, no_show"
+      description: |
+        Assigned photographer only (`permission_denied` otherwise). `arrive` needs `location` within 200 m of the meet point, or a poor fix (over 100 m, at most 1 000 m) whose circle reaches it with `force`. `no_show` is allowed 15 minutes after the arrival; its `dryRun` answers the quote and writes nothing.
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateInstantJobRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateInstantJobResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/requests/{requestId}/payment-check:
+    post:
+      operationId: checkInstantPayment
+      summary: Back from the gateway; asks it for the open payments and applies a transfer it reports
+      description: |
+        Takes `Idempotency-Key`. Payer only.
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantPaymentCheck"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/requests/{requestId}/tick:
+    post:
+      operationId: tickInstantRequest
+      summary: "A countdown reached zero: settles the request's due timers"
+      description: |
+        The customer, the assigned photographer and a photographer offered on the current round.
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantStatusResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/requests/{requestId}/track:
+    get:
+      operationId: getInstantTrack
+      summary: The photographer's last position while the request is en route
+      description: |
+        The request's customer and its assigned photographer. `not_found` when there is no active track or the caller is neither.
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantTrack"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    put:
+      operationId: shareInstantTrack
+      summary: The assigned photographer's position while en route (at most one every 15 seconds)
+      description: |
+        Assigned photographer only (`permission_denied`); `not_eligible` when the request is not en route or the last point is not more than 15 seconds old.
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShareInstantTrackRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantEmpty"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/instant/settings:
+    put:
+      operationId: saveInstantSettings
+      summary: S14.01 accept the price list, set "Sẵn sàng hỗ trợ"
+      description: |
+        Accepting a version other than the current one is `price_changed`. The presence is created offline when missing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveInstantSettingsRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantSettings"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs:
+    post:
+      operationId: createJob
+      summary: "S15.03: posts a job and matches up to 30 photographers"
+      description: |
+        Takes `Idempotency-Key`. Customers only (`permission_denied`); `phone_required`; the 4th open job is `limit_exceeded`. `referenceFileIds` name the caller's ready `share` files.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobInput"
+      responses:
+        "201":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateJobResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    get:
+      operationId: listOpenJobs
+      summary: "S16.01: the open jobs for the signed-in photographer, best fit first (`fit`) or newest first (`near`)"
+      description: |
+        `mode` defaults to `fit` (the jobs matched or invited to); `near` lists every open job. Artist-only jobs read `locked` to an individual photographer; jobs the viewer's type may not see are left out (a page may be shorter than `limit`).
+      parameters:
+        - name: mode
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - fit
+              - near
+        - name: specialtyId
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 64
+        - name: budgetOnly
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenJobPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs/{jobId}:
+    get:
+      operationId: getJob
+      summary: "S15.04 and S16.02: the job, for its customer, for a photographer while it is open, or for anyone who quoted or was invited"
+      description: |
+        Anyone else is `permission_denied`. The customer's checkout is shown to the customer only.
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    patch:
+      operationId: updateJob
+      summary: "S15.05: replaces the fields of an open job that has no quote and no active checkout"
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobInput"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateJobResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs/{jobId}/close:
+    post:
+      operationId: closeJob
+      summary: Closes an open job; its submitted quotes read not selected (closed)
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobEmpty"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs/{jobId}/extend:
+    post:
+      operationId: extendJob
+      summary: Extends the quote deadline by 7 days, once
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExtendJobResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs/{jobId}/inquiries:
+    post:
+      operationId: openJobInquiry
+      summary: Opens (or reuses) the chat about the job between its customer and a photographer
+      description: |
+        The customer names `photographerId` (who must have a quote, an invite or a match on the job); a photographer opens its own.
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenJobInquiryRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenJobInquiryResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs/{jobId}/invites:
+    post:
+      operationId: inviteToJob
+      summary: Invites 1 to 5 photographers (at most 5 per job)
+      description: |
+        `limit_exceeded` past 5 invites; `not_eligible` for someone outside the job's area or provider types.
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteToJobRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InviteToJobResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    get:
+      operationId: listJobInvites
+      summary: The invites of the job, for its customer
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobInvitePage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs/{jobId}/invites/me/seen:
+    post:
+      operationId: markJobInviteSeen
+      summary: "S16.01: the invited photographer has seen the invite (once; a second call changes nothing)"
+      description: |
+        The caller's own invite only; no invite for the caller (or no job) is `not_found`.
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobEmpty"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs/{jobId}/quotes:
+    get:
+      operationId: listJobQuotes
+      summary: The quotes of the job, newest first, for its customer
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuotePage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs/{jobId}/quotes-seen:
+    post:
+      operationId: markQuotesSeen
+      summary: "S15.04: the customer has seen the quotes (newQuoteCount to 0, quotesSeenAt now)"
+      description: |
+        Customer of the job only (`permission_denied`); a missing job is `not_found`. Repeating it changes only `quotesSeenAt`.
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobEmpty"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs/{jobId}/quotes/me:
+    put:
+      operationId: submitQuote
+      summary: "S16.03: submits (or resubmits after a withdrawal) the quote of the signed-in photographer"
+      description: |
+        `conflict` on a job that is not open or on a quote already decided; `deadline_passed`; `not_eligible` for a provider type the job forbids; the 21st open quote is `limit_exceeded`; `day_taken` when the proposed day is not free.
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitQuoteRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitQuoteResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    get:
+      operationId: getMyQuote
+      summary: The quote of the signed-in photographer on the job; `not_found` when none
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs/{jobId}/quotes/me/withdraw:
+    post:
+      operationId: withdrawQuote
+      summary: Withdraws the submitted quote of the signed-in photographer
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobEmpty"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs/{jobId}/quotes/{photographerId}/accept:
+    post:
+      operationId: acceptQuote
+      summary: "S15.07: the customer picks a quote: a booking draft and its payment, the quote locked for 15 minutes"
+      description: |
+        Takes `Idempotency-Key`. A checkout already open on the job is replaced. The quote is `accepted` and the others `not_selected` once the booking is accepted. `conflict` for a withdrawn quote; `phone_required`; `day_taken`.
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: photographerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptQuoteRequest"
+      responses:
+        "201":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptQuoteResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs/{jobId}/quotes/{photographerId}/decline:
+    post:
+      operationId: declineQuote
+      summary: The customer declines a submitted quote
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: photographerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeclineQuoteRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobEmpty"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/jobs/{jobId}/views:
+    post:
+      operationId: recordJobView
+      summary: "S16.02: a photographer opened the job; counts once per photographer"
+      description: |
+        Photographers only (`permission_denied`); the job must be `open` (`conflict`). The first call of a photographer adds 1 to `viewCount`.
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobEmpty"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/mcp:
     post:
       operationId: mcpPost
@@ -3620,6 +4807,51 @@ paths:
                 $ref: "#/components/schemas/FollowingIds"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/me/job-invites/unseen-count:
+    get:
+      operationId: getUnseenJobInviteCount
+      summary: How many invites to open jobs the signed-in photographer has not seen
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnseenJobInviteCount"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/jobs:
+    get:
+      operationId: listMyJobs
+      summary: The jobs of the signed-in customer, newest first
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/me/notification-prefs:
     get:
       operationId: getNotificationPrefs
@@ -3933,6 +5165,30 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SetProviderTypeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/quotes:
+    get:
+      operationId: listMyQuotes
+      summary: The quotes of the signed-in photographer, newest first
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuotePage"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -7086,6 +8342,73 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/staff/instant/requests:
+    get:
+      operationId: listStaffInstantRequests
+      summary: "Paid requests nobody took: no_match for over 7 days, oldest first (instant.staff_cancel)"
+      parameters:
+        - name: tab
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - long_hold
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffInstantRequestPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/instant/requests/{requestId}/cancel:
+    post:
+      operationId: staffCancelInstantRequest
+      summary: Cancel a long-held no_match request and refund the customer (instant.staff_cancel)
+      description: |
+        Takes `Idempotency-Key`. `refundVnd` must be what the request quotes now. At or above the two-person threshold the answer is `awaiting_second_approval` with the approval to decide (`instant_staff_cancel`); the second person decides it at `decideStaffApproval`.
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffCancelInstantRequestBody"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffInstantCancelResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/staff/me:
     get:
       operationId: getStaffMe
@@ -8479,6 +9802,46 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    AcceptQuotePlace:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          maxLength: 400
+    AcceptQuoteRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - place
+        - method
+      properties:
+        place:
+          $ref: "#/components/schemas/AcceptQuotePlace"
+        note:
+          type: string
+          nullable: true
+          maxLength: 600
+        method:
+          type: string
+          maxLength: 32
+          description: bank_qr, momo or zalopay; anything else is invalid_argument
+    AcceptQuoteResult:
+      type: object
+      additionalProperties: false
+      required:
+        - bookingId
+        - paymentId
+        - checkout
+      properties:
+        bookingId:
+          $ref: "#/components/schemas/Id"
+        paymentId:
+          $ref: "#/components/schemas/Id"
+        checkout:
+          $ref: "#/components/schemas/BookingCheckout"
     AcceptRequest:
       type: object
       additionalProperties: false
@@ -8746,6 +10109,28 @@ components:
       properties:
         grant:
           type: boolean
+    AnswerInstantOfferRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - accept
+      properties:
+        accept:
+          type: boolean
+    AnswerInstantOfferResult:
+      type: object
+      additionalProperties: false
+      required:
+        - outcome
+        - requestId
+      properties:
+        outcome:
+          type: string
+          enum:
+            - accepted
+            - declined
+        requestId:
+          $ref: "#/components/schemas/Id"
     AnswerRescheduleRequest:
       type: object
       additionalProperties: false
@@ -10062,6 +11447,18 @@ components:
         failed:
           type: integer
           description: Left for the event clock (refundDue stays set)
+    CancelInstantRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        dryRun:
+          type: boolean
+        expectedRule:
+          type: string
+          maxLength: 64
+        expectedRefundVnd:
+          type: integer
+          minimum: 0
     CancelLateDeliveryResult:
       type: object
       additionalProperties: false
@@ -11051,6 +12448,56 @@ components:
               type: object
               additionalProperties:
                 type: string
+    CreateInstantRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - packageCode
+        - genre
+        - meetPoint
+      properties:
+        packageCode:
+          type: string
+          maxLength: 64
+        genre:
+          type: string
+          maxLength: 32
+          description: portrait, couple, family, event or product; anything else is invalid_argument
+        meetPoint:
+          $ref: "#/components/schemas/InstantMeetPointInput"
+        note:
+          type: string
+          nullable: true
+          maxLength: 400
+          description: At most 140 characters after trimming (invalid_argument)
+    CreateInstantResult:
+      type: object
+      additionalProperties: false
+      required:
+        - requestId
+        - amountVnd
+        - round
+        - candidateCount
+      properties:
+        requestId:
+          $ref: "#/components/schemas/Id"
+        amountVnd:
+          type: integer
+        round:
+          type: integer
+        candidateCount:
+          type: integer
+    CreateJobResult:
+      type: object
+      additionalProperties: false
+      required:
+        - jobId
+        - matched
+      properties:
+        jobId:
+          $ref: "#/components/schemas/Id"
+        matched:
+          type: integer
     CreatePaymentRequest:
       type: object
       additionalProperties: false
@@ -11310,6 +12757,14 @@ components:
           type: string
           minLength: 1
           maxLength: 300
+    DeclineQuoteRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          nullable: true
+          maxLength: 400
     DeliveryDecision:
       type: object
       additionalProperties: false
@@ -12661,6 +14116,15 @@ components:
         coverUrl:
           type: string
           nullable: true
+    ExtendJobResult:
+      type: object
+      additionalProperties: false
+      required:
+        - quoteDeadline
+      properties:
+        quoteDeadline:
+          type: string
+          format: date-time
     ExternalChannel:
       type: string
       enum:
@@ -13148,6 +14612,20 @@ components:
           enum:
             - ok
             - down
+    HeartbeatInstantPresenceRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+        - accuracyM
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+        accuracyM:
+          type: number
     HostConsentRequest:
       type: object
       additionalProperties: false
@@ -13230,6 +14708,794 @@ components:
         - document
         - claim_proof
         - viewpoint_photo
+    InstantCancelQuote:
+      type: object
+      additionalProperties: false
+      required:
+        - rule
+        - refundPercent
+        - refundVnd
+        - feeVnd
+        - amountVnd
+        - status
+      properties:
+        rule:
+          $ref: "#/components/schemas/InstantCancelRule"
+        refundPercent:
+          type: integer
+        refundVnd:
+          type: integer
+        feeVnd:
+          type: integer
+        amountVnd:
+          type: integer
+        status:
+          $ref: "#/components/schemas/InstantStatus"
+    InstantCancelRule:
+      type: string
+      enum:
+        - unpaid
+        - full_refund
+        - free_window
+        - photographer_late
+        - en_route
+        - arrived
+        - photographer_cancel
+        - no_show
+    InstantCandidate:
+      type: object
+      additionalProperties: false
+      required:
+        - photographerId
+        - name
+        - avatarUrl
+        - verified
+        - tomatoPct
+        - reviewCount
+        - completedCount
+        - distanceKm
+        - etaMinutes
+        - photos
+        - reasons
+      properties:
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        verified:
+          type: boolean
+        tomatoPct:
+          type: integer
+        reviewCount:
+          type: integer
+        completedCount:
+          type: integer
+        distanceKm:
+          type: number
+        etaMinutes:
+          type: integer
+        photos:
+          type: array
+          items:
+            type: string
+        reasons:
+          type: array
+          items:
+            $ref: "#/components/schemas/InstantReason"
+    InstantConfig:
+      type: object
+      additionalProperties: false
+      required:
+        - enabled
+        - priceListVersion
+        - platformFeeBp
+        - instantArrivedCancelPhotographerPercent
+        - packages
+        - cityNames
+      properties:
+        enabled:
+          type: boolean
+        priceListVersion:
+          type: integer
+        platformFeeBp:
+          type: integer
+        instantArrivedCancelPhotographerPercent:
+          type: integer
+        packages:
+          type: array
+          items:
+            $ref: "#/components/schemas/InstantPackage"
+        cityNames:
+          type: array
+          items:
+            type: string
+    InstantContact:
+      type: object
+      description: The customer's contact copy, for the assigned photographer only while the request is active and paid.
+      additionalProperties: false
+      required:
+        - name
+        - phone
+        - allowZalo
+        - allowWhatsApp
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        allowZalo:
+          type: boolean
+        allowWhatsApp:
+          type: boolean
+    InstantEmpty:
+      type: object
+      additionalProperties: false
+      properties: {}
+    InstantGenre:
+      type: string
+      enum:
+        - portrait
+        - couple
+        - family
+        - event
+        - product
+    InstantInviteResult:
+      type: object
+      description: |
+        `kind` payment: the first round opens a payment (`instructions`, `amountVnd`); invited: the offers went out (`invited`, `unavailable`); price_changed: the price moved, the new `amountVnd` is saved and nothing was sent.
+      additionalProperties: false
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - payment
+            - invited
+            - price_changed
+        instructions:
+          $ref: "#/components/schemas/PaymentInstructions"
+        amountVnd:
+          type: integer
+        invited:
+          type: array
+          items:
+            $ref: "#/components/schemas/Id"
+        unavailable:
+          type: array
+          items:
+            $ref: "#/components/schemas/Id"
+    InstantLocation:
+      type: object
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+        - accuracyM
+      properties:
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+        accuracyM:
+          type: number
+          minimum: 0
+          maximum: 100000
+    InstantMeetPoint:
+      type: object
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+        - name
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+        name:
+          type: string
+    InstantMeetPointInput:
+      type: object
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+        - name
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+        name:
+          type: string
+          maxLength: 400
+    InstantOffer:
+      type: object
+      description: |
+        An offer to a photographer. It carries the area label and the numbers, never the meet point, the customer or the other invitees: those reach the photographer only with the assignment.
+      additionalProperties: false
+      required:
+        - id
+        - requestId
+        - round
+        - offeredAt
+        - expiresAt
+        - outcome
+        - packageCode
+        - durationMin
+        - photos
+        - genre
+        - areaLabel
+        - distanceKm
+        - etaMinutes
+        - earningVnd
+        - note
+        - invitedCount
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        requestId:
+          $ref: "#/components/schemas/Id"
+        round:
+          type: integer
+        offeredAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        outcome:
+          $ref: "#/components/schemas/InstantOfferOutcome"
+        packageCode:
+          type: string
+        durationMin:
+          type: integer
+        photos:
+          type: integer
+        genre:
+          $ref: "#/components/schemas/InstantGenre"
+        areaLabel:
+          type: string
+        distanceKm:
+          type: number
+        etaMinutes:
+          type: integer
+        earningVnd:
+          type: integer
+        note:
+          type: string
+        invitedCount:
+          type: integer
+    InstantOfferList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InstantOffer"
+    InstantOfferOutcome:
+      type: string
+      enum:
+        - pending
+        - accepted
+        - declined
+        - expired
+        - withdrawn
+        - unavailable
+    InstantOfferRow:
+      type: object
+      additionalProperties: false
+      required:
+        - photographerId
+        - name
+        - avatarUrl
+        - tomatoPct
+        - reviewCount
+        - etaMinutes
+        - outcome
+        - expiresAt
+      properties:
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        tomatoPct:
+          type: integer
+        reviewCount:
+          type: integer
+        etaMinutes:
+          type: integer
+        outcome:
+          $ref: "#/components/schemas/InstantOfferOutcome"
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+    InstantPackage:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - durationMin
+        - photos
+        - priceVnd
+      properties:
+        code:
+          type: string
+        durationMin:
+          type: integer
+        photos:
+          type: integer
+        priceVnd:
+          type: integer
+    InstantParty:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - avatarUrl
+        - verified
+        - tomatoPct
+        - reviewCount
+        - completedCount
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        verified:
+          type: boolean
+        tomatoPct:
+          type: integer
+        reviewCount:
+          type: integer
+        completedCount:
+          type: integer
+    InstantPaymentCheck:
+      type: object
+      additionalProperties: false
+      required:
+        - paid
+        - status
+      properties:
+        paid:
+          type: boolean
+        status:
+          $ref: "#/components/schemas/InstantStatus"
+    InstantPendingOffer:
+      type: object
+      additionalProperties: false
+      required:
+        - offerId
+        - requestId
+        - expiresAt
+      properties:
+        offerId:
+          $ref: "#/components/schemas/Id"
+        requestId:
+          $ref: "#/components/schemas/Id"
+        expiresAt:
+          type: string
+          format: date-time
+    InstantPresence:
+      type: object
+      description: The photographer's own Live Shutter row; only its owner reads it.
+      additionalProperties: false
+      required:
+        - online
+        - helpReady
+        - priceListVersion
+        - cityId
+        - lat
+        - lng
+        - accuracyM
+        - heartbeatAt
+        - activeRequestId
+        - pendingOffers
+        - profile
+        - reliability
+        - updatedAt
+      properties:
+        online:
+          type: boolean
+        helpReady:
+          type: boolean
+        priceListVersion:
+          type: integer
+          nullable: true
+        cityId:
+          type: string
+          nullable: true
+        lat:
+          type: number
+          nullable: true
+        lng:
+          type: number
+          nullable: true
+        accuracyM:
+          type: number
+          nullable: true
+        heartbeatAt:
+          type: string
+          format: date-time
+          nullable: true
+        activeRequestId:
+          type: string
+          nullable: true
+        pendingOffers:
+          type: array
+          items:
+            $ref: "#/components/schemas/InstantPendingOffer"
+        profile:
+          $ref: "#/components/schemas/InstantProfile"
+        reliability:
+          $ref: "#/components/schemas/InstantReliability"
+        updatedAt:
+          type: string
+          format: date-time
+    InstantPresenceState:
+      type: object
+      additionalProperties: false
+      required:
+        - presence
+      properties:
+        presence:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/InstantPresence"
+    InstantProfile:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - avatarUrl
+        - verified
+        - providerType
+        - tomatoPct
+        - score
+        - reviewCount
+        - completedCount
+        - specialties
+        - photos
+      properties:
+        name:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        verified:
+          type: boolean
+        providerType:
+          type: string
+        tomatoPct:
+          type: integer
+        score:
+          type: number
+        reviewCount:
+          type: integer
+        completedCount:
+          type: integer
+        specialties:
+          type: array
+          items:
+            type: string
+        photos:
+          type: array
+          items:
+            type: string
+    InstantReason:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - text
+      properties:
+        code:
+          type: string
+          enum:
+            - genre
+            - distance
+        text:
+          type: string
+    InstantReliability:
+      type: object
+      additionalProperties: false
+      required:
+        - offers
+        - accepted
+        - declined
+        - expired
+        - cancelled
+        - late
+        - noShow
+      properties:
+        offers:
+          type: integer
+        accepted:
+          type: integer
+        declined:
+          type: integer
+        expired:
+          type: integer
+        cancelled:
+          type: integer
+        late:
+          type: integer
+        noShow:
+          type: integer
+    InstantRequest:
+      type: object
+      description: |
+        Read by the request's customer (everything) and by its assigned photographer (the job: no candidates, offers, pending invites, pay method or payment deadline). `excludedIds` is the server's and is never sent.
+      additionalProperties: false
+      required:
+        - id
+        - customerId
+        - customerName
+        - customerAvatarUrl
+        - status
+        - packageCode
+        - durationMin
+        - photos
+        - genre
+        - note
+        - meetPoint
+        - areaLabel
+        - amountVnd
+        - earningVnd
+        - platformFeeBp
+        - arrivedCancelPhotographerPercent
+        - payMethod
+        - paid
+        - committed
+        - round
+        - invitedTotal
+        - roundsWithInvites
+        - candidates
+        - offers
+        - pendingInviteIds
+        - roundEnded
+        - photographerId
+        - photographer
+        - chatId
+        - etaMinutes
+        - assignedAt
+        - freeCancelUntil
+        - lateDeadlineAt
+        - startedRouteAt
+        - arrivedAt
+        - startedAt
+        - shootEndsAt
+        - finishedAt
+        - completedAt
+        - cancelledAt
+        - cancelledBy
+        - cancelRule
+        - refundPercent
+        - feeVnd
+        - searchDeadlineAt
+        - paymentDeadlineAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        customerId:
+          $ref: "#/components/schemas/Id"
+        customerName:
+          type: string
+        customerAvatarUrl:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/InstantStatus"
+        packageCode:
+          type: string
+        durationMin:
+          type: integer
+        photos:
+          type: integer
+        genre:
+          $ref: "#/components/schemas/InstantGenre"
+        note:
+          type: string
+        meetPoint:
+          $ref: "#/components/schemas/InstantMeetPoint"
+        areaLabel:
+          type: string
+        amountVnd:
+          type: integer
+        earningVnd:
+          type: integer
+        platformFeeBp:
+          type: integer
+        arrivedCancelPhotographerPercent:
+          type: integer
+        payMethod:
+          type: string
+          nullable: true
+          enum:
+            - bank_qr
+            - momo
+            - zalopay
+            - null
+        paid:
+          type: boolean
+        committed:
+          type: boolean
+        round:
+          type: integer
+        invitedTotal:
+          type: integer
+        roundsWithInvites:
+          type: integer
+        candidates:
+          type: array
+          items:
+            $ref: "#/components/schemas/InstantCandidate"
+        offers:
+          type: array
+          items:
+            $ref: "#/components/schemas/InstantOfferRow"
+        pendingInviteIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/Id"
+        roundEnded:
+          type: boolean
+        photographerId:
+          type: string
+          nullable: true
+        photographer:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/InstantParty"
+        chatId:
+          type: string
+          nullable: true
+        etaMinutes:
+          type: integer
+          nullable: true
+        assignedAt:
+          type: string
+          format: date-time
+          nullable: true
+        freeCancelUntil:
+          type: string
+          format: date-time
+          nullable: true
+        lateDeadlineAt:
+          type: string
+          format: date-time
+          nullable: true
+        startedRouteAt:
+          type: string
+          format: date-time
+          nullable: true
+        arrivedAt:
+          type: string
+          format: date-time
+          nullable: true
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        shootEndsAt:
+          type: string
+          format: date-time
+          nullable: true
+        finishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        cancelledAt:
+          type: string
+          format: date-time
+          nullable: true
+        cancelledBy:
+          type: string
+          nullable: true
+          enum:
+            - customer
+            - photographer
+            - null
+        cancelRule:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/InstantCancelRule"
+        refundPercent:
+          type: integer
+          nullable: true
+        feeVnd:
+          type: integer
+          nullable: true
+        searchDeadlineAt:
+          type: string
+          format: date-time
+          nullable: true
+        paymentDeadlineAt:
+          type: string
+          format: date-time
+          nullable: true
+    InstantSettings:
+      type: object
+      additionalProperties: false
+      required:
+        - priceListVersion
+        - helpReady
+      properties:
+        priceListVersion:
+          type: integer
+          nullable: true
+        helpReady:
+          type: boolean
+    InstantStatus:
+      type: string
+      enum:
+        - choosing
+        - pending_payment
+        - searching
+        - assigned
+        - en_route
+        - arrived
+        - in_progress
+        - finished
+        - completed
+        - no_match
+        - abandoned
+        - cancelled_by_customer
+        - no_show_customer
+    InstantStatusResult:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          $ref: "#/components/schemas/InstantStatus"
+    InstantTrack:
+      type: object
+      description: The photographer's last position while the request is en route.
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+        - accuracyM
+        - heading
+        - at
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+        accuracyM:
+          type: number
+        heading:
+          type: number
+          nullable: true
+        at:
+          type: string
+          format: date-time
     InviteCandidate:
       type: object
       additionalProperties: false
@@ -13305,6 +15571,32 @@ components:
         target:
           type: string
           maxLength: 64
+    InviteInstantRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - photographerIds
+        - expectedAmountVnd
+      properties:
+        photographerIds:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/Id"
+        skipped:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/Id"
+        expectedAmountVnd:
+          type: integer
+          minimum: 0
+        payMethod:
+          type: string
+          nullable: true
+          maxLength: 32
+          description: bank_qr, momo or zalopay; required on the first round (nothing paid yet)
     InviteMemberRequest:
       type: object
       additionalProperties: false
@@ -13321,6 +15613,492 @@ components:
       properties:
         partnerId:
           $ref: "#/components/schemas/Id"
+    InviteToJobRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - photographerIds
+      properties:
+        photographerIds:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items:
+            $ref: "#/components/schemas/Id"
+    InviteToJobResult:
+      type: object
+      additionalProperties: false
+      required:
+        - invited
+      properties:
+        invited:
+          type: array
+          items:
+            $ref: "#/components/schemas/Id"
+          description: Those newly invited; someone already invited or who quoted is skipped
+    Job:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - customerId
+        - customer
+        - specialtyId
+        - title
+        - description
+        - references
+        - schedule
+        - dayFrom
+        - dayTo
+        - area
+        - budget
+        - wants
+        - allowedProviders
+        - quoteDeadline
+        - extended
+        - status
+        - quoteCount
+        - newQuoteCount
+        - viewCount
+        - inviteCount
+        - matchCount
+        - recentQuoters
+        - awardedQuoteId
+        - bookingId
+        - awardedTo
+        - checkout
+        - closedAt
+        - quotesSeenAt
+        - version
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        customerId:
+          $ref: "#/components/schemas/Id"
+        customer:
+          $ref: "#/components/schemas/JobCustomer"
+        specialtyId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        references:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobReference"
+        schedule:
+          $ref: "#/components/schemas/JobSchedule"
+        dayFrom:
+          type: string
+        dayTo:
+          type: string
+        area:
+          $ref: "#/components/schemas/JobArea"
+        budget:
+          allOf:
+            - $ref: "#/components/schemas/JobBudget"
+          nullable: true
+        wants:
+          $ref: "#/components/schemas/JobWants"
+        allowedProviders:
+          $ref: "#/components/schemas/JobAllowedProviders"
+        quoteDeadline:
+          type: string
+          format: date-time
+        extended:
+          type: boolean
+        status:
+          $ref: "#/components/schemas/JobStatus"
+        quoteCount:
+          type: integer
+        newQuoteCount:
+          type: integer
+          description: Meaningful to the customer; 0 for anyone else
+        viewCount:
+          type: integer
+        inviteCount:
+          type: integer
+        matchCount:
+          type: integer
+        recentQuoters:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobRecentQuoter"
+        awardedQuoteId:
+          type: string
+          nullable: true
+        bookingId:
+          type: string
+          nullable: true
+        awardedTo:
+          allOf:
+            - $ref: "#/components/schemas/JobAwardedTo"
+          nullable: true
+        checkout:
+          allOf:
+            - $ref: "#/components/schemas/JobCheckout"
+          nullable: true
+          description: The customer only; null for anyone else
+        closedAt:
+          type: string
+          format: date-time
+          nullable: true
+        quotesSeenAt:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    JobAllowedProviders:
+      type: string
+      enum:
+        - all
+        - artist
+        - studio
+    JobArea:
+      type: object
+      additionalProperties: false
+      required:
+        - areaId
+        - name
+        - city
+        - cityKey
+        - lat
+        - lng
+        - geohash5
+      properties:
+        areaId:
+          type: string
+        name:
+          type: string
+        city:
+          type: string
+        cityKey:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        geohash5:
+          type: string
+    JobAreaInput:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - lat
+        - lng
+      properties:
+        areaId:
+          type: string
+          maxLength: 64
+        name:
+          type: string
+          maxLength: 200
+        city:
+          type: string
+          maxLength: 100
+        cityKey:
+          type: string
+          maxLength: 100
+        lat:
+          type: number
+        lng:
+          type: number
+        geohash5:
+          type: string
+          maxLength: 5
+    JobAwardedTo:
+      type: object
+      additionalProperties: false
+      required:
+        - photographerId
+        - name
+        - price
+      properties:
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        price:
+          type: integer
+    JobBudget:
+      type: object
+      additionalProperties: false
+      required:
+        - min
+        - max
+      properties:
+        min:
+          type: integer
+        max:
+          type: integer
+    JobCheckout:
+      type: object
+      additionalProperties: false
+      required:
+        - quoteId
+        - bookingId
+        - expiresAt
+      properties:
+        quoteId:
+          type: string
+          description: The photographer id of the quote being paid
+        bookingId:
+          $ref: "#/components/schemas/Id"
+        expiresAt:
+          type: string
+          format: date-time
+    JobCustomer:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - avatarUrl
+        - hireCount
+        - phoneVerified
+      properties:
+        name:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        hireCount:
+          type: integer
+        phoneVerified:
+          type: boolean
+    JobEmpty:
+      type: object
+      additionalProperties: false
+      properties: {}
+    JobInput:
+      type: object
+      additionalProperties: false
+      required:
+        - specialtyId
+        - title
+        - schedule
+        - area
+        - allowedProviders
+      description: |
+        The job post's fields (`updateJob` replaces them all). The domain checks every field: title 10 to 60 characters, description up to 1000, at most 5 references, quote deadline 1 to 7 days (default 3), the shoot day after the deadline's day, a flexible range of at most 30 days, budget min at most max. A phone number or link in the title or description is `invalid_argument`.
+      properties:
+        specialtyId:
+          type: string
+          maxLength: 64
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 4000
+        referenceFileIds:
+          type: array
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/Id"
+          description: Ready `share` files of the caller, in display order; at most 5 after the domain check
+        schedule:
+          $ref: "#/components/schemas/JobScheduleInput"
+        area:
+          $ref: "#/components/schemas/JobAreaInput"
+        budget:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - min
+            - max
+          properties:
+            min:
+              type: integer
+            max:
+              type: integer
+          description: Whole VND; min at most max
+        wants:
+          $ref: "#/components/schemas/JobWants"
+        allowedProviders:
+          $ref: "#/components/schemas/JobAllowedProviders"
+        deadlineDays:
+          type: integer
+    JobInvite:
+      type: object
+      additionalProperties: false
+      required:
+        - jobId
+        - photographerId
+        - customerId
+        - fit
+        - jobStatus
+        - createdAt
+        - seenAt
+      properties:
+        jobId:
+          $ref: "#/components/schemas/Id"
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        customerId:
+          $ref: "#/components/schemas/Id"
+        fit:
+          type: integer
+        jobStatus:
+          type: string
+          enum:
+            - open
+            - closed
+        createdAt:
+          type: string
+          format: date-time
+        seenAt:
+          type: string
+          format: date-time
+          nullable: true
+    JobInvitePage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      description: A job has at most 5 invites, so the list is whole and `next` is always null.
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobInvite"
+        next:
+          type: string
+          nullable: true
+    JobPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Job"
+        next:
+          type: string
+          nullable: true
+    JobRecentQuoter:
+      type: object
+      additionalProperties: false
+      required:
+        - photographerId
+        - avatarUrl
+      properties:
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        avatarUrl:
+          type: string
+          nullable: true
+    JobReference:
+      type: object
+      additionalProperties: false
+      required:
+        - fileId
+        - url
+      properties:
+        fileId:
+          $ref: "#/components/schemas/Id"
+        url:
+          type: string
+    JobSchedule:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - day
+        - start
+        - end
+        - from
+        - to
+        - durationMinutes
+      properties:
+        kind:
+          $ref: "#/components/schemas/JobScheduleKind"
+        day:
+          type: string
+          nullable: true
+        start:
+          type: string
+          nullable: true
+        end:
+          type: string
+          nullable: true
+        from:
+          type: string
+          nullable: true
+        to:
+          type: string
+          nullable: true
+        durationMinutes:
+          type: integer
+    JobScheduleInput:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+      properties:
+        kind:
+          $ref: "#/components/schemas/JobScheduleKind"
+        day:
+          type: string
+          maxLength: 10
+          description: "fixed: the day"
+        start:
+          type: string
+          maxLength: 5
+          description: "fixed: HH:MM"
+        end:
+          type: string
+          maxLength: 5
+          description: "fixed: HH:MM, after start"
+        from:
+          type: string
+          maxLength: 10
+          description: "flexible: first day"
+        to:
+          type: string
+          maxLength: 10
+          description: "flexible: last day, at most 30 days after `from`"
+        durationMinutes:
+          type: integer
+          description: "flexible: 60, 120, 180, 240, 360 or 480"
+    JobScheduleKind:
+      type: string
+      enum:
+        - fixed
+        - flexible
+    JobStatus:
+      type: string
+      enum:
+        - draft
+        - open
+        - awarded
+        - expired
+        - closed
+    JobWants:
+      type: object
+      additionalProperties: false
+      properties:
+        editedCount:
+          type: integer
+          nullable: true
+        deliveryDays:
+          type: integer
+          nullable: true
     LatLng:
       type: object
       additionalProperties: false
@@ -13344,6 +16122,27 @@ components:
         - workshop
         - cosplay
         - other
+    LiveShutterReason:
+      type: string
+      enum:
+        - not_accepting_orders
+        - phone_required
+        - price_list_not_accepted
+        - outside_service_area
+    LiveShutterResult:
+      type: object
+      additionalProperties: false
+      required:
+        - online
+        - reasons
+      properties:
+        online:
+          type: boolean
+          description: The presence after the call (unchanged for a dry run or when a reason refused)
+        reasons:
+          type: array
+          items:
+            $ref: "#/components/schemas/LiveShutterReason"
     MarkChatReadResult:
       type: object
       additionalProperties: false
@@ -13472,6 +16271,16 @@ components:
         restoreUntil:
           type: string
           nullable: true
+    MyActiveInstantRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - requestId
+      properties:
+        requestId:
+          type: string
+          nullable: true
+          pattern: ^[A-Za-z0-9_-]{1,64}$
     MyRegistration:
       type: object
       additionalProperties: false
@@ -13482,6 +16291,29 @@ components:
           allOf:
             - $ref: "#/components/schemas/Registration"
           nullable: true
+    NextInstantCandidatesRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        skipped:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/Id"
+    NextInstantCandidatesResult:
+      type: object
+      additionalProperties: false
+      required:
+        - round
+        - candidateCount
+        - status
+      properties:
+        round:
+          type: integer
+        candidateCount:
+          type: integer
+        status:
+          $ref: "#/components/schemas/InstantStatus"
     Notification:
       description: One inbox row (the app's AppNotification); a grouped row counts its events in `count`.
       type: object
@@ -13720,6 +16552,58 @@ components:
           maxLength: 160
         created:
           type: boolean
+    OpenJobInquiryRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        photographerId:
+          $ref: "#/components/schemas/Id"
+    OpenJobInquiryResult:
+      type: object
+      additionalProperties: false
+      required:
+        - chatId
+      properties:
+        chatId:
+          $ref: "#/components/schemas/Id"
+    OpenJobItem:
+      type: object
+      additionalProperties: false
+      required:
+        - job
+        - fit
+        - invited
+        - locked
+        - myQuote
+      properties:
+        job:
+          $ref: "#/components/schemas/Job"
+        fit:
+          type: integer
+          nullable: true
+        invited:
+          type: boolean
+        locked:
+          type: boolean
+          description: An artist-only job seen by an individual photographer
+        myQuote:
+          allOf:
+            - $ref: "#/components/schemas/Quote"
+          nullable: true
+    OpenJobPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenJobItem"
+        next:
+          type: string
+          nullable: true
     Organizer:
       type: object
       additionalProperties: false
@@ -15175,6 +18059,236 @@ components:
           maxItems: 10
           items:
             $ref: "#/components/schemas/PathInput"
+    Quote:
+      type: object
+      additionalProperties: false
+      required:
+        - jobId
+        - photographerId
+        - customerId
+        - jobTitle
+        - photographer
+        - basedOnServiceId
+        - terms
+        - milestoneAmounts
+        - proposal
+        - message
+        - albumId
+        - album
+        - invited
+        - fit
+        - status
+        - notSelectedReason
+        - autoWithdrawn
+        - declineReason
+        - bookingId
+        - withdrawnAt
+        - version
+        - createdAt
+        - updatedAt
+      properties:
+        jobId:
+          $ref: "#/components/schemas/Id"
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        customerId:
+          $ref: "#/components/schemas/Id"
+        jobTitle:
+          type: string
+        photographer:
+          $ref: "#/components/schemas/QuoteProvider"
+        basedOnServiceId:
+          type: string
+          nullable: true
+        terms:
+          $ref: "#/components/schemas/QuoteTerms"
+        milestoneAmounts:
+          $ref: "#/components/schemas/QuoteMilestoneAmounts"
+        proposal:
+          $ref: "#/components/schemas/QuoteProposal"
+        message:
+          type: string
+        albumId:
+          type: string
+          nullable: true
+        album:
+          allOf:
+            - $ref: "#/components/schemas/QuoteAlbum"
+          nullable: true
+        invited:
+          type: boolean
+        fit:
+          type: integer
+        status:
+          $ref: "#/components/schemas/QuoteStatus"
+        notSelectedReason:
+          type: string
+          nullable: true
+          enum:
+            - awarded
+            - expired
+            - closed
+            - null
+        autoWithdrawn:
+          type: boolean
+        declineReason:
+          type: string
+          nullable: true
+        bookingId:
+          type: string
+          nullable: true
+        withdrawnAt:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    QuoteAlbum:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - coverUrl
+        - postCount
+      properties:
+        title:
+          type: string
+        coverUrl:
+          type: string
+          nullable: true
+        postCount:
+          type: integer
+    QuoteMilestoneAmounts:
+      type: object
+      additionalProperties: false
+      required:
+        - shoot
+        - delivery
+      properties:
+        shoot:
+          type: integer
+        delivery:
+          type: integer
+    QuotePage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Quote"
+        next:
+          type: string
+          nullable: true
+    QuoteProposal:
+      type: object
+      additionalProperties: false
+      required:
+        - day
+        - start
+        - end
+      properties:
+        day:
+          type: string
+        start:
+          type: string
+        end:
+          type: string
+    QuoteProvider:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - avatarUrl
+        - providerType
+        - verified
+        - tomatoPct
+        - score
+        - reviewCount
+        - completedCount
+        - approvedAwardCount
+        - studioDistrict
+      properties:
+        name:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        providerType:
+          type: string
+        verified:
+          type: boolean
+        tomatoPct:
+          type: integer
+        score:
+          type: number
+        reviewCount:
+          type: integer
+        completedCount:
+          type: integer
+        approvedAwardCount:
+          type: integer
+        studioDistrict:
+          type: string
+          nullable: true
+    QuoteStatus:
+      type: string
+      enum:
+        - submitted
+        - withdrawn
+        - accepted
+        - not_selected
+        - declined
+    QuoteTerms:
+      type: object
+      additionalProperties: false
+      required:
+        - price
+        - durationMinutes
+        - photoCount
+        - editedCount
+        - deliveryDays
+        - revisions
+        - milestones
+      properties:
+        price:
+          type: integer
+        durationMinutes:
+          type: integer
+        photoCount:
+          type: integer
+          nullable: true
+        editedCount:
+          type: integer
+        deliveryDays:
+          type: integer
+        revisions:
+          type: integer
+        milestones:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - kind
+              - percent
+            properties:
+              kind:
+                type: string
+                enum:
+                  - shoot
+                  - delivery
+              percent:
+                type: integer
     RankingEntry:
       type: object
       additionalProperties: false
@@ -16365,6 +19479,14 @@ components:
           nullable: true
         refundCutoffHours:
           type: integer
+    SaveInstantSettingsRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        acceptPriceListVersion:
+          type: integer
+        helpReady:
+          type: boolean
     SavePayoutAccountRequest:
       type: object
       additionalProperties: false
@@ -16859,6 +19981,18 @@ components:
       properties:
         hidden:
           type: boolean
+    SetLiveShutterRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - online
+      properties:
+        online:
+          type: boolean
+        dryRun:
+          type: boolean
+        location:
+          $ref: "#/components/schemas/InstantLocation"
     SetProviderTypeRequest:
       type: object
       additionalProperties: false
@@ -16970,6 +20104,23 @@ components:
       properties:
         postId:
           type: string
+    ShareInstantTrackRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+        - accuracyM
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+        accuracyM:
+          type: number
+        heading:
+          type: number
+          nullable: true
     SlotOffer:
       type: object
       additionalProperties: false
@@ -17920,10 +21071,94 @@ components:
           description: Polygon ring as stored (closed by the server).
           items:
             $ref: "#/components/schemas/LatLng"
+    StaffCancelInstantRequestBody:
+      type: object
+      additionalProperties: false
+      required:
+        - refundVnd
+        - reason
+      properties:
+        refundVnd:
+          type: integer
+          minimum: 0
+          description: The refund the request quotes (the queue row shows it); a request that quotes another is `conflict`
+        reason:
+          type: string
+          maxLength: 1000
+          description: 5–500 characters after trim.
     StaffEmpty:
       type: object
       additionalProperties: false
       properties: {}
+    StaffInstantCancelResult:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - done
+            - awaiting_second_approval
+        approvalId:
+          $ref: "#/components/schemas/Id"
+    StaffInstantRequest:
+      type: object
+      description: A paid request nobody took (`no_match` for over 7 days). No phone number.
+      additionalProperties: false
+      required:
+        - id
+        - customerId
+        - customerName
+        - status
+        - packageCode
+        - durationMin
+        - areaLabel
+        - amountVnd
+        - refundVnd
+        - paid
+        - searchDeadlineAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        customerId:
+          $ref: "#/components/schemas/Id"
+        customerName:
+          type: string
+        status:
+          $ref: "#/components/schemas/InstantStatus"
+        packageCode:
+          type: string
+        durationMin:
+          type: integer
+        areaLabel:
+          type: string
+        amountVnd:
+          type: integer
+        refundVnd:
+          type: integer
+          description: What a staff cancel refunds the customer now (send it back as `refundVnd`)
+        paid:
+          type: boolean
+        searchDeadlineAt:
+          type: string
+          format: date-time
+          nullable: true
+    StaffInstantRequestPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffInstantRequest"
+        next:
+          type: string
+          nullable: true
     StaffMe:
       type: object
       additionalProperties: false
@@ -18407,6 +21642,66 @@ components:
           type: string
           nullable: true
           maxLength: 2000
+    SubmitQuoteRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - price
+        - editedCount
+        - deliveryDays
+        - revisions
+        - message
+      properties:
+        price:
+          type: integer
+          description: VND, 1 to 1,000,000,000
+        editedCount:
+          type: integer
+        deliveryDays:
+          type: integer
+          description: 1 to 60
+        revisions:
+          type: integer
+        message:
+          type: string
+          maxLength: 2000
+          description: 20 to 500 characters after trimming; no contact details
+        albumId:
+          type: string
+          nullable: true
+          maxLength: 64
+        basedOnServiceId:
+          type: string
+          nullable: true
+          maxLength: 64
+        proposal:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - day
+            - start
+          properties:
+            day:
+              type: string
+              maxLength: 10
+            start:
+              type: string
+              maxLength: 5
+          description: Required for a flexible job
+    SubmitQuoteResult:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - fit
+      properties:
+        status:
+          type: string
+          enum:
+            - submitted
+        fit:
+          type: integer
     SubmitReportRequest:
       type: object
       additionalProperties: false
@@ -18860,6 +22155,14 @@ components:
         count:
           type: integer
           minimum: 0
+    UnseenJobInviteCount:
+      type: object
+      additionalProperties: false
+      required:
+        - count
+      properties:
+        count:
+          type: integer
     UpdateAlbumRequest:
       type: object
       additionalProperties: false
@@ -18994,6 +22297,55 @@ components:
           nullable: true
         refundCutoffHours:
           type: integer
+    UpdateInstantJobRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum:
+            - start_route
+            - arrive
+            - start
+            - finish
+            - no_show
+        location:
+          $ref: "#/components/schemas/InstantLocation"
+        force:
+          type: boolean
+        dryRun:
+          type: boolean
+          description: "Only with no_show: answers the quote and writes nothing"
+    UpdateInstantJobResult:
+      type: object
+      description: |
+        `status` after the step. A `no_show` dry run also carries the quote (`rule`, `refundPercent`, `refundVnd`, `feeVnd`, `amountVnd`) and `status` is the unchanged one.
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          $ref: "#/components/schemas/InstantStatus"
+        rule:
+          $ref: "#/components/schemas/InstantCancelRule"
+        refundPercent:
+          type: integer
+        refundVnd:
+          type: integer
+        feeVnd:
+          type: integer
+        amountVnd:
+          type: integer
+    UpdateJobResult:
+      type: object
+      additionalProperties: false
+      required:
+        - jobId
+      properties:
+        jobId:
+          $ref: "#/components/schemas/Id"
     UpdateManagedSpotRequest:
       type: object
       additionalProperties: false
