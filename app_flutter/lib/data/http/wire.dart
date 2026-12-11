@@ -1273,6 +1273,10 @@ ServiceAddon addonFromJson(Object? json) {
     active: j.boolean('active'),
     createdAt: j.time('createdAt'),
     updatedAt: j.time('updatedAt'),
+    partnerId: j.optStr('partnerId'),
+    partnerName: j.optStr('partnerName'),
+    partnerTomatoPct: j.optInt('partnerTomatoPct'),
+    partnerReviewCount: j.optInt('partnerReviewCount'),
   );
 }
 

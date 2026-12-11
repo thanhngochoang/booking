@@ -2468,6 +2468,107 @@ Ghi chú:
 - Ảnh chỉ có bản công khai `pub/viewpoint_photo/{fileId}.jpg` (và `.t.jpg`) sau khi duyệt: `published_at` đặt khi job `viewpoints.publishPhotos` sao xong; lưu trữ thì job `viewpoints.unpublishPhotos` xoá bản sao và `published_at` về rỗng. Job `viewpoints.reconcilePublic` (be#91, hằng ngày `50 3 * * *`) dọn phần lệch: xoá bản sao quá một giờ của tệp không thuộc điểm đã duyệt nào (job publish chết giữa chừng rồi điểm bị lưu trữ; ảnh của điểm đã duyệt luôn được giữ vì lần publish sau ghi đè), đưa `published_at` về rỗng và xếp lại publish cho ảnh đã ghi nhận mà mất bản sao, xếp lại publish cho điểm đã duyệt còn ảnh sẵn sàng chưa công khai.
 - Danh sách xuyên điểm `GET /v1/staff/viewpoints` (`listStaffViewpoints`, `order=newest|oldest`) dùng `ix_spot_viewpoints_all` và `ix_spot_viewpoints_creator`; danh sách theo điểm dùng `ix_spot_viewpoints_list`.
 
+### 2.24 Đối tác dịch vụ đi kèm (be#61)
+
+Mở rộng `photographers.provider_type` thêm `'partner'` (`check (provider_type in ('individual','artist','studio','partner'))`) và bổ sung các bảng / cột sau (khớp migration `1796700000001_booking_partner_core.sql`):
+
+```sql
+create table partner_profiles (
+  user_id          text not null,
+  kind             text not null,
+  headline         text not null default '',
+  suspended_at     timestamptz,
+  suspended_reason text,
+  suspended_by     text,
+  created_at       timestamptz not null default now(),
+  updated_at       timestamptz not null default now(),
+  constraint pk_partner_profiles primary key (user_id),
+  constraint fk_partner_profiles_photographer foreign key (user_id)
+    references photographers(user_id) on delete cascade deferrable initially deferred,
+  constraint ck_partner_profiles_kind check (kind in ('makeup','transport','outfit','other')),
+  constraint ck_partner_profiles_headline check (char_length(headline) <= 120),
+  constraint ck_partner_profiles_suspended check ((suspended_at is null) = (suspended_reason is null))
+);
+create index ix_partner_profiles_kind on partner_profiles (kind) where suspended_at is null;
+
+create table partner_links (
+  id              text not null,
+  photographer_id text not null,
+  partner_id      text not null,
+  status          text not null default 'invited',
+  invited_at      timestamptz not null default now(),
+  responded_at    timestamptz,
+  ended_at        timestamptz,
+  ended_by        text,
+  updated_at      timestamptz not null default now(),
+  constraint pk_partner_links primary key (id),
+  constraint fk_partner_links_photographer foreign key (photographer_id)
+    references photographers(user_id) on delete cascade deferrable initially deferred,
+  constraint fk_partner_links_partner foreign key (partner_id)
+    references photographers(user_id) on delete cascade deferrable initially deferred,
+  constraint ck_partner_links_distinct check (photographer_id <> partner_id),
+  constraint ck_partner_links_status check (status in ('invited','active','declined','ended')),
+  constraint ck_partner_links_ended_by check (ended_by is null or ended_by in ('photographer','partner','staff','system'))
+);
+create unique index ux_partner_links_open_pair on partner_links (photographer_id, partner_id) where status in ('invited','active');
+
+create table booking_party_shares (
+  booking_id   text not null,
+  party_id     text not null,
+  role         text not null,
+  amount_vnd   bigint not null,
+  gross_vnd    bigint not null,
+  refunded_vnd bigint not null default 0,
+  released_vnd bigint not null default 0,
+  status       text not null default 'active',
+  cancelled_at timestamptz,
+  cancelled_by text,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  constraint pk_booking_party_shares primary key (booking_id, party_id),
+  constraint fk_booking_party_shares_booking foreign key (booking_id)
+    references bookings(id) on delete cascade deferrable initially deferred,
+  constraint fk_booking_party_shares_party foreign key (party_id)
+    references photographers(user_id) deferrable initially deferred,
+  constraint ck_booking_party_shares_role check (role in ('photographer','partner')),
+  constraint ck_booking_party_shares_amounts check (
+    amount_vnd >= 0 and refunded_vnd >= 0 and released_vnd >= 0
+    and released_vnd <= gross_vnd and gross_vnd = amount_vnd + refunded_vnd
+  ),
+  constraint ck_booking_party_shares_status check (status in ('active','cancelled')),
+  constraint ck_booking_party_shares_cancelled_by check (cancelled_by is null or cancelled_by in ('partner','customer','photographer','staff','system'))
+);
+
+create table quote_addons (
+  quote_id       text not null,
+  position       smallint not null,
+  addon_id       text not null,
+  partner_id     text,
+  partner_name   text,
+  kind           text not null,
+  name           text not null,
+  unit           text not null,
+  unit_price_vnd bigint not null,
+  qty            int not null,
+  amount_vnd     bigint not null,
+  constraint pk_quote_addons primary key (quote_id, addon_id),
+  constraint ux_quote_addons_position unique (quote_id, position),
+  constraint fk_quote_addons_partner foreign key (partner_id)
+    references photographers(user_id) deferrable initially deferred,
+  constraint ck_quote_addons_kind check (kind in ('makeup','retouch','transport','outfit','other')),
+  constraint ck_quote_addons_unit check (unit in ('per_booking','per_person','per_item')),
+  constraint ck_quote_addons_price check (unit_price_vnd > 0),
+  constraint ck_quote_addons_qty check (qty between 1 and 10),
+  constraint ck_quote_addons_amount check (amount_vnd = unit_price_vnd * qty)
+);
+```
+
+Mở rộng các bảng hiện có:
+- `booking_addons`: thêm `partner_id text`, `partner_name text`, `payment_id text`, `status text not null default 'active'`, `cancelled_at timestamptz`, `cancelled_by text`, `refund_percent smallint` cùng khoá ngoại `(booking_id, partner_id) -> booking_party_shares(booking_id, party_id)`.
+- `payments`: thêm `kind text not null default 'initial'` (`'initial' | 'topup'`) và `topup_payload jsonb`.
+- `reviews`: thêm `partner_id text`, `subject_key text not null default ''`, đổi PK sang `(booking_id, subject_type, subject_key)` và mở rộng `subject_type in ('photographer','studio','partner')`.
+- `disputes`: thêm `partner_id text` và chỉ mục mở `ux_disputes_open_booking on disputes (booking_id, coalesce(partner_id, '')) where status = 'open'`.
+
 ## 3. Ánh xạ Firestore → bảng
 
 Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` → `timestamptz`; `GeoPoint` → `lat`+`lng`; mảng → bảng liên kết; tài liệu con (`map`) → cột phẳng có tiền tố; số đếm ghi bởi Functions → cột dẫn xuất.
