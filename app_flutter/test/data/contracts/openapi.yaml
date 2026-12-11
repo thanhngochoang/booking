@@ -953,6 +953,71 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/bookings/{bookingId}/partner-lines:
+    post:
+      operationId: addPartnerLine
+      summary: Add a partner add-on line after payment (creates a top-up payment)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddPartnerLineRequest"
+      responses:
+        "201":
+          description: Top-up payment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddPartnerLineResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bookings/{bookingId}/partner-lines/{partnerId}/cancel:
+    post:
+      operationId: cancelPartnerLine
+      summary: Cancel a partner add-on line on a paid booking
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - name: partnerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelPartnerLineResponse"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/bookings/{bookingId}/pass:
     get:
       operationId: getBookingPass
@@ -4517,6 +4582,151 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/partner-links:
+    get:
+      operationId: listPartnerLinks
+      summary: List partner links for the current photographer or partner
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartnerLinkListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    post:
+      operationId: invitePartner
+      summary: Photographer invites a partner to link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitePartnerRequest"
+      responses:
+        "201":
+          description: Invited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartnerLinkView"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/partner-links/{linkId}:
+    delete:
+      operationId: endPartnerLink
+      summary: End a partner link
+      parameters:
+        - name: linkId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "204":
+          description: Ended
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/partner-links/{linkId}/respond:
+    post:
+      operationId: respondPartnerInvite
+      summary: Partner accepts or declines a link invite
+      parameters:
+        - name: linkId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RespondPartnerInviteRequest"
+      responses:
+        "200":
+          description: Responded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartnerLinkView"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/partners/me:
+    get:
+      operationId: getMyPartner
+      summary: Current user partner profile
+      responses:
+        "200":
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartnerProfileView"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      operationId: becomePartner
+      summary: Register or update own partner profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BecomePartnerRequest"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BecomePartnerResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/partners/me/earnings:
+    get:
+      operationId: getPartnerEarnings
+      summary: Partner earnings summary across bookings
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartnerEarningsSummary"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/passes/scan:
     post:
       operationId: scanPass
@@ -4876,6 +5086,25 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/photographers/{photographerId}/partners:
+    get:
+      operationId: listPhotographerPartners
+      summary: Active verified partners linked to a photographer
+      parameters:
+        - name: photographerId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotographerPartnerListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/photographers/{photographerId}/posts:
     parameters:
       - $ref: "#/components/parameters/PhotographerId"
@@ -6963,6 +7192,60 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/staff/partners/{uid}/suspend:
+    post:
+      operationId: suspendPartner
+      summary: Staff suspends a partner from accepting bookings
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuspendPartnerRequest"
+      responses:
+        "200":
+          description: Suspended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartnerProfileView"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/partners/{uid}/unsuspend:
+    post:
+      operationId: unsuspendPartner
+      summary: Staff lifts a partner suspension
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Unsuspended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartnerProfileView"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/staff/platform/file-urls:
     post:
       operationId: getSensitiveFileUrl
@@ -8237,6 +8520,40 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AccountBlocker"
+    AddPartnerLineRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - addonId
+        - qty
+        - method
+      properties:
+        addonId:
+          $ref: "#/components/schemas/Id"
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 10
+        method:
+          type: string
+          enum:
+            - bank_qr
+            - momo
+            - zalopay
+    AddPartnerLineResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - paymentId
+        - amount
+        - checkout
+      properties:
+        paymentId:
+          $ref: "#/components/schemas/Id"
+        amount:
+          type: integer
+        checkout:
+          $ref: "#/components/schemas/BookingCheckout"
     Addon:
       type: object
       additionalProperties: false
@@ -8921,6 +9238,31 @@ components:
           type: string
           nullable: true
           maxLength: 64
+    BecomePartnerRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+      properties:
+        kind:
+          $ref: "#/components/schemas/PartnerKind"
+        headline:
+          type: string
+          maxLength: 120
+          nullable: true
+    BecomePartnerResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - providerType
+        - profile
+      properties:
+        providerType:
+          type: string
+          enum:
+            - partner
+        profile:
+          $ref: "#/components/schemas/PartnerProfileView"
     BestTime:
       type: string
       enum:
@@ -9043,6 +9385,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/BookingAddonLine"
+        shares:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingPartyShare"
         pickup:
           $ref: "#/components/schemas/BookingPlace"
         status:
@@ -9246,6 +9592,11 @@ components:
           type: integer
         amount:
           type: integer
+        partnerId:
+          $ref: "#/components/schemas/Id"
+        partnerName:
+          type: string
+          maxLength: 200
     BookingAddonPick:
       type: object
       additionalProperties: false
@@ -9560,6 +9911,28 @@ components:
         next:
           type: string
           nullable: true
+    BookingPartyShare:
+      type: object
+      additionalProperties: false
+      required:
+        - partyId
+        - role
+        - amountVnd
+      properties:
+        partyId:
+          $ref: "#/components/schemas/Id"
+        role:
+          type: string
+          enum:
+            - photographer
+            - partner
+        amountVnd:
+          type: integer
+        status:
+          type: string
+          enum:
+            - active
+            - cancelled
     BookingPlace:
       type: object
       additionalProperties: false
@@ -9697,6 +10070,19 @@ components:
       properties:
         booking:
           $ref: "#/components/schemas/Booking"
+    CancelPartnerLineResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - refundAmount
+        - shares
+      properties:
+        refundAmount:
+          type: integer
+        shares:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingPartyShare"
     CancelRegistrationResult:
       type: object
       additionalProperties: false
@@ -12927,6 +13313,14 @@ components:
       properties:
         memberId:
           $ref: "#/components/schemas/Id"
+    InvitePartnerRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - partnerId
+      properties:
+        partnerId:
+          $ref: "#/components/schemas/Id"
     LatLng:
       type: object
       additionalProperties: false
@@ -13413,6 +13807,156 @@ components:
         next:
           type: string
           nullable: true
+    PartnerEarningsSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - heldVnd
+        - releasedVnd
+        - refundedVnd
+        - items
+      properties:
+        heldVnd:
+          type: integer
+        releasedVnd:
+          type: integer
+        refundedVnd:
+          type: integer
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - bookingId
+              - day
+              - amountVnd
+              - grossVnd
+              - refundedVnd
+              - releasedVnd
+              - status
+            properties:
+              bookingId:
+                $ref: "#/components/schemas/Id"
+              day:
+                $ref: "#/components/schemas/DayKey"
+              amountVnd:
+                type: integer
+              grossVnd:
+                type: integer
+              refundedVnd:
+                type: integer
+              releasedVnd:
+                type: integer
+              status:
+                type: string
+                enum:
+                  - active
+                  - cancelled
+    PartnerKind:
+      type: string
+      enum:
+        - makeup
+        - transport
+        - outfit
+        - other
+    PartnerLinkListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PartnerLinkView"
+    PartnerLinkStatus:
+      type: string
+      enum:
+        - invited
+        - active
+        - declined
+        - ended
+    PartnerLinkView:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - photographerId
+        - partnerId
+        - status
+        - invitedAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        partnerId:
+          $ref: "#/components/schemas/Id"
+        photographerName:
+          type: string
+        photographerAvatarUrl:
+          type: string
+          nullable: true
+        partnerName:
+          type: string
+        partnerAvatarUrl:
+          type: string
+          nullable: true
+        partnerKind:
+          $ref: "#/components/schemas/PartnerKind"
+          nullable: true
+        status:
+          $ref: "#/components/schemas/PartnerLinkStatus"
+        invitedAt:
+          type: string
+          format: date-time
+        respondedAt:
+          type: string
+          format: date-time
+          nullable: true
+        endedAt:
+          type: string
+          format: date-time
+          nullable: true
+        endedBy:
+          $ref: "#/components/schemas/Id"
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+    PartnerProfileView:
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - kind
+        - verified
+        - suspended
+        - createdAt
+        - updatedAt
+      properties:
+        userId:
+          $ref: "#/components/schemas/Id"
+        kind:
+          $ref: "#/components/schemas/PartnerKind"
+        headline:
+          type: string
+          nullable: true
+        verified:
+          type: boolean
+        suspended:
+          type: boolean
+        suspendedReason:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     PassView:
       type: object
       additionalProperties: false
@@ -13948,6 +14492,45 @@ components:
             $ref: "#/components/schemas/Award"
         tier:
           $ref: "#/components/schemas/ArtistTier"
+    PhotographerPartnerListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PhotographerPartnerSummary"
+    PhotographerPartnerSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - partnerId
+        - name
+        - kind
+        - verified
+        - tomatoPct
+        - reviewCount
+      properties:
+        partnerId:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        kind:
+          $ref: "#/components/schemas/PartnerKind"
+        headline:
+          type: string
+          nullable: true
+        verified:
+          type: boolean
+        tomatoPct:
+          type: integer
+        reviewCount:
+          type: integer
     PhotographerProfile:
       type: object
       additionalProperties: false
@@ -15462,6 +16045,14 @@ components:
         accept:
           type: boolean
         acceptTerms:
+          type: boolean
+    RespondPartnerInviteRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - accept
+      properties:
+        accept:
           type: boolean
     RestoreAccountRequest:
       type: object
@@ -18017,6 +18608,16 @@ components:
         updatedAt:
           type: string
           format: date-time
+    SuspendPartnerRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 300
     SystemPayload:
       type: object
       additionalProperties: false

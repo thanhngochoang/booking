@@ -71,10 +71,26 @@ abstract class BookingAddonLine with _$BookingAddonLine {
     required int unitPrice,
     required int qty,
     required int amount,
+    String? partnerId,
+    String? partnerName,
   }) = _BookingAddonLine;
 
   factory BookingAddonLine.fromJson(Map<String, dynamic> json) =>
       _$BookingAddonLineFromJson(json);
+}
+
+/// One party's share of a booking's funds (photographer or partner).
+@freezed
+abstract class BookingPartyShare with _$BookingPartyShare {
+  const factory BookingPartyShare({
+    required String partyId,
+    required String role,
+    required int amountVnd,
+    @Default('active') String status,
+  }) = _BookingPartyShare;
+
+  factory BookingPartyShare.fromJson(Map<String, dynamic> json) =>
+      _$BookingPartyShareFromJson(json);
 }
 
 @freezed
@@ -229,6 +245,9 @@ abstract class Booking with _$Booking {
 
     /// Add-on snapshot lines (S04.03, S05.02); empty on old bookings.
     @Default(<BookingAddonLine>[]) List<BookingAddonLine> addons,
+
+    /// Per-party revenue shares (photographer + partners); empty on old bookings.
+    @Default(<BookingPartyShare>[]) List<BookingPartyShare> shares,
 
     /// Pick-up address, only with a `transport` add-on; two parties read it.
     BookingPlace? pickup,
