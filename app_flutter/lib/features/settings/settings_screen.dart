@@ -106,8 +106,13 @@ class SettingsScreen extends ConsumerWidget {
           key: const Key('settings-partner-links'),
           icon: AppIcons.people,
           title: l.settingsPartnerLinks,
-          subtitle: l.settingsPartnerLinksBody,
           path: '/me/partners',
+        ),
+        _LinkTile(
+          key: const Key('settings-partner-profile'),
+          icon: AppIcons.store,
+          title: l.settingsPartnerProfile,
+          path: '/me/partner',
         ),
         if (type == ProviderType.studio) _StudioAddressTile(uid: profile.uid),
         _LinkTile(
@@ -139,13 +144,6 @@ class SettingsScreen extends ConsumerWidget {
           path: '/u/${profile.uid}',
         ),
       ],
-      _LinkTile(
-        key: const Key('settings-partner-profile'),
-        icon: AppIcons.store,
-        title: l.settingsPartnerProfile,
-        subtitle: l.settingsPartnerProfileBody,
-        path: '/me/partner',
-      ),
       _LinkTile(
         key: const Key('settings-blocked'),
         icon: AppIcons.block,
