@@ -57,6 +57,8 @@ _BookingAddonLine _$BookingAddonLineFromJson(Map<String, dynamic> json) =>
       unitPrice: (json['unitPrice'] as num).toInt(),
       qty: (json['qty'] as num).toInt(),
       amount: (json['amount'] as num).toInt(),
+      partnerId: json['partnerId'] as String?,
+      partnerName: json['partnerName'] as String?,
     );
 
 Map<String, dynamic> _$BookingAddonLineToJson(_BookingAddonLine instance) =>
@@ -68,6 +70,8 @@ Map<String, dynamic> _$BookingAddonLineToJson(_BookingAddonLine instance) =>
       'unitPrice': instance.unitPrice,
       'qty': instance.qty,
       'amount': instance.amount,
+      'partnerId': instance.partnerId,
+      'partnerName': instance.partnerName,
     };
 
 const _$AddonKindEnumMap = {
@@ -83,6 +87,22 @@ const _$AddonUnitEnumMap = {
   AddonUnit.perPerson: 'per_person',
   AddonUnit.perItem: 'per_item',
 };
+
+_BookingPartyShare _$BookingPartyShareFromJson(Map<String, dynamic> json) =>
+    _BookingPartyShare(
+      partyId: json['partyId'] as String,
+      role: json['role'] as String,
+      amountVnd: (json['amountVnd'] as num).toInt(),
+      status: json['status'] as String? ?? 'active',
+    );
+
+Map<String, dynamic> _$BookingPartyShareToJson(_BookingPartyShare instance) =>
+    <String, dynamic>{
+      'partyId': instance.partyId,
+      'role': instance.role,
+      'amountVnd': instance.amountVnd,
+      'status': instance.status,
+    };
 
 _BookingCancel _$BookingCancelFromJson(Map<String, dynamic> json) =>
     _BookingCancel(
@@ -219,6 +239,11 @@ _Booking _$BookingFromJson(Map<String, dynamic> json) => _Booking(
           ?.map((e) => BookingAddonLine.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const <BookingAddonLine>[],
+  shares:
+      (json['shares'] as List<dynamic>?)
+          ?.map((e) => BookingPartyShare.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <BookingPartyShare>[],
   pickup: json['pickup'] == null
       ? null
       : BookingPlace.fromJson(json['pickup'] as Map<String, dynamic>),
@@ -328,6 +353,7 @@ Map<String, dynamic> _$BookingToJson(_Booking instance) => <String, dynamic>{
   'place': instance.place,
   'note': instance.note,
   'addons': instance.addons,
+  'shares': instance.shares,
   'pickup': instance.pickup,
   'status': _$BookingStatusEnumMap[instance.status]!,
   'deposit': instance.deposit,

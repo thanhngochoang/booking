@@ -46,6 +46,9 @@ class BookingAddonsBlock extends StatelessWidget {
                   _Row(
                     icon: addonKindIcon(line.kind),
                     title: line.name,
+                    partnerLabel: line.partnerName != null
+                        ? l10n.s0401_partnerBy(line.partnerName!)
+                        : null,
                     meta: pickup != null && i == transport
                         ? l10n.bookPickupLine(pickup.name)
                         : line.unit == AddonUnit.perBooking
@@ -76,12 +79,14 @@ class _Row extends StatelessWidget {
   const _Row({
     required this.icon,
     required this.title,
+    this.partnerLabel,
     required this.meta,
     this.amount,
   });
 
   final IconData icon;
   final String title;
+  final String? partnerLabel;
   final String meta;
   final String? amount;
 
@@ -119,6 +124,16 @@ class _Row extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+                if (partnerLabel case final p?)
+                  Text(
+                    p,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 Text(
                   meta,
                   maxLines: 1,

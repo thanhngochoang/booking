@@ -16,6 +16,7 @@ import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/http/list_report.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
+import 'package:photobooking/data/partner/partner.dart';
 import 'package:photobooking/data/passes/pass_repository.dart';
 import 'package:photobooking/data/photographer/availability_repository.dart';
 import 'package:photobooking/data/photographer/photographer_contact.dart';
@@ -351,6 +352,21 @@ abstract final class ApiPaths {
   static String eventTimelinePosts(String id) => '${eventTimeline(id)}/posts';
   static String eventTimelineModeration(String id) =>
       '${eventTimeline(id)}/moderation';
+
+  // #61 partner add-on services.
+  static const myPartner = '/v1/partners/me';
+  static const myPartnerEarnings = '/v1/partners/me/earnings';
+  static const partnerLinks = '/v1/partner-links';
+  static String partnerLink(String linkId) =>
+      '/v1/partner-links/${Uri.encodeComponent(linkId)}';
+  static String partnerLinkRespond(String linkId) =>
+      '${partnerLink(linkId)}/respond';
+  static String photographerPartners(String photographerId) =>
+      '${photographer(photographerId)}/partners';
+  static String bookingPartnerLines(String bookingId) =>
+      '${_booking(bookingId)}/partner-lines';
+  static String bookingPartnerLineCancel(String bookingId, String partnerId) =>
+      '${bookingPartnerLines(bookingId)}/${Uri.encodeComponent(partnerId)}/cancel';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
@@ -614,6 +630,17 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/events/{eventId}/timeline/pending-count'),
   ('POST', '/v1/events/{eventId}/timeline/posts'),
   ('POST', '/v1/events/{eventId}/timeline/moderation'),
+  // #61 partner add-on services.
+  ('GET', '/v1/partners/me'),
+  ('PUT', '/v1/partners/me'),
+  ('GET', '/v1/partners/me/earnings'),
+  ('GET', '/v1/partner-links'),
+  ('POST', '/v1/partner-links'),
+  ('POST', '/v1/partner-links/{linkId}/respond'),
+  ('DELETE', '/v1/partner-links/{linkId}'),
+  ('GET', '/v1/photographers/{photographerId}/partners'),
+  ('POST', '/v1/bookings/{bookingId}/partner-lines/{partnerId}/cancel'),
+  ('POST', '/v1/bookings/{bookingId}/partner-lines'),
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);
@@ -805,6 +832,8 @@ BookingAddonLine _addonLineFromJson(Object? json) {
     unitPrice: j.integer('unitPrice'),
     qty: j.integer('qty'),
     amount: j.integer('amount'),
+    partnerId: j.optStr('partnerId'),
+    partnerName: j.optStr('partnerName'),
   );
 }
 
@@ -816,6 +845,29 @@ Map<String, Object?> _addonLineToJson(BookingAddonLine l) => {
   'unitPrice': l.unitPrice,
   'qty': l.qty,
   'amount': l.amount,
+  'partnerId': ?l.partnerId,
+  'partnerName': ?l.partnerName,
+};
+
+BookingPartyShare partyShareFromJson(Object? json) {
+  final j = _Json(json);
+  final role = j.str('role');
+  if (role != 'photographer' && role != 'partner') _malformed();
+  final status = j.optStr('status') ?? 'active';
+  if (status != 'active' && status != 'cancelled') _malformed();
+  return BookingPartyShare(
+    partyId: j.str('partyId'),
+    role: role,
+    amountVnd: j.integer('amountVnd'),
+    status: status,
+  );
+}
+
+Map<String, Object?> partyShareToJson(BookingPartyShare s) => {
+  'partyId': s.partyId,
+  'role': s.role,
+  'amountVnd': s.amountVnd,
+  'status': s.status,
 };
 
 BookingCancel _cancelFromJson(_Json j) {
@@ -1035,6 +1087,10 @@ Booking bookingFromJson(Object? json) {
     for (final l in j.optList('addons') ?? const <Object?>[])
       _addonLineFromJson(l),
   ];
+  final shares = [
+    for (final sh in j.optList('shares') ?? const <Object?>[])
+      partyShareFromJson(sh),
+  ];
   final deposit = j.optInt('deposit') ?? 0;
   final total = addons.fold(snapshot.price, (t, l) => t + l.amount);
   final escrow = j.optStr('escrowStatus');
@@ -1050,6 +1106,7 @@ Booking bookingFromJson(Object? json) {
     place: _placeFromJson(j.obj('place')),
     note: j.optStr('note'),
     addons: addons,
+    shares: shares,
     pickup: _opt(j.optObj('pickup'), _placeFromJson),
     status: _statusOf(j.str('status')),
     deposit: deposit,
@@ -1123,6 +1180,8 @@ Map<String, Object?> bookingToJson(Booking b) {
     'place': _placeToJson(b.place),
     'note': ?b.note,
     'addons': [for (final l in b.addons) _addonLineToJson(l)],
+    if (b.shares.isNotEmpty)
+      'shares': [for (final sh in b.shares) partyShareToJson(sh)],
     if (b.pickup case final v?) 'pickup': _placeToJson(v),
     'status': _statusCode(b.status),
     'deposit': b.deposit,
@@ -1214,6 +1273,10 @@ ServiceAddon addonFromJson(Object? json) {
     active: j.boolean('active'),
     createdAt: j.time('createdAt'),
     updatedAt: j.time('updatedAt'),
+    partnerId: j.optStr('partnerId'),
+    partnerName: j.optStr('partnerName'),
+    partnerTomatoPct: j.optInt('partnerTomatoPct'),
+    partnerReviewCount: j.optInt('partnerReviewCount'),
   );
 }
 
@@ -2226,5 +2289,134 @@ SupportMessage supportMessageFromJson(Object? json) {
     senderName: j.str('senderName'),
     body: j.str('body'),
     createdAt: j.time('createdAt'),
+  );
+}
+
+// ── partner (#61) ──
+
+Map<String, Object?> becomePartnerBody({
+  required PartnerKind kind,
+  String? headline,
+}) => {
+  'kind': kind.name,
+  'headline': ?headline,
+};
+
+Map<String, Object?> invitePartnerBody(String partnerId) => {
+  'partnerId': partnerId,
+};
+
+Map<String, Object?> respondPartnerInviteBody({required bool accept}) => {
+  'accept': accept,
+};
+
+Map<String, Object?> addPartnerLineBody({
+  required String addonId,
+  required int qty,
+  required String method,
+}) => {
+  'addonId': addonId,
+  'qty': qty,
+  'method': method,
+};
+
+PartnerProfile partnerProfileFromJson(Object? json) {
+  final j = _Json(json);
+  return PartnerProfile(
+    userId: j.str('userId'),
+    kind: _enumOf(j.str('kind'), PartnerKind.fromCode),
+    headline: j.optStr('headline'),
+    verified: j.boolean('verified'),
+    suspended: j.boolean('suspended'),
+    suspendedReason: j.optStr('suspendedReason'),
+    createdAt: j.time('createdAt'),
+    updatedAt: j.time('updatedAt'),
+  );
+}
+
+PartnerProfile becomePartnerResponseFromJson(Object? json) {
+  final j = _Json(json);
+  if (j.str('providerType') != 'partner') _malformed();
+  return partnerProfileFromJson(j.obj('profile').m);
+}
+
+PartnerLink partnerLinkFromJson(Object? json) {
+  final j = _Json(json);
+  final kindRaw = j.optStr('partnerKind');
+  return PartnerLink(
+    id: j.str('id'),
+    photographerId: j.str('photographerId'),
+    partnerId: j.str('partnerId'),
+    photographerName: j.optStr('photographerName'),
+    photographerAvatarUrl: j.optStr('photographerAvatarUrl'),
+    partnerName: j.optStr('partnerName'),
+    partnerAvatarUrl: j.optStr('partnerAvatarUrl'),
+    partnerKind: kindRaw == null ? null : _enumOf(kindRaw, PartnerKind.fromCode),
+    status: _enumOf(j.str('status'), PartnerLinkStatus.fromCode),
+    invitedAt: j.time('invitedAt'),
+    respondedAt: j.optTime('respondedAt'),
+    endedAt: j.optTime('endedAt'),
+    endedBy: j.optStr('endedBy'),
+    updatedAt: j.time('updatedAt'),
+  );
+}
+
+PhotographerPartnerSummary photographerPartnerSummaryFromJson(Object? json) {
+  final j = _Json(json);
+  return PhotographerPartnerSummary(
+    partnerId: j.str('partnerId'),
+    name: j.str('name'),
+    avatarUrl: j.optStr('avatarUrl'),
+    kind: _enumOf(j.str('kind'), PartnerKind.fromCode),
+    headline: j.optStr('headline'),
+    verified: j.boolean('verified'),
+    tomatoPct: j.integer('tomatoPct'),
+    reviewCount: j.integer('reviewCount'),
+  );
+}
+
+PartnerEarningItem _partnerEarningItemFromJson(Object? json) {
+  final j = _Json(json);
+  final status = j.str('status');
+  if (status != 'active' && status != 'cancelled') _malformed();
+  return PartnerEarningItem(
+    bookingId: j.str('bookingId'),
+    day: j.str('day'),
+    amountVnd: j.integer('amountVnd'),
+    grossVnd: j.integer('grossVnd'),
+    refundedVnd: j.integer('refundedVnd'),
+    releasedVnd: j.integer('releasedVnd'),
+    status: status,
+  );
+}
+
+PartnerEarningsSummary partnerEarningsSummaryFromJson(Object? json) {
+  final j = _Json(json);
+  return PartnerEarningsSummary(
+    heldVnd: j.integer('heldVnd'),
+    releasedVnd: j.integer('releasedVnd'),
+    refundedVnd: j.integer('refundedVnd'),
+    items: [
+      for (final item in j.list('items')) _partnerEarningItemFromJson(item),
+    ],
+  );
+}
+
+CancelPartnerLineResult cancelPartnerLineResultFromJson(Object? json) {
+  final j = _Json(json);
+  return CancelPartnerLineResult(
+    refundAmount: j.integer('refundAmount'),
+    shares: [
+      for (final sh in j.list('shares')) partyShareFromJson(sh),
+    ],
+  );
+}
+
+AddPartnerLineResult addPartnerLineResultFromJson(Object? json) {
+  final j = _Json(json);
+  return AddPartnerLineResult(
+    paymentId: j.str('paymentId'),
+    amount: j.integer('amount'),
+    checkout: checkoutFromJson(j.obj('checkout').m),
   );
 }

@@ -82,6 +82,10 @@ class ServiceAddon {
     required this.active,
     required this.createdAt,
     required this.updatedAt,
+    this.partnerId,
+    this.partnerName,
+    this.partnerTomatoPct,
+    this.partnerReviewCount,
   });
 
   final String id;
@@ -98,6 +102,10 @@ class ServiceAddon {
   final bool active;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final String? partnerId;
+  final String? partnerName;
+  final int? partnerTomatoPct;
+  final int? partnerReviewCount;
 
   bool appliesTo(String serviceId) =>
       serviceIds.isEmpty || serviceIds.contains(serviceId);

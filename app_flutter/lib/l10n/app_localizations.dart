@@ -23228,6 +23228,348 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chọn'**
   String get appCalendar_choose;
+
+  /// No description provided for @s0401_partnerBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực hiện bởi {name}'**
+  String s0401_partnerBy(String name);
+
+  /// No description provided for @s0401_partnerByRated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực hiện bởi {name} · 🍅 {pct}%'**
+  String s0401_partnerByRated(String name, int pct);
+
+  /// No description provided for @s0502_sharesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia tiền theo bên'**
+  String get s0502_sharesTitle;
+
+  /// No description provided for @s0502_sharePhotographer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thợ chụp / Studio'**
+  String get s0502_sharePhotographer;
+
+  /// No description provided for @s0502_shareYou.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần của bạn'**
+  String get s0502_shareYou;
+
+  /// No description provided for @s0502_sharePartnerFallback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối tác'**
+  String get s0502_sharePartnerFallback;
+
+  /// No description provided for @s0502_shareActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang hiệu lực'**
+  String get s0502_shareActive;
+
+  /// No description provided for @s0502_shareCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ · hoàn tiền'**
+  String get s0502_shareCancelled;
+
+  /// No description provided for @s0502_cancelPartnerLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ dịch vụ đối tác'**
+  String get s0502_cancelPartnerLine;
+
+  /// No description provided for @s0502_cancelPartnerTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ dịch vụ của {name}?'**
+  String s0502_cancelPartnerTitle(String name);
+
+  /// No description provided for @s0502_cancelPartnerBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các dòng dịch vụ của đối tác này trên buổi chụp sẽ được huỷ và hoàn tiền theo chính sách. Phần của thợ chụp vẫn giữ nguyên.'**
+  String get s0502_cancelPartnerBody;
+
+  /// No description provided for @s0502_cancelPartnerConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận huỷ'**
+  String get s0502_cancelPartnerConfirm;
+
+  /// No description provided for @s0502_cancelPartnerDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ dịch vụ đối tác · hoàn {amount}'**
+  String s0502_cancelPartnerDone(String amount);
+
+  /// No description provided for @s0502_cancelPartnerDoneNoRefund.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ dịch vụ đối tác'**
+  String get s0502_cancelPartnerDoneNoRefund;
+
+  /// No description provided for @s0811_title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ đối tác'**
+  String get s0811_title;
+
+  /// No description provided for @s0811_kindLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại dịch vụ đối tác'**
+  String get s0811_kindLabel;
+
+  /// No description provided for @s0811_headlineLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới thiệu ngắn'**
+  String get s0811_headlineLabel;
+
+  /// No description provided for @s0811_headlineHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'VD: Trang điểm cô dâu, tiệc nhẹ tại TP.HCM'**
+  String get s0811_headlineHint;
+
+  /// No description provided for @s0811_verifiedBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác minh · Đang nhận đơn'**
+  String get s0811_verifiedBanner;
+
+  /// No description provided for @s0811_unverifiedBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhận đơn · Hoàn tất xác minh để dịch vụ hiện với khách'**
+  String get s0811_unverifiedBanner;
+
+  /// No description provided for @s0811_verifyAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác minh ngay'**
+  String get s0811_verifyAction;
+
+  /// No description provided for @s0811_suspendedBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản đối tác đang bị tạm ngưng'**
+  String get s0811_suspendedBanner;
+
+  /// No description provided for @s0811_myAddons.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dịch vụ của tôi'**
+  String get s0811_myAddons;
+
+  /// No description provided for @s0811_myEarnings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu nhập & tài khoản nhận tiền'**
+  String get s0811_myEarnings;
+
+  /// No description provided for @s0811_invitesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lời mời liên kết'**
+  String get s0811_invitesTitle;
+
+  /// No description provided for @s0811_activeLinksTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang liên kết'**
+  String get s0811_activeLinksTitle;
+
+  /// No description provided for @s0811_acceptInvite.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấp nhận'**
+  String get s0811_acceptInvite;
+
+  /// No description provided for @s0811_declineInvite.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối'**
+  String get s0811_declineInvite;
+
+  /// No description provided for @s0811_endLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngừng liên kết'**
+  String get s0811_endLink;
+
+  /// No description provided for @s0811_endLinkTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngừng liên kết với {name}?'**
+  String s0811_endLinkTitle(String name);
+
+  /// No description provided for @s0811_endLinkBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các buổi chụp đã đặt trước đó vẫn giữ nguyên phần dịch vụ của bạn.'**
+  String get s0811_endLinkBody;
+
+  /// No description provided for @s0811_saveProfile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu hồ sơ'**
+  String get s0811_saveProfile;
+
+  /// No description provided for @s0811_savedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu hồ sơ đối tác'**
+  String get s0811_savedToast;
+
+  /// No description provided for @s0811_linkAcceptedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chấp nhận lời mời liên kết'**
+  String get s0811_linkAcceptedToast;
+
+  /// No description provided for @s0811_linkDeclinedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã từ chối lời mời liên kết'**
+  String get s0811_linkDeclinedToast;
+
+  /// No description provided for @s0811_linkEndedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ngừng liên kết'**
+  String get s0811_linkEndedToast;
+
+  /// No description provided for @s0811_noLinks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có liên kết nào'**
+  String get s0811_noLinks;
+
+  /// No description provided for @s0812_title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối tác liên kết'**
+  String get s0812_title;
+
+  /// No description provided for @s0812_intro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dịch vụ đang bật của đối tác đã xác minh sẽ hiện cho khách khi đặt gói hoặc nhận báo giá của bạn.'**
+  String get s0812_intro;
+
+  /// No description provided for @s0812_statusActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang liên kết'**
+  String get s0812_statusActive;
+
+  /// No description provided for @s0812_statusInvited.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã mời · chờ trả lời'**
+  String get s0812_statusInvited;
+
+  /// No description provided for @s0812_emptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa liên kết đối tác nào'**
+  String get s0812_emptyTitle;
+
+  /// No description provided for @s0812_emptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mời chuyên viên trang điểm, nhà xe hoặc bên trang phục có tài khoản riêng để khách chọn kèm gói chụp.'**
+  String get s0812_emptyBody;
+
+  /// No description provided for @s0812_inviteAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mời đối tác'**
+  String get s0812_inviteAction;
+
+  /// No description provided for @s0812_inviteSheetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mời đối tác liên kết'**
+  String get s0812_inviteSheetTitle;
+
+  /// No description provided for @s0812_partnerIdLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đối tác (ID)'**
+  String get s0812_partnerIdLabel;
+
+  /// No description provided for @s0812_partnerIdHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập ID tài khoản đối tác'**
+  String get s0812_partnerIdHint;
+
+  /// No description provided for @s0812_sendInvite.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lời mời'**
+  String get s0812_sendInvite;
+
+  /// No description provided for @s0812_inviteSentToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi lời mời liên kết'**
+  String get s0812_inviteSentToast;
+
+  /// No description provided for @s0812_revokeInvite.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu hồi lời mời'**
+  String get s0812_revokeInvite;
+
+  /// No description provided for @s0812_endLinkTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngừng liên kết với {name}?'**
+  String s0812_endLinkTitle(String name);
+
+  /// No description provided for @s0812_endLinkBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dịch vụ của đối tác này sẽ không còn hiện khi khách đặt mới với bạn.'**
+  String get s0812_endLinkBody;
+
+  /// No description provided for @s0812_errorGeneric.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thao tác chưa thành công, thử lại sau.'**
+  String get s0812_errorGeneric;
+
+  /// No description provided for @settingsPartnerProfile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ đối tác dịch vụ'**
+  String get settingsPartnerProfile;
+
+  /// No description provided for @settingsPartnerProfileBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trang điểm, xe đưa đón, trang phục đi kèm'**
+  String get settingsPartnerProfileBody;
+
+  /// No description provided for @settingsPartnerLinks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối tác dịch vụ liên kết'**
+  String get settingsPartnerLinks;
+
+  /// No description provided for @settingsPartnerLinksBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mời và quản lý đối tác bán kèm gói chụp'**
+  String get settingsPartnerLinksBody;
 }
 
 class _AppLocalizationsDelegate

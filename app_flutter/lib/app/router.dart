@@ -12,6 +12,8 @@ import 'package:photobooking/features/account/delete_account_screen.dart';
 import 'package:photobooking/features/account/privacy_screen.dart';
 import 'package:photobooking/features/account/restore_account_screen.dart';
 import 'package:photobooking/features/addons/addons_screen.dart';
+import 'package:photobooking/features/partner/partner_links_screen.dart';
+import 'package:photobooking/features/partner/partner_profile_screen.dart';
 import 'package:photobooking/features/day_pricing/day_pricing_screen.dart';
 import 'package:photobooking/features/day_pricing/price_rules_screen.dart';
 import 'package:photobooking/features/packages/my_packages_screen.dart';
@@ -660,6 +662,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/me/addons',
         redirect: (_, _) => photographersOnly(),
         builder: (_, _) => const AddonsScreen(),
+      ),
+      GoRoute(
+        path: '/me/partner',
+        builder: (_, _) => const PartnerProfileScreen(),
+      ),
+      GoRoute(
+        path: '/me/partners',
+        redirect: (_, _) => photographersOnly(),
+        builder: (_, _) => const PartnerLinksScreen(),
       ),
       // S08.08, S08.09 and S08.10 (#316); `new` before `:id`. `?from=setup`
       // is S08.01 step 2, saving returns to it.

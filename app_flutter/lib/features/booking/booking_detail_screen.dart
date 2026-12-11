@@ -33,6 +33,7 @@ import 'package:photobooking/features/booking/late_cancel_sheet.dart';
 import 'package:photobooking/features/booking/widgets/pass_card.dart';
 import 'package:photobooking/features/entry/entry_rules.dart';
 import 'package:photobooking/features/booking/widgets/booking_addons_block.dart';
+import 'package:photobooking/features/booking/widgets/booking_party_shares_block.dart';
 import 'package:photobooking/features/booking/widgets/late_delivery_card.dart';
 import 'package:photobooking/features/booking/widgets/studio_assignee_block.dart';
 import 'package:photobooking/features/booking/widgets/studio_offer_line.dart';
@@ -653,6 +654,14 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           ],
           if (b.addons.isNotEmpty || b.pickup != null) ...[
             BookingAddonsBlock(booking: b),
+            const SizedBox(height: AppSpace.s4),
+          ],
+          if (b.shares.isNotEmpty) ...[
+            BookingPartySharesBlock(
+              booking: b,
+              role: role,
+              viewerUid: ref.watch(authStateProvider).value?.uid,
+            ),
             const SizedBox(height: AppSpace.s4),
           ],
           if (actions.contains(DetailAction.cancelLateDelivery)) ...[

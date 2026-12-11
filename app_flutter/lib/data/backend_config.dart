@@ -37,7 +37,10 @@ enum SelfhostedRepo {
   /// #56: events and their registrations, tickets and cover (S11, S12, S30
   /// events at a spot). Covers upload through the `platform` uploader: select
   /// `events,platform` (or leave SELFHOSTED_REPOS empty).
-  events('events');
+  events('events'),
+
+  /// #61: partner profiles, links, earnings and booking partner lines.
+  partner('partner');
 
   const SelfhostedRepo(this.code);
   final String code;

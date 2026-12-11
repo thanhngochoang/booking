@@ -37,4 +37,8 @@ abstract final class BookingTopics {
   static String slotOffers(String uid) => 'user:$uid:slot_offers';
   static String spotResidents(String spotId) => 'spot:$spotId:residents';
   static String spotEntryEvent(String spotId) => 'spot:$spotId:entry_event';
+
+  // partner (#61)
+  static String partnerLinks(String uid) => 'user:$uid:partner_links';
+  static String partnerEarnings(String uid) => 'user:$uid:partner_earnings';
 }

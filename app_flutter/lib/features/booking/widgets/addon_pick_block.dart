@@ -140,6 +140,23 @@ class _AddonRow extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                if (addon.partnerId != null && addon.partnerName != null)
+                  Text(
+                    addon.partnerTomatoPct != null &&
+                            (addon.partnerReviewCount ?? 0) > 0
+                        ? l10n.s0401_partnerByRated(
+                            addon.partnerName!,
+                            addon.partnerTomatoPct!,
+                          )
+                        : l10n.s0401_partnerBy(addon.partnerName!),
+                    key: Key('addon-${addon.id}-partner'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 if (addon.description case final d?)
                   Text(
                     d,

@@ -18,6 +18,7 @@ import 'package:photobooking/data/events/event_wire.dart';
 import 'package:photobooking/data/review/review.dart';
 import 'package:photobooking/data/pricing/price_rule_repository.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
+import 'package:photobooking/data/partner/partner.dart';
 import 'package:photobooking/data/recruit/recruit_repository.dart';
 import 'package:photobooking/data/spots/spot_repository.dart';
 import 'package:photobooking/data/spots/spot.dart';
@@ -311,6 +312,14 @@ void main() {
         ApiPaths.eventTimelinePendingCount('id1'),
         ApiPaths.eventTimelinePosts('id1'),
         ApiPaths.eventTimelineModeration('id1'),
+        ApiPaths.myPartner,
+        ApiPaths.myPartnerEarnings,
+        ApiPaths.partnerLinks,
+        ApiPaths.partnerLink('id1'),
+        ApiPaths.partnerLinkRespond('id1'),
+        ApiPaths.photographerPartners('id1'),
+        ApiPaths.bookingPartnerLines('id1'),
+        ApiPaths.bookingPartnerLineCancel('id1', 'id1'),
       },
       {for (final (_, p) in apiOperations) fill(p)},
     );
@@ -735,6 +744,16 @@ void main() {
         'SendSupportMessageRequest',
         sendSupportBody(threadId: 't1', text: 'x', clientId: 'c1'),
       );
+      check(
+        'BecomePartnerRequest',
+        becomePartnerBody(kind: PartnerKind.makeup, headline: 'Makeup artist'),
+      );
+      check('InvitePartnerRequest', invitePartnerBody('p1'));
+      check('RespondPartnerInviteRequest', respondPartnerInviteBody(accept: true));
+      check(
+        'AddPartnerLineRequest',
+        addPartnerLineBody(addonId: 'a1', qty: 1, method: 'bank_qr'),
+      );
     },
   );
 
@@ -847,6 +866,15 @@ void main() {
       expect(() => groupMemberFromJson(sample(schemas['GroupMember'])), returnsNormally);
       expect(() => timelineItemFromJson(sample(schemas['TimelineItem'])), returnsNormally);
       expect(() => timelinePageFromJson(sample(schemas['TimelinePage'])), returnsNormally);
+      // #61 partner add-on services
+      expect(() => partyShareFromJson(sample(schemas['BookingPartyShare'])), returnsNormally);
+      expect(() => partnerProfileFromJson(sample(schemas['PartnerProfileView'])), returnsNormally);
+      expect(() => becomePartnerResponseFromJson(sample(schemas['BecomePartnerResponse'])), returnsNormally);
+      expect(() => partnerLinkFromJson(sample(schemas['PartnerLinkView'])), returnsNormally);
+      expect(() => photographerPartnerSummaryFromJson(sample(schemas['PhotographerPartnerSummary'])), returnsNormally);
+      expect(() => partnerEarningsSummaryFromJson(sample(schemas['PartnerEarningsSummary'])), returnsNormally);
+      expect(() => cancelPartnerLineResultFromJson(sample(schemas['CancelPartnerLineResponse'])), returnsNormally);
+      expect(() => addPartnerLineResultFromJson(sample(schemas['AddPartnerLineResponse'])), returnsNormally);
     },
   );
 

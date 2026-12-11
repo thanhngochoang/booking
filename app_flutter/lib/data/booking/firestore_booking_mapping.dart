@@ -162,6 +162,7 @@ Booking? bookingFromFirestore(String id, Map<String, dynamic>? data) {
       place: place,
       note: data['note'] as String?,
       addons: addons,
+      shares: _sharesFrom(data['shares']),
       pickup: _placeFrom(data['pickup']),
       status: status,
       deposit: deposit,
@@ -273,10 +274,34 @@ List<BookingAddonLine> _addonLinesFrom(Object? raw) {
         unitPrice: unitPrice.toInt(),
         qty: qty.toInt(),
         amount: amount.toInt(),
+        partnerId: l['partnerId'] as String?,
+        partnerName: l['partnerName'] as String?,
       ),
     );
   }
   return lines;
+}
+
+List<BookingPartyShare> _sharesFrom(Object? raw) {
+  if (raw is! List) return const [];
+  final shares = <BookingPartyShare>[];
+  for (final s in raw) {
+    if (s is! Map) continue;
+    final partyId = s['partyId'];
+    final role = s['role'];
+    final amountVnd = s['amountVnd'];
+    if (partyId is! String || role is! String || amountVnd is! num) continue;
+    final status = s['status'];
+    shares.add(
+      BookingPartyShare(
+        partyId: partyId,
+        role: role,
+        amountVnd: amountVnd.toInt(),
+        status: status is String ? status : 'active',
+      ),
+    );
+  }
+  return shares;
 }
 
 BookingPlace? _placeFrom(Object? raw) {

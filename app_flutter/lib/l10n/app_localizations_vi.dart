@@ -13675,4 +13675,195 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get appCalendar_choose => 'Chọn';
+
+  @override
+  String s0401_partnerBy(String name) {
+    return 'Thực hiện bởi $name';
+  }
+
+  @override
+  String s0401_partnerByRated(String name, int pct) {
+    return 'Thực hiện bởi $name · 🍅 $pct%';
+  }
+
+  @override
+  String get s0502_sharesTitle => 'Chia tiền theo bên';
+
+  @override
+  String get s0502_sharePhotographer => 'Thợ chụp / Studio';
+
+  @override
+  String get s0502_shareYou => 'Phần của bạn';
+
+  @override
+  String get s0502_sharePartnerFallback => 'Đối tác';
+
+  @override
+  String get s0502_shareActive => 'Đang hiệu lực';
+
+  @override
+  String get s0502_shareCancelled => 'Đã huỷ · hoàn tiền';
+
+  @override
+  String get s0502_cancelPartnerLine => 'Huỷ dịch vụ đối tác';
+
+  @override
+  String s0502_cancelPartnerTitle(String name) {
+    return 'Huỷ dịch vụ của $name?';
+  }
+
+  @override
+  String get s0502_cancelPartnerBody =>
+      'Các dòng dịch vụ của đối tác này trên buổi chụp sẽ được huỷ và hoàn tiền theo chính sách. Phần của thợ chụp vẫn giữ nguyên.';
+
+  @override
+  String get s0502_cancelPartnerConfirm => 'Xác nhận huỷ';
+
+  @override
+  String s0502_cancelPartnerDone(String amount) {
+    return 'Đã huỷ dịch vụ đối tác · hoàn $amount';
+  }
+
+  @override
+  String get s0502_cancelPartnerDoneNoRefund => 'Đã huỷ dịch vụ đối tác';
+
+  @override
+  String get s0811_title => 'Hồ sơ đối tác';
+
+  @override
+  String get s0811_kindLabel => 'Loại dịch vụ đối tác';
+
+  @override
+  String get s0811_headlineLabel => 'Giới thiệu ngắn';
+
+  @override
+  String get s0811_headlineHint => 'VD: Trang điểm cô dâu, tiệc nhẹ tại TP.HCM';
+
+  @override
+  String get s0811_verifiedBanner => 'Đã xác minh · Đang nhận đơn';
+
+  @override
+  String get s0811_unverifiedBanner =>
+      'Chưa nhận đơn · Hoàn tất xác minh để dịch vụ hiện với khách';
+
+  @override
+  String get s0811_verifyAction => 'Xác minh ngay';
+
+  @override
+  String get s0811_suspendedBanner => 'Tài khoản đối tác đang bị tạm ngưng';
+
+  @override
+  String get s0811_myAddons => 'Dịch vụ của tôi';
+
+  @override
+  String get s0811_myEarnings => 'Thu nhập & tài khoản nhận tiền';
+
+  @override
+  String get s0811_invitesTitle => 'Lời mời liên kết';
+
+  @override
+  String get s0811_activeLinksTitle => 'Đang liên kết';
+
+  @override
+  String get s0811_acceptInvite => 'Chấp nhận';
+
+  @override
+  String get s0811_declineInvite => 'Từ chối';
+
+  @override
+  String get s0811_endLink => 'Ngừng liên kết';
+
+  @override
+  String s0811_endLinkTitle(String name) {
+    return 'Ngừng liên kết với $name?';
+  }
+
+  @override
+  String get s0811_endLinkBody =>
+      'Các buổi chụp đã đặt trước đó vẫn giữ nguyên phần dịch vụ của bạn.';
+
+  @override
+  String get s0811_saveProfile => 'Lưu hồ sơ';
+
+  @override
+  String get s0811_savedToast => 'Đã lưu hồ sơ đối tác';
+
+  @override
+  String get s0811_linkAcceptedToast => 'Đã chấp nhận lời mời liên kết';
+
+  @override
+  String get s0811_linkDeclinedToast => 'Đã từ chối lời mời liên kết';
+
+  @override
+  String get s0811_linkEndedToast => 'Đã ngừng liên kết';
+
+  @override
+  String get s0811_noLinks => 'Chưa có liên kết nào';
+
+  @override
+  String get s0812_title => 'Đối tác liên kết';
+
+  @override
+  String get s0812_intro =>
+      'Dịch vụ đang bật của đối tác đã xác minh sẽ hiện cho khách khi đặt gói hoặc nhận báo giá của bạn.';
+
+  @override
+  String get s0812_statusActive => 'Đang liên kết';
+
+  @override
+  String get s0812_statusInvited => 'Đã mời · chờ trả lời';
+
+  @override
+  String get s0812_emptyTitle => 'Chưa liên kết đối tác nào';
+
+  @override
+  String get s0812_emptyBody =>
+      'Mời chuyên viên trang điểm, nhà xe hoặc bên trang phục có tài khoản riêng để khách chọn kèm gói chụp.';
+
+  @override
+  String get s0812_inviteAction => 'Mời đối tác';
+
+  @override
+  String get s0812_inviteSheetTitle => 'Mời đối tác liên kết';
+
+  @override
+  String get s0812_partnerIdLabel => 'Mã đối tác (ID)';
+
+  @override
+  String get s0812_partnerIdHint => 'Nhập ID tài khoản đối tác';
+
+  @override
+  String get s0812_sendInvite => 'Gửi lời mời';
+
+  @override
+  String get s0812_inviteSentToast => 'Đã gửi lời mời liên kết';
+
+  @override
+  String get s0812_revokeInvite => 'Thu hồi lời mời';
+
+  @override
+  String s0812_endLinkTitle(String name) {
+    return 'Ngừng liên kết với $name?';
+  }
+
+  @override
+  String get s0812_endLinkBody =>
+      'Dịch vụ của đối tác này sẽ không còn hiện khi khách đặt mới với bạn.';
+
+  @override
+  String get s0812_errorGeneric => 'Thao tác chưa thành công, thử lại sau.';
+
+  @override
+  String get settingsPartnerProfile => 'Hồ sơ đối tác dịch vụ';
+
+  @override
+  String get settingsPartnerProfileBody =>
+      'Trang điểm, xe đưa đón, trang phục đi kèm';
+
+  @override
+  String get settingsPartnerLinks => 'Đối tác dịch vụ liên kết';
+
+  @override
+  String get settingsPartnerLinksBody =>
+      'Mời và quản lý đối tác bán kèm gói chụp';
 }

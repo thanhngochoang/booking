@@ -64,6 +64,8 @@ abstract final class ScreenCodes {
   static const myPackages = 'S08.08';
   static const editPackage = 'S08.09';
   static const dayPricing = 'S08.10';
+  static const partnerProfile = 'S08.11';
+  static const partnerLinks = 'S08.12';
   // S09 Hồ sơ cá nhân & cài đặt.
   static const profile = 'S09.01';
   static const settings = 'S09.02';
@@ -231,6 +233,8 @@ abstract final class ScreenCodes {
     myPackages,
     editPackage,
     dayPricing,
+    partnerProfile,
+    partnerLinks,
     profile,
     settings,
     editProfile,

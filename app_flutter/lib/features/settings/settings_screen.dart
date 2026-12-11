@@ -102,6 +102,18 @@ class SettingsScreen extends ConsumerWidget {
           title: l.settingsAddons,
           path: '/me/addons',
         ),
+        _LinkTile(
+          key: const Key('settings-partner-links'),
+          icon: AppIcons.people,
+          title: l.settingsPartnerLinks,
+          path: '/me/partners',
+        ),
+        _LinkTile(
+          key: const Key('settings-partner-profile'),
+          icon: AppIcons.store,
+          title: l.settingsPartnerProfile,
+          path: '/me/partner',
+        ),
         if (type == ProviderType.studio) _StudioAddressTile(uid: profile.uid),
         _LinkTile(
           key: const Key('profile-awards'),
