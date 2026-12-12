@@ -14007,4 +14007,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String s2912_pinLabel(int order, String spot, int n) {
     return '$order. $spot, $n lần';
   }
+
+  @override
+  String get s2912_emptyCustomer => 'Mỗi buổi chụp đã nhận ảnh sẽ hiện ở đây.';
+
+  @override
+  String get s2912_findPhotographer => 'Tìm thợ ảnh';
 }

@@ -348,7 +348,9 @@ class _MapLibreRouteState extends State<_MapLibreRoute> {
   void didUpdateWidget(_MapLibreRoute old) {
     super.didUpdateWidget(old);
     if (!_ready) return;
-    if (!identical(old.path, widget.path)) {
+    // A rebuild with the same points (back from S29.02, a theme change)
+    // keeps the camera where the user left it.
+    if (!samePath(old.path, widget.path)) {
       unawaited(_map!.setGeoJsonSource(_source, _geojson(widget.path)));
       unawaited(_frame());
     }

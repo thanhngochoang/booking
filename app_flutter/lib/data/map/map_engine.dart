@@ -1,4 +1,5 @@
 // lib/data/map/map_engine.dart
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:photobooking/data/checkins/checkin_repository.dart';
 
@@ -127,3 +128,8 @@ abstract class MapEngine {
     VoidCallback? onMapError,
   });
 }
+
+/// Whether two paths have the same points in the same order. An engine
+/// reframes the camera only when the path's content changes, not on every
+/// rebuild that hands it a new list.
+bool samePath(List<MapPoint> a, List<MapPoint> b) => listEquals(a, b);

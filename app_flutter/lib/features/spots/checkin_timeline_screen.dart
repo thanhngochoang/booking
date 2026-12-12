@@ -6,11 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/app/tabs.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/checkins/checkin_providers.dart';
 import 'package:photobooking/data/checkins/checkin_repository.dart';
 import 'package:photobooking/data/map/map_engine.dart';
 import 'package:photobooking/data/map/map_providers.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
+import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/features/spots/checkin_timeline_analytics.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
@@ -81,7 +83,9 @@ class CheckinYearRow extends CheckinTimelineRow {
 class CheckinMonthRow extends CheckinTimelineRow {
   const CheckinMonthRow(this.month, this.count);
   final int month;
-  final int count;
+
+  /// Null for a month that later pages may still add to.
+  final int? count;
 }
 
 class CheckinItemRow extends CheckinTimelineRow {
@@ -90,16 +94,27 @@ class CheckinItemRow extends CheckinTimelineRow {
 }
 
 /// The list rows of [items] (newest first): a year heading when the year
-/// changes, then each month with the number of loaded check-ins in it.
-List<CheckinTimelineRow> checkinTimelineRows(List<CheckinEntry> items) {
+/// changes, then each month with the number of check-ins in it. While
+/// [hasMore] (another page exists) the oldest month may be partial, so it
+/// has no count.
+List<CheckinTimelineRow> checkinTimelineRows(
+  List<CheckinEntry> items, {
+  bool hasMore = false,
+}) {
   final rows = <CheckinTimelineRow>[];
   String? year;
-  for (final g in groupByVnMonth(items, (e) => e.month)) {
+  final groups = groupByVnMonth(items, (e) => e.month);
+  for (final (i, g) in groups.indexed) {
     final y = g.monthKey.substring(0, 4);
     if (y != year) rows.add(CheckinYearRow(year = y));
     final m = int.tryParse(g.monthKey.substring(5)) ?? 1;
     rows
-      ..add(CheckinMonthRow(m, g.items.length))
+      ..add(
+        CheckinMonthRow(
+          m,
+          hasMore && i == groups.length - 1 ? null : g.items.length,
+        ),
+      )
       ..addAll(g.items.map(CheckinItemRow.new));
   }
   return rows;
@@ -161,6 +176,12 @@ class _CheckinTimelineScreenState extends ConsumerState<CheckinTimelineScreen> {
   List<CheckinEntry>? _mapItems;
   var _mapCapped = false;
   Map<String, MapPoint> _points = const {};
+
+  /// Derived once per map load, so a rebuild hands the engine the same path
+  /// and the camera is not reframed.
+  List<CheckinStop> _stops = const [];
+  List<CheckinStop> _located = const [];
+  List<MapPoint> _path = const [];
   Object? _mapError;
   var _mapFailed = false;
 
@@ -270,10 +291,19 @@ class _CheckinTimelineScreenState extends ConsumerState<CheckinTimelineScreen> {
         for (final e in items) e.spotId,
       });
       if (!mounted) return;
+      final kept = items.take(checkinMapCap).toList();
+      final stops = checkinStops(kept);
+      final located = [
+        for (final s in stops)
+          if (points[s.spotId] != null) s,
+      ];
       setState(() {
-        _mapItems = items.take(checkinMapCap).toList();
+        _mapItems = kept;
         _mapCapped = capped;
         _points = points;
+        _stops = stops;
+        _located = located;
+        _path = [for (final s in located) points[s.spotId]!];
       });
     } catch (e) {
       if (mounted) setState(() => _mapError = e);
@@ -384,13 +414,7 @@ class _CheckinTimelineScreenState extends ConsumerState<CheckinTimelineScreen> {
           ...head,
           Expanded(
             child: _own
-                ? EmptyState(
-                    key: const Key('checkin-empty'),
-                    title: l.s2912_empty,
-                    actionLabel: l.s2912_emptyCta,
-                    onAction: () => context.go(AppTab.action.path),
-                    illustration: const _Illustration(icon: AppIcons.pinDrop),
-                  )
+                ? _ownEmpty(context)
                 : EmptyState(
                     key: const Key('checkin-empty'),
                     title: l.s2912_emptyOther,
@@ -400,7 +424,7 @@ class _CheckinTimelineScreenState extends ConsumerState<CheckinTimelineScreen> {
         ],
       );
     }
-    final rows = checkinTimelineRows(items);
+    final rows = checkinTimelineRows(items, hasMore: _next != null);
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
         if (n.metrics.axis == Axis.vertical && n.metrics.extentAfter < 400) {
@@ -429,7 +453,7 @@ class _CheckinTimelineScreenState extends ConsumerState<CheckinTimelineScreen> {
                 CheckinYearRow(:final year) => _YearHeading(year: year),
                 CheckinMonthRow(:final month, :final count) => _MonthHeading(
                   label: l.earningsMonth(month),
-                  count: l.s2912_monthCount(count),
+                  count: count == null ? null : l.s2912_monthCount(count),
                 ),
                 CheckinItemRow(:final entry) => _EntryTile(
                   entry: entry,
@@ -446,17 +470,30 @@ class _CheckinTimelineScreenState extends ConsumerState<CheckinTimelineScreen> {
     );
   }
 
+  /// The Action tab posts for a photographer (S10.01) and finds a
+  /// photographer for a customer (S11), whose check-ins come from handovers.
+  Widget _ownEmpty(BuildContext context) {
+    final l = context.l10n;
+    final role =
+        ref.watch(currentProfileProvider).value?.role ?? UserRole.customer;
+    final photographer = role == UserRole.photographer;
+    return EmptyState(
+      key: const Key('checkin-empty'),
+      title: photographer ? l.s2912_empty : l.s2912_emptyCustomer,
+      actionLabel: photographer ? l.s2912_emptyCta : l.s2912_findPhotographer,
+      onAction: () => context.go(AppTab.action.path),
+      illustration: const _Illustration(icon: AppIcons.pinDrop),
+    );
+  }
+
   Widget _mapBody(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final accent = dark ? AppColorsDark.accent : AppColors.accent;
     final items = _mapItems;
-    final stops = items == null ? const <CheckinStop>[] : checkinStops(items);
-    final located = [
-      for (final s in stops)
-        if (_points[s.spotId] != null) s,
-    ];
+    final stops = _stops;
+    final located = _located;
     final engine = ref.watch(mapEngineProvider);
     return Stack(
       children: [
@@ -466,7 +503,7 @@ class _CheckinTimelineScreenState extends ConsumerState<CheckinTimelineScreen> {
               : Semantics(
                   label: l.s2912_mapLabel,
                   child: engine.route(
-                    path: [for (final s in located) _points[s.spotId]!],
+                    path: _path,
                     lineColor: accent,
                     markers: [
                       for (final s in located)
@@ -650,7 +687,7 @@ class _MonthHeading extends StatelessWidget {
   const _MonthHeading({required this.label, required this.count});
 
   final String label;
-  final String count;
+  final String? count;
 
   @override
   Widget build(BuildContext context) {
@@ -668,7 +705,7 @@ class _MonthHeading extends StatelessWidget {
         child: Row(
           children: [
             Expanded(child: Text(label, style: style)),
-            Text(count, style: style),
+            if (count case final count?) Text(count, style: style),
           ],
         ),
       ),

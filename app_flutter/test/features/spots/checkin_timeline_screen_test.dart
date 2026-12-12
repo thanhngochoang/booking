@@ -10,6 +10,8 @@ import 'package:photobooking/data/checkins/checkin_repository.dart';
 import 'package:photobooking/data/checkins/fake_checkin_repository.dart';
 import 'package:photobooking/data/map/map_engine.dart';
 import 'package:photobooking/data/map/map_providers.dart';
+import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/features/profile/checkin_timeline_section.dart';
 import 'package:photobooking/features/spots/checkin_timeline_analytics.dart';
 import 'package:photobooking/features/spots/checkin_timeline_screen.dart';
@@ -179,6 +181,7 @@ void main() {
     Brightness brightness = Brightness.dark,
     double textScale = 1.0,
     bool settle = true,
+    UserRole role = UserRole.photographer,
   }) async {
     Widget stub(BuildContext _, GoRouterState s) =>
         Scaffold(body: Text('stub ${s.uri}'));
@@ -202,6 +205,11 @@ void main() {
         textScale: textScale,
         overrides: [
           checkinRepositoryProvider.overrideWithValue(repo),
+          currentProfileProvider.overrideWith(
+            (ref) => Stream.value(
+              UserProfile(uid: 'u1', role: role, displayName: 'Lan'),
+            ),
+          ),
           mapEngineProvider.overrideWithValue(engine),
           checkinTimelineAnalyticsProvider.overrideWithValue(
             (name, params) => events.add((name, params)),
@@ -319,6 +327,34 @@ void main() {
       expect(_row('m024'), findsOneWidget);
     });
 
+    testWidgets('the oldest month has no count while more pages may hold it', (
+      tester,
+    ) async {
+      usePhone(tester, height: 800);
+      final w = _world(seed: false);
+      // 01/11, then 24 days of October: the first page holds 19 of them.
+      _addMany(w, 25);
+      final repo = _CountingCheckins(world: w);
+      await pump(tester, repo);
+      expect(find.text('1 lần'), findsOneWidget, reason: 'Tháng 11 is whole');
+      expect(find.text('Tháng 10'), findsOneWidget);
+      expect(find.text('19 lần'), findsNothing);
+      expect(find.textContaining(RegExp(r'^\d+ lần$')), findsOneWidget);
+      await tester.scrollUntilVisible(
+        _row('m024'),
+        400,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Tháng 10'),
+        -400,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('24 lần'), findsOneWidget, reason: 'no page left');
+    });
+
     testWidgets('while loading: skeleton rows', (tester) async {
       usePhone(tester);
       final repo = _Hanging(world: _world());
@@ -344,7 +380,23 @@ void main() {
   });
 
   group('empty and private', () {
-    testWidgets('empty: the exact copy and "Đăng bài" → S10.01', (tester) async {
+    testWidgets('empty for a customer: own copy and "Tìm thợ ảnh"', (
+      tester,
+    ) async {
+      usePhone(tester);
+      await pump(
+        tester,
+        FakeCheckinRepository(world: _world(seed: false)),
+        role: UserRole.customer,
+      );
+      expect(find.text('Mỗi buổi chụp đã nhận ảnh sẽ hiện ở đây.'), findsOneWidget);
+      expect(find.textContaining('Đăng bài'), findsNothing);
+      await tester.tap(find.text('Tìm thợ ảnh'));
+      await tester.pumpAndSettle();
+      expect(find.text('stub /action'), findsOneWidget);
+    });
+
+    testWidgets('empty for a photographer: the exact copy and "Đăng bài" → S10.01', (tester) async {
       usePhone(tester);
       await pump(tester, FakeCheckinRepository(world: _world(seed: false)));
       expect(
@@ -445,6 +497,33 @@ void main() {
   });
 
   group('map', () {
+    testWidgets('rebuilds hand the engine the same path, so the camera is '
+        'not reframed', (tester) async {
+      usePhone(tester);
+      await pump(tester, FakeCheckinRepository(world: _world()));
+      await tester.tap(find.text('Bản đồ'));
+      await tester.pumpAndSettle();
+      final first = engine.path;
+      expect(first, hasLength(3));
+      final builds = engine.builds;
+      // Away and back: the screen rebuilds the map from the same items.
+      await tester.tap(find.text('Danh sách'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bản đồ'));
+      await tester.pumpAndSettle();
+      expect(engine.builds, greaterThan(builds));
+      expect(identical(engine.path, first), isTrue);
+    });
+
+    test('samePath compares content', () {
+      const a = MapPoint(lat: 1, lng: 2);
+      const b = MapPoint(lat: 3, lng: 4);
+      expect(samePath([a, b], [const MapPoint(lat: 1, lng: 2), b]), isTrue);
+      expect(samePath([a, b], [b, a]), isFalse);
+      expect(samePath([a], [a, b]), isFalse);
+      expect(samePath(const [], const []), isTrue);
+    });
+
     testWidgets('one numbered pin per spot in order of first visit, joined '
         'old → new; a revisited spot shows its count', (tester) async {
       usePhone(tester);

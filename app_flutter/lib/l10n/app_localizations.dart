@@ -23804,6 +23804,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{order}. {spot}, {n} lần'**
   String s2912_pinLabel(int order, String spot, int n);
+
+  /// S29.12 (be#64) empty state of a customer's own timeline (check-ins come from approved handovers).
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi buổi chụp đã nhận ảnh sẽ hiện ở đây.'**
+  String get s2912_emptyCustomer;
+
+  /// S29.12 (be#64) customer empty state button to the Action tab (find a photographer).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm thợ ảnh'**
+  String get s2912_findPhotographer;
 }
 
 class _AppLocalizationsDelegate

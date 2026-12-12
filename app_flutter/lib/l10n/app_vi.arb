@@ -9037,5 +9037,9 @@
   "s2912_mapLabel": "Bản đồ các điểm đã chụp, nối theo thứ tự thời gian",
   "@s2912_mapLabel": {"description": "S29.12 (be#64) screen reader label of the map view (mock aria-label)."},
   "s2912_pinLabel": "{order}. {spot}, {n} lần",
-  "@s2912_pinLabel": {"description": "S29.12 (be#64) screen reader label of a map pin.", "placeholders": {"order": {"type": "int"}, "spot": {"type": "String"}, "n": {"type": "int"}}}
+  "@s2912_pinLabel": {"description": "S29.12 (be#64) screen reader label of a map pin.", "placeholders": {"order": {"type": "int"}, "spot": {"type": "String"}, "n": {"type": "int"}}},
+  "s2912_emptyCustomer": "Mỗi buổi chụp đã nhận ảnh sẽ hiện ở đây.",
+  "@s2912_emptyCustomer": {"description": "S29.12 (be#64) empty state of a customer's own timeline (check-ins come from approved handovers)."},
+  "s2912_findPhotographer": "Tìm thợ ảnh",
+  "@s2912_findPhotographer": {"description": "S29.12 (be#64) customer empty state button to the Action tab (find a photographer)."}
 }
