@@ -921,7 +921,7 @@ void main() {
       'findUserForStaff',
       'decideStaffApproval',
       'cancelStaffApproval',
-      'getStaffMe',
+      'getStaffSession',
       'listStaffMembers',
       'listAuditLog',
       'listStaffApprovals',
