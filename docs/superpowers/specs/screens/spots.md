@@ -129,3 +129,10 @@ Spec: [`2026-12-01-viewpoints-field-collector-design.md`](../2026-12-01-viewpoin
 - **S29.10** · Chỗ đứng của tôi (nội bộ): trạng thái và hàng đợi; tab "Chờ duyệt" chỉ `admin`.
 - **S29.11** · Duyệt chỗ đứng (chỉ `admin`): duyệt, từ chối kèm lý do 5–300 ký tự (S29.11-reject), sửa trước khi duyệt.
 
+
+## Check-in: dòng thời gian và bản đồ mật độ (S29.12–S29.13, be#64)
+
+Spec: [`../2026-12-12-checkin-heatmap-design.md`](../2026-12-12-checkin-heatmap-design.md) §5 (bố cục, trạng thái, chuỗi `s2912_*` / `s2913_*`, phân tích và tiêu chí chấp nhận). Mock: `docs/design/ui-mock.html`, khung `S29.12`, `S29.12-map`, `S29.12-empty`, `S29.13`, `S29.13-pins`.
+
+- **S29.12** · Dòng thời gian (`/me/checkins`, người khác: `/users/:uid/checkins`): danh sách nhóm năm → tháng hoặc bản đồ nối điểm theo thời gian; nhãn "Đúng mùa"; công tắc "Cho người khác xem dòng thời gian" (mặc định tắt); trống: "Bạn chưa có điểm chụp nào. Đăng bài gắn điểm để bắt đầu."
+- **S29.13** · Bản đồ mật độ (`/spots?view=map`, cùng màn S29.01): lớp nhiệt từ trong suốt đến token `accent`, chip 30 ngày / 90 ngày / 1 năm và "Đúng mùa"; zoom ≥ 15 hiện ghim điểm kèm ảnh bìa.
