@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:photobooking/data/checkins/checkin_providers.dart';
 import 'package:photobooking/app/tabs.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/spots/spot.dart';
@@ -133,6 +134,8 @@ class _SpotsScreenState extends ConsumerState<SpotsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
+    // S29.13 needs the self-hosted check-ins; on Firebase only the list.
+    final checkins = ref.watch(checkinsAvailableProvider);
     final filter = ref.watch(spotsFilterProvider);
     final pageLimit = ref.watch(spotsPageLimitProvider);
     final directoryAsync = ref.watch(spotDirectoryProvider);
@@ -149,7 +152,9 @@ class _SpotsScreenState extends ConsumerState<SpotsScreen> {
             onPressed: _back,
           ),
           title: Text(l.spotsTitle),
-          bottom: PreferredSize(
+          bottom: !checkins
+              ? null
+              : PreferredSize(
             preferredSize: const Size.fromHeight(52),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -170,7 +175,7 @@ class _SpotsScreenState extends ConsumerState<SpotsScreen> {
             ),
           ),
         ),
-        body: _map
+        body: _map && checkins
             ? CheckinDensityLayer(
                 myLocation: switch (ref.watch(
                   locationControllerProvider.select((s) => s.location),

@@ -409,6 +409,7 @@ void main() {
       WidgetTester tester, {
       String? view,
       DiscoveryWorld? discovery,
+      bool checkins = true,
     }) async {
       final world = discovery ?? DiscoveryWorld();
       await world.init();
@@ -431,6 +432,7 @@ void main() {
             spotRepositoryProvider.overrideWithValue(fakeSpots),
             checkinRepositoryProvider.overrideWithValue(FakeCheckinRepository()),
             mapEngineProvider.overrideWithValue(engine),
+            checkinsAvailableProvider.overrideWithValue(checkins),
           ],
         ),
       );
@@ -457,6 +459,15 @@ void main() {
       expect(find.byType(CheckinDensityLayer), findsNothing);
       final chip = tester.widget<AppChip>(find.byKey(const Key('filter-in-season')));
       expect(chip.selected, isTrue);
+    });
+
+    testWidgets('without self-hosted check-ins (Firebase) there is no map '
+        'segment and view=map opens the list', (tester) async {
+      await pumpSpots(tester, view: 'map', checkins: false);
+      expect(find.byKey(const Key('spots-view')), findsNothing);
+      expect(find.text('Bản đồ'), findsNothing);
+      expect(find.byType(CheckinDensityLayer), findsNothing);
+      expect(find.text('Điểm 1'), findsOneWidget);
     });
 
     testWidgets('view=map opens on the map', (tester) async {

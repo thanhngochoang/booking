@@ -13,3 +13,10 @@ final checkinRepositoryProvider = Provider<CheckinRepository>(
       ? HttpCheckinRepository(ref.watch(apiClientProvider))
       : FakeCheckinRepository(),
 );
+
+/// Whether check-ins exist at all: only with the self-hosted content API.
+/// On Firebase the in-memory fake is empty and saves nothing, so the entry
+/// points (S09.01 row, S29.01 map segment) stay hidden.
+final checkinsAvailableProvider = Provider<bool>(
+  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.content),
+);

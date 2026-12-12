@@ -201,6 +201,51 @@ void main() {
       );
     });
 
+    test('the box is snapped outward to 0.01° so no exact position leaves', () async {
+      // A street-level view around 10.776543, 106.700123.
+      const b = GeoBounds(
+        west: 106.697123,
+        south: 10.773543,
+        east: 106.703123,
+        north: 10.779543,
+      );
+      final q = await query(b, zoom: 16.2);
+      expect(q['bbox'], '106.69,10.77,106.71,10.78');
+      final parts = q['bbox']!.split(',').map(double.parse).toList();
+      expect(parts[0] <= b.west && parts[1] <= b.south, isTrue);
+      expect(parts[2] >= b.east && parts[3] >= b.north, isTrue);
+      for (final p in q['bbox']!.split(',')) {
+        expect(p, matches(RegExp(r'^-?\d+(\.\d{1,2})?$')));
+      }
+      // Already on the grid: unchanged, even where floats are inexact.
+      expect(
+        (await query(
+          const GeoBounds(west: 0.29, south: -0.29, east: 0.57, north: 1.1),
+        ))['bbox'],
+        '0.29,-0.29,0.57,1.1',
+      );
+    });
+
+    test('snapping keeps the clamps', () async {
+      expect(
+        (await query(
+          const GeoBounds(
+            west: -179.999,
+            south: -89.995,
+            east: 179.999,
+            north: 89.995,
+          ),
+        ))['bbox'],
+        '-180,-90,180,90',
+      );
+      expect(
+        HttpCheckinRepository.serverBounds(
+          const GeoBounds(west: 179.991, south: 0, east: 179.999, north: 1),
+        ),
+        const GeoBounds(west: 179.99, south: 0, east: 180, north: 1),
+      );
+    });
+
     test('zoom is truncated, never rounded up across a precision step', () async {
       expect((await query(_box, zoom: 14.996))['zoom'], '14.99');
       expect((await query(_box, zoom: 9.999))['zoom'], '9.99');

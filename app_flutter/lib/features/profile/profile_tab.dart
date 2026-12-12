@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/badges/badge_providers.dart';
+import 'package:photobooking/data/checkins/checkin_providers.dart';
 import 'package:photobooking/data/content/post_summary.dart';
 import 'package:photobooking/data/notifications/notification_providers.dart';
 import 'package:photobooking/data/photographer/photographer_setup_providers.dart';
@@ -186,8 +187,10 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
                             gap,
                             _BadgesRow(uid: profile.uid),
                           ],
-                          gap,
-                          const _CheckinTimelineRow(),
+                          if (ref.watch(checkinsAvailableProvider)) ...[
+                            gap,
+                            const _CheckinTimelineRow(),
+                          ],
                           if (setupOpen) ...[gap, const _SetupCard()],
                           if (isPhotographer) ...[
                             gap,

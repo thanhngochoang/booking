@@ -8,6 +8,7 @@ import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/award/award.dart';
 import 'package:photobooking/data/award/award_providers.dart';
 import 'package:photobooking/data/award/award_repository.dart';
+import 'package:photobooking/data/checkins/checkin_providers.dart';
 import 'package:photobooking/data/badges/badge_providers.dart';
 import 'package:photobooking/data/badges/badge_repository.dart';
 import 'package:photobooking/data/content/content_providers.dart';
@@ -508,12 +509,28 @@ void main() {
     expect(_tile('r0'), findsOneWidget);
   });
 
+  testWidgets('no "Dòng thời gian chụp" without self-hosted check-ins', (
+    tester,
+  ) async {
+    _usePhone(tester);
+    await _open(
+      tester,
+      extra: [checkinsAvailableProvider.overrideWithValue(false)],
+    );
+    expect(find.byKey(const Key('open-checkin-timeline')), findsNothing);
+    expect(find.text('Dòng thời gian chụp'), findsNothing);
+  });
+
   testWidgets('"Dòng thời gian chụp" opens S29.12 for every role', (
     tester,
   ) async {
     for (final role in [UserRole.customer, UserRole.photographer]) {
       _usePhone(tester);
-      await _open(tester, role: role);
+      await _open(
+        tester,
+        role: role,
+        extra: [checkinsAvailableProvider.overrideWithValue(true)],
+      );
       final row = find.byKey(const Key('open-checkin-timeline'));
       expect(find.text('Dòng thời gian chụp'), findsOneWidget);
       await tester.ensureVisible(row);
