@@ -44,6 +44,21 @@ class MapLibreMapEngine implements MapEngine {
     markers: markers,
     controller: controller,
   );
+
+  @override
+  Widget route({
+    required List<MapPoint> path,
+    required Color lineColor,
+    List<MapMarker> markers = const [],
+    VoidCallback? onMapError,
+  }) => _MapLibreRoute(
+    styleUrl: styleUrl,
+    styleTimeout: styleTimeout,
+    onMapError: onMapError,
+    path: path,
+    lineColor: lineColor,
+    markers: markers,
+  );
 }
 
 class _MapLibreHeatmap extends StatefulWidget {
@@ -254,6 +269,207 @@ class _MapLibreHeatmapState extends State<_MapLibreHeatmap> {
             onStyleLoadedCallback: () => unawaited(_onStyleLoaded()),
             onCameraMove: (_) => unawaited(_placeMarkers()),
             onCameraIdle: () => unawaited(_idle()),
+          ),
+        ),
+        if (_marks.length == widget.markers.length)
+          for (final (i, m) in widget.markers.indexed)
+            if (_marks[i] case final Offset at)
+              Positioned(
+                left: at.dx - size / 2,
+                top: at.dy - size / 2,
+                width: size,
+                height: size,
+                child: GestureDetector(
+                  key: ValueKey('marker-${m.id}'),
+                  onTap: m.onTap,
+                  child: m.child,
+                ),
+              ),
+      ],
+    );
+  }
+}
+
+/// S29.12 map view: a dashed line through [path] (old → new) framed by the
+/// camera, and Flutter [markers] placed on screen like the heat map's.
+class _MapLibreRoute extends StatefulWidget {
+  const _MapLibreRoute({
+    required this.styleUrl,
+    required this.styleTimeout,
+    required this.onMapError,
+    required this.path,
+    required this.lineColor,
+    required this.markers,
+  });
+
+  final String styleUrl;
+  final Duration styleTimeout;
+  final VoidCallback? onMapError;
+  final List<MapPoint> path;
+  final Color lineColor;
+  final List<MapMarker> markers;
+
+  @override
+  State<_MapLibreRoute> createState() => _MapLibreRouteState();
+}
+
+class _MapLibreRouteState extends State<_MapLibreRoute> {
+  static const _source = 'checkin-route';
+  static const _layer = 'checkin-route-layer';
+
+  /// Viet Nam as a whole until the path is framed.
+  static const _vietnam = CameraPosition(target: LatLng(16.05, 106.5), zoom: 5);
+
+  MapLibreMapController? _map;
+  var _ready = false;
+  var _failed = false;
+  Timer? _styleTimer;
+  List<Offset?> _marks = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _styleTimer = Timer(widget.styleTimeout, _fail);
+  }
+
+  @override
+  void dispose() {
+    _styleTimer?.cancel();
+    super.dispose();
+  }
+
+  void _fail() {
+    if (_ready || _failed || !mounted) return;
+    _failed = true;
+    widget.onMapError?.call();
+  }
+
+  @override
+  void didUpdateWidget(_MapLibreRoute old) {
+    super.didUpdateWidget(old);
+    if (!_ready) return;
+    if (!identical(old.path, widget.path)) {
+      unawaited(_map!.setGeoJsonSource(_source, _geojson(widget.path)));
+      unawaited(_frame());
+    }
+    if (!identical(old.markers, widget.markers)) unawaited(_placeMarkers());
+  }
+
+  static Map<String, dynamic> _geojson(List<MapPoint> path) => {
+    'type': 'FeatureCollection',
+    'features': [
+      if (path.length >= 2)
+        {
+          'type': 'Feature',
+          'geometry': {
+            'type': 'LineString',
+            'coordinates': [
+              for (final p in path) [p.lng, p.lat],
+            ],
+          },
+          'properties': <String, dynamic>{},
+        },
+    ],
+  };
+
+  static String _hex(Color c) =>
+      '#${[c.r, c.g, c.b].map((v) => (v * 255).round().toRadixString(16).padLeft(2, '0')).join()}';
+
+  Future<void> _onStyleLoaded() async {
+    final map = _map;
+    if (map == null || _failed) return;
+    _styleTimer?.cancel();
+    try {
+      await map.addGeoJsonSource(_source, _geojson(widget.path));
+      await map.addLineLayer(
+        _source,
+        _layer,
+        LineLayerProperties(
+          lineColor: _hex(widget.lineColor),
+          lineWidth: 2.5,
+          lineDasharray: [2, 1.6],
+          lineCap: 'round',
+        ),
+      );
+    } catch (_) {
+      _fail();
+      return;
+    }
+    _ready = true;
+    await _frame();
+    await _placeMarkers();
+  }
+
+  /// Fits the whole path, clear of the top bar and the collapsed sheet; one
+  /// stop is shown close up.
+  Future<void> _frame() async {
+    final map = _map;
+    final path = widget.path;
+    if (map == null || path.isEmpty) return;
+    if (path.length == 1) {
+      await map.moveCamera(
+        CameraUpdate.newLatLngZoom(LatLng(path.first.lat, path.first.lng), 13),
+      );
+      return;
+    }
+    var south = path.first.lat, north = south;
+    var west = path.first.lng, east = west;
+    for (final p in path) {
+      if (p.lat < south) south = p.lat;
+      if (p.lat > north) north = p.lat;
+      if (p.lng < west) west = p.lng;
+      if (p.lng > east) east = p.lng;
+    }
+    await map.moveCamera(
+      CameraUpdate.newLatLngBounds(
+        LatLngBounds(
+          southwest: LatLng(south, west),
+          northeast: LatLng(north, east),
+        ),
+        left: 48,
+        top: 96,
+        right: 48,
+        bottom: 260,
+      ),
+    );
+  }
+
+  Future<void> _placeMarkers() async {
+    final map = _map;
+    final markers = widget.markers;
+    if (map == null || markers.isEmpty) {
+      if (_marks.isNotEmpty && mounted) setState(() => _marks = const []);
+      return;
+    }
+    final points = await map.toScreenLocationBatch([
+      for (final m in markers) LatLng(m.lat, m.lng),
+    ]);
+    if (!mounted || !identical(markers, widget.markers)) return;
+    setState(() {
+      _marks = [
+        for (final p in points) Offset(p.x.toDouble(), p.y.toDouble()),
+      ];
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const size = 40.0;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: MapLibreMap(
+            styleString: widget.styleUrl,
+            initialCameraPosition: _vietnam,
+            trackCameraPosition: true,
+            compassEnabled: false,
+            rotateGesturesEnabled: false,
+            tiltGesturesEnabled: false,
+            attributionEnabled: false,
+            onMapCreated: (map) => _map = map,
+            onStyleLoadedCallback: () => unawaited(_onStyleLoaded()),
+            onCameraMove: (_) => unawaited(_placeMarkers()),
+            onCameraIdle: () => unawaited(_placeMarkers()),
           ),
         ),
         if (_marks.length == widget.markers.length)

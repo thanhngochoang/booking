@@ -16,12 +16,31 @@ class FakeMapEngine implements MapEngine {
   final moves = <MapCamera>[];
   var builds = 0;
 
+  /// The last [route]: its line, oldest point first, and colour.
+  List<MapPoint> path = const [];
+  Color? lineColor;
+
   /// Reports the camera as stopped at [viewport], as the map does after a
   /// drag or zoom.
   void idle(MapViewport viewport) => _onIdle!(viewport);
 
   /// Reports that the style or its tiles could not be loaded.
   void failMap() => _onError!();
+
+  @override
+  Widget route({
+    required List<MapPoint> path,
+    required Color lineColor,
+    List<MapMarker> markers = const [],
+    VoidCallback? onMapError,
+  }) {
+    builds++;
+    this.path = path;
+    this.lineColor = lineColor;
+    this.markers = markers;
+    _onError = onMapError;
+    return _markerBox(markers);
+  }
 
   @override
   Widget heatmap({
@@ -41,6 +60,10 @@ class FakeMapEngine implements MapEngine {
     _onIdle = onCameraIdle;
     _onError = onMapError;
     controller?.attach(moves.add);
+    return _markerBox(markers);
+  }
+
+  static Widget _markerBox(List<MapMarker> markers) {
     return SizedBox.expand(
       key: const Key('fake-map'),
       // Centred, clear of the chips and cards the layer puts on top.

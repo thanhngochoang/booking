@@ -186,6 +186,8 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
                             gap,
                             _BadgesRow(uid: profile.uid),
                           ],
+                          gap,
+                          const _CheckinTimelineRow(),
                           if (setupOpen) ...[gap, const _SetupCard()],
                           if (isPhotographer) ...[
                             gap,
@@ -736,19 +738,35 @@ class _EarningsRow extends StatelessWidget {
   }
 }
 
-/// A glass card with an icon, a title and a sub line that opens [path].
+/// S09.01: "Dòng thời gian chụp" opens S29.12 (be#64), for every role.
+class _CheckinTimelineRow extends StatelessWidget {
+  const _CheckinTimelineRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return _LinkRow(
+      key: const Key('open-checkin-timeline'),
+      icon: AppIcons.pinDrop,
+      title: context.l10n.s2912_entry,
+      path: '/me/checkins',
+    );
+  }
+}
+
+/// A glass card with an icon, a title and, if any, a sub line that opens
+/// [path].
 class _LinkRow extends StatelessWidget {
   const _LinkRow({
     super.key,
     required this.icon,
     required this.title,
-    required this.sub,
+    this.sub,
     required this.path,
   });
 
   final IconData icon;
   final String title;
-  final String sub;
+  final String? sub;
   final String path;
 
   @override
@@ -758,7 +776,7 @@ class _LinkRow extends StatelessWidget {
       highlight: false,
       child: Semantics(
         button: true,
-        label: '$title. $sub',
+        label: sub == null ? title : '$title. $sub',
         excludeSemantics: true,
         onTap: () => context.push(path),
         child: InkWell(
@@ -777,7 +795,8 @@ class _LinkRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title, style: theme.textTheme.titleMedium),
-                        Text(sub, style: theme.textTheme.bodySmall),
+                        if (sub case final sub?)
+                          Text(sub, style: theme.textTheme.bodySmall),
                       ],
                     ),
                   ),

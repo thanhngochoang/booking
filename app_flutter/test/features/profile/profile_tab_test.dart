@@ -120,6 +120,7 @@ class _World {
           '/me/following',
           '/me/saved',
           '/me/followers',
+          '/me/checkins',
         ])
           GoRoute(path: p, builder: stub),
       ],
@@ -505,6 +506,23 @@ void main() {
     );
     expect(_tile('w0'), findsOneWidget);
     expect(_tile('r0'), findsOneWidget);
+  });
+
+  testWidgets('"Dòng thời gian chụp" opens S29.12 for every role', (
+    tester,
+  ) async {
+    for (final role in [UserRole.customer, UserRole.photographer]) {
+      _usePhone(tester);
+      await _open(tester, role: role);
+      final row = find.byKey(const Key('open-checkin-timeline'));
+      expect(find.text('Dòng thời gian chụp'), findsOneWidget);
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.text('stub /me/checkins'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('tapping a tile opens /p/<id>', (tester) async {

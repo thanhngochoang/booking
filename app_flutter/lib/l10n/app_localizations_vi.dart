@@ -13915,4 +13915,96 @@ class AppLocalizationsVi extends AppLocalizations {
   String s2913_spotCount(int n, String range) {
     return '$n lần chụp trong $range';
   }
+
+  @override
+  String get s2912_title => 'Dòng thời gian';
+
+  @override
+  String get s2912_list => 'Danh sách';
+
+  @override
+  String get s2912_map => 'Bản đồ';
+
+  @override
+  String get s2912_visibility => 'Cho người khác xem dòng thời gian';
+
+  @override
+  String get s2912_visibilityOff =>
+      'Chỉ mình bạn xem. Các điểm bạn chụp vẫn được tính ẩn danh vào bản đồ mật độ.';
+
+  @override
+  String get s2912_visibilityOn =>
+      'Người khác xem được các điểm và ngày bạn đã chụp.';
+
+  @override
+  String get s2912_inSeason => 'Đúng mùa';
+
+  @override
+  String get s2912_handover => 'Buổi chụp có thợ';
+
+  @override
+  String s2912_monthCount(int n) {
+    return '$n lần';
+  }
+
+  @override
+  String get s2912_empty =>
+      'Bạn chưa có điểm chụp nào. Đăng bài gắn điểm để bắt đầu.';
+
+  @override
+  String get s2912_emptyCta => 'Đăng bài';
+
+  @override
+  String get s2912_private => 'Dòng thời gian này không công khai.';
+
+  @override
+  String s2912_mapCap(int n) {
+    return 'Hiện $n lần chụp gần nhất';
+  }
+
+  @override
+  String get s2912_saveFailed => 'Chưa lưu được. Thử lại sau.';
+
+  @override
+  String get s2912_entry => 'Dòng thời gian chụp';
+
+  @override
+  String s2912_entryLatest(String spot, String date) {
+    return 'Gần nhất: $spot · $date';
+  }
+
+  @override
+  String get s2912_emptyOther => 'Chưa có điểm chụp nào.';
+
+  @override
+  String get s2912_error => 'Không tải được dòng thời gian';
+
+  @override
+  String s2912_dateCity(String date, String city) {
+    return '$date · $city';
+  }
+
+  @override
+  String s2912_mapSummary(int n, int spots) {
+    return '$n lần chụp · $spots điểm';
+  }
+
+  @override
+  String s2912_visits(int n, String date) {
+    return '$n lần · gần nhất $date';
+  }
+
+  @override
+  String s2912_pinCount(int n) {
+    return '×$n';
+  }
+
+  @override
+  String get s2912_mapLabel =>
+      'Bản đồ các điểm đã chụp, nối theo thứ tự thời gian';
+
+  @override
+  String s2912_pinLabel(int order, String spot, int n) {
+    return '$order. $spot, $n lần';
+  }
 }

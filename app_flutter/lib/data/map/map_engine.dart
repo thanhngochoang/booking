@@ -12,6 +12,22 @@ class MapCamera {
   final double zoom;
 }
 
+/// A place on the map, in degrees.
+@immutable
+class MapPoint {
+  const MapPoint({required this.lat, required this.lng});
+
+  final double lat;
+  final double lng;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MapPoint && other.lat == lat && other.lng == lng;
+
+  @override
+  int get hashCode => Object.hash(lat, lng);
+}
+
 /// What the map shows after the camera stopped: the visible box and zoom.
 @immutable
 class MapViewport {
@@ -98,6 +114,16 @@ abstract class MapEngine {
     required ValueChanged<MapViewport> onCameraIdle,
     List<MapMarker> markers = const [],
     MapEngineController? controller,
+    VoidCallback? onMapError,
+  });
+
+  /// A full-size map framing [path], drawn as a dashed line in [lineColor]
+  /// from its first point to its last, with [markers] on top (S29.12 map
+  /// view). [onMapError] as for [heatmap].
+  Widget route({
+    required List<MapPoint> path,
+    required Color lineColor,
+    List<MapMarker> markers = const [],
     VoidCallback? onMapError,
   });
 }

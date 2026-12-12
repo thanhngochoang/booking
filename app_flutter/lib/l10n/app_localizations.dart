@@ -23660,6 +23660,150 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{n} lần chụp trong {range}'**
   String s2913_spotCount(int n, String range);
+
+  /// S29.12 (be#64) app bar title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dòng thời gian'**
+  String get s2912_title;
+
+  /// S29.12 (be#64) list segment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách'**
+  String get s2912_list;
+
+  /// S29.12 (be#64) map segment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản đồ'**
+  String get s2912_map;
+
+  /// S29.12 (be#64) visibility switch label (own timeline only).
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho người khác xem dòng thời gian'**
+  String get s2912_visibility;
+
+  /// S29.12 (be#64) switch caption when off (default).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ mình bạn xem. Các điểm bạn chụp vẫn được tính ẩn danh vào bản đồ mật độ.'**
+  String get s2912_visibilityOff;
+
+  /// S29.12 (be#64) switch caption when on.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người khác xem được các điểm và ngày bạn đã chụp.'**
+  String get s2912_visibilityOn;
+
+  /// S29.12 (be#64) tag when the check-in month is in the spot's season; never a season name.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đúng mùa'**
+  String get s2912_inSeason;
+
+  /// S29.12 (be#64) sub line of a check-in from an approved handover (no photo).
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi chụp có thợ'**
+  String get s2912_handover;
+
+  /// S29.12 (be#64) check-ins in a month heading.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} lần'**
+  String s2912_monthCount(int n);
+
+  /// S29.12 (be#64) empty state of my timeline (exact copy).
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa có điểm chụp nào. Đăng bài gắn điểm để bắt đầu.'**
+  String get s2912_empty;
+
+  /// S29.12 (be#64) empty state button to S10.01.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng bài'**
+  String get s2912_emptyCta;
+
+  /// S29.12 (be#64) another user's timeline answered not_found.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dòng thời gian này không công khai.'**
+  String get s2912_private;
+
+  /// S29.12 (be#64) map view note when more than the newest n check-ins exist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện {n} lần chụp gần nhất'**
+  String s2912_mapCap(int n);
+
+  /// S29.12 (be#64) SnackBar when the visibility could not be saved; the switch goes back.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu được. Thử lại sau.'**
+  String get s2912_saveFailed;
+
+  /// S29.12 (be#64) entry row on S09.01 and section title on S03.01.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dòng thời gian chụp'**
+  String get s2912_entry;
+
+  /// S29.12 (be#64) S03.01 section line: the newest check-in.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gần nhất: {spot} · {date}'**
+  String s2912_entryLatest(String spot, String date);
+
+  /// S29.12 (be#64) another user's public timeline with no check-ins.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có điểm chụp nào.'**
+  String get s2912_emptyOther;
+
+  /// S29.12 (be#64) error card (with retry).
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được dòng thời gian'**
+  String get s2912_error;
+
+  /// S29.12 (be#64) row sub line, date as dd/MM/yyyy in Vietnam time.
+  ///
+  /// In vi, this message translates to:
+  /// **'{date} · {city}'**
+  String s2912_dateCity(String date, String city);
+
+  /// S29.12 (be#64) map sheet heading.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} lần chụp · {spots} điểm'**
+  String s2912_mapSummary(int n, int spots);
+
+  /// S29.12 (be#64) map sheet row of a spot visited more than once.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} lần · gần nhất {date}'**
+  String s2912_visits(int n, String date);
+
+  /// S29.12 (be#64) visit count on a map pin of a revisited spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'×{n}'**
+  String s2912_pinCount(int n);
+
+  /// S29.12 (be#64) screen reader label of the map view (mock aria-label).
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản đồ các điểm đã chụp, nối theo thứ tự thời gian'**
+  String get s2912_mapLabel;
+
+  /// S29.12 (be#64) screen reader label of a map pin.
+  ///
+  /// In vi, this message translates to:
+  /// **'{order}. {spot}, {n} lần'**
+  String s2912_pinLabel(int order, String spot, int n);
 }
 
 class _AppLocalizationsDelegate
