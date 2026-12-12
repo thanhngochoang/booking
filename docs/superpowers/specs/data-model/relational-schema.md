@@ -558,12 +558,12 @@ create table payouts (
   reference      text,                             -- mã giao dịch ngân hàng
   idempotency_key text,                            -- = id lô
   provider       text,                             -- 'fake' tới khi có tổ chức trung gian
-  approved_by    text references users(id),
+  approved_by    text,                             -- be#59 R5: nhân viên (có thể không có hàng trong users)
   approved_at    timestamptz,
   failure_reason text,
   hold_reason    text,
   held_from      text,                             -- #163: trạng thái trước khi staff tạm giữ (pending|needs_approval); Firestore: heldFrom
-  created_by     text references users(id),        -- nhân viên tạo lô; job tự động ghi null (Firestore: 'system:createPayouts')
+  created_by     text,                             -- nhân viên tạo lô (có thể không có hàng trong users); job tự động ghi null (Firestore: 'system:createPayouts')
   created_at     timestamptz not null default now(),
   scheduled_at   timestamptz, paid_at timestamptz,
   processing_at  timestamptz,                      -- lúc chuyển sang processing (S23.02 "Đang xử lý lâu")

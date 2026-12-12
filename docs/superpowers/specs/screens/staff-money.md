@@ -139,26 +139,27 @@ Làm khi đã chọn tổ chức trung gian (spec thanh toán §10), vì định
   - Studio và tổ chức chưa có mã số thuế đã duyệt (`verifications/{uid}.business`) hiện "—" ở cột giấy tờ và để trống trong tệp; cá nhân hiện `•••• {4 số}` từ `idLast4`, studio và tổ chức hiện `MST •••• {4 số}`.
   - Bố cục theo mock: một chip tháng (`calendar_month`, 12 tháng gần nhất) và tỉ lệ nằm ở dòng phụ đề, không có dòng chú thích dưới bảng.
 
-## 8. Bảng quyền và callable
+## 8. Bảng quyền và endpoint (`/v1/staff/*`)
 
 `StaffAction` thêm vào `staff_permissions.ts` (đều là `admin`, `finance`): `payout.view`, `payout.approve`, `payout.hold`, `payout.resume`, `payout.execute`, `transfer.view`, `transfer.assign`, `transfer.refund`, `transfer.dismiss`, `refund.view`, `refund.retry`, `refund.mark_manual`, `instant.staff_cancel`, `tax.view`, `tax.export`, `money_approval.decide`.
 
-| Callable | Đầu vào | Hai người | Use case (domain) |
-|---|---|---|---|
-| `approvePayout` | `{payoutId, reason}` | từ 10 triệu | `approvePayout` (#134) |
-| `holdPayout` | `{payoutId, reason}` | — | `holdPayout` (có) |
-| `resumePayout` | `{payoutId, reason}` | — | `resumePayout` (có) |
-| `executePayout` | `{payoutId, reason}` | — | `executePayout` (có) |
-| `assignUnmatchedTransfer` | `{recordId, paymentId, amount, reason}` | từ 10 triệu | mới, dùng `applyTransfer` |
-| `refundUnmatchedTransfer` | `{recordId, amount, reason}` | từ 10 triệu | mới |
-| `dismissUnmatchedTransfer` | `{recordId, amount, reason}` | từ 10 triệu | mới |
-| `retryRefund` | `{refundId, reason}` | — | `dispatchRefund` / `sendRefundOnce` (V2) |
-| `markRefundManual` | `{refundId, amount, bankRef, paidAt, reason}` | từ 10 triệu | mới |
-| `staffCancelInstantRequest` | `{requestId, refundVnd, reason}` | từ 10 triệu | luật huỷ của #140 |
-| `exportTaxReport` | `{period, reason}` | — | mới (`buildTaxReport` thuần) |
+| Operation (`operationId`) | Endpoint (`booking-be`) | Đầu vào | Hai người | Use case (domain) |
+|---|---|---|---|---|
+| `approvePayout` | `POST /v1/staff/payouts/{payoutId}/approve` | `{reason}` | từ 10 triệu | `requestOrApprovePayout` (#134) |
+| `holdPayout` | `POST /v1/staff/payouts/{payoutId}/hold` | `{reason}` | — | `holdPayout` |
+| `resumePayout` | `POST /v1/staff/payouts/{payoutId}/resume` | `{reason}` | — | `resumePayout` |
+| `executePayout` | `POST /v1/staff/payouts/{payoutId}/execute` | `{reason}` | — | `staffExecutePayout` |
+| `assignUnmatchedTransfer` | `POST /v1/staff/transfers/{recordId}/assign` | `{paymentId, amount, reason}` | từ 10 triệu | `assignUnmatchedTransfer` |
+| `refundUnmatchedTransfer` | `POST /v1/staff/transfers/{recordId}/refund` | `{amount, reason}` | từ 10 triệu | `refundUnmatchedTransfer` |
+| `dismissUnmatchedTransfer` | `POST /v1/staff/transfers/{recordId}/dismiss` | `{amount, reason}` | từ 10 triệu | `dismissUnmatchedTransfer` |
+| `retryRefund` | `POST /v1/staff/refunds/{refundId}/retry` | `{reason}` | — | `retryRefund` |
+| `markRefundManual` | `POST /v1/staff/refunds/{refundId}/mark-manual` | `{amount, bankRef, paidAt, reason}` | từ 10 triệu | `markRefundManual` |
+| `staffCancelInstantRequest` | `POST /v1/staff/instant-requests/{requestId}/cancel` | `{refundVnd, reason}` | từ 10 triệu | `staffCancelInstantRequest` |
+| `exportTaxReport` | `POST /v1/staff/tax-reports/{period}/export` | `{reason}` | — | `exportTaxReport` (`buildTaxReport`) |
 
+- Đọc dữ liệu qua `GET /v1/staff/money/controls`, `GET /v1/staff/payouts` (`/counts`, `/{payoutId}`), `GET /v1/staff/transfers` (`/open-count`, `/{recordId}`), `GET /v1/staff/refunds` (`/counts`, `/{refundId}`), `GET /v1/staff/tax-reports/{period}`; duyệt hai người qua `POST /v1/staff/approvals/{approvalId}/decide` và `/cancel`.
 - Các đầu vào gắn với giá trị người đề xuất đã xem: `amount` (số tiền chuyển hoặc số tiền hoàn) cho gán, hoàn, đóng chuyển khoản và `markRefundManual`; `refundVnd` cho `staffCancelInstantRequest`; `paymentId` cho gán. Lệch so với trạng thái hiện tại là `conflict`, và yêu cầu hai người lưu đúng các giá trị này để người duyệt thứ hai duyệt đúng thứ đã xem.
-- Mọi callable: `assertStaff(request, action)` (spec dashboard §4.3), `idempotencyKey` (ULID tạo khi mở hộp), trả `{status: 'done'}` hoặc `{status: 'awaiting_second_approval', approvalId}`. **Ngoại lệ (#343):** `exportTaxReport` trả `{url, expiresAt, rows}`, không có `status`.
+- Mọi endpoint: `staffGate(action)` (spec API §6.5), header `Idempotency-Key` (ULID tạo khi mở hộp), trả `{status: 'done'}` hoặc `{status: 'awaiting_second_approval', approvalId}`. **Ngoại lệ (#343):** `exportTaxReport` trả `{url, expiresAt, rows}`, không có `status`.
 - CLI `npm run payouts` giữ nguyên, đi qua cùng use case, nên cũng chịu M2 (CLI không có người thứ hai: thao tác từ 10 triệu bằng CLI tạo yêu cầu S23.15).
 - `getSensitiveFileUrl` thêm `kind` `tax_export` (đường dẫn `exports/tax/…`, quyền `tax.export`). **Không làm (#343, D10):** `exportTaxReport` tự trả URL ký, không có `kind` này.
 

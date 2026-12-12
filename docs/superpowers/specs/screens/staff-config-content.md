@@ -8,7 +8,7 @@
 
 | # | Quyết định | Nguồn |
 |---|---|---|
-| C1 | **Sự kiện làm đủ trên web:** danh sách, tạo / sửa (hai phần như S12.01–S12.02), quản lý (đăng ký, FAQ, thông báo, kiểm duyệt timeline và nhóm chat, huỷ). Dùng nguyên callable sự kiện đang có (`saveEventDraft`, `publishEvent`, `updateEvent`, `cancelEvent`, `postEventAnnouncement`, `moderateEventTimeline`, `moderateEventChat`). Huỷ sự kiện có tổng tiền hoàn từ 10.000.000₫ cần người thứ hai (`kind: event_cancel`). | chủ dự án 2026-10-09 |
+| C1 | **Sự kiện làm đủ trên web:** danh sách, tạo / sửa (hai phần như S12.01–S12.02), quản lý (đăng ký, FAQ, thông báo, kiểm duyệt timeline và nhóm chat, huỷ). Dùng các endpoint sự kiện của `booking-be` (`/v1/events/*`: `saveEventDraft`, `publishEvent`, `updateEvent`, `cancelEvent`, `postEventAnnouncement`, `moderateEventTimeline`, `moderateEventChat`). Huỷ sự kiện có tổng tiền hoàn từ 10.000.000₫ cần người thứ hai (`kind: event_cancel`). | chủ dự án 2026-10-09 |
 | C2 | **Đổi cấu hình liên quan tiền cần admin thứ hai** (`kind: config_change`): phí nền tảng, giá và hệ số giá Chụp ngay, tỉ lệ chia khi huỷ, ngưỡng duyệt hai người. Bật / tắt Chụp ngay, thêm hoặc sửa tên thành phố, khu vực: một admin là đủ. Mỗi lần lưu giữ bản cũ để quay lại. | chủ dự án 2026-10-09 |
 | C3 | **Promo:** tối đa **1 promo mỗi người mỗi 7 ngày**; chỉ gửi người đã tự bật promo (mặc định tắt, S17.02); tôn trọng giờ yên lặng như mọi thông báo; xem trước và gửi thử cho chính mình trước khi gửi; không cần người thứ hai. | chủ dự án 2026-10-09 |
 | C4 | Ngưỡng hai người của #163 (M2) chuyển từ hằng số sang `platform_config/money.twoPersonThreshold`; thiếu doc thì dùng hằng số `DEFAULT_MONEY_CONTROLS` làm mặc định. | #163 M2 hẹn chuyển khi có màn cấu hình |
