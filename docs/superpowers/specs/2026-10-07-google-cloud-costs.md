@@ -82,7 +82,7 @@ Tỷ giá dùng trong file: **1 USD = 26.000 VND** (giả định, chưa xác nh
 
 ## Bản đồ mật độ check-in (be#64, spec `2026-12-12-checkin-heatmap-design.md`)
 
-Bản đồ mật độ (S29.13) và dòng thời gian dạng bản đồ (S29.12) cần tile bản đồ. Spec dùng `maplibre_gl` với nhà cung cấp tile mà spec Chụp ngay đã chọn cho S13.05 (Goong); S29.07 dùng OpenFreeMap. Phần dữ liệu mật độ là truy vấn PostgreSQL trên `checkin_spot_days` (không Firestore, không tính vào các mục trên).
+Bản đồ mật độ (S29.13) và dòng thời gian dạng bản đồ (S29.12) cần tile bản đồ. Chủ dự án chốt ngày 2026-12-12: dùng `maplibre_gl` với tile OpenFreeMap như S29.07 ($0 ở mọi quy mô); bảng dưới giữ lại để so nếu sau này đổi nhà cung cấp. Phần dữ liệu mật độ là truy vấn PostgreSQL trên `checkin_spot_days` (không Firestore, không tính vào các mục trên).
 
 **Ước lượng số lượt tải bản đồ** (một lượt = một lần mở bản đồ, các lần kéo/zoom sau đó trong cùng phiên không tính thêm lượt):
 
