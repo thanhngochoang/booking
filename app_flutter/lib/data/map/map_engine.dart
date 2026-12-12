@@ -89,6 +89,8 @@ class MapEngineController {
 abstract class MapEngine {
   /// A full-size map with a heat layer of [points] and [markers] on top;
   /// [onCameraIdle] fires once the camera stops (and once after loading).
+  /// [onMapError] fires when the style or its tiles cannot be loaded (the
+  /// tile host is down or unreachable): then no camera idle will come.
   Widget heatmap({
     required MapCamera initialCamera,
     required List<WeightedPoint> points,
@@ -96,5 +98,6 @@ abstract class MapEngine {
     required ValueChanged<MapViewport> onCameraIdle,
     List<MapMarker> markers = const [],
     MapEngineController? controller,
+    VoidCallback? onMapError,
   });
 }

@@ -12,12 +12,16 @@ class FakeMapEngine implements MapEngine {
   List<MapMarker> markers = const [];
   MapCamera? initialCamera;
   ValueChanged<MapViewport>? _onIdle;
+  VoidCallback? _onError;
   final moves = <MapCamera>[];
   var builds = 0;
 
   /// Reports the camera as stopped at [viewport], as the map does after a
   /// drag or zoom.
   void idle(MapViewport viewport) => _onIdle!(viewport);
+
+  /// Reports that the style or its tiles could not be loaded.
+  void failMap() => _onError!();
 
   @override
   Widget heatmap({
@@ -27,6 +31,7 @@ class FakeMapEngine implements MapEngine {
     required ValueChanged<MapViewport> onCameraIdle,
     List<MapMarker> markers = const [],
     MapEngineController? controller,
+    VoidCallback? onMapError,
   }) {
     builds++;
     this.initialCamera ??= initialCamera;
@@ -34,6 +39,7 @@ class FakeMapEngine implements MapEngine {
     this.style = style;
     this.markers = markers;
     _onIdle = onCameraIdle;
+    _onError = onMapError;
     controller?.attach(moves.add);
     return SizedBox.expand(
       key: const Key('fake-map'),

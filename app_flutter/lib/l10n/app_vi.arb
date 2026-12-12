@@ -8986,6 +8986,8 @@
   "@s2913_attr": {"description": "S29.13 (be#64) map tile attribution (required)."},
   "s2913_myLocation": "Vị trí của tôi",
   "@s2913_myLocation": {"description": "S29.13 (be#64) my-location button label (mock aria-label)."},
+  "s2913_offline": "Không tải được nền bản đồ. Số lần chụp hiện dạng danh sách.",
+  "@s2913_offline": {"description": "S29.13 (be#64) note when the map style or tiles cannot load (OpenFreeMap down); the counts show as a list, without attribution."},
   "s2913_spotCount": "{n} lần chụp trong {range}",
   "@s2913_spotCount": {"description": "S29.13 (be#64) pin sheet line; range is the chip label (\"90 ngày\").", "placeholders": {"n": {"type": "int"}, "range": {"type": "String"}}}
 }

@@ -28,6 +28,25 @@ class HttpCheckinRepository implements CheckinRepository {
         : s;
   }
 
+  /// [b] as the server accepts it (`-180 ≤ west ≤ east ≤ 180`, latitudes in
+  /// -90..90). MapLibre reports an unwrapped region when zoomed far out or
+  /// across the antimeridian; such a box asks for every longitude.
+  static GeoBounds serverBounds(GeoBounds b) {
+    double lat(double v) => v.isFinite ? v.clamp(-90.0, 90.0) : 0;
+    final wraps =
+        !b.west.isFinite ||
+        !b.east.isFinite ||
+        b.west < -180 ||
+        b.east > 180 ||
+        b.west > b.east;
+    return GeoBounds(
+      west: wraps ? -180 : b.west,
+      south: lat(b.south),
+      east: wraps ? 180 : b.east,
+      north: lat(b.north),
+    );
+  }
+
   @override
   Future<DensityPage> density({
     required GeoBounds bounds,
@@ -35,15 +54,16 @@ class HttpCheckinRepository implements CheckinRepository {
     int days = 90,
     bool inSeason = false,
   }) => _guard(() async {
-    final b = bounds;
+    final b = serverBounds(bounds);
     final z = zoom.isFinite ? zoom.clamp(0, 22).toDouble() : 0.0;
     return checkinDensityFromJson(
       await api.get(
         ApiPaths.checkinDensity,
         query: {
           'bbox': [b.west, b.south, b.east, b.north].map(_deg).join(','),
-          // The server floors it; two places keep it inside the pattern.
-          'zoom': z.toStringAsFixed(2),
+          // The server floors it; two places keep it inside the pattern,
+          // truncated so 14.996 never reads as zoom 15.
+          'zoom': ((z * 100).floor() / 100).toStringAsFixed(2),
           'days': '$days',
           'inSeason': '$inSeason',
         },

@@ -44,7 +44,7 @@ void main() {
     expect(q.keys.toSet(), {'bbox', 'zoom', 'days', 'inSeason'});
     expect(q['bbox'], '105.5,20.75,106.25,21.5');
     expect(q['zoom'], matches(RegExp(r'^[0-9]{1,2}(\.[0-9]{1,6})?$')));
-    expect(double.parse(q['zoom']!), closeTo(8.46, 0.01));
+    expect(q['zoom'], '8.45');
     expect(q['days'], '30');
     expect(q['inSeason'], 'true');
     expect(page.precision, 5);
@@ -153,4 +153,59 @@ void main() {
     expect(jsonDecode(mock.requests.last.body), {'timelinePublic': true});
     expect(await repo.timelinePublic(), isTrue);
   });
+
+  group('bbox and zoom stay inside what the server accepts', () {
+    Future<Map<String, String>> query(GeoBounds b, {double zoom = 3}) async {
+      final mock = MockApi({
+        'GET /v1/checkins/density': (_) =>
+            (200, {'precision': 5, 'items': <Object?>[]}),
+      });
+      await HttpCheckinRepository(mock.api()).density(bounds: b, zoom: zoom);
+      return mock.requests.single.url.queryParameters;
+    }
+
+    test('latitudes are clamped to -90..90', () async {
+      final q = await query(
+        const GeoBounds(west: 100, south: -95.5, east: 110, north: 91),
+      );
+      expect(q['bbox'], '100,-90,110,90');
+    });
+
+    test('a region past the antimeridian becomes the whole -180..180', () async {
+      expect(
+        (await query(
+          const GeoBounds(west: 170, south: 0, east: 190, north: 10),
+        ))['bbox'],
+        '-180,0,180,10',
+      );
+      expect(
+        (await query(
+          const GeoBounds(west: -540, south: -80, east: 540, north: 80),
+        ))['bbox'],
+        '-180,-80,180,80',
+      );
+      expect(
+        (await query(
+          const GeoBounds(west: -200, south: 0, east: -150, north: 10),
+        ))['bbox'],
+        '-180,0,180,10',
+      );
+    });
+
+    test('a reversed box after clamping becomes the whole range', () async {
+      expect(
+        (await query(
+          const GeoBounds(west: 20, south: 0, east: 10, north: 10),
+        ))['bbox'],
+        '-180,0,180,10',
+      );
+    });
+
+    test('zoom is truncated, never rounded up across a precision step', () async {
+      expect((await query(_box, zoom: 14.996))['zoom'], '14.99');
+      expect((await query(_box, zoom: 9.999))['zoom'], '9.99');
+    });
+  });
 }
+
+const _box = GeoBounds(west: 105.5, south: 20.75, east: 106.25, north: 21.5);

@@ -10,6 +10,7 @@ import 'package:photobooking/data/checkins/checkin_providers.dart';
 import 'package:photobooking/data/checkins/checkin_repository.dart';
 import 'package:photobooking/data/map/map_engine.dart';
 import 'package:photobooking/data/map/map_providers.dart';
+import 'package:photobooking/features/spots/checkin_density_analytics.dart';
 
 /// The map asks again only once the camera has been still this long
 /// (spec 12-12 §4.3), so a drag or a zoom (14 → 15 included) is one request.
@@ -91,6 +92,13 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
 
   Timer? _debounce;
   MapViewport? _viewport;
+
+  /// The style or its tiles did not load: counts show as a list instead.
+  var _mapFailed = false;
+
+  /// "Vị trí của tôi" was tapped before a position was known: move there as
+  /// soon as one arrives.
+  var _locatePending = false;
   var _seq = 0;
   var _loading = false;
   Object? _error;
@@ -102,7 +110,43 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
     super.dispose();
   }
 
+  @override
+  void didUpdateWidget(CheckinDensityLayer old) {
+    super.didUpdateWidget(old);
+    final here = widget.myLocation;
+    if (_locatePending && here != null && here != old.myLocation) {
+      _locatePending = false;
+      _camera.moveTo(MapCamera(lat: here.lat, lng: here.lng, zoom: 13));
+    }
+  }
+
+  /// About what the start camera shows (a 256 px tile spans 360 / 2^zoom
+  /// degrees, a phone screen about two tiles).
+  GeoBounds _startBounds() {
+    final half = 360 / math.pow(2, _start.zoom);
+    return GeoBounds(
+      west: math.max(-180, _start.lng - half),
+      south: math.max(-90, _start.lat - half),
+      east: math.min(180, _start.lng + half),
+      north: math.min(90, _start.lat + half),
+    );
+  }
+
+  /// No map to move: ask for the start area once, at spot level, so every
+  /// row of the list has a name and a place to open.
+  void _onMapError() {
+    if (!mounted || _mapFailed) return;
+    _debounce?.cancel();
+    setState(() => _mapFailed = true);
+    _viewport = MapViewport(
+      bounds: _viewport?.bounds ?? _startBounds(),
+      zoom: 15,
+    );
+    unawaited(_load());
+  }
+
   void _onCameraIdle(MapViewport viewport) {
+    if (_mapFailed) return;
     _viewport = viewport;
     _debounce?.cancel();
     _debounce = Timer(checkinDensityDebounce, _load);
@@ -115,6 +159,11 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
     final filter = ref.read(checkinDensityFilterProvider);
     final seq = ++_seq;
     setState(() => _loading = true);
+    ref.read(checkinDensityAnalyticsProvider)('checkin_density_view', {
+      'zoomBucket': checkinZoomBucket(viewport.zoom),
+      'days': filter.days,
+      'inSeason': filter.inSeason,
+    });
     try {
       final page = await ref
           .read(checkinRepositoryProvider)
@@ -150,6 +199,9 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
   }
 
   void _openSpot(DensitySpot spot) {
+    ref.read(checkinDensityAnalyticsProvider)('checkin_density_spot_open', {
+      'spotId': spot.spotId,
+    });
     final days = ref.read(checkinDensityFilterProvider).days;
     showAppSheet<void>(
       context,
@@ -203,6 +255,7 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
   void _myLocation() {
     final here = widget.myLocation;
     if (here == null) {
+      _locatePending = true;
       widget.onLocate?.call();
       return;
     }
@@ -231,6 +284,23 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
       ScreenCodes.checkinDensity,
       child: Stack(
         children: [
+          if (_mapFailed)
+            Positioned.fill(
+              top: 60,
+              child: _OfflineList(
+                spots: page == null ? const [] : pins,
+                loading: _loading,
+                rangeLabel: _rangeLabel(context, filter.days),
+                onOpen: (spot) {
+                  ref.read(checkinDensityAnalyticsProvider)(
+                    'checkin_density_spot_open',
+                    {'spotId': spot.spotId},
+                  );
+                  context.push('/spots/${spot.spotId}');
+                },
+              ),
+            )
+          else
           Positioned.fill(
             child: engine.heatmap(
               initialCamera: _start,
@@ -244,6 +314,7 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
                     (_loading ? .6 : 1.0),
               ),
               onCameraIdle: _onCameraIdle,
+              onMapError: _onMapError,
               controller: _camera,
               markers: [
                 for (final s in pins)
@@ -308,12 +379,14 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
             right: AppSpace.s3,
             top: 72,
             child: _RoundButton(
+              key: const Key('density-my-location'),
               icon: AppIcons.myLocation,
               label: l.s2913_myLocation,
               onTap: _myLocation,
             ),
           ),
-          if (_error != null || (page != null && heat.points.isEmpty))
+          if (_error != null ||
+              (page != null && heat.points.isEmpty && !_mapFailed))
             Positioned(
               left: AppSpace.s4,
               right: AppSpace.s4,
@@ -324,6 +397,7 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
                 onRetry: _error != null ? () => unawaited(_load()) : null,
               ),
             ),
+          if (!_mapFailed) ...[
           Positioned(
             left: AppSpace.s3,
             bottom: AppSpace.s8,
@@ -339,6 +413,7 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
               style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
             ),
           ),
+          ],
         ],
       ),
     );
@@ -433,6 +508,7 @@ class _NoticeCard extends StatelessWidget {
 
 class _RoundButton extends StatelessWidget {
   const _RoundButton({
+    super.key,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -543,6 +619,65 @@ class _Pin extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The density as a list when the map has no tiles (spec 12-12 §5 "mất
+/// tile"): a note, then each spot with its count, tappable to S29.02.
+class _OfflineList extends StatelessWidget {
+  const _OfflineList({
+    required this.spots,
+    required this.loading,
+    required this.rangeLabel,
+    required this.onOpen,
+  });
+
+  final List<DensitySpot> spots;
+  final bool loading;
+  final String rangeLabel;
+  final ValueChanged<DensitySpot> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
+          child: _NoticeCard(
+            key: const Key('density-offline'),
+            text: l.s2913_offline,
+          ),
+        ),
+        if (!loading && spots.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(AppSpace.s4),
+            child: Text(
+              l.s2913_none,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s2),
+            children: [
+              for (final s in spots)
+                Material(
+                  color: Colors.transparent,
+                  child: ListTile(
+                    key: Key('density-row-${s.spotId}'),
+                    leading: _Cover(url: s.coverUrl, size: 40),
+                    title: Text(s.name),
+                    subtitle: Text(l.s2913_spotCount(s.count, rangeLabel)),
+                    onTap: () => onOpen(s),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

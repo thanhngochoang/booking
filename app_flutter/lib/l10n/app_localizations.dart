@@ -23649,6 +23649,12 @@ abstract class AppLocalizations {
   /// **'Vị trí của tôi'**
   String get s2913_myLocation;
 
+  /// S29.13 (be#64) note when the map style or tiles cannot load (OpenFreeMap down); the counts show as a list, without attribution.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được nền bản đồ. Số lần chụp hiện dạng danh sách.'**
+  String get s2913_offline;
+
   /// S29.13 (be#64) pin sheet line; range is the chip label ("90 ngày").
   ///
   /// In vi, this message translates to:

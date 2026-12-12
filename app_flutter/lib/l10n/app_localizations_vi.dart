@@ -13908,6 +13908,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s2913_myLocation => 'Vị trí của tôi';
 
   @override
+  String get s2913_offline =>
+      'Không tải được nền bản đồ. Số lần chụp hiện dạng danh sách.';
+
+  @override
   String s2913_spotCount(int n, String range) {
     return '$n lần chụp trong $range';
   }

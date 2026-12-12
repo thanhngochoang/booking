@@ -172,7 +172,9 @@ class _SpotsScreenState extends ConsumerState<SpotsScreen> {
         ),
         body: _map
             ? CheckinDensityLayer(
-                myLocation: switch (ref.read(locationControllerProvider).location) {
+                myLocation: switch (ref.watch(
+                  locationControllerProvider.select((s) => s.location),
+                )) {
                   final here? => (lat: here.lat, lng: here.lng),
                   null => null,
                 },

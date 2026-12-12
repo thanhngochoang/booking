@@ -12,11 +12,17 @@ import 'package:photobooking/data/map/map_engine.dart';
 /// SDK's own button stays off. Native MapLibre keeps its ambient tile cache;
 /// when tiles fail the map is blank but the layer and markers still work.
 class MapLibreMapEngine implements MapEngine {
-  const MapLibreMapEngine({this.styleUrl = openFreeMapStyle});
+  const MapLibreMapEngine({
+    this.styleUrl = openFreeMapStyle,
+    this.styleTimeout = const Duration(seconds: 12),
+  });
 
   static const openFreeMapStyle = 'https://tiles.openfreemap.org/styles/liberty';
 
   final String styleUrl;
+
+  /// A style that has not loaded by then counts as a tile failure.
+  final Duration styleTimeout;
 
   @override
   Widget heatmap({
@@ -26,8 +32,11 @@ class MapLibreMapEngine implements MapEngine {
     required ValueChanged<MapViewport> onCameraIdle,
     List<MapMarker> markers = const [],
     MapEngineController? controller,
+    VoidCallback? onMapError,
   }) => _MapLibreHeatmap(
     styleUrl: styleUrl,
+    styleTimeout: styleTimeout,
+    onMapError: onMapError,
     initialCamera: initialCamera,
     points: points,
     style: style,
@@ -40,6 +49,8 @@ class MapLibreMapEngine implements MapEngine {
 class _MapLibreHeatmap extends StatefulWidget {
   const _MapLibreHeatmap({
     required this.styleUrl,
+    required this.styleTimeout,
+    required this.onMapError,
     required this.initialCamera,
     required this.points,
     required this.style,
@@ -49,6 +60,8 @@ class _MapLibreHeatmap extends StatefulWidget {
   });
 
   final String styleUrl;
+  final Duration styleTimeout;
+  final VoidCallback? onMapError;
   final MapCamera initialCamera;
   final List<WeightedPoint> points;
   final HeatStyle style;
@@ -66,6 +79,28 @@ class _MapLibreHeatmapState extends State<_MapLibreHeatmap> {
 
   MapLibreMapController? _map;
   var _ready = false;
+  var _failed = false;
+  Timer? _styleTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    // MapLibre reports no error for a style that never arrives (OpenFreeMap
+    // down or unreachable): give up after [styleTimeout].
+    _styleTimer = Timer(widget.styleTimeout, _fail);
+  }
+
+  @override
+  void dispose() {
+    _styleTimer?.cancel();
+    super.dispose();
+  }
+
+  void _fail() {
+    if (_ready || _failed || !mounted) return;
+    _failed = true;
+    widget.onMapError?.call();
+  }
   List<Offset?> _marks = const [];
 
   @override
@@ -137,9 +172,15 @@ class _MapLibreHeatmapState extends State<_MapLibreHeatmap> {
 
   Future<void> _onStyleLoaded() async {
     final map = _map;
-    if (map == null) return;
-    await map.addGeoJsonSource(_source, _geojson(widget.points));
-    await map.addHeatmapLayer(_source, _layer, _heat(widget.style));
+    if (map == null || _failed) return;
+    _styleTimer?.cancel();
+    try {
+      await map.addGeoJsonSource(_source, _geojson(widget.points));
+      await map.addHeatmapLayer(_source, _layer, _heat(widget.style));
+    } catch (_) {
+      _fail();
+      return;
+    }
     _ready = true;
     await _idle();
   }

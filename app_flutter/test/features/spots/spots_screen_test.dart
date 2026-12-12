@@ -11,6 +11,9 @@ import 'package:photobooking/data/checkins/fake_checkin_repository.dart';
 import 'package:photobooking/data/map/map_providers.dart';
 import 'package:photobooking/features/spots/checkin_density_layer.dart';
 
+import 'package:photobooking/data/location/location_repository.dart';
+
+import '../../support/content_fixtures.dart';
 import '../../support/discovery_world.dart';
 import '../../support/fake_map_engine.dart';
 import '../../support/fake_spot_repository.dart';
@@ -402,9 +405,14 @@ void main() {
   });
 
   group('S29.13 list | map toggle', () {
-    Future<void> pumpSpots(WidgetTester tester, {String? view}) async {
-      final world = DiscoveryWorld();
+    Future<FakeMapEngine> pumpSpots(
+      WidgetTester tester, {
+      String? view,
+      DiscoveryWorld? discovery,
+    }) async {
+      final world = discovery ?? DiscoveryWorld();
       await world.init();
+      final engine = FakeMapEngine();
       final fakeSpots = FakeSpotRepository();
       fakeSpots.seedDirectory([_entry(id: 'spot-1', name: 'Điểm 1')]);
       final router = GoRouter(
@@ -422,11 +430,12 @@ void main() {
             ...world.overrides,
             spotRepositoryProvider.overrideWithValue(fakeSpots),
             checkinRepositoryProvider.overrideWithValue(FakeCheckinRepository()),
-            mapEngineProvider.overrideWithValue(FakeMapEngine()),
+            mapEngineProvider.overrideWithValue(engine),
           ],
         ),
       );
       await tester.pumpAndSettle();
+      return engine;
     }
 
     testWidgets('list is the default; Bản đồ shows the density map and Danh sách keeps the filters', (tester) async {
@@ -454,6 +463,28 @@ void main() {
       await pumpSpots(tester, view: 'map');
       expect(find.byType(CheckinDensityLayer), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('"Vị trí của tôi" asks for a position and moves the camera once it arrives', (tester) async {
+      final world = DiscoveryWorld(status: LocationPermissionStatus.notAsked);
+      world.location.statusAfterRequest = LocationPermissionStatus.granted;
+      world.location.location = ApproxLocation(
+        lat: 10.78,
+        lng: 106.7,
+        capturedAt: fixtureNow,
+      );
+      final engine = await pumpSpots(tester, view: 'map', discovery: world);
+      expect(engine.moves, isEmpty);
+      await tester.tap(find.byKey(const Key('density-my-location')));
+      await tester.pumpAndSettle();
+      expect(world.location.requestCalls, 1);
+      expect(engine.moves, hasLength(1));
+      expect((engine.moves.single.lat, engine.moves.single.lng), (10.78, 106.7));
+
+      await tester.tap(find.byKey(const Key('density-my-location')));
+      await tester.pumpAndSettle();
+      expect(engine.moves, hasLength(2));
+      expect(world.location.requestCalls, 1);
     });
   });
 }

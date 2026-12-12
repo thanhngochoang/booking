@@ -10,6 +10,7 @@ import 'package:photobooking/data/checkins/checkin_providers.dart';
 import 'package:photobooking/data/checkins/checkin_repository.dart';
 import 'package:photobooking/data/map/map_engine.dart';
 import 'package:photobooking/data/map/map_providers.dart';
+import 'package:photobooking/features/spots/checkin_density_analytics.dart';
 import 'package:photobooking/features/spots/checkin_density_layer.dart';
 
 import '../../support/fake_map_engine.dart';
@@ -53,7 +54,11 @@ const _hcm = GeoBounds(west: 106.6, south: 10.7, east: 106.8, north: 10.9);
 
 void main() {
   late FakeMapEngine engine;
-  setUp(() => engine = FakeMapEngine());
+  late List<(String, Map<String, Object>)> events;
+  setUp(() {
+    engine = FakeMapEngine();
+    events = [];
+  });
 
   Future<GoRouter> pump(WidgetTester tester, _SpyCheckins repo) async {
     final router = GoRouter(
@@ -74,6 +79,9 @@ void main() {
         overrides: [
           checkinRepositoryProvider.overrideWithValue(repo),
           mapEngineProvider.overrideWithValue(engine),
+          checkinDensityAnalyticsProvider.overrideWithValue(
+            (name, params) => events.add((name, params)),
+          ),
         ],
       ),
     );
@@ -236,5 +244,82 @@ void main() {
     slow.complete(_cells([9]));
     await tester.pump();
     expect(engine.points, hasLength(3));
+  });
+
+  testWidgets('analytics: a view per request with its zoom bucket, a spot open per pin', (tester) async {
+    final repo = _SpyCheckins(
+      (c) => c.zoom >= 15
+          ? const DensityPage(
+              precision: null,
+              cells: [],
+              spots: [
+                DensitySpot(spotId: 'a', name: 'A', lat: 11, lng: 108, count: 2, coverUrl: null),
+              ],
+            )
+          : _cells([1]),
+    );
+    await pump(tester, repo);
+    engine.idle(const MapViewport(bounds: _hn, zoom: 9.7));
+    await settleDebounce(tester);
+    engine.idle(const MapViewport(bounds: _hn, zoom: 12));
+    await settleDebounce(tester);
+    engine.idle(const MapViewport(bounds: _hn, zoom: 13.5));
+    await settleDebounce(tester);
+    await tester.tap(find.text('Đúng mùa'));
+    await tester.pump();
+    await tester.pump();
+    engine.idle(const MapViewport(bounds: _hn, zoom: 16));
+    await settleDebounce(tester);
+    expect(events.where((e) => e.$1 == 'checkin_density_view').map((e) => e.$2), [
+      {'zoomBucket': '0-9', 'days': 90, 'inSeason': false},
+      {'zoomBucket': '10-12', 'days': 90, 'inSeason': false},
+      {'zoomBucket': '13-14', 'days': 90, 'inSeason': false},
+      {'zoomBucket': '13-14', 'days': 90, 'inSeason': true},
+      {'zoomBucket': '15+', 'days': 90, 'inSeason': true},
+    ]);
+    await tester.tap(find.byKey(const Key('marker-a')));
+    await tester.pumpAndSettle();
+    expect(events.last.$1, 'checkin_density_spot_open');
+    expect(events.last.$2, {'spotId': 'a'});
+  });
+
+  testWidgets('when the map cannot load, the counts come as a list of spots for the start area', (tester) async {
+    final repo = _SpyCheckins(
+      (_) => const DensityPage(
+        precision: null,
+        cells: [],
+        spots: [
+          DensitySpot(spotId: 'a', name: 'Nhà thờ Đức Bà', lat: 10.78, lng: 106.7, count: 4, coverUrl: null),
+          DensitySpot(spotId: 'b', name: 'Hồ Gươm', lat: 21.03, lng: 105.85, count: 2, coverUrl: null),
+        ],
+      ),
+    );
+    await pump(tester, repo);
+    engine.failMap();
+    await tester.pump();
+    await tester.pump();
+    // No camera idle ever came: the layer asks for the start area itself,
+    // at spot level so each row has a name.
+    expect(repo.calls, hasLength(1));
+    final b = repo.calls.single.bounds;
+    expect(b.west < 106.5 && b.east > 106.5, isTrue);
+    expect(b.south < 16.05 && b.north > 16.05, isTrue);
+    expect(repo.calls.single.zoom, greaterThanOrEqualTo(15));
+    expect(find.byKey(const Key('density-offline')), findsOneWidget);
+    expect(find.text('© OpenFreeMap © OpenMapTiles © OpenStreetMap'), findsNothing);
+    expect(find.text('Nhà thờ Đức Bà'), findsOneWidget);
+    expect(find.text('4 lần chụp trong 90 ngày'), findsOneWidget);
+    expect(find.text('2 lần chụp trong 90 ngày'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('1 năm'));
+    await tester.pump();
+    await tester.pump();
+    expect(repo.calls.last.days, 365);
+    expect(repo.calls.last.bounds, b);
+
+    await tester.tap(find.text('Hồ Gươm'));
+    await tester.pumpAndSettle();
+    expect(find.text('spot b'), findsOneWidget);
   });
 }
