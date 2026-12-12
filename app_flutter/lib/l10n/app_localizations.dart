@@ -23570,6 +23570,90 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mời và quản lý đối tác bán kèm gói chụp'**
   String get settingsPartnerLinksBody;
+
+  /// S29.13 (be#64) list segment of S29.01.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách'**
+  String get s2913_list;
+
+  /// S29.13 (be#64) map segment of S29.01 (density map).
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản đồ'**
+  String get s2913_map;
+
+  /// S29.13 (be#64) range chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'30 ngày'**
+  String get s2913_days30;
+
+  /// S29.13 (be#64) range chip (default).
+  ///
+  /// In vi, this message translates to:
+  /// **'90 ngày'**
+  String get s2913_days90;
+
+  /// S29.13 (be#64) range chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'1 năm'**
+  String get s2913_days365;
+
+  /// S29.13 (be#64) chip: only check-ins in the spot season.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đúng mùa'**
+  String get s2913_inSeason;
+
+  /// S29.13 (be#64) legend, low end.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ít'**
+  String get s2913_legendLow;
+
+  /// S29.13 (be#64) legend, high end.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiều'**
+  String get s2913_legendHigh;
+
+  /// S29.13 (be#64) pin sheet button to S29.02.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem điểm'**
+  String get s2913_openSpot;
+
+  /// S29.13 (be#64) card when the viewport has no check-ins.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ai chụp ở khu vực này trong khoảng thời gian đã chọn'**
+  String get s2913_none;
+
+  /// S29.13 (be#64) error card (with retry).
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được bản đồ mật độ'**
+  String get s2913_error;
+
+  /// S29.13 (be#64) map tile attribution (required).
+  ///
+  /// In vi, this message translates to:
+  /// **'© OpenFreeMap © OpenMapTiles © OpenStreetMap'**
+  String get s2913_attr;
+
+  /// S29.13 (be#64) my-location button label (mock aria-label).
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí của tôi'**
+  String get s2913_myLocation;
+
+  /// S29.13 (be#64) pin sheet line; range is the chip label ("90 ngày").
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} lần chụp trong {range}'**
+  String s2913_spotCount(int n, String range);
 }
 
 class _AppLocalizationsDelegate

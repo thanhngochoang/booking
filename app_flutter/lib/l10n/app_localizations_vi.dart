@@ -13866,4 +13866,49 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get settingsPartnerLinksBody =>
       'Mời và quản lý đối tác bán kèm gói chụp';
+
+  @override
+  String get s2913_list => 'Danh sách';
+
+  @override
+  String get s2913_map => 'Bản đồ';
+
+  @override
+  String get s2913_days30 => '30 ngày';
+
+  @override
+  String get s2913_days90 => '90 ngày';
+
+  @override
+  String get s2913_days365 => '1 năm';
+
+  @override
+  String get s2913_inSeason => 'Đúng mùa';
+
+  @override
+  String get s2913_legendLow => 'Ít';
+
+  @override
+  String get s2913_legendHigh => 'Nhiều';
+
+  @override
+  String get s2913_openSpot => 'Xem điểm';
+
+  @override
+  String get s2913_none =>
+      'Chưa có ai chụp ở khu vực này trong khoảng thời gian đã chọn';
+
+  @override
+  String get s2913_error => 'Không tải được bản đồ mật độ';
+
+  @override
+  String get s2913_attr => '© OpenFreeMap © OpenMapTiles © OpenStreetMap';
+
+  @override
+  String get s2913_myLocation => 'Vị trí của tôi';
+
+  @override
+  String s2913_spotCount(int n, String range) {
+    return '$n lần chụp trong $range';
+  }
 }

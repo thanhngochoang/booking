@@ -6,7 +6,13 @@ import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/features/spots/spots_screen.dart';
 
+import 'package:photobooking/data/checkins/checkin_providers.dart';
+import 'package:photobooking/data/checkins/fake_checkin_repository.dart';
+import 'package:photobooking/data/map/map_providers.dart';
+import 'package:photobooking/features/spots/checkin_density_layer.dart';
+
 import '../../support/discovery_world.dart';
+import '../../support/fake_map_engine.dart';
 import '../../support/fake_spot_repository.dart';
 import '../../support/screen_host.dart';
 
@@ -393,5 +399,61 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Điểm 1'), findsOneWidget);
     }
+  });
+
+  group('S29.13 list | map toggle', () {
+    Future<void> pumpSpots(WidgetTester tester, {String? view}) async {
+      final world = DiscoveryWorld();
+      await world.init();
+      final fakeSpots = FakeSpotRepository();
+      fakeSpots.seedDirectory([_entry(id: 'spot-1', name: 'Điểm 1')]);
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => SpotsScreen(view: view)),
+        ],
+      );
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        screenRouterApp(
+          router: router,
+          overrides: [
+            ...world.overrides,
+            spotRepositoryProvider.overrideWithValue(fakeSpots),
+            checkinRepositoryProvider.overrideWithValue(FakeCheckinRepository()),
+            mapEngineProvider.overrideWithValue(FakeMapEngine()),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('list is the default; Bản đồ shows the density map and Danh sách keeps the filters', (tester) async {
+      await pumpSpots(tester);
+      expect(find.text('Danh sách'), findsOneWidget);
+      expect(find.text('Bản đồ'), findsOneWidget);
+      expect(find.byType(CheckinDensityLayer), findsNothing);
+      await tester.tap(find.byKey(const Key('filter-in-season')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Bản đồ'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckinDensityLayer), findsOneWidget);
+      expect(find.byKey(const Key('fake-map')), findsOneWidget);
+      expect(find.text('Điểm 1'), findsNothing);
+
+      await tester.tap(find.text('Danh sách'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckinDensityLayer), findsNothing);
+      final chip = tester.widget<AppChip>(find.byKey(const Key('filter-in-season')));
+      expect(chip.selected, isTrue);
+    });
+
+    testWidgets('view=map opens on the map', (tester) async {
+      await pumpSpots(tester, view: 'map');
+      expect(find.byType(CheckinDensityLayer), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

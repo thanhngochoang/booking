@@ -1,0 +1,156 @@
+// test/data/checkins/http_checkin_repository_test.dart
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/checkins/checkin_repository.dart';
+import 'package:photobooking/data/checkins/http_checkin_repository.dart';
+
+import '../http/mock_api.dart';
+
+Map<String, Object?> _item(String id, {Map<String, Object?>? post}) => {
+  'id': id,
+  'spotId': 'sp1',
+  'spotName': 'Nhà thờ Đức Bà',
+  'city': 'TP.HCM',
+  'takenAt': '2026-12-01T03:00:00.000Z',
+  'inSeason': true,
+  'source': post == null ? 'handover' : 'post',
+  'month': '2026-12',
+  'post': ?post,
+};
+
+void main() {
+  const box = GeoBounds(west: 105.5, south: 20.75, east: 106.25, north: 21.5);
+
+  test('density sends bbox, zoom, days and inSeason and nothing else', () async {
+    final mock = MockApi({
+      'GET /v1/checkins/density': (_) => (
+        200,
+        {
+          'precision': 5,
+          'items': [
+            {'cell': 'w7uz4', 'lat': 11.94, 'lng': 108.44, 'count': 37},
+          ],
+        },
+      ),
+    });
+    final page = await HttpCheckinRepository(mock.api()).density(
+      bounds: box,
+      zoom: 8.4567891,
+      days: 30,
+      inSeason: true,
+    );
+    final q = mock.requests.single.url.queryParameters;
+    expect(q.keys.toSet(), {'bbox', 'zoom', 'days', 'inSeason'});
+    expect(q['bbox'], '105.5,20.75,106.25,21.5');
+    expect(q['zoom'], matches(RegExp(r'^[0-9]{1,2}(\.[0-9]{1,6})?$')));
+    expect(double.parse(q['zoom']!), closeTo(8.46, 0.01));
+    expect(q['days'], '30');
+    expect(q['inSeason'], 'true');
+    expect(page.precision, 5);
+    expect(page.cells.single.cell, 'w7uz4');
+    expect(page.cells.single.count, 37);
+    expect(page.spots, isEmpty);
+  });
+
+  test('density defaults to 90 days, not in season; zoom is clamped to 0..22', () async {
+    final mock = MockApi({
+      'GET /v1/checkins/density': (_) => (
+        200,
+        {
+          'precision': null,
+          'items': <Object?>[],
+          'spots': [
+            {
+              'spotId': 'sp1',
+              'name': 'Đồi chè Cầu Đất',
+              'lat': 11.86,
+              'lng': 108.57,
+              'count': 12,
+              'coverUrl': null,
+            },
+          ],
+        },
+      ),
+    });
+    final page = await HttpCheckinRepository(mock.api()).density(
+      bounds: box,
+      zoom: 23.7,
+    );
+    final q = mock.requests.single.url.queryParameters;
+    expect((q['days'], q['inSeason']), ('90', 'false'));
+    expect(double.parse(q['zoom']!), 22);
+    expect(page.precision, isNull);
+    expect(page.spots.single.spotId, 'sp1');
+    expect(page.spots.single.coverUrl, isNull);
+    expect(page.spots.single.count, 12);
+  });
+
+  test('density errors come out as CheckinError with the server code', () async {
+    final mock = MockApi({
+      'GET /v1/checkins/density': (_) => (400, apiError('invalid_argument')),
+    });
+    await expectLater(
+      HttpCheckinRepository(mock.api()).density(bounds: box, zoom: 5),
+      throwsA(
+        isA<CheckinError>().having((e) => e.code, 'code', 'invalid_argument'),
+      ),
+    );
+  });
+
+  test('myCheckins pages with after and limit and maps items', () async {
+    final mock = MockApi({
+      'GET /v1/me/checkins': (_) => (
+        200,
+        {
+          'items': [
+            _item('c2', post: {'id': 'p1', 'imageUrl': 'https://x.test/p1.jpg'}),
+            _item('c1'),
+          ],
+          'next': 'cur2',
+        },
+      ),
+    });
+    final repo = HttpCheckinRepository(mock.api());
+    final page = await repo.myCheckins(cursor: 'cur1', limit: 50);
+    expect(mock.requests.single.url.queryParameters, {
+      'after': 'cur1',
+      'limit': '50',
+    });
+    expect(page.next, 'cur2');
+    expect(page.items.map((i) => i.id), ['c2', 'c1']);
+    expect(page.items.first.source, CheckinSource.post);
+    expect(page.items.first.postId, 'p1');
+    expect(page.items.first.imageUrl, 'https://x.test/p1.jpg');
+    expect(page.items.last.source, CheckinSource.handover);
+    expect(page.items.last.postId, isNull);
+    expect(page.items.last.month, '2026-12');
+    expect(page.items.last.takenAt, DateTime.utc(2026, 12, 1, 3));
+  });
+
+  test('userCheckins of a private timeline is CheckinError(not_found)', () async {
+    final mock = MockApi();
+    await expectLater(
+      HttpCheckinRepository(mock.api()).userCheckins('u2'),
+      throwsA(isA<CheckinError>().having((e) => e.code, 'code', 'not_found')),
+    );
+    expect(mock.calls, ['GET /v1/users/u2/checkins']);
+    expect(mock.requests.single.url.queryParameters, {'limit': '20'});
+  });
+
+  test('timelinePublic reads and setTimelinePublic puts the settings', () async {
+    var stored = false;
+    final mock = MockApi({
+      'GET /v1/me/checkin-settings': (_) => (200, {'timelinePublic': stored}),
+      'PUT /v1/me/checkin-settings': (r) {
+        stored = (jsonDecode(r.body) as Map)['timelinePublic'] as bool;
+        return (200, {'timelinePublic': stored});
+      },
+    });
+    final repo = HttpCheckinRepository(mock.api());
+    expect(await repo.timelinePublic(), isFalse);
+    await repo.setTimelinePublic(true);
+    expect(jsonDecode(mock.requests.last.body), {'timelinePublic': true});
+    expect(await repo.timelinePublic(), isTrue);
+  });
+}

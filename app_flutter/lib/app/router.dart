@@ -437,6 +437,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/spots',
         builder: (_, state) => SpotsScreen(
           area: state.uri.queryParameters['area'],
+          view: state.uri.queryParameters['view'],
         ),
       ),
       GoRoute(
